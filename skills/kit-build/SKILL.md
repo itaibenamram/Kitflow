@@ -1,0 +1,55 @@
+---
+name: kit-build
+description: Use when kit/kit.brief.md is approved but kit/src/kit.html does not exist yet, when the user asks to add or change parts of an existing Kitflow kit, or when node kit/build.mjs reports errors in kit.html.
+---
+
+# Kit build
+
+## Overview
+
+The kit is **the parts and their rules**, not a set of screens. Stories draw screens later, from these same parts. So the parts live in one shared stylesheet that the build inlines into every page, and each part is shown once, live, with a caption that states its rule.
+
+## Steps
+
+1. **Copy the plugin assets** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
+   ```bash
+   P=<plugin root>; mkdir -p kit/src kit/stories
+   cp "$P/assets/kit.base.css" kit/kit.css && cp "$P/assets/icons.base.svg" kit/icons.svg
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" kit/
+   ```
+   In update mode, keep `kit.css` and `icons.svg`, and copy only the three `.mjs` files again: nobody edits them, and `build.mjs` needs `storybook.mjs`.
+2. **Set the tokens** in the `:root` block of `kit/kit.css` from the brief. Always set the brand tokens (`--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`); with no gradient in the brief, `--brand: var(--acc)`; change neutrals, status colors, type sizes, radii and heights when the design idea calls for it. Every token change stays inside `:root`.
+   - `--sel` colors selection and focus (switches, selected tabs, the tab bar, focus rings). It defaults to the accent. When `accent_means` is narrower than "your selection", set `--sel: var(--ink)` and `--selb: var(--sunk)`, keep `.btn.primary` for the action the accent means, and use `.btn.strong` (ink) for other main buttons.
+   - One main button per screen. An action repeated on every row of a list (water, retry, open) is an `.ib` or a plain `.btn`, never `.btn.primary` or `.btn.strong`.
+   - Every color is `light-dark(<light>, <dark>)`, so one set of tokens covers both themes.
+   - Existing repo: take the values from its tokens file.
+   - `mobile-first`: `--fs` at least 16px, `--h-control` and `--tap` at least 44px, `--switch-h` 28px. The base controls read these tokens, so don't resize base classes. If a base class still doesn't fit, override it under Product components with a one-line reason.
+   - A contrast fix after the brief is approved (a slightly darker or lighter shade of the same color) needs no new approval. Record it as a `D-n` in `stories/decisions.md` and name it in the hand-over. Any other change to an approved value goes back to the user.
+3. **Add the product's parts** under `/* ===== Product components ===== */`: one block per `building_blocks` noun, using tokens only. Add any icons you need as `<symbol id="i-…">` in `kit/icons.svg`.
+4. **Write `kit/src/kit.html`** using [kit-anatomy.md](kit-anatomy.md): the page skeleton, sections in its order, and only the sections the brief's `include` turns on.
+   - Each part is a `<figure>`: a live demo built from kit classes with real product content, then a `<figcaption>` that states the **rule**.
+   - The `frames` section shows the frame once, with one real screen inside, so stories can copy it. That is the only full screen in the kit.
+5. **Build:** run `node kit/build.mjs`. Fix every error, and rerun until it prints `valid`.
+6. **If `include.drift_audit` is true**, use **kitflow:kit-drift-audit** now, so the review sees the finished kit.
+7. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, then rebuild.
+8. **Hand over:** tell the user where `kit/kit.html` is and that `kit/index.html` is the storybook (every page in one place, opens offline), list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
+
+**Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Then do steps 1 (scripts only), 5, 7 and 8.
+
+## Quick reference
+
+| Brief | Kit |
+|---|---|
+| `platform: mobile-first` | `.frame.phone`, 44px targets, steps side by side in stories |
+| `include.skeletons: false` | no `.sk` anywhere |
+| `include.motion: state` | hover, focus and in-place updates only, described in the controls' captions; no `motion` section (that is for `brand`) |
+| `theme: system` | one token set with `light-dark()`; the build adds the theme switch |
+
+## Common mistakes
+
+- **One big hand-written file with its own CSS.** Stories can't share it, and copies drift. Use `kit.css` + `src/` + `build.mjs`.
+- **Captions that describe** ("Home screen. Shows who's home…"). State what a screen must or must not do, with the key phrase bold.
+- **A separate "rules" section** away from the parts. Each rule lives in the caption of the part it governs; house rules may also be listed once at the top.
+- **Full example screens in the kit.** Those are stories. The kit shows parts, plus one frame.
+- **Dark mode as duplicate screens**, or a `prefers-color-scheme` override block. Use `light-dark()` tokens.
+- **Adding `<script>`, web fonts or "copy HTML" toggles.** The build adds the only script the kit needs.

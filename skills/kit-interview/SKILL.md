@@ -1,0 +1,65 @@
+---
+name: kit-interview
+description: Use when the user wants a UI kit, design kit, design system page, style guide or mockup kit and the project has no kit/kit.brief.md yet, or when they type /kit in a project without a kit. Also use when an existing kit brief is missing answers (platform, accent meaning, skeletons, motion).
+---
+
+# Kit interview
+
+## Overview
+
+The interview produces one file: `kit/kit.brief.md`. Every later step (kit build, drift audit, every user story) reads that file, so an answer that lives only in chat is lost. **Nothing is built until the user approves the brief.**
+
+The user is a product person, not a designer. Find out everything you can from the repo first, then ask the rest in short rounds where you already recommend an answer.
+
+## Steps
+
+1. **Look first.** Read the README, `package.json` / `pubspec.yaml` / `Podfile`, the theme or tokens (`tailwind.config.*`, `theme.*`, `*.css` variables), and 3–5 of the main components. Note the product, the platform, the colors, the radius, the fonts and any **drift** (code that ignores its own tokens). No code at all means `starting_point: fresh`.
+2. **Ask in rounds.** Use [question-bank.md](question-bank.md). Each round is **one message with at most 3 questions on one topic**. Every question has 2–4 options (a multi-select may have up to 6), **the recommended option first and marked "(Recommended)"** (in a multi-select, mark each recommended one), and the answer you found in the repo when there is one. Skip any question the repo or the user already answered. Instead, start the next round with one line: "From the repo: indigo `#5a57d6`, 6px controls."
+   - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).
+   - Round 1, about the product, is the only open-ended round.
+3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below. Then show the user a short playback: platform and frames, the design idea in two sentences, the accent and what it means, what is in and what is out. End with **"Approve, or tell me what to change."**
+4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow:kit-build**. Don't build anything in this skill.
+
+## Brief shape
+
+```markdown
+---
+product: <name>
+one_liner: <what it is, for whom>
+starting_point: fresh | existing
+platform: desktop-app | saas-console | mobile-first | responsive
+frames: [1280x800]            # phone: [390x844]; responsive: both
+theme: light | dark | system
+density: quiet | comfortable | roomy
+accent_means: <one meaning, in the user's words>
+brand: { logo: <file or "none yet">, accent: <color>, ... }
+building_blocks: [<the nouns the product is made of>]
+include: { skeletons: <bool>, motion: none | state | brand, data_viz: <bool>, forms: <bool>, tables: <bool>, overlays: <bool>, empty_error: <bool>, rtl: <bool>, drift_audit: <bool> }
+                              # motion brand = one signature animation; overlays = sheets, dialogs, menus, toasts
+stories: { check_prefix: <letter>, decision_prefix: D-, status: [not started, partly, done], approver: <role> }
+kit_dir: kit
+---
+## Product        (3–4 sentences: who, what, what makes it different)
+## Design idea    (the look in 3–5 sentences, with numbers: type size, radius, touch size)
+## House rules    (5–8 bullets, each a rule a screen can break)
+## Story conventions
+```
+
+A full example is `../../examples/relay/kit.brief.md`.
+
+## Quick reference
+
+| Situation | Do |
+|---|---|
+| Repo has tokens | Recommend keeping them, and say where you found them |
+| Code ignores its tokens | List the drift in the playback, recommend `drift_audit: true` |
+| User says "your call" | Pick, and write the choice into the brief so it's visible |
+| User approves and adds a change in the same message | Apply the change and save the brief before building |
+
+## Common mistakes
+
+- **One big message of open questions.** Six or seven questions with sub-questions get half-answered. Use rounds of at most 3, each with options and a recommendation.
+- **Asking what the repo says.** State it and move on.
+- **Asking for house rules.** Propose them from the answers. The user edits them at the gate.
+- **Brief only in chat.** The file is the deliverable. Stories read it later.
+- **Building before approval**, or asking new questions in the approval message. Put every question in a round before the brief.

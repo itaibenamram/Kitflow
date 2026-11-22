@@ -1,0 +1,55 @@
+# Kitflow
+
+Turn a product into a **UI kit**, then turn the kit into **user stories**. Both are self-contained HTML pages that open offline. Every story also gets a markdown twin you can paste into a ticket.
+
+Works in Cursor, Claude Code and Codex.
+
+## Use it
+
+| Type | What happens |
+|---|---|
+| `/kit` | No kit yet: a short interview in rounds, with a recommended answer for each question. Then a one-page brief to approve, then the kit. |
+| `/kit` (kit exists) | Add parts, or show where the code drifts from the kit |
+| `/story <what the user does>` | A short story brief to approve, then a page of screens drawn only with kit parts, plus `stories/<slug>.md` |
+| `/story` + feedback | Version 2: a "what changed" table, and answered questions moved to "decided" |
+
+## What it writes in your project
+
+```
+kit/
+  kit.brief.md         the approved answers every later step reads
+  kit.css  icons.svg   the kit's look (base + your product's parts)
+  build.mjs  validate.mjs  storybook.mjs
+  src/kit.html         kit source        → kit/kit.html
+  src/flow-*.html      story sources     → kit/flow-*.html
+  stories/<slug>.brief.md   approved story brief
+  stories/<slug>.md         markdown twin (generated)
+  stories/checks.md         every check: ID | Check | Status | Flow
+  stories/decisions.md      D-numbers for answered questions
+  index.html           storybook: every story, the approval queue, checks and decisions
+```
+
+Open `kit/index.html` to move between stories: search a check ID like `L6.3` to jump to the step that cites it. No server needed.
+
+Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
+
+## Inside the plugin
+
+| Part | Role |
+|---|---|
+| `skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
+| `skills/kit-build` | Copies `assets/`, sets tokens, writes the kit page, builds, review |
+| `skills/kit-drift-audit` | Where existing code disagrees with the kit, and what to do about it |
+| `skills/story-interview` | Picks ux, blueprint or delta; writes `<slug>.brief.md`; approval |
+| `skills/story-build` | Writes the story page, registers checks, builds, review |
+| `skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
+| `agents/` | Fresh-eyes kit and story reviewers |
+| `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs` |
+| `examples/relay/` | A complete kit with a ux story and a blueprint story |
+| `references/` | Tool names per harness |
+
+## Install for local testing
+
+- **Cursor:** symlink or copy this folder into `~/.cursor/plugins/local/kitflow`.
+- **Claude Code:** `claude --plugin-dir ./kitflow`.
+- **Codex:** add the folder as a local plugin. Its skills are in `skills/`.

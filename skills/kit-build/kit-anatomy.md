@@ -1,0 +1,102 @@
+# Kit anatomy
+
+## Folder
+
+```
+kit/
+  kit.brief.md        approved brief (from kit-interview)
+  kit.css             base kit + "Product components" (you edit this)
+  icons.svg           <symbol id="i-…"> sprite (you may add symbols)
+  logo.svg            optional: the mark only (no wordmark), replaces <!--KIT_LOGO-->; wrap it as <span class="logo"><!--KIT_LOGO--></span>
+  build.mjs           copied from the plugin, don't edit
+  validate.mjs        copied from the plugin, don't edit
+  storybook.mjs       copied from the plugin, don't edit
+  src/kit.html        the kit page source (you write this)
+  src/flow-*.html     stories (story-build writes these)
+  stories/            briefs, checks.md, decisions.md, markdown twins
+  kit.html, flow-*.html   built output, never edit
+  index.html          built storybook: every story, checks and decisions, never edit
+```
+
+## Page skeleton (`src/kit.html`)
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="kit">
+<meta name="kit:version" content="1.0">
+<title>Relay design kit · v1.0</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <b>Relay design kit</b><span class="chip line">v1.0 · desktop app</span>
+  <nav><a href="#foundations">Foundations</a> …one link per section…</nav>
+  <span class="grow"></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <h1>Relay design kit · v1.0</h1>
+  <div class="brand-bar"></div>   <!-- only when the brief has a brand gradient -->
+  <p class="lede"><!-- the Design idea from the brief --></p>
+  <h2 id="foundations">Foundations</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <!-- a live demo built from kit classes -->
+      <figcaption>…a rule…</figcaption>
+    </figure>
+  </div>
+</div>
+</body>
+</html>
+```
+
+`build.mjs` adds the theme switch script. Never add `<script>`, `<link>` or web fonts yourself.
+
+## Sections
+
+Add sections in this order. Leave out a section when its condition is false.
+
+| id | Section | When | Must show |
+|---|---|---|---|
+| `foundations` | Foundations | always | logo or wordmark, color swatches with each color's one job, type scale, icons, radius and spacing |
+| `controls` | Controls | always | buttons (every variant, plus disabled), icon buttons, inputs with label, help and error, switch, tabs or segmented control |
+| one per noun | each `building_blocks` noun | always | the noun in every state the product has, with real names and numbers. A noun that is itself a chart or a table goes in that section instead |
+| `forms` | Forms | `include.forms` | one real form from the product, with validation |
+| `tables` | Tables | `include.tables` | header, numeric column aligned right, selected row, totals or empty row |
+| `charts` | Charts | `include.data_viz` | the main chart in inline SVG, with a legend that uses status colors only for status |
+| `overlays` | Overlays and feedback | `include.overlays` | sheet or dialog, menu, toast |
+| `states` | Empty, error, loading | `include.empty_error` or `include.skeletons` | one empty, one error, and skeletons (`.sk`) shaped like the real rows |
+| `motion` | Motion | `include.motion: brand` | each allowed animation, its length, and what triggers it. In the kit, loop it with a pause so a still page shows it; under `prefers-reduced-motion` show the end state |
+| `frames` | Frames | always | the story frame for the platform (below) with one real screen, at page width. The kit draws it at page width and 640px tall (desktop) or 390×844 (phone); the caption lists the target sizes in `frames`, and stories show exact widths with the width toggle |
+| `drift` | Drift | `include.drift_audit` | written by **kitflow:kit-drift-audit** |
+
+Use `<figure class="full">` for anything wide (tables, a whole window).
+
+## Frames by platform
+
+| platform | Frame markup | Story steps |
+|---|---|---|
+| `desktop-app` | `.frame.window.desktop` > `.titlebar` (`.lights`) + `.app` | stacked |
+| `saas-console` | `.frame.desktop` > `.app` (`.side` + `.main` > `.top` + `.body`) | stacked, width toggle |
+| `mobile-first` | `.frame.phone` > `.phone-body` + `.tabbar` | `.steps.row` (side by side) |
+| `responsive` | both `.frame.desktop` and `.frame.phone` | one of each per step |
+
+## Captions are rules
+
+A caption tells the next person what a screen **must or must not do**. Write one or two plain sentences, with the key phrase in `<b>`.
+
+| ✅ Rule | ❌ Description |
+|---|---|
+| Only three word buttons exist. **One primary per screen**; the rest are plain or ghost. | Button variants: primary, secondary, ghost. |
+| **Money is right-aligned in tabular numbers**, so columns add up by eye. | The invoices table. |
+| A row turns amber **only when it is late**. Late is never red; red is for failures. | Row states. |
+
+## Tokens
+
+Every token lives in the `:root` block of `kit.css`. Brand tokens: `--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`. Selection and focus: `--sel`, `--selb` (default: the accent). Size: `--fs`, `--r`, `--h-control`, `--h-icon`. The phone frame's inner screen is 390×844. Every color is `light-dark(<light>, <dark>)`. Product components go below `/* ===== Product components ===== */` and use only tokens. A raw color in a page fails the build.

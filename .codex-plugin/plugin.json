@@ -1,0 +1,21 @@
+{
+  "name": "kitflow",
+  "version": "0.1.0",
+  "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories: screen-by-screen HTML pages with a markdown twin for tickets.",
+  "author": { "name": "itaibe" },
+  "license": "MIT",
+  "keywords": ["ui-kit", "design-system", "user-stories", "mockups", "html", "product"],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Kitflow",
+    "shortDescription": "UI kits and user stories as self-contained HTML",
+    "longDescription": "Kitflow interviews you about your product and builds a one-file HTML UI kit, then writes user stories from that kit: screen-by-screen pages where every screen is drawn only with kit parts, plus a markdown twin for tickets.",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Make a UI kit for this project.",
+      "Write the user story for the next flow from our kit."
+    ]
+  }
+}

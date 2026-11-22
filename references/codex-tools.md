@@ -1,0 +1,9 @@
+# Kitflow on Codex
+
+Codex has no question tool and no plugin hooks.
+
+| Need | How |
+|---|---|
+| Ask a round of questions | One chat message with numbered questions. Under each, list lettered options with the recommended one first and labelled "(Recommended)". End with: "Reply with letters, or **ok** to take every recommendation." |
+| Fresh reviewer | If subagents are available, spawn one with the prompt from `agents/kit-reviewer.md` or `agents/story-reviewer.md`. Otherwise do the review yourself, using that file as the checklist |
+| Rebuild | Run `node kit/build.mjs` after every edit in `kit/src/`. Nothing does it for you |

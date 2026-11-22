@@ -1,0 +1,74 @@
+---
+name: story-interview
+description: Use when the user asks for a user story, flow, mockup of a feature, or acceptance criteria and the project has a Kitflow kit (kit/kit.brief.md), or types /story <something>. Use before writing any kit/src/flow-*.html page.
+---
+
+# Story interview
+
+## Overview
+
+The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks and the open questions, agreed **before** any screen is drawn. Redrawing eight screens costs far more than editing a list. **No flow page until the user approves the story brief.**
+
+## Steps
+
+1. **Read first.**
+   - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules.
+   - The class names in `kit/kit.css`.
+   - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
+   - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
+   - Anything the user pointed at.
+2. **Pick the preset and say so.** Don't ask.
+   - **ux:** a person moves through screens.
+   - **blueprint:** the hard part is under the screens (an API, data, permissions, keys, jobs). Add modules.
+   - **delta:** it changes a flow that already exists.
+3. **Ask one round** of at most 3 questions, each with options and a recommendation (see `../../references/` for the tool).
+   - **Required slot:** "What must be true?" Offer your proposed must-haves as the recommended option, plus "Something's missing (say what)". Always ask it, even when the request seems complete. This is where the user's unstated must-haves come out.
+   - Use the other two slots for whatever the request leaves most open (who, what's left out, a choice between two designs).
+4. **Write the story brief** in the shape below.
+   - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
+   - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify.
+5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**.
+
+## Story brief shape
+
+```markdown
+---
+flow: export-room            # slug: page is kit/src/flow-export-room.html
+title: Export a room to markdown
+number: 9                    # existing flows + 1
+preset: ux                   # ux | blueprint | delta
+roles: [developer]
+sources: [what the user said, files read]
+depends_on: []
+status: for approval
+version: 1
+---
+## Story
+As a <role>, I … (2–4 sentences, plain words; the build requires the first words "As a" or "As an")
+## Screens
+1. <what the person sees or does> (L9.1)     # <check_prefix><number>.<n>
+2. … (L9.2, L9.3)
+## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges, files)
+## Left out
+## Assumed            (your calls on "your call" answers; each one line)
+## Decided          (filled by story-revise: D-n and the answer)
+## Open
+- <question>? Proposed: <answer>.
+```
+
+Example: `../../examples/relay/stories/hand-off.brief.md`.
+
+## Words that mean what they say
+
+| Word | Means | Goes in |
+|---|---|---|
+| Check | something the product must do, provable by a test | `checks.md`, `data-check` |
+| Decision `D-n` | the answer to an open question the user gave | `decisions.md`, `#decided` |
+| Must-have from the request | a check, **not** a decision | the screens list |
+
+## Common mistakes
+
+- **Building straight from the request.** Write the brief and stop at the gate, even when the request seems complete.
+- **Inventing decisions.** Requirements are checks. A `D-` number exists only for an answered question.
+- **Check inflation.** Sixteen checks for eight screens means some are tasks or duplicates. Merge them.
+- **Hidden assumptions.** Each guess is listed under Open or Assumed, where the user sees it at the gate.
