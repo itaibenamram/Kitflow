@@ -45,7 +45,6 @@ kit_dir: kit
 ## Story conventions
 ```
 
-A full example is `../../examples/relay/kit.brief.md`.
 
 ## Quick reference
 

@@ -56,7 +56,6 @@ As a <role>, I … (2–4 sentences, plain words; the build requires the first w
 - <question>? Proposed: <answer>.
 ```
 
-Example: `../../examples/relay/stories/hand-off.brief.md`.
 
 ## Words that mean what they say
 
