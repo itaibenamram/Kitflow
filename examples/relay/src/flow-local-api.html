@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<title>Flow · Read room status from scripts with a personal API key</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Relay</b></a><span class="chip line">kit v1.0 · flow 6 · blueprint</span>
+  <nav><a href="#decisions">Decisions</a><a href="#architecture">Architecture</a><a href="#contract">Contract</a><a href="#screens">Screens</a><a href="#review">Review</a><a href="#edges">Edge cases</a><a href="#files">Files</a></nav>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1024">1024</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Read room status from scripts with a personal API key</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 6</span><span class="chip warn">for your approval</span></div>
+  <p class="story"><b>As a developer,</b> I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can turn the whole API off in one switch.</p>
+  <ul class="roles">
+    <li><b>Developer:</b> makes, rotates and revokes their own keys; reads rooms, work items and spend (L6.1–L6.4).</li>
+    <li><b>Workspace owner:</b> sees every key, revokes any of them with a reason, and switches the API off (L6.5, L6.6).</li>
+  </ul>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-link"/></svg>Where it runs</div><div class="v">Inside the app, on 127.0.0.1 only</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-key"/></svg>Key format</div><div class="v mono">rl_pat_&lt;id&gt;_&lt;secret&gt;</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Scope in v1</div><div class="v">Read only</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-clock"/></svg>Lifetime</div><div class="v">30 days, at most 90</div></div>
+  </div>
+
+  <section class="module" id="architecture">
+    <h2 class="sec-hd">Architecture</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 820 170" role="img" aria-label="Scripts call the local API with a bearer key; the API checks the key hash and reads from the app's store">
+        <rect class="box" x="10" y="50" width="170" height="70" rx="8"/><text x="28" y="80">Your scripts, CLI</text><text x="28" y="100">Bearer rl_pat_…</text>
+        <path class="ln" d="M180 85h90" marker-end="url(#a)"/>
+        <rect class="box acc" x="270" y="30" width="240" height="110" rx="8"/><text x="288" y="60">Local API · 127.0.0.1:7777</text><text x="288" y="82">key check: hash + expiry</text><text x="288" y="104">rate limit: 60 / min per key</text><text x="288" y="126">read only</text>
+        <path class="ln" d="M510 85h90" marker-end="url(#a)"/>
+        <rect class="box" x="600" y="50" width="200" height="70" rx="8"/><text x="618" y="80">App store</text><text x="618" y="100">rooms · items · spend</text>
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9z" fill="currentColor"/></marker></defs>
+      </svg>
+    </div>
+    <p class="mute sm" style="margin-top:8px">The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It shares the store the windows read from, so the numbers match what you see.</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <div class="grid2">
+<pre class="code">GET /v1/rooms                 rooms you're in, with live state
+GET /v1/rooms/:id/items       work items, tracks, checks
+GET /v1/spend?month=2026-11   spend by room and agent
+GET /v1/me                    the key's owner and expiry
+
+401 key_invalid · 401 key_expired · 403 api_off · 429 slow_down</pre>
+<pre class="code">api_keys
+  id          text  primary key
+  owner_id    text  → people.id
+  label       text
+  hash        text  sha-256 of the secret
+  expires_at  time
+  revoked_at  time  null
+  revoke_note text  null
+  last_used   time  null</pre>
+    </div>
+  </section>
+
+  <h2 class="sec-hd" id="screens">Screens</h2>
+  <div class="steps" data-width="desktop">
+    <section class="step">
+      <div class="frame window desktop" style="height:420px">
+        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
+        <div class="app" style="height:calc(100% - 36px)">
+          <nav class="side"><div class="nav">Account</div><div class="nav">Harnesses</div><div class="nav on"><svg class="i sm"><use href="#i-key"/></svg>API keys</div></nav>
+          <div class="main"><div class="top"><h3>API keys</h3><span class="mute sm">2 of 5 keys · read only</span><span class="grow"></span><span class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New key</span></div>
+            <div class="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Cost dashboard</td><td class="mono">rl_pat_7Hq…</td><td>in 12 days</td><td>2 min ago</td><td><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">1</span><div><h3>Your keys</h3><p>Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.</p><div class="checks"><span class="check" data-check="L6.1">L6.1 list shows label, prefix, expiry, last use · not started</span></div></div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame window desktop" style="height:400px">
+        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
+        <div class="scrim" style="top:36px"><div class="sheet" style="width:440px"><div class="hd">New API key<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="field"><label>Label</label><div class="input focus">Cost dashboard</div></div><div class="field"><label>Expires</label><span class="seg"><span>7 days</span><span class="on">30 days</span><span>90 days</span></span><span class="hint">Read only in v1: rooms, work items and spend.</span></div></div><div class="ft"><span class="btn">Cancel</span><span class="btn primary">Create key</span></div></div></div>
+      </div>
+      <div class="cap"><span class="num">2</span><div><h3>Make a key</h3><p>A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.</p><div class="checks"><span class="check" data-check="L6.2">L6.2 expiry defaults to 30 days, at most 90 · not started</span></div></div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame window desktop" style="height:360px">
+        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
+        <div class="scrim" style="top:36px"><div class="sheet" style="width:480px"><div class="hd">Copy your key now</div><div class="bd"><div class="input"><span class="mono">rl_pat_7Hq2x_9fKs0dLq2…</span><span class="grow"></span><span class="ib" title="Copy"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="alert warn sm"><svg class="i"><use href="#i-warn"/></svg>You won't see it again. If you lose it, make a new one.</div></div><div class="ft"><span class="btn primary">Done</span></div></div></div>
+      </div>
+      <div class="cap"><span class="num">3</span><div><h3>See it once</h3><p>The full key shows once, with Copy. Relay keeps only its hash.</p><div class="checks"><span class="check" data-check="L6.3">L6.3 the secret is shown once; only the hash is stored · not started</span></div></div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame window desktop" style="height:400px">
+        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings · Workspace</span></div>
+        <div class="app" style="height:calc(100% - 36px)">
+          <nav class="side"><div class="nav">Members</div><div class="nav on">API</div></nav>
+          <div class="main"><div class="top"><h3>API</h3><span class="grow"></span><span class="switch on"></span><span class="sm">API on</span></div>
+            <div class="body"><table class="tbl"><tr><th>Owner</th><th>Label</th><th>Last used</th><th></th></tr><tr class="hover"><td>you</td><td>Cost dashboard</td><td>2 min ago</td><td><span class="btn danger">Revoke…</span></td></tr><tr><td>sam</td><td>CI status</td><td>1 h ago</td><td></td></tr></table></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">4</span><div><h3>The owner's switch</h3><p>The workspace owner sees every key, revokes any one with a short reason the key's owner sees, and can switch the API off; scripts then get <span class="mono">403 api_off</span>.</p><div class="checks"><span class="check" data-check="L6.5">L6.5 owner revokes any key, with a reason · not started</span><span class="check" data-check="L6.6">L6.6 one switch turns the API off · not started</span></div></div></div>
+    </section>
+  </div>
+
+  <section class="module" id="review">
+    <h2 class="sec-hd">Independent review</h2>
+    <div class="alert ok"><svg class="i"><use href="#i-check"/></svg><div><b>Verdict: build it in the app process for v1.</b> A reviewer read the plan against the code and found two things to fix first.</div></div>
+    <ul>
+      <li>The store has no read-only view; the API must go through one so a bug can't write.</li>
+      <li>Spend totals are computed in the window code; move them to the store so the API and the window agree.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">What you haven't thought of</h2>
+    <ul>
+      <li>Laptop sleeps mid-request: scripts get a closed connection, not a wrong number; document the retry.</li>
+      <li>Month boundary: spend for the current month is "so far"; the response says <span class="mono">partial: true</span>.</li>
+      <li>Another app on port 7777: Relay picks the next free port and shows it on the API keys page.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="files">
+    <h2 class="sec-hd">File layout and gates</h2>
+<pre class="code">app/api/server.ts        loopback server, key check, rate limit
+app/api/routes/*.ts      one file per endpoint, thin
+store/read-view.ts       the read-only view the API uses
+store/spend.ts           spend totals, shared with the window
+ui/settings/api-keys/    list, new key sheet, reveal sheet</pre>
+    <p class="sm mute">Gates: a test per check named for it; a test that a revoked or expired key gets 401; a test that the API never writes.</p>
+  </section>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+    <tr><td class="mono">L6.1–L6.3</td><td>Keys list, new key with expiry, see-once secret</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">L6.5, L6.6</td><td>Owner revokes with a reason; the API switch</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">store read view</td><td>From the review: the API reads through a read-only view</td><td><span class="chip">not started</span></td></tr>
+  </table>
+
+  <section id="open">
+    <h2 class="sec-hd">Open for you</h2>
+    <ol class="open-q">
+      <li>Approve this flow, or mark changes on it.</li>
+      <li>Should a key be limited to some rooms, or always see every room its owner is in?</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

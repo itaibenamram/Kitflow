@@ -2,6 +2,7 @@
 
 A story page is `kit/src/flow-<slug>.html`. `node kit/build.mjs` checks it, builds `kit/flow-<slug>.html`, and writes the markdown twin `kit/stories/<slug>.md`. Never edit the twin by hand.
 
+Worked examples: `../../examples/relay/src/flow-hand-off.html` (ux) and `flow-local-api.html` (blueprint).
 
 ## Head
 

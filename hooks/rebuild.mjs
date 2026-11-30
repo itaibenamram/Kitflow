@@ -2,20 +2,20 @@
 // After an edit inside <kit>/src/, rebuild that kit. Works for Cursor (afterFileEdit)
 // and Claude Code (PostToolUse). Exit 2 sends validation errors back to Claude.
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 let input = {};
 try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { process.exit(0); }
 const file = input.file_path || input.tool_input?.file_path || input.tool_input?.path || '';
-if (!file.includes(`${sep}src${sep}`) || !/\.(html|css|svg|md)$/.test(file)) process.exit(0);
+if (!/[\\/]src[\\/]/.test(file) || !/\.(html|css|svg|md)$/.test(file)) process.exit(0);
 
+// Only a Kitflow kit folder counts: build.mjs must sit beside src/, validate.mjs,
+// storybook.mjs and kit.brief.md, so an unrelated build.mjs next to a src/ never runs.
+const isKit = (d) => ['build.mjs', 'validate.mjs', 'storybook.mjs', 'kit.brief.md', 'src'].every((n) => existsSync(join(d, n)));
 let dir = dirname(file);
-while (dir !== dirname(dir)) {
-  if (existsSync(join(dir, 'build.mjs')) && existsSync(join(dir, 'src'))) break;
-  dir = dirname(dir);
-}
-if (!existsSync(join(dir, 'build.mjs'))) process.exit(0);
+while (dir !== dirname(dir) && !isKit(dir)) dir = dirname(dir);
+if (!isKit(dir)) process.exit(0);
 
 const run = spawnSync(process.execPath, [join(dir, 'build.mjs')], { encoding: 'utf8' });
 if (run.status !== 0) {

@@ -209,7 +209,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `</table>`,
   ].join("\n");
 
-  const data = JSON.stringify({ kitName, summary, kit, stories: stories.map(({ steps, ...s }) => s), checks }).replace(/</g, "\\u003c");
+  const data = JSON.stringify({ kitName, summary, kit, stories: stories.map(({ steps: _steps, ...s }) => s), checks }).replace(/</g, "\\u003c");
 
   return `<!doctype html>
 <html lang="en">

@@ -14,6 +14,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 1. **Read.**
    - The story brief.
    - [story-anatomy.md](story-anatomy.md), the page contract.
+   - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `flow-local-api.html` (blueprint).
    - `kit/src/kit.html`, to see the parts and their captions.
 2. **Register the checks.** Add each check from the brief to `kit/stories/checks.md` with status `not started`. Create the file if it is missing.
 3. **Write the page.** One `<section class="step">` per screen in the brief.

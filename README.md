@@ -45,6 +45,7 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 | `skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `agents/` | Fresh-eyes kit and story reviewers |
 | `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs` |
+| `examples/relay/` | A complete kit with a ux story and a blueprint story |
 | `references/` | Tool names per harness |
 
 ## Install for local testing
