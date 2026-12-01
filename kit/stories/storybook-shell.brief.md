@@ -1,0 +1,74 @@
+---
+flow: storybook-shell
+title: Find any story by name in one calm storybook that scales
+number: 1
+preset: delta
+roles: [product owner]
+sources:
+  - Itai's 9 comments on the Sunup storybook (2026-12-01), see /mnt/project-files/storybook/improvements.md items 1-7
+  - assets/storybook.mjs, assets/build.mjs, assets/validate.mjs (Kitflow 0.6.1)
+  - Sunup kit/index.html as built on 2026-12-01 (11 stories, 110 checks, 53 decisions)
+depends_on: []
+stores_data: yes
+epic: TBD
+issues: [TBD]
+status: for approval
+prs: []
+version: 1
+---
+
+## Story
+
+As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name. When the book grows past a dozen stories I still find my way: numbers on top, filters, dates, and groups I can fold. Nothing on the page may look broken or wrap into nonsense.
+
+## Screens
+
+Starts from: Finder › kit/index.html (opened offline)
+
+1. **Home, desktop.** Sidebar with one line per story and a colored status strip instead of badges; a KPI row (stories, checks verified, open questions, waiting on you); a filter bar (status, epic, preset, platform); epic groups that fold, each story with created and last-changed dates. (K1.1, K1.2, K1.3)
+2. **Sidebar collapsed.** `[` or the collapse button shrinks it to a rail of status dots with names on hover; the choice is remembered. (K1.4)
+3. **Search palette.** `/` or ⌘K opens one search over story names, check IDs and text, and decisions; Enter jumps there. (K1.5)
+4. **Kit page in the shell.** The kit fills the whole page height; the storybook's top bar holds the only theme switch and the page's own bar is hidden while it is inside the storybook. (K1.6, K1.7)
+5. **Story page in the shell.** Header shows the story name, facts and the pager by name ("← Read the dashboard at a glance"); the width toggle lives in the storybook's top bar. Links inside pages ("Flow 7") read as names. (K1.8)
+6. **Checks.** ID, Status and Story columns never wrap and shrink to fit; Story reads "Money movements · step 3". A row with too many cells is a build warning, and `\|` is a literal bar. (K1.9, K1.10)
+7. **Decisions.** Grouped by story, folded, newest first; each decision has a bold headline and its reasoning below, the date as quiet meta; a replaced decision says "superseded by D-x". Filter and search on top. (K1.11, K1.12)
+8. **Phone.** The sidebar is a drawer behind the menu button, KPI row is two by two, tables become stacked rows. (K1.13)
+
+## Data model
+
+Read only; nothing new is stored except two optional brief fields.
+- An **Epic** has many **Stories**.
+- A **Story** has a title, an optional short name (`short:`), a status, a version, created and changed dates (from git, `created:` overrides), many **Checks**, many **Decisions** and many **Versions** (history).
+- A **Decision** may be superseded by a later Decision.
+
+## Code hygiene
+
+- Changed: `assets/storybook.mjs` (shell, sidebar, rail, palette, home KPI and filters, checks and decisions views, phone drawer), `assets/build.mjs` (git dates, `\|` in tables, embed mode: pages hide their `.kit-bar` and take theme and width from the storybook through `postMessage`), `assets/validate.mjs` (row cell count warning, `short:` field), `assets/kit.base.css` (embedded page rule), `skills/story-interview/SKILL.md` (brief shape: `short:`, `created:`), `README.md`.
+- Removed: per-row badges in the sidebar; the second theme control inside the storybook.
+- Migration: none. Existing kits rebuild as is; `short:` and `created:` are optional. Projects copy the new `assets/*.mjs` into `kit/` (kit-build update mode).
+- Tests: `tests/storybook.test.mjs` (status strip, names in cross-refs, KPI counts, decisions grouping, embedded page has no bar, body fills height when facts are hidden), new `tests/tables.test.mjs` (`\|` and the cell count warning), a Playwright smoke run of `examples/relay/index.html` at 1280x800 and 390x844.
+
+## Left out
+
+- Editing anything from the storybook (status, decisions). It stays read only.
+- Check verification and evidence: that is story 2, "Trust that every check was really verified".
+- A light/dark choice per page. The storybook's choice applies to every page.
+
+## Assumed
+
+- Theme and width pass into the page frame with `postMessage`, so pages still work opened on their own.
+- Dates come from git at build time; without git the build leaves them out, it doesn't fail.
+- The sidebar remembers collapsed state and folded groups in `localStorage`.
+
+## Open
+
+- Approve this story, or mark changes on it.
+- Decisions grouped by story or by product area? Proposed: by story, where each was made.
+- Created date from git or a `created:` field in the brief? Proposed: git, with `created:` to override.
+- Short names: an optional `short:` in each brief for tight columns? Proposed: yes, falling back to the title.
+- Collapsed sidebar: a rail of status dots, or hidden completely? Proposed: a rail.
+
+## History
+
+| Version | Date | Status | Why it changed | Issues |
+|---|---|---|---|---|
