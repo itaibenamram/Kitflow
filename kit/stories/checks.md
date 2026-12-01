@@ -15,10 +15,12 @@
 | K1.11 | Decisions are grouped by story with a headline, the reasoning and the date | not started | flow-storybook-shell |
 | K1.12 | A replaced decision is struck through and names the decision that replaced it | not started | flow-storybook-shell |
 | K1.13 | On a phone the sidebar is a drawer with 44px rows and tables stack, with no sideways scroll | not started | flow-storybook-shell |
-| K2.1 | Done without evidence shows as claimed and counts as not verified everywhere | not started | flow-verified-checks |
-| K2.2 | Each check shows its evidence and when and on which commit it was verified | not started | flow-verified-checks |
-| K2.3 | A story shows verified, claimed and failed counts, and its step chips match | not started | flow-verified-checks |
-| K2.4 | A story with a merged PR and unverified checks shows in Needs you with the PR and the counts | not started | flow-verified-checks |
-| K2.5 | Verify runs each check's evidence and writes pass or fail, the date and the commit into checks.md | not started | flow-verified-checks |
-| K2.6 | A verified check turns stale when its story's Code hygiene files changed after the verified commit | not started | flow-verified-checks |
-| K2.7 | The build fails a shipped story with unverified checks and names them | not started | flow-verified-checks |
+| K2.1 | Done without existing evidence shows as unproven and counts as not proven everywhere | not started | flow-verified-checks |
+| K2.2 | A proof chip opens to its evidence, result, date, commit and who ran it | not started | flow-verified-checks |
+| K2.3 | A story shows proven, unproven and failed counts in one sentence, and its step chips match | not started | flow-verified-checks |
+| K2.4 | Built-but-unproven stories roll up into one Needs you line with their PRs, shown as soon as the PR merges | not started | flow-verified-checks |
+| K2.5 | Verify runs each check's evidence on request and writes result, date, commit and who ran it | not started | flow-verified-checks |
+| K2.6 | After upgrading, existing done rows read grey unproven and the build prints one summary line | not started | flow-verified-checks |
+| K2.7 | Under require, a story with all checks done or a merged PR fails the build while any check is unproven | not started | flow-verified-checks |
+| K2.8 | proof: off changes nothing, show only warns, require adds the gate | not started | flow-verified-checks |
+| K2.9 | Evidence that doesn't exist (test, screenshot, commit) makes the check unproven | not started | flow-verified-checks |
