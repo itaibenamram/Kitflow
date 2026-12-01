@@ -407,6 +407,17 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
     <p class="mute sm" style="margin-top:8px">The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It shares the store the windows read from, so the numbers match what you see.</p>
   </section>
 
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<div class="erd-wrap"><svg class="erd" width="501" height="246" viewBox="0 0 501 246" role="img" aria-label="Data model: person makes aPI key; workspace holds room; aPI key reads room."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M199 58 L279 58" marker-end="url(#erd-arrow)"/><text class="e" x="239" y="51" text-anchor="middle">makes</text><path d="M199 198 L279 198" marker-end="url(#erd-arrow)"/><text class="e" x="239" y="191" text-anchor="middle">holds</text><path d="M380 86 L380 170" marker-end="url(#erd-arrow)"/><text class="e" x="388" y="132" text-anchor="start">reads</text><g><rect x="20" y="30" width="179" height="56" rx="8"/><text class="t" x="32" y="53">Person</text><text class="s" x="32" y="72">you, or the workspace owner</text></g><g class="key"><rect x="279" y="30" width="202" height="56" rx="8"/><text class="t" x="291" y="53">API key</text><text class="s" x="291" y="72">label · hash · expiry · revoked</text></g><g><rect x="20" y="170" width="179" height="56" rx="8"/><text class="t" x="32" y="193">Workspace</text><text class="s" x="32" y="212">one API switch</text></g><g><rect x="279" y="170" width="202" height="56" rx="8"/><text class="t" x="291" y="193">Room</text><text class="s" x="291" y="212">live state · spend</text></g></svg></div>
+    <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>API key</td><td>Label, a hash of the secret, expiry, last use, revoke note</td><td>Reads only; at most 90 days; the secret is never stored</td></tr>
+      <tr><td>Workspace</td><td>The API switch</td><td>Off means every key gets 403</td></tr>
+      <tr><td>Room</td><td>What the windows already show</td><td>The API reads the same store, so the numbers match</td></tr>
+    </table>
+    <p class="xs mute">In code: <span class="mono">api_keys</span>, <span class="mono">workspaces.api_on</span>, <span class="mono">rooms</span>.</p>
+  </section>
+
   <section class="module" id="contract">
     <h2 class="sec-hd">Data and contract</h2>
     <div class="grid2">
@@ -430,7 +441,7 @@ GET /v1/me                    the key's owner and expiry
 
   <h2 class="sec-hd" id="screens">Screens</h2>
   <div class="steps" data-width="desktop">
-    <section class="step">
+    <section class="step" data-from="Settings › API keys">
       <div class="frame window desktop" style="height:420px">
         <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
         <div class="app" style="height:calc(100% - 36px)">
@@ -491,14 +502,16 @@ GET /v1/me                    the key's owner and expiry
     </ul>
   </section>
 
-  <section class="module" id="files">
-    <h2 class="sec-hd">File layout and gates</h2>
-<pre class="code">app/api/server.ts        loopback server, key check, rate limit
-app/api/routes/*.ts      one file per endpoint, thin
-store/read-view.ts       the read-only view the API uses
-store/spend.ts           spend totals, shared with the window
-ui/settings/api-keys/    list, new key sheet, reveal sheet</pre>
-    <p class="sm mute">Gates: a test per check named for it; a test that a revoked or expired key gets 401; a test that the API never writes.</p>
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>The API is a thin read layer over the store the windows already use: one home for each number, no second copy of spend.</p>
+<pre class="code">app/api/server.ts        NEW  loopback server, key check, rate limit
+app/api/routes/*.ts      NEW  one file per endpoint, thin
+store/read-view.ts       NEW  the read-only view the API uses
+store/spend.ts                spend totals, now shared with the window (moved, not copied)
+store/migrations/014_api_keys.sql  NEW  adds api_keys and workspaces.api_on; additive only
+ui/settings/api-keys/    NEW  list, new key sheet, reveal sheet</pre>
+    <p class="sm mute">Tests: one per check, named for it; a revoked or expired key gets 401; the API never writes (a test runs every route against a read-only store).</p>
   </section>
 
   <h2 class="sec-hd">What this flow needs</h2>

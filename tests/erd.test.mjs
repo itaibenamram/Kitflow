@@ -18,7 +18,7 @@ function relayCopy() {
 
 function withModule(dir, html) {
   const p = join(dir, FLOW);
-  writeFileSync(p, readFileSync(p, "utf8").replace('<section class="module" id="contract">', `${html}\n  <section class="module" id="contract">`));
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<section class="module" id="data-model">[\s\S]*?<\/section>/, () => html));
 }
 
 const build = (dir) => spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
@@ -26,8 +26,8 @@ const build = (dir) => spawnSync(process.execPath, [join(dir, "build.mjs")], { e
 const MODEL = `<section class="module" id="data-model">
     <h2 class="sec-hd">Data model</h2>
     <pre class="model">
-Room | agents talk here | 0,0
-*Message | text · who · when | 1,0
+*Room | agents talk here | 0,0
+Message | text · who · when | 1,0
 Agent | own token
 Room -> Message : holds
 Agent -> Message : writes
@@ -45,7 +45,7 @@ test("a data model written as things and links is drawn as an SVG diagram, one b
   assert.doesNotMatch(page, /<pre class="model">/);
   assert.equal((svg.match(/<rect /g) || []).length, 3);
   assert.equal((svg.match(/marker-end=/g) || []).length, 2);
-  assert.match(svg, /<g class="key"><rect[^>]*\/><text class="t"[^>]*>Message</);
+  assert.match(svg, /<g class="key"><rect[^>]*\/><text class="t"[^>]*>Room</);
   assert.match(svg, /aria-label="Data model: room holds message; agent writes message\."/);
   rmSync(dir, { recursive: true });
 });

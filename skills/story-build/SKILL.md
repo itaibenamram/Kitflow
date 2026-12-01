@@ -20,7 +20,9 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 3. **Write the page.** One `<section class="step">` per screen in the brief.
    - **Frames as the kit draws them.** Use the frame class for the brief's platform and never override its width. You may set a height to crop a tall screen.
    - **Kit parts only.** A kit part is any class in `kit/kit.css`. If a screen needs something `kit.css` has no class for, add it to the kit first: a rule under "Product components" in `kit.css`, and a captioned figure in `kit/src/kit.html`. Then use it, and mark the kit change as **kitflow:kit-build** update mode says: version 1.0 → 1.1, and a `new` tag on the figure.
-   - **Data model as a diagram.** When the flow stores or reads data, add a `data-model` module drawn from `<pre class="model">` (see story-anatomy.md). Never write the model as indented text.
+   - **Where it starts.** Step 1 gets `data-from` with the brief's "Starts from".
+   - **Code hygiene** (blueprint and delta): a `code-hygiene` module with the files the flow adds, changes and removes, the migration, and the tests (see story-anatomy.md). Write it from the brief's Code hygiene list and the repo's code rules; don't leave it for the developer.
+   - **Data model as a diagram.** When the brief says `stores_data: yes`, add a `data-model` module drawn from `<pre class="model">` (see story-anatomy.md). Never write the model as indented text.
    - **Samples** (a file the feature writes, an API response) go in `<pre class="code">` inside the step. The build copies them into the markdown twin.
    - **Real, consistent content.** The same room, names and numbers on every screen.
    - Brief **Open** items go in `#open`, with the proposed answer when there is one. **Assumed** items go in the step caption where they show.
@@ -42,11 +44,14 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 | `platform: mobile-first` | `<div class="steps row">` with `.frame.phone` |
 | `platform: saas-console` | width toggle + `.frame.desktop` |
 | 2+ roles | `<ul class="roles">` |
-| stores or reads data | `section.module#data-model` with `<pre class="model">` (built into an `.erd` diagram) |
+| `stores_data: yes` | `section.module#data-model` with `<pre class="model">` (built into an `.erd` diagram), a `*` on the key thing |
+| `preset: blueprint` or `delta` | `section.module#code-hygiene`: files, migration, tests |
+| `Starts from: …` | `data-from` on step 1 |
 
 ## Common mistakes
 
 - **Drifting from the approved brief:** adding screens or checks while drawing. A new screen or check goes back to the user as a question before you draw it. A new assumption or open question found while drawing goes on the page marked "(added while drawing)", into the brief, and into the hand-over.
 - **One-off styling** inside a frame to fake a missing part. Add the part to the kit.
+- **No Code hygiene, or one with no files or tests.** The build fails; the developer needs it more than any screen.
 - **A data model as text.** Indented lists or a schema under "Data model" fail the build. Write things and links in `<pre class="model">`.
 - **Hand-editing the markdown twin.** Change the page and rebuild.

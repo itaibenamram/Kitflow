@@ -50,6 +50,25 @@
     <p class="mute sm" style="margin-top:8px">The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It shares the store the windows read from, so the numbers match what you see.</p>
   </section>
 
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<pre class="model">
+Person | you, or the workspace owner | 0,0
+*API key | label · hash · expiry · revoked | 1,0
+Workspace | one API switch | 0,1
+Room | live state · spend | 1,1
+Person -> API key : makes
+Workspace -> Room : holds
+API key -> Room : reads
+</pre>
+    <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>API key</td><td>Label, a hash of the secret, expiry, last use, revoke note</td><td>Reads only; at most 90 days; the secret is never stored</td></tr>
+      <tr><td>Workspace</td><td>The API switch</td><td>Off means every key gets 403</td></tr>
+      <tr><td>Room</td><td>What the windows already show</td><td>The API reads the same store, so the numbers match</td></tr>
+    </table>
+    <p class="xs mute">In code: <span class="mono">api_keys</span>, <span class="mono">workspaces.api_on</span>, <span class="mono">rooms</span>.</p>
+  </section>
+
   <section class="module" id="contract">
     <h2 class="sec-hd">Data and contract</h2>
     <div class="grid2">
@@ -73,7 +92,7 @@ GET /v1/me                    the key's owner and expiry
 
   <h2 class="sec-hd" id="screens">Screens</h2>
   <div class="steps" data-width="desktop">
-    <section class="step">
+    <section class="step" data-from="Settings › API keys">
       <div class="frame window desktop" style="height:420px">
         <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
         <div class="app" style="height:calc(100% - 36px)">
@@ -134,14 +153,16 @@ GET /v1/me                    the key's owner and expiry
     </ul>
   </section>
 
-  <section class="module" id="files">
-    <h2 class="sec-hd">File layout and gates</h2>
-<pre class="code">app/api/server.ts        loopback server, key check, rate limit
-app/api/routes/*.ts      one file per endpoint, thin
-store/read-view.ts       the read-only view the API uses
-store/spend.ts           spend totals, shared with the window
-ui/settings/api-keys/    list, new key sheet, reveal sheet</pre>
-    <p class="sm mute">Gates: a test per check named for it; a test that a revoked or expired key gets 401; a test that the API never writes.</p>
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>The API is a thin read layer over the store the windows already use: one home for each number, no second copy of spend.</p>
+<pre class="code">app/api/server.ts        NEW  loopback server, key check, rate limit
+app/api/routes/*.ts      NEW  one file per endpoint, thin
+store/read-view.ts       NEW  the read-only view the API uses
+store/spend.ts                spend totals, now shared with the window (moved, not copied)
+store/migrations/014_api_keys.sql  NEW  adds api_keys and workspaces.api_on; additive only
+ui/settings/api-keys/    NEW  list, new key sheet, reveal sheet</pre>
+    <p class="sm mute">Tests: one per check, named for it; a revoked or expired key gets 401; the API never writes (a test runs every route against a read-only store).</p>
   </section>
 
   <h2 class="sec-hd">What this flow needs</h2>

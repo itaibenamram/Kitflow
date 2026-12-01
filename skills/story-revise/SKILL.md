@@ -25,6 +25,7 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
    - **Decisions:** feedback that settles an open question is a decision, even when it only implies the answer. Move each answered question from `#open` to `#decided` as `<li><b>D-n</b> …</li>`, using the next free number in `kit/stories/decisions.md` across every flow (other branches may have taken numbers; the build fails on a number used twice), and add the row there (`| D-n | decision | date | flow-<slug> |`).
    - **Checks:** add rows for new checks to `checks.md`, and draw each new check on the step where it shows. If a step reaches 3 checks, split the step. Merge two checks only when they test the same thing; a check with two parts is two checks. Delete a check's row only if no other flow cites it.
    - **Data model:** feedback on the data model changes the things and links in `<pre class="model">`. It stays a diagram, never text.
+   - **Rules the earlier version predates:** a new version must pass every build rule, even ones the approved version only warned about (Code hygiene, a data model when the flow stores data, `data-from` on step 1, `stores_data` in the brief). Add what's missing and list it in `#changed`.
    - **Kit follow-ups:** if the change makes a kit figure out of date (the kit still shows the old way), say so in the hand-over as a one-line kit follow-up. Don't leave it unmentioned.
 6. **Build, review, hand over.** Same as **kitflow:story-build** steps 4–6. Say what changed in one line per change.
 

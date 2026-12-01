@@ -14,6 +14,8 @@ As a developer, I make a personal key in Settings and use it from my own scripts
 
 ## Screens
 
+Starts from: Settings › API keys
+
 1. **Your keys.** Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.
    - [ ] `L6.1` keys list shows label, prefix, expiry and last use
 2. **Make a key.** A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.
@@ -27,6 +29,26 @@ As a developer, I make a personal key in Settings and use it from my own scripts
 ## Architecture
 
 - The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It shares the store the windows read from, so the numbers match what you see.
+
+## Data model
+
+- In code: api_keys, workspaces.api_on, rooms.
+```mermaid
+flowchart LR
+  T0["Person<br/><small>you, or the workspace owner</small>"]
+  T1["API key<br/><small>label · hash · expiry · revoked</small>"]
+  T2["Workspace<br/><small>one API switch</small>"]
+  T3["Room<br/><small>live state · spend</small>"]
+  T0 -->|makes| T1
+  T2 -->|holds| T3
+  T1 -->|reads| T3
+```
+
+| Thing | What it holds | Rule |
+| --- | --- | --- |
+| API key | Label, a hash of the secret, expiry, last use, revoke note | Reads only; at most 90 days; the secret is never stored |
+| Workspace | The API switch | Off means every key gets 403 |
+| Room | What the windows already show | The API reads the same store, so the numbers match |
 
 ## Data and contract
 
@@ -63,16 +85,18 @@ api_keys
 - Month boundary: spend for the current month is "so far"; the response says partial: true.
 - Another app on port 7777: Relay picks the next free port and shows it on the API keys page.
 
-## File layout and gates
+## Code hygiene
 
-- Gates: a test per check named for it; a test that a revoked or expired key gets 401; a test that the API never writes.
+- The API is a thin read layer over the store the windows already use: one home for each number, no second copy of spend.
+- Tests: one per check, named for it; a revoked or expired key gets 401; the API never writes (a test runs every route against a read-only store).
 
 ```
-app/api/server.ts        loopback server, key check, rate limit
-app/api/routes/*.ts      one file per endpoint, thin
-store/read-view.ts       the read-only view the API uses
-store/spend.ts           spend totals, shared with the window
-ui/settings/api-keys/    list, new key sheet, reveal sheet
+app/api/server.ts        NEW  loopback server, key check, rate limit
+app/api/routes/*.ts      NEW  one file per endpoint, thin
+store/read-view.ts       NEW  the read-only view the API uses
+store/spend.ts                spend totals, now shared with the window (moved, not copied)
+store/migrations/014_api_keys.sql  NEW  adds api_keys and workspaces.api_on; additive only
+ui/settings/api-keys/    NEW  list, new key sheet, reveal sheet
 ```
 
 ## What this flow needs

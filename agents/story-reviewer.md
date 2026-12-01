@@ -17,7 +17,9 @@ You review a user story you did not write. You get the kit folder and the story 
    - **Checks are testable.** Each `data-check` reads as something a tester can say yes or no to ("Private rooms warn before export"), not a task ("Implement warning").
    - **Real content.** Product nouns and realistic values that agree across steps (the same room name, the same counts).
    - **Open questions are questions.** The first item is always the approval line ("Approve this flow, or mark changes on it.", or "Approved." once approved). Every other item is a real question, with a proposed answer when the brief gives one.
-   - **Data model is a diagram.** A flow that stores or reads data has a Data model section drawn from `<pre class="model">`, named in the screens' words. Text, an indented list or a schema there is a `[must]`.
+   - **Where it starts.** Step 1's `data-from` names a real screen and control, and every screen below a tab shows where Back goes. A flow that starts from nowhere is a `[must]`.
+   - **Code hygiene is usable.** On blueprint and delta, a developer could start from it: every file added, changed or removed, the code rules it follows, the migration (or "no schema change"), and tests named for checks. Vague lines ("keep it clean") are a `[must]`.
+   - **Data model is a diagram.** A flow that stores or reads data has a Data model section drawn from `<pre class="model">`, named in the screens' words. Text, an indented list or a schema there is a `[must]`. So is a diagram that only lists table columns, or whose key thing (`*`) isn't what the screens are about.
    - **Revisions.** At version 2 or above, every change from the user's feedback appears in the "changed" table, and answered questions moved to decided with a `D-` number.
 
 ## Report

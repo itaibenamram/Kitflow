@@ -41,9 +41,12 @@ function storybookHtml(dir) {
 const view = (html, name) => (html.match(new RegExp(`<section[^>]*data-view="${name}"[^>]*>([\\s\\S]*?)</section>`)) || [])[1] ?? "";
 const rowOf = (html, id) => (html.match(new RegExp(`<tr[^>]*>(?:(?!</tr>)[\\s\\S])*?>${id.replace(".", "\\.")}<(?:(?!</tr>)[\\s\\S])*</tr>`)) || [])[0] ?? "";
 
+// A flow's status changes on its page and its brief together, or the build fails.
 function setStatus(dir, file, status) {
   const p = join(dir, "src", file);
   writeFileSync(p, readFileSync(p, "utf8").replace(/<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`));
+  const b = join(dir, "stories", `${file.replace(/^flow-/, "").replace(/\.html$/, "")}.brief.md`);
+  writeFileSync(b, readFileSync(b, "utf8").replace(/^status: .*$/m, `status: ${status}`));
 }
 
 test("the sidebar lists the kit, then each story with version and status (L7.1)", () => {

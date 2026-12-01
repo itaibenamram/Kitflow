@@ -31,7 +31,7 @@ kit/
 
 Open `kit/index.html` to move between stories: search a check ID like `L6.3` to jump to the step that cites it. No server needed.
 
-Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
+Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
 
 ## Inside the plugin
 
