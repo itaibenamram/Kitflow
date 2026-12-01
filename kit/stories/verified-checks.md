@@ -5,7 +5,7 @@ Status: approved · version 3 · preset blueprint
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#11](https://github.com/itaibenamram/kitflow/issues/11), [#17](https://github.com/itaibenamram/kitflow/issues/17), [#18](https://github.com/itaibenamram/kitflow/issues/18)
 
-Proof: 9 of 11 proven · 2 unproven
+Proof: 11 of 11 proven
 
 ## Story
 
@@ -47,8 +47,8 @@ Starts from: Storybook › Checks
    - [x] `K2.7` Under require, a story with all checks done or a merged PR fails the build while any check is unproven
    - [x] `K2.9` Evidence that doesn't exist (test, screenshot, commit) makes the check unproven
 7. **Proof survives a squash merge and a shallow CI clone.** After a squash merge the commit that counts is the squash commit on main, not the branch commit the check ran on. --sha <commit> records proof against it without checking out main, and refuses a commit that doesn't resolve. Proof reads git, so CI needs the history (fetch-depth: 0); in a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven one commit and proven the next.
-   - [ ] `K2.10` --record --sha records proof against the given commit, and refuses one that doesn't resolve (unproven)
-   - [ ] `K2.11` In a shallow clone the build says so in one line instead of calling checks unproven (unproven)
+   - [x] `K2.10` --record --sha records proof against the given commit, and refuses one that doesn't resolve
+   - [x] `K2.11` In a shallow clone the build says so in one line instead of calling checks unproven
 
 ## Data model
 

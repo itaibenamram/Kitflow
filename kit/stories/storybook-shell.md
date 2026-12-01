@@ -5,7 +5,7 @@ Status: approved · version 2 · preset delta
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#10](https://github.com/itaibenamram/kitflow/issues/10), [#15](https://github.com/itaibenamram/kitflow/issues/15)
 
-Proof: 13 of 16 proven · 3 unproven
+Proof: 16 of 16 proven
 
 ## Story
 
@@ -28,7 +28,7 @@ Starts from: Finder › kit/index.html
    - [x] `K1.7` Inside the storybook a page shows no bar of its own and follows the storybook's theme
 5. **Every story is called by its name.** The bar says where you are (Everyday app › the story's name), its status as a strip and a word, and the width toggle, which used to sit in the page's own bar. The pager's tooltips name the next and previous story. Inside pages, a link that the source writes as "Flow 7" is drawn with that story's name. A story that is only a brief so far opens to the brief itself, rendered: its story, screens, data model and open questions. Once its flow page is drawn, the same place opens the page.
    - [x] `K1.8` The bar, pager, facts and links inside pages name stories, never only a number
-   - [ ] `K1.15` A brief-only story opens to its brief, rendered; once its flow page exists it opens to that (unproven)
+   - [x] `K1.15` A brief-only story opens to its brief, rendered; once its flow page exists it opens to that
 6. **Checks read cleanly, grouped by story.** Checks are grouped under each story by name, folded the same way as home. ID, status and step never wrap and shrink to their content; the check text takes the rest. A source row with too many cells is a build warning that names the row and the fix, and \| is a literal bar in any table.
    - [x] `K1.9` ID, status and story columns never wrap; the check text takes the rest
    - [x] `K1.10` A registry row with extra cells warns with its ID, and a backslash-escaped bar stays a literal bar
@@ -38,8 +38,8 @@ Starts from: Finder › kit/index.html
 8. **On a phone, a drawer and stacked rows.** On a 390px screen the sidebar is a drawer behind the menu button, with 44px rows; the KPI row is two by two. Checks and decisions become stacked rows: ID, status and story on one line, the text below, so nothing wraps into a column.
    - [x] `K1.13` On a phone the sidebar is a drawer with 44px rows and tables stack, with no sideways scroll
 9. **A brief is in the storybook from the start.** Every stories/<slug>.brief.md is a story, with or without a flow page. A brief that waits for approval sits in its epic's chapter and under Needs you, marked "brief, no screens yet", with its title, version, epic, issues and what it plans (screens and checks). The approval queue is the point of the storybook, and a brief is the first thing the owner approves. A brief with no flow page never fails or warns the build.
-   - [ ] `K1.14` A brief-only story sits in its epic's chapter and under Needs you, marked "brief, no screens yet" (unproven)
-   - [ ] `K1.16` A brief with no flow page yet never fails or warns the build (unproven)
+   - [x] `K1.14` A brief-only story sits in its epic's chapter and under Needs you, marked "brief, no screens yet"
+   - [x] `K1.16` A brief with no flow page yet never fails or warns the build
 
 ## Data model
 
