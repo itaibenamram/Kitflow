@@ -87,13 +87,41 @@ export function parseFlow(html) {
   };
 }
 
-function registryRows(kitDir, name) {
+// A markdown table row split into cells. "\|" is a literal bar inside a cell, never a column break.
+export const cells = (line) => line.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+
+// Each registry has four columns. A row with more cells (a "|" in the text) keeps its first and last columns,
+// and the extra text is joined back into the text column, so nothing is lost; the build warns about it.
+const REGISTRY_WIDTH = 4;
+
+function registryLines(kitDir, name) {
   const file = join(kitDir, "stories", name);
   if (!existsSync(file)) return [];
   return readFileSync(file, "utf8")
     .split("\n")
-    .map((line) => line.split("|").map((c) => c.trim()))
-    .filter((cells) => cells.length >= 5 && cells[1] && !/^-+$/.test(cells[1]) && cells[1].toLowerCase() !== "id");
+    .filter((line) => line.trim().startsWith("|"))
+    .map((line) => {
+      const all = cells(line);
+      return all.slice(1, all[all.length - 1] === "" ? -1 : undefined);
+    })
+    .filter((inner) => inner.length >= REGISTRY_WIDTH && inner[0] && !/^-+$/.test(inner[0]) && !/^(?:id|#)$/i.test(inner[0]));
+}
+
+function registryRows(kitDir, name) {
+  return registryLines(kitDir, name).map((inner) => {
+    const tail = REGISTRY_WIDTH - 2;
+    const fixed = inner.length > REGISTRY_WIDTH ? [inner[0], inner.slice(1, inner.length - tail).join(" | "), ...inner.slice(inner.length - tail)] : inner;
+    return ["", ...fixed, ""];
+  });
+}
+
+// Rows of checks.md and decisions.md with more cells than the registry has columns.
+export function registryProblems(kitDir) {
+  return ["checks.md", "decisions.md"].flatMap((name) =>
+    registryLines(kitDir, name)
+      .filter((inner) => inner.length > REGISTRY_WIDTH)
+      .map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: REGISTRY_WIDTH })),
+  );
 }
 
 export function readChecks(kitDir) {
@@ -103,6 +131,8 @@ export function readChecks(kitDir) {
 export function readDecisions(kitDir) {
   return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1], decision: c[2], date: c[3], from: c[4] }));
 }
+
+export const problemText =(p) => `row ${p.id} has ${p.cells} cells, expected ${p.expected}. A "|" in the text splits the row; write it as \\|. The storybook still shows the row, with the extra text joined back in.`;
 
 // Frontmatter: scalars, [a, b] lists and { key: value } maps on one line. Comments after " #" are dropped.
 function parseValue(raw) {
@@ -137,7 +167,7 @@ export function readHistory(kitDir, slug) {
   const body = readFileSync(file, "utf8").split(/^## History[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "";
   return body
     .split("\n")
-    .map((line) => line.split("|").map((c) => c.trim()))
+    .map(cells)
     .filter((c) => c.length >= 6 && /^v?\d+$/i.test(c[1]))
     .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], status: c[3], why: c[4], issues: issueList(c[5]?.replace(/[—–-]/g, "") ?? "") }));
 }
@@ -167,7 +197,7 @@ export function readEpics(kitDir) {
     existsSync(join(kitDir, "stories", "epics.md"))
       ? readFileSync(join(kitDir, "stories", "epics.md"), "utf8")
           .split("\n")
-          .map((line) => line.split("|").map((c) => c.trim()))
+          .map(cells)
           .filter((c) => c.length >= 5 && c[1] && c[1] !== "#" && !/^-+$/.test(c[1]) && !/^(?:id|epic|number)$/i.test(c[1]))
           .map((c) => [c[1].replace(/^#/, ""), { title: c[2], purpose: c[3] }])
       : [],
@@ -213,6 +243,7 @@ export function validate(kitDir) {
   const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
+  for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html")) err("kit", "missing src/kit.html");
 
@@ -267,6 +298,7 @@ export function validate(kitDir) {
         const b = `stories/${slug}.brief.md`;
         if (brief.version === undefined) err(b, `needs version: ${flow.version ?? "N"} to match the page`);
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
+        if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
       }
 

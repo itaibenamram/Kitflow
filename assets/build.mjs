@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { issueList, meta, parseFlow, readChecks, readHistory, readTracker, report, text, validate } from "./validate.mjs";
-import { renderStorybook, storyIndex } from "./storybook.mjs";
+import { renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,16 +15,32 @@ const css = readFileSync(join(here, "kit.css"), "utf8");
 const icons = readFileSync(join(here, "icons.svg"), "utf8");
 const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.svg"), "utf8") : "";
 
+// Every page gets this runtime: the theme switch, jumping to a check, and the width toggle. Inside the storybook
+// (opened as page.html?sb) the page hides its own bar, turns the bar's section links into chips, takes theme and
+// width from the storybook, and hands search keys and links to other pages back to it.
 const RUNTIME = `<script>/* kitflow-runtime */
-(()=>{const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
-const k='kit-scheme',set=v=>{m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
-try{set(localStorage.getItem(k)||'light dark')}catch{}
+(()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
+const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
+const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
+let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
+set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
 const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
-addEventListener('message',e=>{const d=e.data||{};if(['light dark','light','dark'].includes(d.kitScheme))set(d.kitScheme);if(typeof d.kitJump==='string')jump(d.kitJump)});
+const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
 addEventListener('hashchange',fromHash);fromHash();
-document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.steps').forEach(s=>{const v=b.dataset.widthSet;s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));})();
+document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
+if(inSb){document.documentElement.classList.add('in-storybook');
+const st=document.createElement('style');st.textContent='html.in-storybook .kit-bar{display:none}.kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}';document.head.appendChild(st);
+const links=[...document.querySelectorAll('.kit-bar nav a[href^="#"]')],pg=document.querySelector('.page');
+if(links.length&&pg){const row=document.createElement('nav');row.className='kit-chips';links.forEach(a=>{const c=a.cloneNode(true);c.className='chip line';row.appendChild(c)});pg.prepend(row)}
+const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
+if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:flow-[\\w-]+|kit)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>`;
 
 const tracker = readTracker(here);
@@ -37,6 +53,7 @@ if (process.argv.includes("--adopt-history")) adoptHistory();
 const fail = [];
 const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
+const names = storyNames();
 
 for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html")).sort()) {
   const raw = readFileSync(join(here, "src", name), "utf8");
@@ -44,6 +61,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
   if (meta(raw, "type") === "flow") page = withIssues(page, raw);
+  page = withNames(page, names);
   if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
@@ -53,7 +71,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
 
 markPastVersions();
 
-writeFileSync(join(here, "index.html"), renderStorybook(storyIndex(here, built), { css, icons, runtime: RUNTIME }));
+writeFileSync(join(here, "index.html"), renderStorybook(storyIndex(here, built, { dates: gitDates() }), { css, icons, runtime: RUNTIME }));
 console.log("built index.html");
 
 const result = validate(here);
@@ -107,6 +125,44 @@ function adoptHistory() {
     writeFileSync(briefFile, head + hist.replace(/\s*$/, "\n") + rows.join("\n") + "\n" + (rest.length ? "\n" + rest.join("") : ""));
     console.log(`adopted ${rows.length} past version(s) into stories/${slug}.brief.md`);
   }
+}
+
+// Story titles by number, so a link the source writes as "Flow 7" (or "Flow 7, step 3") reads as the story's name.
+function storyNames() {
+  const out = new Map();
+  for (const name of readdirSync(join(here, "src")).filter((n) => /^flow-.+\.html$/.test(n))) {
+    const raw = readFileSync(join(here, "src", name), "utf8");
+    if (meta(raw, "type") !== "flow") continue;
+    const num = storyNumber(here, name.replace(/^flow-/, "").replace(/\.html$/, ""), raw);
+    const title = parseFlow(raw).title.replace(/^Flow\s*·\s*/, "");
+    if (num !== null && title) out.set(num, title);
+  }
+  return out;
+}
+
+function withNames(page, names) {
+  const html = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return page.replace(/(<a\b[^>]*>)\s*Flow\s+(\d+)(\s*,\s*step\s+\d+)?\s*(<\/a>)/gi, (m, open, n, step, close) => (names.has(Number(n)) ? `${open}${html(names.get(Number(n)))}${step ?? ""}${close}` : m));
+}
+
+// Created and changed dates for each story, from git: created is the brief's first commit, changed the last commit
+// to its brief or page. In a shallow clone only changed is read; created then comes from the brief's created: field.
+// Without git, no dates, and the build carries on.
+function gitDates() {
+  const git = (...args) => {
+    const r = spawnSync("git", args, { cwd: here, encoding: "utf8" });
+    return r.status === 0 ? r.stdout.trim() : null;
+  };
+  const top = git("rev-parse", "--show-toplevel");
+  if (top === null) return () => ({});
+  const shallow = git("rev-parse", "--is-shallow-repository") === "true";
+  return (slug) => {
+    const brief = join("stories", `${slug}.brief.md`);
+    const page = join("src", `flow-${slug}.html`);
+    const changed = git("log", "-1", "--format=%cs", "--", brief, page) || null;
+    const created = shallow ? null : (git("log", "--diff-filter=A", "--format=%cs", "--", brief) || git("log", "--diff-filter=A", "--format=%cs", "--", page) || "").split("\n").pop() || null;
+    return { created, changed };
+  };
 }
 
 // The flow's epic and issues as chips at the end of its header: links when the tracker is on, plain numbers when it isn't.
