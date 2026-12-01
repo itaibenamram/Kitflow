@@ -13,8 +13,8 @@ depends_on: []
 stores_data: yes
 epic: 9
 issues: [10, 15]
-status: approved
-prs: [12]
+status: in development
+prs: [12, 19]
 version: 2
 ---
 
