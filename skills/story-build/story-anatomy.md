@@ -9,7 +9,7 @@ Worked examples: `../../examples/relay/src/flow-hand-off.html` (ux) and `flow-lo
 ```html
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="ux">          <!-- ux | blueprint | delta -->
-<meta name="kit:status" content="for approval"> <!-- draft | for approval | approved | decided -->
+<meta name="kit:status" content="for approval"> <!-- draft | for approval | approved | in development | shipped | changed | reopened -->
 <meta name="kit:version" content="1">           <!-- whole number; story-revise bumps it -->
 <meta name="kit:epic" content="32">             <!-- tracker on: the epic's issue number -->
 <meta name="kit:issues" content="35, 36">       <!-- tracker on: the issues this flow covers -->

@@ -1,6 +1,6 @@
 ---
 name: story-revise
-description: Use when the user gives feedback on, answers open questions in, approves, or asks to change an existing Kitflow story (kit/src/flow-*.html), including "move this to its own step", "decided:", "approved", or a newer version of a flow.
+description: Use when the user gives feedback on, answers open questions in, approves, or asks to change an existing Kitflow story (kit/src/flow-*.html), including "move this to its own step", "decided:", "approved", a newer version of a flow, a new issue or bug that changes an approved or shipped flow, or one comment that applies to several flows.
 ---
 
 # Story revise
@@ -15,9 +15,19 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
    - **change** (add, move, drop or reword a screen or check);
    - **decision** (an answer to an open question);
    - **approval**;
-   - **a new question**.
+   - **a new question**;
+   - **a reopen**: a new issue, a bug, or a redesign that changes a flow already `approved`, `in development` or `shipped` (step 3a).
+
+   **One comment, many flows.** A comment like "how did you get here?" or "apply the flow 9 rules everywhere" usually touches more than one flow. List every flow it applies to (search the pages for the pattern), say the list to the user, then revise each one: its own version, its own `#changed` row, with the same Why quoting the comment and naming where it came from ("(Itai, on flow 10)").
 2. **Approval, with no changes to screens or checks:** keep the same version. Set `kit:status` to `approved` on the page and `status: approved` in the brief. If the approval also answers open questions (including "your call", which accepts your proposed answer), move them to `#decided` with `D-` numbers, as in step 5. Change the approval line in `#open` to "Approved." so the page doesn't ask again. Rebuild and stop.
-3. **Keep the old version.** Copy the built `kit/flow-<slug>.html` to `kit/history/flow-<slug>.v<N>.html` before editing anything.
+3. **Keep the old version.** Copy the built `kit/flow-<slug>.html` to `kit/history/flow-<slug>.v<N>.html` before editing anything, and add its row to the brief's `## History` table: `| vN | date | the status it had | why it's changing, in the user's words | its issues |`. The build fails on a row without a copy, and warns on a copy without a row (`node kit/build.mjs --adopt-history` writes rows for copies made before this rule).
+3a. **Reopen** (a settled flow meets new work):
+   - Find the flow: by epic and issues when the tracker is on, else by the screens the request names.
+   - Copy the page to history and add the row, as in step 3.
+   - Set `reopened` on the page and in the brief (`changed` for a small change: wording, a caption, one check). Add the issue to `kit:issues` and `issues` when the tracker is on; the build fails a reopened flow with no issue that wasn't in its last settled version.
+   - Add a `#changed` row whose Why quotes the request and names the issue.
+   - If the flow is `in development` or `shipped`, say in the Why what the code must now change, so the story never contradicts the code.
+   - Then continue at step 4: the next version is drawn, and goes back to `for approval`.
 4. **Update the brief first.** Change its screens, checks and open questions. For a large change (a new screen or a dropped screen) that you had to interpret, show the updated screen list and ask "Approve, or tell me what to change." before drawing. If the user spelled out the exact change, draw it directly.
 5. **Edit `kit/src/flow-<slug>.html`:**
    - `kit:version` goes to N+1, and `kit:status` back to `for approval`. The brief's `version` and `status` always match the page.
@@ -38,10 +48,13 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
 | "Approved" | status only, same version. Unanswered open questions stay under Open |
 | "Rename check L1.3" | same ID, new text in `checks.md` and on the page, a row in `#changed` |
 | "Drop the photo screen" | old step gone, a row in `#changed`, its checks dropped if unused elsewhere |
+| New issue on a shipped flow | copy to history, `reopened` with the issue, a `#changed` row, then vN+1 for approval |
+| "Fix this in every flow" | the list of flows first, then one new version each, all citing the same comment |
 
 ## Common mistakes
 
-- **Overwriting version 1.** Copy it to `kit/history/` first.
+- **Overwriting version 1.** Copy it to `kit/history/` first, and add its `## History` row.
+- **Editing an approved or shipped flow in place.** New work on a settled flow is a reopen, never a quiet edit.
 - **A decision without a registry row**, or a number that is already used.
 - **Leaving an answered question in `#open`.**
 - **Calling it approved when the user asked for changes.** Changes mean `for approval` again.

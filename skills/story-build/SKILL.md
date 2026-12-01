@@ -36,6 +36,14 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 
    Feedback goes to **kitflow:story-revise**.
 
+## When the code is built from a story
+
+The agent that implements an approved story moves it along, on the page and in the brief together:
+
+- Starting the code: `in development`, with `prs: [<number>]` in the brief.
+- When the PR merges: `shipped`, with every PR in `prs`, and each check's status in `checks.md` brought up to date.
+- If the code has to differ from the story, stop and reopen the story (**kitflow:story-revise**, step 3a) before shipping something the story doesn't say.
+
 ## Quick reference
 
 | Brief says | Page has |

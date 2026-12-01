@@ -12,6 +12,7 @@ Works in Cursor, Claude Code and Codex.
 | `/kit` (kit exists) | Add parts, or show where the code drifts from the kit |
 | `/story <what the user does>` | A short story brief to approve, then a page of screens drawn only with kit parts, plus `stories/<slug>.md` |
 | `/story` + feedback | Version 2: a "what changed" table, and answered questions moved to "decided" |
+| `/story` + a new issue on an approved or shipped story | The story is reopened: the old version is kept in `kit/history/` with a row in the brief's History, and the next version goes back for approval |
 
 ## What it writes in your project
 
@@ -27,6 +28,7 @@ kit/
   stories/checks.md         every check: ID | Check | Status | Flow
   stories/decisions.md      D-numbers for answered questions
   stories/epics.md          tracker on: each epic's number, title and what it's for
+  history/flow-*.vN.html    past versions, each marked as past, linked from the brief's ## History
   index.html           storybook: every story, the approval queue, checks and decisions
 ```
 
