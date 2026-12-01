@@ -13,6 +13,7 @@ include: { skeletons: false, motion: state, data_viz: false, forms: false, table
 stories: { check_prefix: K, decision_prefix: D-, status: [not started, partly, done], approver: Itai (product owner) }
 kit_dir: kit
 tracker: { kind: github, repo: itaibenamram/kitflow }
+proof: require               # off | show (default) | require
 ---
 
 ## Product
@@ -29,7 +30,7 @@ One quiet shell around the product's pages, never a product inside a product: on
 - A story is always called by its name (or short name); a number is never the only label.
 - Status is a color strip or dot plus a word on hover, never a badge in a list.
 - Fixed-content columns (IDs, dates, status, story) never wrap; the text column takes the rest.
-- A check is "done" only with evidence; without it, it is "claimed".
+- A check is proven only by evidence that exists (a test, a screenshot, a commit); "done" without it reads as grey "unproven", never as a warning.
 - Every list that can grow has a filter, a sort and collapsible groups.
 - Keyboard first: / or ⌘K searches, [ collapses the sidebar, ← → page through stories.
 

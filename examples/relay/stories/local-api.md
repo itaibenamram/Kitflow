@@ -5,6 +5,8 @@ Status: for approval · version 1 · preset blueprint
 
 Epic: [#5](https://github.com/relay-app/relay/issues/5) · Issues: [#21](https://github.com/relay-app/relay/issues/21), [#22](https://github.com/relay-app/relay/issues/22)
 
+Proof: 0 of 5 proven · 5 not started
+
 ## Story
 
 As a developer, I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can turn the whole API off in one switch.

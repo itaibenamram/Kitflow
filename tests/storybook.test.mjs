@@ -70,7 +70,7 @@ test("Home starts with four numbers and what needs you, then a chapter per epic 
   setStatus(dir, "flow-local-api.html", "approved");
   const home = view(storybookHtml(dir), "home");
   const kpis = [...home.matchAll(/<div class="sb-kpi[^"]*"><span class="k">([^<]+)<\/span><span class="v">(\d+)/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(kpis, [["Stories", 2], ["Checks done", 0], ["Open questions", 3], ["Waiting on you", 1]]);
+  assert.deepEqual(kpis, [["Stories", 2], ["Checks proven", 0], ["Open questions", 3], ["Waiting on you", 1]]);
   const needs = home.split("\n").find((l) => l.includes('id="sb-needs"')) ?? "";
   assert.match(needs, /<b>Needs you<\/b><span class="chip warn">1</);
   assert.match(needs, /Hand off from planning to a worker room/);
@@ -308,7 +308,7 @@ test("one search index holds stories by name and short name, checks with their s
   const html = storybookHtml(dir);
   const d = dataOf(html);
   assert.equal(d.stories.find((s) => s.slug === "local-api").short, "Room status API");
-  assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
+  assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", state: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
   assert.deepEqual(d.decisions, [{ id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", from: "flow-first-launch", file: null }]);
   assert.match(html, /<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog"/);
   assert.match(html, /data-find aria-label="Search stories, checks and decisions">[\s\S]*?<span class="kbd">⌘K<\/span>/);

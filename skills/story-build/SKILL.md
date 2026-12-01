@@ -41,7 +41,8 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 The agent that implements an approved story moves it along, on the page and in the brief together:
 
 - Starting the code: `in development`, with `prs: [<number>]` in the brief.
-- When the PR merges: `shipped`, with every PR in `prs`, and each check's status in `checks.md` brought up to date.
+- **Name the evidence as you build each check** (unless the kit has `proof: off`). In `checks.md`, the Evidence cell says what proves it: a test (`tests/x.test.mjs › the test's name`), a screenshot (`shots/H11.3-phone.png`), the preferred proof for anything on screen, or `PR #84`. Several are joined by ` · `. Then run **kitflow:verify** for the story, which runs them and writes the Verified cell. "done" with no evidence reads as unproven, and under `proof: require` the build fails once the PR merges.
+- When the PR merges: `shipped`, with every PR in `prs`, and each check's status in `checks.md` brought up to date and proven.
 - If the code has to differ from the story, stop and reopen the story (**kitflow:story-revise**, step 3a) before shipping something the story doesn't say.
 
 ## Quick reference

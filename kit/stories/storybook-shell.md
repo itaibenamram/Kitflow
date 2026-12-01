@@ -5,6 +5,8 @@ Status: shipped · version 1 · preset delta
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#10](https://github.com/itaibenamram/kitflow/issues/10)
 
+Proof: 13 of 13 proven
+
 ## Story
 
 As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can fold and search with a key, and every story called by its name. When the book grows past a dozen stories I still find my way: numbers on top, filters, dates, and groups I can fold. Nothing on the page may look broken or wrap into nonsense.

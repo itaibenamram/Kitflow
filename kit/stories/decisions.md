@@ -6,9 +6,14 @@
 | D-2 | Created dates come from git (the brief's first commit); created: in the brief overrides it | 2026-12-01 | flow-storybook-shell |
 | D-3 | Each brief may carry an optional short: name for tight columns; the title is the fallback | 2026-12-01 | flow-storybook-shell |
 | D-4 | The folded sidebar is a 56px rail with a status dot per story, not hidden | 2026-12-01 | flow-storybook-shell |
-| D-5 | A check goes stale when the files in its story's Code hygiene change, not any file in the PR | 2026-12-01 | flow-verified-checks |
-| D-6 | A claimed check counts as not verified everywhere | 2026-12-01 | flow-verified-checks |
-| D-7 | The verify reminder is a hook now; CI is a later opt-in | 2026-12-01 | flow-verified-checks |
+| D-5 | (superseded by D-12) A check goes stale when the files in its story's Code hygiene change, not any file in the PR | 2026-12-01 | flow-verified-checks |
+| D-6 | An unproven check counts as not verified everywhere | 2026-12-01 | flow-verified-checks |
+| D-7 | (superseded by D-12) The verify reminder is a hook now; CI is a later opt-in | 2026-12-01 | flow-verified-checks |
 | D-8 | In a shallow clone only "changed" is shown; "created" comes from the brief's created: field | 2026-12-01 | flow-storybook-shell |
 | D-9 | Checks are grouped by story, with "Group by Status" as the alternative | 2026-12-01 | flow-storybook-shell |
 | D-10 | "Built, not verified" shows in Needs you as soon as the PR merges, with no grace period | 2026-12-01 | flow-verified-checks |
+| D-11 | Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require | 2026-12-01 | flow-verified-checks |
+| D-12 | No stale detection and no post-commit hook in this version; replaces D-5 and D-7 | 2026-12-01 | flow-verified-checks |
+| D-13 | Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed | 2026-12-01 | flow-verified-checks |
+| D-14 | Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped | 2026-12-01 | flow-verified-checks |
+| D-15 | Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven | 2026-12-01 | flow-verified-checks |

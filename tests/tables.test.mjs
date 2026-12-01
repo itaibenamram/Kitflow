@@ -50,7 +50,7 @@ test("a row with extra cells warns with its ID and the fix, and keeps its text, 
   const dir = relayCopy();
   append(dir, "checks.md", "| L6.9 | pipe a | b into the key list | not started | flow-local-api |");
   append(dir, "decisions.md", "| D-8 | Keys print as prefix | label | or | name | 2026-11-02 | flow-local-api |");
-  assert.deepEqual(readChecks(dir).get("L6.9"), { check: "pipe a | b into the key list", status: "not started", flow: "flow-local-api" });
+  assert.deepEqual(readChecks(dir).get("L6.9"), { check: "pipe a | b into the key list", status: "not started", flow: "flow-local-api", evidence: "", verified: "" });
   assert.deepEqual(readDecisions(dir).find((d) => d.id === "D-8"), { id: "D-8", decision: "Keys print as prefix | label | or | name", date: "2026-11-02", from: "flow-local-api" });
   assert.deepEqual(registryProblems(dir), [
     { file: "stories/checks.md", id: "L6.9", cells: 5, expected: 4 },
