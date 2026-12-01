@@ -14,7 +14,7 @@ depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 9
 issues: [11]
-status: for approval
+status: approved
 prs: []
 version: 2
 ---
@@ -70,14 +70,14 @@ Starts from: Storybook › Checks
 
 - D-6 An unproven check counts as not verified everywhere.
 - D-10 "Built, not proven" shows in Needs you as soon as the PR merges, as one rolled-up line.
+- D-11 Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.
+- D-12 No stale detection and no post-commit hook in this version; replaces D-5 and D-7.
+- D-13 Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.
+- D-14 Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped.
+- D-15 Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.
 
 ## Open
-- Approve this version, or mark changes on it.
-- Proposed: Proof is a kit setting, `proof: off | show | require`, `show` by default; Sunup uses `require`.
-- Proposed: No stale detection and no post-commit hook in this version (replaces D-5 and D-7).
-- Proposed: Existing done rows read as grey "unproven", never amber; the owner-facing word is "unproven", not "claimed".
-- Proposed: Under `require`, the gate fires when all checks are done or the story's PR has merged, not only on `shipped`.
-- Proposed: Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.
+- Approved 2026-12-01.
 
 ## History
 

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="approved">
 <meta name="kit:version" content="2">
 <meta name="kit:epic" content="9">
 <meta name="kit:issues" content="11">
@@ -22,7 +22,7 @@
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip warn">for approval · v2</span></div>
+  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">approved · v2</span></div>
   <p class="story"><b>As a product owner,</b> I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. <b>As a coding agent,</b> once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.</p>
   <ul class="roles"><li><b>Product owner</b> sees a proof chip per check, one sentence per story, one rolled-up Needs you line.</li><li><b>Coding agent</b> names evidence, runs <span class="mono">kitflow:verify</span> when asked, and is stopped by the build under <span class="mono">proof: require</span>.</li></ul>
   <p class="lede xs mute">Version 2, after an independent review by Fable that Itai asked for: "a fine line between being helpful and being annoying". Sunup today: 110 checks, 52 done with no evidence, 50 not started, 4 partly, no story ever marked shipped.</p>
@@ -179,18 +179,18 @@ not added: no hook; no stale detection</pre>
 <ol class="decided">
 <li><b>D-6</b> An unproven check counts as not verified everywhere.</li>
 <li><b>D-10</b> "Built, not proven" shows in Needs you as soon as the PR merges, as one rolled-up line.</li>
+<li><b>D-11</b> Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.</li>
+<li><b>D-12</b> No stale detection and no post-commit hook in this version; replaces D-5 and D-7.</li>
+<li><b>D-13</b> Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.</li>
+<li><b>D-14</b> Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped.</li>
+<li><b>D-15</b> Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.</li>
 </ol>
 </section>
 
 <section id="open">
 <h2 class="sec-hd">Open for you</h2>
 <ol class="open-q">
-<li>Approve this version, or mark changes on it.</li>
-<li>Proposed: proof is a kit setting, <span class="mono">off | show | require</span>, show by default; Sunup uses require.</li>
-<li>Proposed: no stale detection and no post-commit hook in this version (replaces D-5 and D-7).</li>
-<li>Proposed: existing done rows read grey "unproven", never amber; the owner-facing word is "unproven".</li>
-<li>Proposed: under require, the gate fires when all checks are done or the PR has merged.</li>
-<li>Proposed: evidence must exist (test, screenshot, commit), otherwise the check is unproven.</li>
+<li>Approved.</li>
 </ol>
 </section>
 </div>
