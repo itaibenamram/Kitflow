@@ -5,7 +5,7 @@ Status: shipped · version 1 · preset delta
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#10](https://github.com/itaibenamram/kitflow/issues/10)
 
-Proof: 0 of 13 proven · 13 unproven
+Proof: 13 of 13 proven
 
 ## Story
 
@@ -16,26 +16,26 @@ As a product owner, I open my app's storybook and it reads like one calm product
 Starts from: Finder › kit/index.html
 
 1. **Home tells the story at a glance.** The sidebar lists each story on one line, cut with an ellipsis, with its status as a strip on the leading edge; the version and badge are gone, and the legend sits at the bottom. Home opens with four numbers, then what waits on you, then filters and the epics. Each epic folds and keeps its count; each story line has its facts in one quiet line and its created and last-changed dates on the right. Folded groups and filters are remembered.
-   - [ ] `K1.1` Each story is one line in the sidebar with a status strip and no badge (unproven)
-   - [ ] `K1.2` The KPI row and filter chips narrow the home list, with counts (unproven)
-   - [ ] `K1.3` Epic groups fold, keep their count, and show created and changed dates (unproven)
+   - [x] `K1.1` Each story is one line in the sidebar with a status strip and no badge
+   - [x] `K1.2` The KPI row and filter chips narrow the home list, with counts
+   - [x] `K1.3` Epic groups fold, keep their count, and show created and changed dates
 2. **Fold the sidebar to a rail.** Pressing [ or the fold button shrinks the sidebar to a 56px rail: search, home, kit, checks, and one dot per story in its status color with the name in a tooltip. The choice is remembered on the next visit.
-   - [ ] `K1.4` [ folds the sidebar to a rail of status dots, and the choice is remembered (unproven)
+   - [x] `K1.4` [ folds the sidebar to a rail of status dots, and the choice is remembered
 3. **Search everything with one key.** / or ⌘K opens one search, from home or from inside any page. It matches story names and short names first, then check IDs and text, then decisions, grouped, and each hit names its story. Enter opens it; a check opens its story at the step that cites it.
-   - [ ] `K1.5` / and ⌘K open one search over stories, checks and decisions, and Enter jumps to the hit (unproven)
+   - [x] `K1.5` / and ⌘K open one search over stories, checks and decisions, and Enter jumps to the hit
 4. **The kit fills the page, under one bar.** Opening the kit no longer leaves a 100px sliver: the page always takes the full height below the bar, with or without a facts line. The page's own bar (its name, section links and Dark/Light) is hidden inside the storybook; its section links become chips at the top of the page, and the storybook's theme switch drives the page. Opened alone, the page keeps its own bar.
-   - [ ] `K1.6` The kit and every page fill the full height below the bar (unproven)
-   - [ ] `K1.7` Inside the storybook a page shows no bar of its own and follows the storybook's theme (unproven)
+   - [x] `K1.6` The kit and every page fill the full height below the bar
+   - [x] `K1.7` Inside the storybook a page shows no bar of its own and follows the storybook's theme
 5. **Every story is called by its name.** The bar says where you are (Everyday app › the story's name), its status as a strip and a word, and the width toggle, which used to sit in the page's own bar. The pager's tooltips name the next and previous story. Inside pages, a link that the source writes as "Flow 7" is drawn with that story's name.
-   - [ ] `K1.8` The bar, pager, facts and links inside pages name stories, never only a number (unproven)
+   - [x] `K1.8` The bar, pager, facts and links inside pages name stories, never only a number
 6. **Checks read cleanly, grouped by story.** Checks are grouped under each story by name, folded the same way as home. ID, status and step never wrap and shrink to their content; the check text takes the rest. A source row with too many cells is a build warning that names the row and the fix, and \| is a literal bar in any table.
-   - [ ] `K1.9` ID, status and story columns never wrap; the check text takes the rest (unproven)
-   - [ ] `K1.10` A registry row with extra cells warns with its ID, and a backslash-escaped bar stays a literal bar (unproven)
+   - [x] `K1.9` ID, status and story columns never wrap; the check text takes the rest
+   - [x] `K1.10` A registry row with extra cells warns with its ID, and a backslash-escaped bar stays a literal bar
 7. **Decisions grouped where they were made.** Decisions sit under the story they were made in, newest story first, each group folding. Every decision leads with a bold headline, its first sentence, and the rest below; the date is quiet on the right. A decision that a later one replaced is struck through and names it, and "Hide superseded" removes them. The same list appears at the bottom of each story page.
-   - [ ] `K1.11` Decisions are grouped by story with a headline, the reasoning and the date (unproven)
-   - [ ] `K1.12` A replaced decision is struck through and names the decision that replaced it (unproven)
+   - [x] `K1.11` Decisions are grouped by story with a headline, the reasoning and the date
+   - [x] `K1.12` A replaced decision is struck through and names the decision that replaced it
 8. **On a phone, a drawer and stacked rows.** On a 390px screen the sidebar is a drawer behind the menu button, with 44px rows; the KPI row is two by two. Checks and decisions become stacked rows: ID, status and story on one line, the text below, so nothing wraps into a column.
-   - [ ] `K1.13` On a phone the sidebar is a drawer with 44px rows and tables stack, with no sideways scroll (unproven)
+   - [x] `K1.13` On a phone the sidebar is a drawer with 44px rows and tables stack, with no sideways scroll
 
 ## Data model
 
