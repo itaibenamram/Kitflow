@@ -17,3 +17,6 @@
 | D-13 | Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed | 2026-12-01 | flow-verified-checks |
 | D-14 | Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped | 2026-12-01 | flow-verified-checks |
 | D-15 | Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven | 2026-12-01 | flow-verified-checks |
+| D-16 | A brief with no flow page is a story from the start; it opens to its rendered brief where the flow page will be, and never fails the build | 2026-12-01 | flow-storybook-shell |
+| D-17 | In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build | 2026-12-01 | flow-verified-checks |
+| D-18 | --record --sha records proof against a given commit, such as the squash commit on main; it must resolve | 2026-12-01 | flow-verified-checks |

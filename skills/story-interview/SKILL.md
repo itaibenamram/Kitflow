@@ -29,7 +29,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 4. **Write the story brief** in the shape below.
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
    - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify.
-5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**.
+5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. The brief is in the storybook as soon as it is written (`node kit/build.mjs`): under Needs you, marked "brief, no screens yet", opening to the brief. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**.
 
 ## Story brief shape
 

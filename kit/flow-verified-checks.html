@@ -9,9 +9,9 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="shipped">
-<meta name="kit:version" content="2">
+<meta name="kit:version" content="3">
 <meta name="kit:epic" content="9">
-<meta name="kit:issues" content="11">
+<meta name="kit:issues" content="11, 17, 18">
 <title>Flow · Trust that every check was really verified</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -452,7 +452,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">shipped · v2</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a></span></div>
+  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">shipped · v3</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/17" target="_blank" rel="noopener">#17</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/18" target="_blank" rel="noopener">#18</a></span></div>
   <p class="story"><b>As a product owner,</b> I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. <b>As a coding agent,</b> once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.</p>
   <ul class="roles"><li><b>Product owner</b> sees a proof chip per check, one sentence per story, one rolled-up Needs you line.</li><li><b>Coding agent</b> names evidence, runs <span class="mono">kitflow:verify</span> when asked, and is stopped by the build under <span class="mono">proof: require</span>.</li></ul>
   <p class="lede xs mute">Version 2, after an independent review by Fable that Itai asked for: "a fine line between being helpful and being annoying". Sunup today: 110 checks, 52 done with no evidence, 50 not started, 4 partly, no story ever marked shipped.</p>
@@ -510,6 +510,18 @@ built flow-money-movements.html (88 KB)
 1 error(s), 0 warning(s)</pre></div>
 <div class="cap"><span class="num">6</span><div><h3>Under require, the build won't close unproven work</h3><p>With <span class="mono">proof: require</span>, a story whose checks are all done or whose PR has merged fails the build while any check is unproven or failed, and the error names each one and the way out. Evidence has to exist: the test file and name, the screenshot file, the commit. A typed "pass" with nothing behind it is unproven. Stories approved before the rule only warn.</p><div class="checks"><span class="check" data-check="K2.7" data-proof="proven" title="proven">K2.7 under require, a story with all checks done or a merged PR fails the build while any check is unproven · done</span><span class="check" data-check="K2.9" data-proof="proven" title="proven">K2.9 evidence that doesn't exist (test, screenshot, commit) makes the check unproven · done</span></div></div></div>
 </section>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/build.mjs</b>          <span class="xs">(CI, actions/checkout fetch-depth: 1)</span>
+built flow-money-movements.html (88 KB)
+<span class="warn">warn</span>  proof: git history is shallow, so merged PRs and verified commits can't be checked
+      and the proof gate is off for this build; fetch with fetch-depth: 0 (actions/checkout) to check proof.
+
+valid · 1 warning(s)
+
+<b>$ node kit/validate.mjs --record H12.3 pass "tests/mcp.test.ts › lists tools" --sha 4f9e2c1</b>
+H12.3  pass 2026-12-01 @4f9e2c1 by agent</pre></div>
+<div class="cap"><span class="num">7</span><div><h3>Proof survives a squash merge and a shallow CI clone</h3><p>After a squash merge the commit that counts is the squash commit on main, not the branch commit the check ran on. <span class="mono">--sha &lt;commit&gt;</span> records proof against it without checking out main, and refuses a commit that doesn't resolve. Proof reads git, so CI needs the history (<span class="mono">fetch-depth: 0</span>); in a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven one commit and proven the next.</p><div class="checks"><span class="check" data-check="K2.10" data-proof="proven" title="proven">K2.10 --record --sha records proof against the given commit, and refuses one that doesn't resolve · done</span><span class="check" data-check="K2.11" data-proof="proven" title="proven">K2.11 in a shallow clone the build says so in one line instead of calling checks unproven · done</span></div></div></div>
+</section>
 </div>
 
 <section class="module" id="data-model">
@@ -518,7 +530,7 @@ built flow-money-movements.html (88 KB)
 <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
 <tr><td>Check</td><td>A row of <span class="mono">stories/checks.md</span>, now six cells</td><td>"done" with no existing evidence is unproven</td></tr>
 <tr><td>Evidence</td><td>The fifth cell: <span class="mono">shots/H11.3.png</span>, <span class="mono">tests/x.test.ts › name</span> or <span class="mono">PR #84</span>; several joined by " · "</td><td>The build checks the file and the test name exist</td></tr>
-<tr><td>Verification</td><td>The sixth cell: <span class="mono">pass 2026-12-01 @a1b2c3d by agent</span></td><td>Written by <span class="mono">kitflow:verify</span>; the commit must resolve</td></tr>
+<tr><td>Verification</td><td>The sixth cell: <span class="mono">pass 2026-12-01 @a1b2c3d by agent</span></td><td>Written by <span class="mono">kitflow:verify</span>; the commit must resolve. HEAD by default, or <span class="mono">--sha</span> (v3)</td></tr>
 </table>
 <p class="xs mute">The kit brief gains <span class="mono">proof: off | show | require</span>; missing means show.</p>
 </section>
@@ -546,7 +558,8 @@ gate (require) := story has prs merged or all checks done
 <h2 class="sec-hd">Edge cases</h2>
 <table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
 <tr><td>Old four-column checks.md</td><td>Still parses; done rows read grey unproven, one summary line</td></tr>
-<tr><td>A commit that doesn't resolve (shallow clone, squash-merge)</td><td>Under show: the chip says "commit unknown", no warning. Under require: unproven, so verify runs again on the merged code</td></tr>
+<tr><td>A commit that doesn't resolve (squash merge, deleted branch)</td><td>Under show: the chip says "commit unknown", no warning. Under require: unproven; record again on the merged commit with <span class="mono">--sha</span></td></tr>
+<tr><td>A shallow clone (CI's default <span class="mono">fetch-depth: 1</span>)</td><td>One line: proof can't be checked by git, fetch with depth 0. Under require the gate is off for that build; nothing is called unproven for a missing commit or merge</td></tr>
 <tr><td>A check no test can prove</td><td>A screenshot is enough, and preferred for anything on screen</td></tr>
 <tr><td>Playwright not installed</td><td>Verify asks for the screenshot path and records it</td></tr>
 <tr><td>A story approved before the rule</td><td>A warning, not an error; its next version must pass</td></tr>
@@ -556,7 +569,16 @@ gate (require) := story has prs merged or all checks done
 <section class="module" id="code-hygiene">
 <h2 class="sec-hd">Code hygiene</h2>
 <p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. The build reads git with <span class="mono">git cat-file</span> only, to see that a commit resolves, and never writes to it.</p>
-<pre class="code">NEW  skills/verify/SKILL.md     the verify step, on request only
+<pre class="code">v3 (#17, #18)
+assets/validate.mjs   gitFacts() reads --is-shallow-repository; in a shallow clone a missing
+                      commit or merge doesn't make a check unproven, the gate is off, and
+                      validate() says so in one line. recordArgs() and --sha: recordVerified()
+                      takes the sha through git rev-parse --verify and writes it short
+skills/verify/SKILL.md  when to use --sha; CI needs fetch-depth: 0
+tests/verify.test.mjs   K2.10, K2.11
+README.md               proof needs the history; --sha after a squash merge
+v2
+NEW  skills/verify/SKILL.md     the verify step, on request only
 NEW  tests/verify.test.mjs      proof states, evidence existence, the dial, the gate
 assets/validate.mjs             six-column checks.md, proven/unproven/failed, gate under require
 assets/build.mjs                reads proof:, prints one summary line
@@ -566,7 +588,7 @@ skills/story-build/SKILL.md     agents name evidence when they build a check
 README.md                       proof, evidence and verify
 not added: no hook; no stale detection</pre>
 <p>Migration: checks.md gains two optional columns; nothing is rewritten. <span class="mono">proof:</span> missing means show.</p>
-<p>Tests: <span class="mono">tests/verify.test.mjs</span> covers unproven vs proven (K2.1), chip contents (K2.2), story counts (K2.3), the rolled-up line (K2.4), the Verified cell (K2.5), the upgrade summary line (K2.6), the gate on a merged PR (K2.7), off/show/require (K2.8) and missing evidence (K2.9).</p>
+<p>Tests: <span class="mono">tests/verify.test.mjs</span> covers unproven vs proven (K2.1), chip contents (K2.2), story counts (K2.3), the rolled-up line (K2.4), the Verified cell (K2.5), the upgrade summary line (K2.6), the gate on a merged PR (K2.7), off/show/require (K2.8) and missing evidence (K2.9). Version 3 adds <span class="mono">--sha</span> (K2.10) and a shallow clone (K2.11).</p>
 </section>
 
 <section class="module" id="left-out">
@@ -579,11 +601,17 @@ not added: no hook; no stale detection</pre>
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
 <tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
 <tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
+<tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
 <tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
 </table>
 
 <section id="changed">
-<h2 class="sec-hd">What changed in version 2</h2>
+<h2 class="sec-hd">What changed in version 3</h2>
+<table class="tbl"><tr><th>Was (v2)</th><th>Now (v3)</th><th>Why</th></tr>
+<tr><td><span class="mono">--record</span> always records HEAD</td><td><span class="mono">--sha &lt;commit&gt;</span> records against the merged commit, and must resolve (step 7)</td><td>Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0</td></tr>
+<tr><td>A shallow clone calls checks on older commits unproven, and the result flips commit to commit</td><td>One line says the history is shallow; proof isn't judged by git there (step 7)</td><td>Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0</td></tr>
+</table>
+<h3>What changed in version 2</h3>
 <table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr>
 <tr><td>Always on</td><td><span class="mono">proof: off | show | require</span>, show by default</td><td>"A fine line between being helpful and being annoying" (Itai); simple users get chips, not errors</td></tr>
 <tr><td>Stale when Code hygiene files change (D-5)</td><td>Left out</td><td>Fable: one shared file stales every story; squash-merges erase the verified commit</td></tr>
@@ -606,13 +634,15 @@ not added: no hook; no stale detection</pre>
 <li><b>D-13</b> Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.</li>
 <li><b>D-14</b> Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped.</li>
 <li><b>D-15</b> Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.</li>
+<li><b>D-17</b> In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build.</li>
+<li><b>D-18</b> --record --sha records proof against a given commit, such as the squash commit on main; it must resolve.</li>
 </ol>
 </section>
 
 <section id="open">
 <h2 class="sec-hd">Open for you</h2>
 <ol class="open-q">
-<li>Approved.</li>
+<li>Approved 2026-12-01 (Itai, "All 3, as one PR", for issues #15, #17 and #18).</li>
 </ol>
 </section>
 </div>

@@ -124,6 +124,8 @@ test("it is one offline file, rebuilt every time (L7.8, L7.9)", () => {
 test("a kit with no stories shows the next step", () => {
   const dir = relayCopy();
   for (const f of ["flow-hand-off.html", "flow-local-api.html"]) rmSync(join(dir, "src", f));
+  // A brief is a story too (K1.14), so a kit with none has neither pages nor briefs.
+  for (const f of ["hand-off.brief.md", "local-api.brief.md"]) rmSync(join(dir, "stories", f));
   const home = view(storybookHtml(dir), "home");
   assert.match(home, /No stories yet/);
   assert.match(home, /\/story/);
@@ -396,5 +398,109 @@ test("a replaced decision is struck through and names the decision that replaced
   assert.match(decisions, /<div class="sb-dec" data-dec-id="D-2"/);
   assert.match(decisions, /data-df="hide"[^>]*>Hide superseded</);
   assert.match(storybookHtml(dir), /\.sb-dec\.old \.hl \{[^}]*text-decoration: line-through/);
+  rmSync(dir, { recursive: true });
+});
+
+// Story 1 v2 (#15): a story that is only a brief so far is in the storybook from the start.
+function briefOnlyKit() {
+  const dir = relayCopy();
+  writeFileSync(
+    join(dir, "stories/watchlist.brief.md"),
+    `---
+flow: watchlist
+title: Keep a watchlist of rooms I might join
+short: Watchlist
+number: 7
+preset: ux
+platform: saas-console
+roles: [workspace member]
+stores_data: yes
+epic: 2
+issues: [31]
+status: for approval
+version: 1
+---
+
+## Story
+
+As a workspace member, I keep a **watchlist** of rooms and see each one's \`status\` without joining it. See https://example.com/rooms.
+
+## Screens
+
+Starts from: Rooms › Watch
+
+1. **Watchlist.** One room per line with its status. (L7.1, L7.2)
+2. **Add a room.** Search and add. (L7.3)
+3. **Remove.** Swipe or the menu. (L7.4)
+
+## Data model
+
+| Thing | Has |
+|---|---|
+| Room | name \\| status |
+
+## Open
+
+- Does a watched room notify me?
+`,
+  );
+  return dir;
+}
+
+test("a story that is only a brief sits in its epic's chapter and under Needs you, marked as a brief with no screens yet (K1.14)", () => {
+  const dir = briefOnlyKit();
+  const html = storybookHtml(dir);
+  const s = dataOf(html).stories.find((x) => x.slug === "watchlist");
+  assert.ok(s, "the brief is a story");
+  assert.equal(s.brief, true);
+  assert.deepEqual([s.title, s.num, s.status, s.version, s.epic, s.issues, s.open], ["Keep a watchlist of rooms I might join", 7, "for approval", "1", "2", ["31"], 1]);
+  assert.deepEqual(s.planned, { screens: 3, checks: 4 });
+  const chapter = (html.match(/data-fold="epic-2"[\s\S]*?(?=data-fold="epic-)/) || [])[0] ?? "";
+  assert.match(chapter, /href="#flow-watchlist"[^>]*data-status="for approval"[\s\S]*?<span>brief · v1<\/span><span>no screens yet, 3 screens, 4 checks planned<\/span>/);
+  const needs = (html.match(/id="sb-needs"[\s\S]*?<\/div><\/div>/) || [])[0] ?? "";
+  assert.match(needs, /href="#flow-watchlist"[\s\S]*?<span class="sb-why">waits for your approval · brief, no screens yet · v1<\/span>/);
+  assert.match(html, /class="sb-srow s-warn" href="#flow-watchlist"[^>]*title="Keep a watchlist of rooms I might join · for approval · brief, no screens yet"/);
+  assert.ok(!dataOf(html).checks.some((c) => c.file === "flow-watchlist.html"), "no checks are registered for a brief");
+  rmSync(dir, { recursive: true });
+});
+
+test("opening a brief-only story shows the brief rendered; once the flow page exists it shows that page (K1.15)", () => {
+  const dir = briefOnlyKit();
+  storybookHtml(dir);
+  const page = readFileSync(join(dir, "flow-watchlist.html"), "utf8");
+  assert.match(page, /<meta name="kit:type" content="brief">/);
+  assert.match(page, /<h1>Keep a watchlist of rooms I might join<\/h1>[\s\S]*?brief, no screens yet[\s\S]*?for approval · v1/);
+  assert.match(page, /<h2 class="sec-hd">Story<\/h2>\n<p class="story">As a workspace member, I keep a <b>watchlist<\/b> of rooms and see each one's <span class="mono">status<\/span>/);
+  assert.match(page, /<ol><li><b>Watchlist\.<\/b> One room per line with its status\. \(L7\.1, L7\.2\)<\/li>/);
+  assert.match(page, /<table class="tbl"><thead><tr><th>Thing<\/th><th>Has<\/th><\/tr><\/thead><tbody><tr><td>Room<\/td><td>name \| status<\/td><\/tr>/);
+  assert.match(page, /<ul><li>Does a watched room notify me\?<\/li><\/ul>/);
+  assert.doesNotMatch(page, /https?:\/\/example/, "a URL in a brief is shown as text, never a link");
+  assert.match(page, /kitflow-runtime/, "it behaves like every page inside the storybook");
+  assert.ok(!readdirSync(join(dir, "stories")).includes("watchlist.md"), "a brief has no markdown twin");
+  // The flow is drawn: the same file is now the flow page, and the story reads as a built one.
+  const flow = readFileSync(join(dir, "src/flow-hand-off.html"), "utf8")
+    .replace(/<meta name="kit:epic" content="[^"]*">/, '<meta name="kit:epic" content="2">')
+    .replace(/<meta name="kit:issues" content="[^"]*">/, '<meta name="kit:issues" content="31">')
+    .replace(/<h1>[^<]*<\/h1>/, "<h1>Flow · Keep a watchlist of rooms I might join</h1>");
+  writeFileSync(join(dir, "src/flow-watchlist.html"), flow);
+  const b = join(dir, "stories/watchlist.brief.md");
+  const hand = readFileSync(join(dir, "stories/hand-off.brief.md"), "utf8");
+  writeFileSync(b, readFileSync(b, "utf8").replace(/^preset: ux$/m, `preset: ${hand.match(/^preset: (.*)$/m)[1]}`).replace("stores_data: yes", "stores_data: no"));
+  const run = build(dir);
+  assert.equal(run.status, 0, run.stdout);
+  const s = dataOf(readFileSync(join(dir, "index.html"), "utf8")).stories.find((x) => x.slug === "watchlist");
+  assert.equal(s.brief, false);
+  assert.ok(s.screens > 0);
+  assert.match(readFileSync(join(dir, "flow-watchlist.html"), "utf8"), /<meta name="kit:type" content="flow">/);
+  rmSync(dir, { recursive: true });
+});
+
+test("a brief with no flow page yet never fails or warns the build (K1.16)", () => {
+  const dir = briefOnlyKit();
+  const run = build(dir);
+  assert.equal(run.status, 0, run.stdout);
+  assert.match(run.stdout, /^built flow-watchlist\.html from the brief/m);
+  assert.doesNotMatch(run.stdout, /watchlist[^\n]*(?:ERROR|warn)|(?:ERROR|warn)[^\n]*watchlist/);
+  assert.match(run.stdout, /valid · 0 warning\(s\)/);
   rmSync(dir, { recursive: true });
 });

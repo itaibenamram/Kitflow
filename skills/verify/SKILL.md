@@ -27,7 +27,7 @@ The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off
    node kit/validate.mjs --record <ID> pass|fail "<evidence>" --by agent
    ```
 
-   It writes the Evidence cell and the Verified cell, `pass 2026-12-01 @a1b2c3d by agent`, with today's date and HEAD. A four-column `checks.md` gets the two new columns in its header; other rows are left as they are. Join several pieces of evidence with ` · `. Use `--by <name>` when a person verified it by hand.
+   It writes the Evidence cell and the Verified cell, `pass 2026-12-01 @a1b2c3d by agent`, with today's date and HEAD. **After a squash merge**, the commit that counts is the squash commit on main, not the branch commit you ran on (that one can disappear with the branch): add `--sha <commit>` to record against it, without checking out main. The commit must resolve here; fetch main first. A four-column `checks.md` gets the two new columns in its header; other rows are left as they are. Join several pieces of evidence with ` · `. Use `--by <name>` when a person verified it by hand.
 5. **Don't change the status to make it pass.** Status (`not started`, `partly`, `done`) is what was built; proof is whether it was shown. Fix a failed check in the code, then verify it again.
 6. **Build and report.** Run `node kit/build.mjs`. Tell the user the story's sentence ("4 of 6 proven · 1 unproven · 1 failed"), each check that is not proven with the reason the build gives, and what would prove it.
 
@@ -48,4 +48,5 @@ Paths are read from `kit/`, then the repo root. A test counts only if its file e
 - **Running verify unasked**, or after every commit. It runs when the user or the build hand-over asks.
 - **Typing `pass` by hand without running anything.** The build checks the evidence exists, but only running it proves the check.
 - **A screenshot of the wrong state.** It must show what the check says, with the story's real content.
-- **Verifying before committing.** The Verified commit must resolve; record on a commit that will survive the merge.
+- **Verifying before committing.** The Verified commit must resolve; record on a commit that will survive the merge, or pass `--sha` with the merged commit.
+- **A shallow CI clone.** Proof reads git: a CI job that builds the kit under `proof:` needs `actions/checkout` with `fetch-depth: 0`. In a shallow clone the build prints one line saying proof can't be checked, and doesn't judge proof by git.

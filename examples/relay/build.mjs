@@ -6,8 +6,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
-import { renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
+import { frontmatter, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
+import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -76,6 +76,20 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   built.push({ name, raw });
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+}
+
+// A story that is only a brief so far still belongs in the storybook: its page shows the brief, where the flow
+// page will be once it is drawn. No markdown twin and no checks yet, so nothing here can fail the build.
+const product = String(frontmatter(join(here, "kit.brief.md"))?.product ?? "").trim() || "Kit";
+for (const slug of briefOnly(here)) {
+  const name = `flow-${slug}.html`;
+  const raw = briefSource(here, slug, { kitTitle: product });
+  let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+  page = withNames(withIssues(page.replace(/<\/body>/i, `${RUNTIME}\n</body>`).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), raw), names);
+  if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
+  writeFileSync(join(here, name), page);
+  built.push({ name, raw });
+  console.log(`built ${name} from the brief (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
 
 markPastVersions();
@@ -155,6 +169,10 @@ function storyNames() {
     const num = storyNumber(here, name.replace(/^flow-/, "").replace(/\.html$/, ""), raw);
     const title = parseFlow(raw).title.replace(/^Flow\s*·\s*/, "");
     if (num !== null && title) out.set(num, title);
+  }
+  for (const slug of briefOnly(here)) {
+    const b = frontmatter(join(here, "stories", `${slug}.brief.md`)) ?? {};
+    if (/^\d+$/.test(String(b.number ?? "")) && b.title && !out.has(Number(b.number))) out.set(Number(b.number), String(b.title));
   }
   return out;
 }

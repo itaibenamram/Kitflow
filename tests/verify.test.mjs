@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -309,5 +309,63 @@ test("a four-column checks.md still builds, and a six-column row with a bar in i
   const { readChecks, registryProblems } = await import(join(dir, "validate.mjs"));
   assert.deepEqual(readChecks(dir).get("L6.3"), { check: "the secret | its hash", status: "done", flow: "flow-local-api", evidence: "shots/L6.3.png", verified: "pass 2026-12-01 @abc1234 by agent" });
   assert.deepEqual(registryProblems(dir), [{ file: "stories/checks.md", id: "L6.3", cells: 7, expected: 6 }]);
+  rmSync(dir, { recursive: true });
+});
+
+// Story 2 v3 (#17, #18): proof survives a squash merge and a shallow CI clone.
+test("--record --sha records against the given commit, such as the squash commit on main, and refuses one that doesn't resolve (K2.10)", () => {
+  const dir = relayCopy();
+  evidenceFiles(dir);
+  git(dir, "init", "-q");
+  const merged = commit(dir, "Add keys (#5)");
+  commit(dir, "later work on main", "2026-01-02T10:00:00Z");
+  const full = git(dir, "rev-parse", merged);
+  let r = node(dir, "validate.mjs", "--record", "L6.3", "pass", "shots/L6.3.png", "--sha", full, "--by", "agent");
+  assert.equal(r.status, 0, out(r));
+  const today = new Date().toISOString().slice(0, 10);
+  assert.match(readFileSync(join(dir, "stories/checks.md"), "utf8"), new RegExp(`\\| L6\\.3 \\|.*\\| shots/L6\\.3\\.png \\| pass ${today} @${merged} by agent \\|$`, "m"), "written short, the given commit, not HEAD");
+  // --sha=<ref> works too, and the evidence stays the evidence when flags come first.
+  r = node(dir, "validate.mjs", "--record", "--sha=HEAD~1", "L6.1", "pass", "shots/L6.3.png");
+  assert.equal(r.status, 0, out(r));
+  assert.match(readFileSync(join(dir, "stories/checks.md"), "utf8"), new RegExp(`\\| L6\\.1 \\|.*\\| shots/L6\\.3\\.png \\| pass ${today} @${merged} by agent \\|$`, "m"));
+  // A commit that isn't here is refused, and nothing is written.
+  const before = readFileSync(join(dir, "stories/checks.md"), "utf8");
+  r = node(dir, "validate.mjs", "--record", "L6.2", "pass", "shots/L6.3.png", "--sha", "deadbee");
+  assert.equal(r.status, 1);
+  assert.match(out(r), /^ERROR commit deadbee doesn't resolve here; fetch it first/m);
+  assert.equal(readFileSync(join(dir, "stories/checks.md"), "utf8"), before);
+  rmSync(dir, { recursive: true });
+});
+
+test("in a shallow clone the build says so in one line instead of reporting checks as unproven (K2.11)", () => {
+  // Verified on the branch commit, then squash-merged as PR #5: a full clone proves every check.
+  const src = relayCopy();
+  evidenceFiles(src);
+  building(src);
+  proof(src, "require");
+  git(src, "init", "-q");
+  const branch = commit(src, "branch work");
+  setChecks(src, Object.fromEntries(["L6.1", "L6.2", "L6.3", "L6.5", "L6.6"].map((id) => [id, ["done", "shots/L6.3.png", `pass 2026-12-01 @${branch} by agent`]])));
+  commit(src, "Add keys (#5)", "2026-01-03T10:00:00Z");
+  let r = build(src);
+  assert.equal(r.status, 0, out(r));
+  assert.doesNotMatch(out(r), /shallow/);
+  // CI's usual checkout: only HEAD. The branch commit isn't there, and that is said once, not per check.
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-proof-shallow-"));
+  rmSync(dir, { recursive: true });
+  git(tmpdir(), "clone", "-q", "--depth", "1", pathToFileURL(src).href, dir);
+  r = build(dir);
+  assert.equal(r.status, 0, out(r));
+  const lines = out(r).split("\n").filter((l) => /shallow/.test(l));
+  assert.deepEqual(lines, ["warn  proof: git history is shallow, so merged PRs and verified commits can't be checked and the proof gate is off for this build; fetch with fetch-depth: 0 (actions/checkout) to check proof."]);
+  assert.doesNotMatch(out(r), /doesn't resolve|not proven/);
+  const c = data(dir).checks.find((x) => x.id === "L6.1");
+  assert.equal(c.state, "proven");
+  // Under show it is a note, and nothing else changes.
+  edit(dir, "kit.brief.md", "proof: require", "proof: show");
+  r = build(dir);
+  assert.equal(r.status, 0, out(r));
+  assert.match(out(r), /^proof: git history is shallow, so merged PRs and verified commits can't be checked; fetch with fetch-depth: 0/m);
+  rmSync(src, { recursive: true });
   rmSync(dir, { recursive: true });
 });
