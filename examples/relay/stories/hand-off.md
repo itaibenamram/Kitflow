@@ -9,6 +9,8 @@ As a developer, I plan a piece of work in a planning room, then send it to the r
 
 ## Screens
 
+Starts from: planning room › the planner's handoff card
+
 1. **The handoff card.** The planner turns the plan into one card: the target room, the goal, its checks, and links to the messages and docs it came from. Nothing reaches billing yet. The card waits for you, with the accent border.
    - [ ] `L4.1` only jobs with the handoff ability see the handoff card
    - [ ] `L4.3` nothing is sent until you send

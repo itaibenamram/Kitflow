@@ -23,6 +23,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - **delta:** it changes a flow that already exists.
 3. **Ask one round** of at most 3 questions, each with options and a recommendation (see `../../references/` for the tool).
    - **Required slot:** "What must be true?" Offer your proposed must-haves as the recommended option, plus "Something's missing (say what)". Always ask it, even when the request seems complete. This is where the user's unstated must-haves come out.
+   - Settle without asking, and say in the brief: where the person starts (`Starts from`), and whether the flow stores or reads data (`stores_data`). Read the repo's `AGENTS.md` or `CLAUDE.md` for the code rules the Code hygiene section follows.
    - Use the other two slots for whatever the request leaves most open (who, what's left out, a choice between two designs).
 4. **Write the story brief** in the shape below.
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
@@ -40,15 +41,19 @@ preset: ux                   # ux | blueprint | delta
 roles: [developer]
 sources: [what the user said, files read]
 depends_on: []
-status: for approval
-version: 1
+stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
+status: for approval         # always the same as kit:status on the page
+version: 1                   # always the same as kit:version on the page
 ---
 ## Story
 As a <role>, I … (2–4 sentences, plain words; the build requires the first words "As a" or "As an")
 ## Screens
+Starts from: <screen> › <control>             # where the person is before step 1
 1. <what the person sees or does> (L9.1)     # <check_prefix><number>.<n>
 2. … (L9.2, L9.3)
-## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges, files)
+## Data model         (when stores_data: yes) the things and how they link, in the screens' words
+## Code hygiene       (blueprint/delta) files added, changed, removed; migration; tests
+## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges)
 ## Left out
 ## Assumed            (your calls on "your call" answers; each one line)
 ## Decided          (filled by story-revise: D-n and the answer)

@@ -65,6 +65,7 @@ function twin(raw, name) {
   ];
   if (f.roles.length) out.push("", "## Roles", "", ...f.roles.map((r) => `- ${r}`));
   out.push("", "## Screens", "");
+  if (f.steps[0]?.from) out.push(`Starts from: ${f.steps[0].from}`, "");
   for (const s of f.steps) {
     out.push(`${s.num}. ${s.title ? `**${s.title}.** ` : ""}${s.text}`);
     for (const c of s.checks) out.push(`   - [${checks.get(c.id)?.status === "done" ? "x" : " "}] \`${c.id}\` ${checks.get(c.id)?.check ?? c.label}`);

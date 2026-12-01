@@ -6,7 +6,9 @@ preset: ux
 roles: [developer]
 sources: [planning room thread 14:51, docs/billing/export.md]
 depends_on: [flow-open-room (L1.13)]
-status: approved
+stores_data: no
+status: for approval
+version: 1
 ---
 
 ## Story

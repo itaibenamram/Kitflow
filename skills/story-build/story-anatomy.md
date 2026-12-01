@@ -34,7 +34,7 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 ## One step
 
 ```html
-<section class="step">
+<section class="step" data-from="Room › Export">   <!-- step 1 only: where the person starts -->
   <div class="frame window desktop" style="height:520px"> …a screen drawn only with kit classes… </div>
   <div class="cap"><span class="num">2</span><div>
     <h3>Choose what goes in the file</h3>
@@ -46,6 +46,7 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 </section>
 ```
 
+- **Where it starts.** Step 1 carries `data-from="<screen> › <control>"`: the screen the person is on and what they press to get here. The build fails without it, and the markdown twin opens the screens with "Starts from: …". Every screen below a tab also shows where Back goes ("‹ Settings") in the frame itself.
 - **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`.
 - **Frame size comes from the kit.** Use the frame class unchanged and never set its width. You may set `style="height:…"` on a step's frame to crop a tall screen, as the examples do.
 - **Width toggle** (desktop and console frames): in the `.kit-bar`, next to the theme switch, put one button per width in the brief's `frames`, plus Full: `<span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1920">1920</button><button data-width-set="full" aria-pressed="true">Full</button></span>`. Don't set `data-width` in the HTML: the page opens at Full, and the build's script draws the frames at exactly the chosen width; wider than the page scrolls sideways.
@@ -60,9 +61,17 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 <section class="module" id="data-model"><h2 class="sec-hd">Data model</h2><pre class="model">…</pre><table class="tbl">…</table></section>
 <section class="module" id="contract"><h2 class="sec-hd">Data and contract</h2><div class="grid2"><pre class="code">…</pre><pre class="code">…</pre></div></section>
 <section class="module" id="edges"><h2 class="sec-hd">Edge cases</h2><table class="tbl">…</table></section>
+<section class="module" id="code-hygiene"><h2 class="sec-hd">Code hygiene</h2><p>…the rules it follows…</p><pre class="code">…files: NEW, changed, REMOVED…</pre><p>Tests: …</p></section>
 ```
 
-Pick modules from the brief: `data-model` (every flow that stores or reads data has one), `decisions` (key-decision strip), `architecture`, `contract`, `review` (independent review), `edges`, `files` (file layout), `left-out` (the brief's "Left out" list; every preset gets it when that list isn't empty). Each one needs an `h2.sec-hd` and real content. Tables, lists, paragraphs and `pre.code` all reach the markdown twin.
+Two modules are required, and the build checks them:
+
+- **`data-model`** when the brief says `stores_data: yes`: a diagram (see Data model below).
+- **`code-hygiene`** on every blueprint and delta: where the code lives and the rules it follows (the repo's `AGENTS.md` or `CLAUDE.md`), every file it adds, changes or removes (`NEW`, `REMOVED`, one line on each), the migration when it stores data (or "no schema change"), and the tests that prove the checks. The build fails when it names no files or says nothing about tests. Older titles ("Files touched", "File layout", "Implementation areas") still count; use `id="code-hygiene"` for new pages.
+
+An approved flow written before these rules gets a warning, and its next version must pass.
+
+Pick the other modules from the brief: `decisions` (key-decision strip), `architecture`, `contract`, `review` (independent review), `edges`, `left-out` (the brief's "Left out" list; every preset gets it when that list isn't empty). Each one needs an `h2.sec-hd` and real content. Tables, lists, paragraphs and `pre.code` all reach the markdown twin.
 
 ## Registries
 
@@ -89,7 +98,7 @@ Goal -> Goal version : versions
 </section>
 ```
 
-- A thing is `Name | one short line | column,row`. Mark the one or two things the screens are built on with `*`. Column and row are optional; without them a thing sits one column right of what links to it.
+- A thing is `Name | one short line | column,row`. Mark the one or two things the screens are built on with `*`. The build fails when no thing is marked, or when a marked thing's name never appears on a screen (plurals count: "API key" is found in "API keys"). Column and row are optional; without them a thing sits one column right of what links to it.
 - A link is `From -> To : how they relate`, in plain words a person would say ("has", "belongs to one").
 - Name things in the words the screens use. Put code names (table and column names) in one line under the table, not in the boxes.
 - Schemas and migrations belong in the contract section, after the diagram.

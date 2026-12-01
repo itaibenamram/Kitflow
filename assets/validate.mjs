@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkModel } from "./erd.mjs";
+import { checkModel, parseModel } from "./erd.mjs";
 
 export const STATUSES = ["draft", "for approval", "approved", "decided"];
 export const PRESETS = ["ux", "blueprint", "delta"];
@@ -38,11 +38,11 @@ const rows = (tableHtml = "") =>
   all(/<tr[^>]*>([\s\S]*?)<\/tr>/gi, tableHtml).map((r) => all(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi, r[1]).map((c) => text(c[1])));
 
 export function parseFlow(html) {
-  const steps = html
-    .split(/<section[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>/i)
+  const parts = html.split(/(<section[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>)/i);
+  const steps = parts
     .slice(1)
-    .map((chunk) => chunk.split(/<\/section>/i)[0])
-    .map((s) => {
+    .flatMap((part, i) => (i % 2 ? [] : [{ open: part, s: parts[i + 2].split(/<\/section>/i)[0] }]))
+    .map(({ open, s }) => {
       const cap = s.slice(Math.max(0, s.search(/class="cap"/i)));
       return {
         num: text((cap.match(/class="num"[^>]*>([\s\S]*?)<\//i) || [])[1]),
@@ -50,6 +50,8 @@ export function parseFlow(html) {
         text: all(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi, cap).map((m) => text(m[1])).join(" "),
         checks: all(/<[a-z]+([^>]*\bdata-check="([^"]+)"[^>]*)>([\s\S]*?)<\/[a-z]+>/gi, s).map((m) => ({ id: m[2], label: text(m[3]) })),
         code: codeBlocks(s),
+        from: text((open.match(/\bdata-from="([^"]*)"/i) || [])[1]),
+        screen: text(s),
       };
     });
   const needsHtml = (html.match(/<table[^>]*class="[^"]*\bneeds\b[^"]*"[^>]*>([\s\S]*?)<\/table>/i) || [])[1];
@@ -67,6 +69,7 @@ export function parseFlow(html) {
     decided: items(blockById(html, "decided")),
     changed: changedHtml ? rows(changedHtml) : [],
     modules: all(/<section[^>]*class="[^"]*\bmodule\b[^"]*"[^>]*>([\s\S]*?)<\/section>/gi, html).map((m) => ({
+      id: (m[0].slice(0, m[0].indexOf(">")).match(/\bid="([^"]*)"/i) || [])[1] ?? "",
       title: text((m[1].match(/<h2[^>]*>([\s\S]*?)<\/h2>/i) || [])[1]),
       points: ((b) => [...all(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi, b), ...all(/<li[^>]*>([\s\S]*?)<\/li>/gi, b)])(m[1].replace(/<table[\s\S]*?<\/table>/gi, "")).map((x) => text(x[1])).filter(Boolean),
       tables: all(/<table[^>]*>([\s\S]*?)<\/table>/gi, m[1]).map((t) => rows(t[1])).filter((r) => r.length > 1),
@@ -94,6 +97,32 @@ export function readChecks(kitDir) {
 export function readDecisions(kitDir) {
   return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1], decision: c[2], date: c[3], from: c[4] }));
 }
+
+// The frontmatter of a story brief: scalars and [a, b] lists only. Comments after " #" are dropped.
+export function readBrief(kitDir, slug) {
+  const file = join(kitDir, "stories", `${slug}.brief.md`);
+  if (!existsSync(file)) return null;
+  const head = (readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
+  if (!head) return {};
+  const brief = {};
+  for (const line of head.split(/\r?\n/)) {
+    const m = line.match(/^([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
+    if (!m) continue;
+    const value = m[2].replace(/^(["'])(.*)\1$/, "$2");
+    brief[m[1]] = /^\[.*\]$/.test(value) ? value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean) : value;
+  }
+  return brief;
+}
+
+// A module counts as one of the required sections by its id, or by an older title agents have used.
+export const SECTIONS = {
+  "data-model": { ids: ["data-model"], title: /^data model$/i },
+  "code-hygiene": { ids: ["code-hygiene", "code", "files"], title: /code hygiene|files touched|^files$|file layout|implementation areas/i },
+};
+export const section = (flow, name) => flow.modules.find((m) => SECTIONS[name].ids.includes(m.id) || SECTIONS[name].title.test(m.title));
+
+// Words a person would type for a thing: "API key" is found in "API keys" and "api key".
+const mentions = (haystack, name) => new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?:s|es)?\\b`, "i").test(haystack);
 
 const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab|lch)\(/i;
 
@@ -164,7 +193,44 @@ export function validate(kitDir) {
         if (!m.diagram || m.code.length) err(f, `Data model must be a diagram: write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
         for (const src of m.models) for (const e of checkModel(src)) err(f, `data model: ${e}`);
       }
-      if (flow.preset !== "ux" && flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c))) && !flow.modules.some((m) => m.isDataModel)) warn(f, 'stores or reads data but has no Data model diagram (<section class="module" id="data-model">)');
+
+      // Story rules added in 0.3.0. An approved flow written before them gets a warning; its next version must pass.
+      const brief = readBrief(kitDir, slug);
+      const rule = flow.status === "approved" ? warn : err;
+      const later = flow.status === "approved" ? " (fix it in the next version)" : "";
+      if (!brief) warn(f, `no story brief at stories/${slug}.brief.md`);
+      else {
+        const b = `stories/${slug}.brief.md`;
+        if (brief.version === undefined) err(b, `needs version: ${flow.version ?? "N"} to match the page`);
+        else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
+        if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+      }
+
+      const storesData = brief?.stores_data;
+      const contractData = flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c)));
+      const dataModel = section(flow, "data-model");
+      if (brief && !["yes", "no"].includes(storesData)) rule(`stories/${slug}.brief.md`, `needs stores_data: yes or no (does this flow store or read data?)${later}`);
+      if ((storesData === "yes" || (storesData === undefined && contractData)) && !dataModel) rule(f, `stores or reads data but has no Data model diagram (<section class="module" id="data-model"> with <pre class="model">)${later}`);
+      for (const src of dataModel?.models ?? []) {
+        const { things } = parseModel(src);
+        const screens = flow.steps.map((st) => `${st.title} ${st.text} ${st.screen}`).join(" ");
+        const unseen = things.filter((t) => t.key && !mentions(screens, t.name)).map((t) => t.name);
+        if (!things.some((t) => t.key)) rule(f, `data model: mark the thing the screens are built on with * (for example *${things[0]?.name ?? "Goal"})${later}`);
+        if (unseen.length) rule(f, `data model: ${unseen.join(", ")} never appears on a screen; name things in the screens' words${later}`);
+      }
+
+      if (flow.preset !== "ux") {
+        const hygiene = section(flow, "code-hygiene");
+        const body = hygiene ? [...hygiene.points, ...hygiene.code, ...hygiene.tables.flat(2)].join("\n") : "";
+        if (!hygiene) rule(f, `blueprint/delta needs a Code hygiene section (<section class="module" id="code-hygiene">): the files it adds, changes and removes, migrations, and the tests${later}`);
+        else {
+          if (!/[\w-]+\/[\w.-]|\b[\w-]+\.(?:[jt]sx?|mjs|py|kt|swift|go|rs|rb|sql|css|html)\b/i.test(body)) rule(f, `Code hygiene names no files; list the files this flow adds, changes and removes${later}`);
+          if (!/\btests?\b/i.test(body)) rule(f, `Code hygiene says nothing about tests; say which tests prove the checks${later}`);
+          if (storesData === "yes" && !/migration|schema|no (?:database|schema|storage) change/i.test(body)) rule(f, `Code hygiene: the flow stores data, so say what the migration is, or "no schema change"${later}`);
+        }
+      }
+
+      if (flow.steps.length && !flow.steps[0].from) rule(f, `step 1 needs data-from="<screen> › <control>": where the person starts, so a reader knows how they got here${later}`);
       const ids = new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)));
       if (!checks.size && ids.size) err(f, "stories/checks.md is missing; every check needs a row there");
       for (const id of ids) {
@@ -172,7 +238,6 @@ export function validate(kitDir) {
         if (checks.size && !row) err(f, `check ${id} is not in stories/checks.md`);
         else if (row && !CHECK_STATES.includes(row.status)) err("stories/checks.md", `${id} status "${row.status}" must be one of: ${CHECK_STATES.join(", ")}`);
       }
-      if (!existsSync(join(kitDir, "stories", `${slug}.brief.md`))) warn(f, `no story brief at stories/${slug}.brief.md`);
     }
   }
   return { errors, warnings };

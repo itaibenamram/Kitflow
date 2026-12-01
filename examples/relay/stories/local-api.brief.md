@@ -6,7 +6,9 @@ preset: blueprint
 roles: [developer, workspace owner]
 modules: [key decisions, architecture, data and contract, independent review, edge cases, file layout and gates]
 sources: [store/ code, ui/settings/]
-status: approved
+stores_data: yes
+status: for approval
+version: 1
 ---
 
 ## Story
