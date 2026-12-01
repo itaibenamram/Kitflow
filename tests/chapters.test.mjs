@@ -44,9 +44,9 @@ test("a story whose epic isn't in epics.md is listed under Not yet placed, and a
   const dir = relayCopy();
   writeFileSync(join(dir, "stories/epics.md"), "# Epics\n\n| # | Epic | What it's for |\n|---|---|---|\n| 2 | Rooms that work together | Planning and building in different rooms |\n| 7 | Billing | What Relay costs |\n");
   const h = home(build(dir));
-  assert.match(h, /data-epic="7">[\s\S]*?<b>Billing<\/b><span class="xs mute">0 stories<\/span>[\s\S]*?No stories yet\./);
-  assert.match(h, /<b>Not yet placed<\/b><span class="xs mute">1 story<\/span>[\s\S]*Read room status/);
-  const side = (build(dir).match(/<nav class="side[^"]*"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
+  assert.match(h, /data-epic="7"[^>]*>[\s\S]*?<b>Billing<\/b>[\s\S]*?<span class="sb-count">0 stories<\/span>[\s\S]*?No stories yet\./);
+  assert.match(h, /<b>Not yet placed<\/b>[\s\S]*?<span class="sb-count">1 story<\/span>[\s\S]*Read room status/);
+  const side = (build(dir).match(/<nav class="sb-side"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
   assert.ok(side.indexOf("Rooms that work together") < side.indexOf("flow-hand-off") && side.indexOf("Not yet placed") < side.indexOf("flow-local-api"), "sidebar groups stories by chapter");
   rmSync(dir, { recursive: true });
 });
@@ -55,7 +55,7 @@ test("with no epics.md, every story sits in one Stories chapter", () => {
   const dir = relayCopy();
   rmSync(join(dir, "stories/epics.md"));
   const h = home(build(dir));
-  assert.match(h, /<b>Stories<\/b><span class="xs mute">2 stories<\/span>/);
+  assert.match(h, /<b>Stories<\/b>[\s\S]*?<span class="sb-count">2 stories<\/span>/);
   assert.doesNotMatch(h, /Not yet placed/);
   rmSync(dir, { recursive: true });
 });
@@ -69,7 +69,7 @@ test("with the tracker off, an epic can be a word", () => {
   edit(dir, "src/flow-hand-off.html", /\n<meta name="kit:epic"[^>]*>/, "");
   edit(dir, "stories/hand-off.brief.md", /^epic: .*\n/m, "");
   const h = home(build(dir));
-  assert.match(h, /data-epic="scripts">[\s\S]*?Relay from your own scripts[\s\S]*?Read room status/);
+  assert.match(h, /data-epic="scripts"[\s\S]*?Relay from your own scripts[\s\S]*?Read room status/);
   assert.match(h, /Not yet placed[\s\S]*Hand off/);
   rmSync(dir, { recursive: true });
 });
@@ -79,8 +79,8 @@ test("Being built lists stories in development and shipped, with their PRs", () 
   setStatus(dir, "local-api", "in development");
   edit(dir, "stories/local-api.brief.md", /^status: .*$/m, "status: in development\nprs: [41]");
   const h = home(build(dir));
-  const flight = (h.match(/<div class="sb-ch" id="sb-flight">[\s\S]*?<\/div><\/div>/) || [])[0] ?? "";
-  assert.match(flight, /Being built[\s\S]*Read room status[\s\S]*PR #41[\s\S]*chip ok">in development</);
+  const flight = h.split("\n").find((l) => l.includes('id="sb-flight"')) ?? "";
+  assert.match(flight, /Being built[\s\S]*Read room status[\s\S]*PR #41[\s\S]*chip acc">in development</);
   rmSync(dir, { recursive: true });
 });
 

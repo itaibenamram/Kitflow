@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -49,51 +49,63 @@ function setStatus(dir, file, status) {
   writeFileSync(b, readFileSync(b, "utf8").replace(/^status: .*$/m, `status: ${status}`));
 }
 
-test("the sidebar lists the kit, then each story with version and status (L7.1)", () => {
+test("the sidebar lists home, the kit and the registries, then each story on one line with a status strip and no badge (L7.1, K1.1)", () => {
   const dir = relayCopy();
   const html = storybookHtml(dir);
-  const side = (html.match(/<nav class="side[^"]*"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
+  const side = (html.match(/<nav class="sb-side"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
   assert.ok(side, "sidebar present");
-  const order = ["home", "kit", "flow-hand-off", "flow-local-api", "checks", "decisions"].map((r) => side.indexOf(`data-route="${r}"`));
+  const order = ["home", "kit", "checks", "decisions", "flow-hand-off", "flow-local-api"].map((r) => side.indexOf(`data-route="${r}"`));
   assert.ok(order.every((i) => i >= 0), `all routes present: ${order}`);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   const item = (side.match(/<a[^>]*data-route="flow-hand-off"[\s\S]*?<\/a>/) || [])[0];
-  assert.match(item, /v1/);
-  assert.match(item, /chip warn">for approval</);
+  assert.match(item, /class="sb-srow s-warn"/);
+  assert.match(item, /<span class="t">Hand off from planning to a worker room<\/span><\/a>$/);
+  assert.doesNotMatch(item, /chip|v1/);
+  assert.match(side, /sb-side-foot[\s\S]*approved[\s\S]*waits on you[\s\S]*building[\s\S]*draft/);
   rmSync(dir, { recursive: true });
 });
 
-test("Home starts with what needs you, then a chapter per epic in story order (L7.2)", () => {
+test("Home starts with four numbers and what needs you, then a chapter per epic in story order (L7.2, K1.2)", () => {
   const dir = relayCopy();
   setStatus(dir, "flow-local-api.html", "approved");
   const home = view(storybookHtml(dir), "home");
-  const needs = (home.match(/<div class="sb-ch" id="sb-needs">[\s\S]*?<\/div><\/div>/) || [])[0] ?? "";
+  const kpis = [...home.matchAll(/<div class="sb-kpi[^"]*"><span class="k">([^<]+)<\/span><span class="v">(\d+)/g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(kpis, [["Stories", 2], ["Checks done", 0], ["Open questions", 3], ["Waiting on you", 1]]);
+  const needs = home.split("\n").find((l) => l.includes('id="sb-needs"')) ?? "";
   assert.match(needs, /<b>Needs you<\/b><span class="chip warn">1</);
   assert.match(needs, /Hand off from planning to a worker room/);
   assert.doesNotMatch(needs, /Read room status/);
-  const chapters = [...home.matchAll(/<div class="sb-ch sb-chapter" data-epic="(\d+)">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => [m[1], m[2]]);
+  const chapters = [...home.matchAll(/<div class="sb-fold sb-chapter" data-epic="(\d+)"[^>]*>[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(chapters, [["2", "Rooms that work together"], ["5", "Relay from your own scripts"]]);
-  assert.match(home, /data-epic="5">[\s\S]*Reading what rooms do and cost[\s\S]*Read room status[\s\S]*chip ok">approved</);
+  assert.match(home, /data-epic="5"[\s\S]*Reading what rooms do and cost[\s\S]*data-status="approved"[\s\S]*Read room status[\s\S]*<span>approved<\/span>/);
   assert.doesNotMatch(home, /Not yet placed/);
   rmSync(dir, { recursive: true });
 });
 
-test("the checks view has every check once, linked to its step (L7.6)", () => {
+test("the checks view has every check once per grouping, named by its story and step (L7.6, K1.8, K1.9)", () => {
   const dir = relayCopy();
   const checks = view(storybookHtml(dir), "checks");
-  for (const line of readFileSync(join(dir, "stories/checks.md"), "utf8").split("\n").filter((l) => /^\| L/.test(l))) {
+  const byStory = (checks.match(/<div class="sb-groups" data-by="story">([\s\S]*?)<\/div>\n<div class="sb-groups" data-by="status"/) || [])[1] ?? "";
+  const byStatus = checks.split('data-by="status"')[1] ?? "";
+  for (const line of readFileSync(join(dir, "stories/checks.md"), "utf8").split("\n").filter((l) => l.startsWith("| L"))) {
     const id = line.split("|")[1].trim();
-    assert.equal(checks.split(`>${id}<`).length - 1, 1, `${id} appears once`);
+    assert.equal(byStory.split(`>${id}<`).length - 1, 1, `${id} appears once grouped by story`);
+    assert.equal(byStatus.split(`>${id}<`).length - 1, 1, `${id} appears once grouped by status`);
   }
-  assert.match(rowOf(checks, "L1.13"), /not in this kit/);
-  assert.match(rowOf(checks, "L6.3"), /href="#flow-local-api"[^>]*>Flow 6, step 3</);
+  assert.match(rowOf(byStory, "L1.13"), /not in this kit/);
+  assert.match(rowOf(byStory, "L6.3"), /href="#flow-local-api" data-jump="L6\.3"[^>]*>3 · See it once</);
+  assert.match(rowOf(byStatus, "L6.3"), />Read room status from scripts with a personal API key · step 3</);
+  assert.doesNotMatch(checks, /Flow \d/);
+  for (const cls of ["fit id", "fit st", "fit where"]) assert.match(rowOf(byStory, "L6.3"), new RegExp(`<td class="${cls}">`));
+  assert.match(storybookHtml(dir), /\.sb-reg \.fit \{ width: 1%; white-space: nowrap; \}/);
   rmSync(dir, { recursive: true });
 });
 
-test("the decisions view has every decision, linked or marked not in this kit (L7.7)", () => {
+test("the decisions view groups each decision under its story, or marks it not in this kit (L7.7, K1.11)", () => {
   const dir = relayCopy();
   const decisions = view(storybookHtml(dir), "decisions");
-  assert.match(rowOf(decisions, "D-7"), /flow-first-launch · not in this kit/);
+  assert.match(decisions, /<b>flow-first-launch <span class="xs mute">· not in this kit<\/span><\/b>[\s\S]*data-dec-id="D-7"/);
+  assert.match(decisions, /<span class="hl">A check is built only when a test whose title names it passes<\/span><span class="dt">Oct 2, 2026<\/span>|<span class="hl">A check is built only when a test whose title names it passes<\/span><span class="dt">Oct 2<\/span>/);
   rmSync(dir, { recursive: true });
 });
 
@@ -166,7 +178,7 @@ test("checks link to the first step that cites them, or say they are not in this
 test("decisions link to their story, and a missing registry is an empty list", async () => {
   const dir = relayCopy();
   let ix = await index(dir);
-  assert.deepEqual(ix.decisions[0], { id: "D-7", decision: "A check is built only when a test whose title names it passes", date: "2026-10-02", from: "flow-first-launch", file: null });
+  assert.deepEqual(ix.decisions[0], { id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", why: "", by: null, date: "2026-10-02", from: "flow-first-launch", file: null });
   rmSync(join(dir, "stories/decisions.md"));
   rmSync(join(dir, "stories/checks.md"));
   ix = await index(dir);
@@ -203,5 +215,182 @@ test("a kit.css from before the storybook still gets the disabled pager and the 
   assert.match(html, /#sb-pager \.dis\s*\{[^}]*pointer-events:\s*none/);
   const page = readFileSync(join(dir, "flow-local-api.html"), "utf8");
   assert.match(page.split("kitflow-runtime")[1], /outline/);
+  rmSync(dir, { recursive: true });
+});
+
+// Storybook v2 (story K1, "Find any story by name in one calm storybook that scales").
+
+const dataOf = (html) => JSON.parse((html.match(/<script type="application\/json" id="sb-data">([\s\S]*?)<\/script>/) || [])[1]);
+const git = (dir, ...args) => {
+  const r = spawnSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: "2026-11-20T10:00:00Z", GIT_COMMITTER_DATE: "2026-11-20T10:00:00Z" } });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+};
+function gitRepo(dir) {
+  git(dir, "init", "-q");
+  git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".");
+  git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "kit");
+}
+
+test("filter chips count stories by status, epic and preset, with a sort (K1.2)", () => {
+  const dir = relayCopy();
+  setStatus(dir, "flow-local-api.html", "approved");
+  const home = view(storybookHtml(dir), "home");
+  const chips = [...home.matchAll(/data-f="(\w+)" data-v="([^"]+)"[^>]*>([^<]+)<span class="n">(\d+)/g)].map((m) => [m[1], m[2], m[3].trim(), Number(m[4])]);
+  assert.deepEqual(chips, [
+    ["status", "for approval", "For approval", 1],
+    ["status", "approved", "Approved", 1],
+    ["epic", "2", "Rooms that work together", 1],
+    ["epic", "5", "Relay from your own scripts", 1],
+    ["preset", "ux", "ux", 1],
+    ["preset", "blueprint", "blueprint", 1],
+  ]);
+  assert.match(home, /<a class="sb-sline" href="#flow-local-api" data-status="approved" data-epic="5" data-preset="blueprint"/);
+  assert.doesNotMatch(home, /data-sort=/, "with no dates there is nothing to sort by but number, so no sort control");
+  rmSync(dir, { recursive: true });
+});
+
+test("epics fold and keep their count; story lines show created and changed dates from git, and created: wins (K1.3)", () => {
+  const dir = relayCopy();
+  const p = join(dir, "stories/local-api.brief.md");
+  writeFileSync(p, readFileSync(p, "utf8").replace("version: 1\n", "version: 1\ncreated: 2026-10-05\n"));
+  gitRepo(dir);
+  const html = storybookHtml(dir);
+  const home = view(html, "home");
+  assert.match(home, /<div class="sb-fold sb-chapter" data-epic="2" data-fold="epic-2"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true">/);
+  assert.match(home, /data-epic="2"[\s\S]*?<span class="sb-count">1 story<\/span>/);
+  const line = (slug) => (home.match(new RegExp(`<a class="sb-sline" href="#flow-${slug}"[\\s\\S]*?</a>`)) || [])[0] ?? "";
+  assert.match(line("hand-off"), /data-changed="2026-11-20" data-created="2026-11-20"/);
+  assert.match(line("hand-off"), /<span>changed Nov 20(?:, 2026)?<\/span><span>created Nov 20(?:, 2026)?<\/span>/);
+  assert.match(line("local-api"), /data-changed="2026-11-20" data-created="2026-10-05"/);
+  assert.match(home, /data-sort="changed" aria-pressed="true">Changed/);
+  rmSync(dir, { recursive: true });
+});
+
+test("in a shallow clone only changed comes from git; created comes from the brief (K1.3, D-8)", () => {
+  const src = relayCopy();
+  const p = join(src, "stories/local-api.brief.md");
+  writeFileSync(p, readFileSync(p, "utf8").replace("version: 1\n", "version: 1\ncreated: 2026-10-05\n"));
+  gitRepo(src);
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-shallow-"));
+  rmSync(dir, { recursive: true });
+  git(tmpdir(), "clone", "-q", "--depth", "1", pathToFileURL(src).href, dir);
+  const ix = dataOf(storybookHtml(dir)).stories;
+  assert.deepEqual(ix.map((s) => [s.slug, s.created, s.changed]), [["hand-off", null, "2026-11-20"], ["local-api", "2026-10-05", "2026-11-20"]]);
+  rmSync(src, { recursive: true });
+  rmSync(dir, { recursive: true });
+});
+
+test("without git a story has no dates, and the build still passes (K1.3)", async () => {
+  const dir = relayCopy();
+  const ix = await index(dir);
+  assert.deepEqual(ix.stories.map((s) => [s.created, s.changed]), [[null, null], [null, null]]);
+  rmSync(dir, { recursive: true });
+});
+
+test("the sidebar folds to a rail with a dot per story, named in its tooltip, and the choice is kept (K1.4)", () => {
+  const dir = relayCopy();
+  const html = storybookHtml(dir);
+  const rail = (html.match(/<nav class="sb-rail"[^>]*>([\s\S]*?)<\/nav>/) || [])[1] ?? "";
+  const dots = [...rail.matchAll(/<a href="#(flow-[\w-]+)" data-route="[^"]+" title="([^"]+)"[^>]*><span class="dot (\w*)"><\/span><\/a>/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(dots, [["flow-hand-off", "Hand off from planning to a worker room · for approval", "warn"], ["flow-local-api", "Read room status from scripts with a personal API key · for approval", "warn"]]);
+  for (const r of ["home", "kit", "checks", "decisions"]) assert.match(rail, new RegExp(`class="sb-rail-btn" href="#${r}"`));
+  assert.match(html, /id="sb-fold"[^>]*title="Fold the sidebar \( \[ \)"/);
+  assert.match(html, /body\.sb-folded \.sb-app \{ grid-template-columns: 56px/);
+  assert.match(html, /save\('kit-sb-folded',on\)/);
+  rmSync(dir, { recursive: true });
+});
+
+test("one search index holds stories by name and short name, checks with their story, and decisions (K1.5)", () => {
+  const dir = relayCopy();
+  const p = join(dir, "stories/local-api.brief.md");
+  writeFileSync(p, readFileSync(p, "utf8").replace("version: 1\n", "version: 1\nshort: Room status API\n"));
+  const html = storybookHtml(dir);
+  const d = dataOf(html);
+  assert.equal(d.stories.find((s) => s.slug === "local-api").short, "Room status API");
+  assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
+  assert.deepEqual(d.decisions, [{ id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", from: "flow-first-launch", file: null }]);
+  assert.match(html, /<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog"/);
+  assert.match(html, /data-find aria-label="Search stories, checks and decisions">[\s\S]*?<span class="kbd">⌘K<\/span>/);
+  // In the checks view a story named by short: reads by that name.
+  assert.match(rowOf(view(html, "checks").split('data-by="status"')[1], "L6.3"), />Room status API · step 3</);
+  rmSync(dir, { recursive: true });
+});
+
+test("the shell is a column, so the page fills the height whether or not the facts line shows (K1.6)", () => {
+  const dir = relayCopy();
+  const html = storybookHtml(dir);
+  rmSync(dir, { recursive: true });
+  assert.match(html, /\.sb-main \{ display: flex; flex-direction: column;/);
+  assert.match(html, /\.sb-body \{ flex: 1; min-height: 0;/);
+  assert.match(html, /#sb-frame \{ display: block; width: 100%; height: 100%;/);
+});
+
+test("a page opened inside the storybook hides its own bar and takes the storybook's theme; alone it keeps its bar (K1.7)", () => {
+  const dir = relayCopy();
+  storybookHtml(dir);
+  for (const page of ["kit.html", "flow-local-api.html"]) {
+    const html = readFileSync(join(dir, page), "utf8");
+    const runtime = html.split("kitflow-runtime")[1];
+    assert.match(html, /<div class="kit-bar">/, `${page} keeps its bar when opened alone`);
+    assert.match(runtime, /inSb=P\.has\('sb'\)/);
+    assert.match(runtime, /html\.in-storybook \.kit-bar\{display:none\}/);
+    assert.match(runtime, /if\(SCHEMES\.includes\(d\.kitScheme\)\)set\(d\.kitScheme\)/);
+    assert.doesNotMatch(runtime, /typeof/);
+  }
+  assert.match(readFileSync(join(root, "assets/kit.base.css"), "utf8"), /html\.in-storybook \.kit-bar \{ display: none; \}/);
+  assert.match(storybookHtml(dir), /u\.search='\?sb&scheme='/);
+  rmSync(dir, { recursive: true });
+});
+
+test("a link a page writes as Flow N reads as that story's name; the bar and pager name stories (K1.8)", () => {
+  const dir = relayCopy();
+  const p = join(dir, "src/flow-hand-off.html");
+  writeFileSync(p, readFileSync(p, "utf8").replace('<p class="story">', '<p class="xs">See <a href="flow-local-api.html">Flow 6</a> and <a href="flow-local-api.html#check-L6.3">Flow 6, step 3</a>; <a href="flow-x.html">Flow 99</a> stays.</p>\n<p class="story">'));
+  const html = storybookHtml(dir);
+  const page = readFileSync(join(dir, "flow-hand-off.html"), "utf8");
+  assert.match(page, /<a href="flow-local-api\.html">Read room status from scripts with a personal API key<\/a>/);
+  assert.match(page, /<a href="flow-local-api\.html#check-L6\.3">Read room status from scripts with a personal API key, step 3<\/a>/);
+  assert.match(page, /<a href="flow-x\.html">Flow 99<\/a>/);
+  assert.match(readFileSync(join(dir, "src/flow-hand-off.html"), "utf8"), />Flow 6<\/a>/, "the source is left alone");
+  assert.match(html, /a\.title=dir\+': '\+s\.title/);
+  assert.match(html, /\$\('sb-crumb'\)\.textContent=s\.epicTitle\?s\.epicTitle\+' ›'/);
+  assert.equal(dataOf(html).stories[0].epicTitle, "Rooms that work together");
+  rmSync(dir, { recursive: true });
+});
+
+test("decisions are grouped by story, newest first, each with a headline, its reasoning and the date (K1.11)", () => {
+  const dir = relayCopy();
+  writeFileSync(join(dir, "stories/decisions.md"), [
+    "| ID | Decision | Date | From |",
+    "|---|---|---|---|",
+    "| D-1 | Keys are read only. Writing comes later, behind its own scope | 2026-11-01 | flow-local-api |",
+    "| D-2 | Handoffs go to rooms on the same repo | 2026-11-03 | flow-hand-off |",
+    "| D-3 | Keys expire after 30 days by default; the owner can pick up to 90 | 2026-11-02 | flow-local-api |",
+    "",
+  ].join("\n"));
+  const decisions = view(storybookHtml(dir), "decisions");
+  const groups = [...decisions.matchAll(/data-fold="decisions-([\w-]+)"[\s\S]*?<span class="sb-meta">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(groups.map(([k, m]) => [k, m.replace(/, \d{4}$/, "")]), [["flow-hand-off", "1 decision · Nov 3"], ["flow-local-api", "2 decisions · Nov 2"]]);
+  assert.ok(decisions.indexOf('data-dec-id="D-3"') < decisions.indexOf('data-dec-id="D-1"'), "newest decision first within a story");
+  assert.match(decisions, /data-dec-id="D-1"[^>]*><span class="id">D-1<\/span><span class="hl">Keys are read only<\/span><span class="dt">Nov 1(?:, 2026)?<\/span><span class="why">Writing comes later, behind its own scope<\/span>/);
+  assert.match(decisions, /<span class="hl">Keys expire after 30 days by default<\/span>[\s\S]*?<span class="why">the owner can pick up to 90<\/span>/);
+  rmSync(dir, { recursive: true });
+});
+
+test("a replaced decision is struck through and names the decision that replaced it (K1.12)", () => {
+  const dir = relayCopy();
+  writeFileSync(join(dir, "stories/decisions.md"), [
+    "| ID | Decision | Date | From |",
+    "|---|---|---|---|",
+    "| D-1 | Keys never expire (superseded by D-2) | 2026-11-01 | flow-local-api |",
+    "| D-2 | Keys expire after 30 days | 2026-11-02 | flow-local-api |",
+    "",
+  ].join("\n"));
+  const decisions = view(storybookHtml(dir), "decisions");
+  assert.match(decisions, /<div class="sb-dec old" data-dec-id="D-1"[^>]*><span class="id">D-1<\/span><span class="hl">Keys never expire<\/span>[\s\S]*?<span class="by">superseded by D-2<\/span>/);
+  assert.match(decisions, /<div class="sb-dec" data-dec-id="D-2"/);
+  assert.match(decisions, /data-df="hide"[^>]*>Hide superseded</);
+  assert.match(storybookHtml(dir), /\.sb-dec\.old \.hl \{[^}]*text-decoration: line-through/);
   rmSync(dir, { recursive: true });
 });
