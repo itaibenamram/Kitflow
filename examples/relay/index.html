@@ -347,6 +347,27 @@ body.sb { overflow: hidden; }
 .sb a.list-row { color: inherit; text-decoration: none; }
 #sb-pager .dis { opacity: .35; pointer-events: none; }
 [hidden] { display: none !important; }
+.app > .main.sb-main { grid-template-rows: auto auto 1fr; }
+.sb-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 20px; border-bottom: 1px solid var(--line); }
+.sb-facts a { color: inherit; }
+.sb-ch { display: grid; gap: 6px; }
+.sb-ch-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sb-ch-h a { color: inherit; text-decoration: none; }
+.sb-row-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sb-row-meta a { color: inherit; }
+#sb-menu { display: none; }
+@media (max-width: 720px) {
+  body.sb { overflow: hidden; }
+  .app.sb-app { grid-template-columns: 1fr; }
+  .app > .side.sb-side { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; box-shadow: var(--sh); }
+  body.sb-nav .app > .side.sb-side { display: grid; }
+  #sb-menu { display: inline-grid; }
+  .app > .main > .top { flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
+  .app > .main > .top .seg button { padding: 3px 8px; }
+  .app > .main > .body.sb-body { padding: 14px 16px; }
+  .sb-facts { padding: 8px 16px; }
+  .sb-results { top: 8px; }
+}
 </style>
 </head>
 <body class="sb">
@@ -398,25 +419,26 @@ body.sb { overflow: hidden; }
 <a class="nav on" href="#home" data-route="home"><svg class="i sm"><use href="#i-home"/></svg>Home</a>
 <div class="sb-h">Kit</div>
 <a class="nav" href="#kit" data-route="kit" data-file="kit.html"><svg class="i sm"><use href="#i-list"/></svg>Relay design kit<span class="grow"></span><span class="xs mute">v1.0</span></a>
-<div class="sb-h">Stories</div>
+<div class="sb-h">Rooms that work together</div>
 <a class="nav sb-story" href="#flow-hand-off" data-route="flow-hand-off" data-file="flow-hand-off.html"><span class="mono xs faint">4</span><span class="grow"><span>Hand off from planning to a worker room</span><span class="row xs"><span class="mute">v1</span><span class="chip warn">for approval</span></span></span></a>
+<div class="sb-h">Relay from your own scripts</div>
 <a class="nav sb-story" href="#flow-local-api" data-route="flow-local-api" data-file="flow-local-api.html"><span class="mono xs faint">6</span><span class="grow"><span>Read room status from scripts with a personal API key</span><span class="row xs"><span class="mute">v1</span><span class="chip warn">for approval</span></span></span></a>
 <div class="sb-h">Registries</div>
 <a class="nav" href="#checks" data-route="checks"><svg class="i sm"><use href="#i-check"/></svg>Checks<span class="grow"></span><span class="xs mute">16</span></a>
 <a class="nav" href="#decisions" data-route="decisions"><svg class="i sm"><use href="#i-info"/></svg>Decisions<span class="grow"></span><span class="xs mute">1</span></a>
 </nav>
 <div class="main sb-main">
-<div class="top"><span id="sb-num" class="mono xs faint"></span><h3 id="sb-title">Relay storybook</h3><span id="sb-meta" class="xs mute">2 stories · 16 checks · 1 decision</span><span id="sb-chips" class="row"></span><span class="grow"></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i"><use href="#i-external"/></svg></a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button><span id="sb-num" class="mono xs faint"></span><h3 id="sb-title">Relay storybook</h3><span id="sb-meta" class="xs mute">2 stories · 16 checks · 1 decision</span><span id="sb-chips" class="row"></span><span class="grow"></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i"><use href="#i-external"/></svg></a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div id="sb-facts" class="sb-facts xs mute" hidden></div>
 <div class="body sb-body">
 <section data-view="home">
-<div class="row"><b>Waiting for your approval</b><span class="chip warn">2</span></div>
-<div class="surface"><a class="list-row" href="#flow-hand-off"><span class="mono xs faint">4</span><span class="grow"><span>Hand off from planning to a worker room</span><br><span class="xs mute">v1 · ux · 5 screens · 10 checks</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a><a class="list-row" href="#flow-local-api"><span class="mono xs faint">6</span><span class="grow"><span>Read room status from scripts with a personal API key</span><br><span class="xs mute">v1 · blueprint · 4 screens · 5 checks</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a></div>
-<b>All stories</b>
-<table class="tbl"><tr><th>#</th><th>Story</th><th>Preset</th><th>Version</th><th class="num">Screens</th><th class="num">Checks</th><th>Status</th></tr>
-<tr><td class="mono">4</td><td><a href="#flow-hand-off">Hand off from planning to a worker room</a></td><td>ux</td><td>v1</td><td class="num">5</td><td class="num">10</td><td><span class="chip warn">for approval</span></td></tr>
-<tr><td class="mono">6</td><td><a href="#flow-local-api">Read room status from scripts with a personal API key</a></td><td>blueprint</td><td>v1</td><td class="num">4</td><td class="num">5</td><td><span class="chip warn">for approval</span></td></tr>
-</table>
-<p class="xs faint">Built by kit/build.mjs at 11:41. The next build replaces this page; edit the stories, not this file.</p>
+<div class="sb-ch" id="sb-needs"><div class="row"><b>Needs you</b><span class="chip warn">2</span></div>
+<div class="surface"><a class="list-row" href="#flow-hand-off"><span class="mono xs faint">4</span><span class="grow"><span>Hand off from planning to a worker room</span><br><span class="xs mute">v1 · ux · 0 of 10 checks done · 2 open questions · issues #14</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a><a class="list-row" href="#flow-local-api"><span class="mono xs faint">6</span><span class="grow"><span>Read room status from scripts with a personal API key</span><br><span class="xs mute">v1 · blueprint · 0 of 5 checks done · 1 open question · issues #21, #22</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a></div>
+</div>
+
+<div class="sb-ch sb-chapter" data-epic="2"><div class="sb-ch-h"><span class="mono xs faint"><a href="https://github.com/relay-app/relay/issues/2" target="_blank" rel="noopener">#2</a></span><b>Rooms that work together</b><span class="xs mute">1 story</span></div><p class="xs mute">Planning in one room and building in another, without losing the thread</p><div class="surface"><a class="list-row" href="#flow-hand-off"><span class="mono xs faint">4</span><span class="grow"><span>Hand off from planning to a worker room</span><br><span class="xs mute">v1 · ux · 0 of 10 checks done · 2 open questions · issues #14</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a></div></div>
+<div class="sb-ch sb-chapter" data-epic="5"><div class="sb-ch-h"><span class="mono xs faint"><a href="https://github.com/relay-app/relay/issues/5" target="_blank" rel="noopener">#5</a></span><b>Relay from your own scripts</b><span class="xs mute">1 story</span></div><p class="xs mute">Reading what rooms do and cost without opening the app</p><div class="surface"><a class="list-row" href="#flow-local-api"><span class="mono xs faint">6</span><span class="grow"><span>Read room status from scripts with a personal API key</span><br><span class="xs mute">v1 · blueprint · 0 of 5 checks done · 1 open question · issues #21, #22</span></span><span class="chip warn">for approval</span><svg class="i sm"><use href="#i-right"/></svg></a></div></div>
+<p class="xs faint">Built by kit/build.mjs at 11:45. The next build replaces this page; edit the stories, not this file.</p>
 </section>
 <section data-view="checks" hidden>
 <table class="tbl"><tr><th>ID</th><th>Check</th><th>Status</th><th>Story</th></tr>
@@ -449,7 +471,7 @@ body.sb { overflow: hidden; }
 </div>
 </div>
 </div>
-<script type="application/json" id="sb-data">{"kitName":"Relay","summary":"2 stories · 16 checks · 1 decision","kit":{"title":"Relay design kit","version":"1.0"},"stories":[{"slug":"hand-off","file":"flow-hand-off.html","num":4,"title":"Hand off from planning to a worker room","status":"for approval","version":"1","preset":"ux","epic":"2","issues":["14"],"screens":5,"checkCount":10},{"slug":"local-api","file":"flow-local-api.html","num":6,"title":"Read room status from scripts with a personal API key","status":"for approval","version":"1","preset":"blueprint","epic":"5","issues":["21","22"],"screens":4,"checkCount":5}],"checks":[{"id":"L1.13","check":"several rooms on one repo","status":"partly","flow":"flow-open-room","file":null,"num":null,"step":null,"stepTitle":null},{"id":"L4.1","check":"only jobs with the handoff ability see the handoff card","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"1","stepTitle":"The handoff card"},{"id":"L4.2","check":"a handoff only targets rooms on the same repo","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"2","stepTitle":"Edit before anything moves"},{"id":"L4.3","check":"nothing is sent until you send","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"1","stepTitle":"The handoff card"},{"id":"L4.4","check":"edit the handoff, or \"Not now\" closes it unsent","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"2","stepTitle":"Edit before anything moves"},{"id":"L4.5","check":"the goal lands as your marked post and follows the room's wake rule","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"3","stepTitle":"It lands in billing as your post"},{"id":"L4.6","check":"briefs carry the goal and links, never the planning chat","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"3","stepTitle":"It lands in billing as your post"},{"id":"L4.7","check":"the delivery links back to the handoff","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"4","stepTitle":"Planning hears once, quietly"},{"id":"L4.8","check":"the planning room gets one quiet line that wakes nobody","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"4","stepTitle":"Planning hears once, quietly"},{"id":"L4.9","check":"test run of the whole handoff with a fake harness","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"5","stepTitle":"How it's proved"},{"id":"L4.10","check":"real run: a planning task list becomes a merge request","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"5","stepTitle":"How it's proved"},{"id":"L6.1","check":"keys list shows label, prefix, expiry and last use","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"1","stepTitle":"Your keys"},{"id":"L6.2","check":"key expiry defaults to 30 days, at most 90","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"2","stepTitle":"Make a key"},{"id":"L6.3","check":"the secret is shown once; only its hash is stored","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"3","stepTitle":"See it once"},{"id":"L6.5","check":"the workspace owner revokes any key with a reason","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"4","stepTitle":"The owner's switch"},{"id":"L6.6","check":"one switch turns the API off (403 api_off)","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"4","stepTitle":"The owner's switch"}]}</script>
+<script type="application/json" id="sb-data">{"kitName":"Relay","summary":"2 stories · 16 checks · 1 decision","kit":{"title":"Relay design kit","version":"1.0"},"stories":[{"slug":"hand-off","file":"flow-hand-off.html","num":4,"title":"Hand off from planning to a worker room","status":"for approval","version":"1","preset":"ux","epic":"2","issues":["14"],"screens":5,"checkCount":10,"checksDone":0,"open":2,"prs":[],"history":[],"issueLinks":[{"n":"14","url":"https://github.com/relay-app/relay/issues/14"}]},{"slug":"local-api","file":"flow-local-api.html","num":6,"title":"Read room status from scripts with a personal API key","status":"for approval","version":"1","preset":"blueprint","epic":"5","issues":["21","22"],"screens":4,"checkCount":5,"checksDone":0,"open":1,"prs":[],"history":[],"issueLinks":[{"n":"21","url":"https://github.com/relay-app/relay/issues/21"},{"n":"22","url":"https://github.com/relay-app/relay/issues/22"}]}],"checks":[{"id":"L1.13","check":"several rooms on one repo","status":"partly","flow":"flow-open-room","file":null,"num":null,"step":null,"stepTitle":null},{"id":"L4.1","check":"only jobs with the handoff ability see the handoff card","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"1","stepTitle":"The handoff card"},{"id":"L4.2","check":"a handoff only targets rooms on the same repo","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"2","stepTitle":"Edit before anything moves"},{"id":"L4.3","check":"nothing is sent until you send","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"1","stepTitle":"The handoff card"},{"id":"L4.4","check":"edit the handoff, or \"Not now\" closes it unsent","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"2","stepTitle":"Edit before anything moves"},{"id":"L4.5","check":"the goal lands as your marked post and follows the room's wake rule","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"3","stepTitle":"It lands in billing as your post"},{"id":"L4.6","check":"briefs carry the goal and links, never the planning chat","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"3","stepTitle":"It lands in billing as your post"},{"id":"L4.7","check":"the delivery links back to the handoff","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"4","stepTitle":"Planning hears once, quietly"},{"id":"L4.8","check":"the planning room gets one quiet line that wakes nobody","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"4","stepTitle":"Planning hears once, quietly"},{"id":"L4.9","check":"test run of the whole handoff with a fake harness","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"5","stepTitle":"How it's proved"},{"id":"L4.10","check":"real run: a planning task list becomes a merge request","status":"not started","flow":"flow-hand-off","file":"flow-hand-off.html","num":4,"step":"5","stepTitle":"How it's proved"},{"id":"L6.1","check":"keys list shows label, prefix, expiry and last use","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"1","stepTitle":"Your keys"},{"id":"L6.2","check":"key expiry defaults to 30 days, at most 90","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"2","stepTitle":"Make a key"},{"id":"L6.3","check":"the secret is shown once; only its hash is stored","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"3","stepTitle":"See it once"},{"id":"L6.5","check":"the workspace owner revokes any key with a reason","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"4","stepTitle":"The owner's switch"},{"id":"L6.6","check":"one switch turns the API off (403 api_off)","status":"not started","flow":"flow-local-api","file":"flow-local-api.html","num":6,"step":"4","stepTitle":"The owner's switch"}]}</script>
 <script>/* kitflow-runtime */
 (()=>{const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
 const k='kit-scheme',set=v=>{m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
@@ -476,7 +498,22 @@ const post=()=>{try{frame.contentWindow.postMessage({kitScheme:scheme},'*')}catc
 frame.addEventListener('load',post);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{if(SCHEMES.includes(b.dataset.scheme)){scheme=b.dataset.scheme;post()}}));
 function pager(a,s){if(s){a.href='#flow-'+s.slug;a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
+const menu=$('sb-menu');
+if(menu)menu.addEventListener('click',()=>{const on=document.body.classList.toggle('sb-nav');menu.setAttribute('aria-expanded',String(on))});
+const facts=$('sb-facts');
+const link=(href,label)=>href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':esc(label);
+function fill(s){
+  if(!s){facts.hidden=true;facts.innerHTML='';return}
+  const bits=[];
+  if(s.prs&&s.prs.length)bits.push('<span>Built in '+s.prs.map(n=>'PR #'+esc(n)).join(', ')+'</span>');
+  bits.push('<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>');
+  if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
+  if(s.issueLinks&&s.issueLinks.length)bits.push('<span>Issues '+s.issueLinks.map(i=>link(i.url,'#'+i.n)).join(', ')+'</span>');
+  if(s.history&&s.history.length)bits.push('<span>Past versions '+s.history.map(h=>'<a href="'+esc(h.file)+'" target="_blank" title="'+esc(h.status+(h.why?' · '+h.why:''))+'">v'+esc(h.version)+'</a>').join(' ')+'</span>');
+  facts.innerHTML=bits.join('');facts.hidden=false;
+}
 function show(){
+  document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false');
   let r=decodeURIComponent(location.hash.slice(1))||'home';
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
@@ -494,6 +531,7 @@ function show(){
     jump=null;
     $('sb-own').href=file;
   }
+  fill(s);
   if(s){
     $('sb-title').textContent=s.title;$('sb-meta').textContent='';
     $('sb-chips').innerHTML='<span class="chip line">v'+esc(s.version)+' · '+esc(s.preset)+'</span>'+chip(s.status);
@@ -529,6 +567,7 @@ input.addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}});
 document.addEventListener('click',e=>{
+  if(e.target.closest('.sb-side a')){document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false')}
   const a=e.target.closest('a[data-jump]');
   if(a){jump=a.dataset.jump;if(location.hash===a.getAttribute('href')){e.preventDefault();show()}}
   if(e.target.closest('#sb-results a.mi')){input.value='';close()}

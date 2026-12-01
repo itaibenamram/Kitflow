@@ -43,7 +43,7 @@ roles: [developer]
 sources: [what the user said, files read]
 depends_on: []
 stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
-epic: 32                     # tracker on: the epic's issue number (required); off: leave out
+epic: 32                     # tracker on: the epic's issue number (required); off: optional, a short name from stories/epics.md
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
 status: for approval         # always the same as kit:status on the page
 prs: []                      # in development / shipped: the pull requests that build it

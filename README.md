@@ -27,12 +27,12 @@ kit/
   stories/<slug>.md         markdown twin (generated)
   stories/checks.md         every check: ID | Check | Status | Flow
   stories/decisions.md      D-numbers for answered questions
-  stories/epics.md          tracker on: each epic's number, title and what it's for
+  stories/epics.md          the storybook's chapters: each epic's number (or a short name), title and what it's for
   history/flow-*.vN.html    past versions, each marked as past, linked from the brief's ## History
   index.html           storybook: every story, the approval queue, checks and decisions
 ```
 
-Open `kit/index.html` to move between stories: search a check ID like `L6.3` to jump to the step that cites it. No server needed.
+Open `kit/index.html` for the story of the app. It starts with what needs you (stories waiting for approval, changed or reopened) and what is being built, then one chapter per epic from `stories/epics.md`, with stories that have no epic under "Not yet placed". Each story shows its checks done, open questions, issues, pull requests and past versions. It works on a phone, where the stories sit behind a menu. Search a check ID like `L6.3` to jump to the step that cites it. No server needed.
 
 Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
 

@@ -168,7 +168,7 @@ export function readEpics(kitDir) {
       ? readFileSync(join(kitDir, "stories", "epics.md"), "utf8")
           .split("\n")
           .map((line) => line.split("|").map((c) => c.trim()))
-          .filter((c) => c.length >= 5 && /^#?\d+$/.test(c[1]))
+          .filter((c) => c.length >= 5 && c[1] && c[1] !== "#" && !/^-+$/.test(c[1]) && !/^(?:id|epic|number)$/i.test(c[1]))
           .map((c) => [c[1].replace(/^#/, ""), { title: c[2], purpose: c[3] }])
       : [],
   );
@@ -276,13 +276,13 @@ export function validate(kitDir) {
         const pageIssues = issueList(flow.issues);
         const briefEpic = issueList(brief?.epic);
         const briefIssues = issueList(brief?.issues);
-        for (const n of [...pageEpic, ...pageIssues, ...briefEpic, ...briefIssues]) if (!/^\d+$/.test(n)) err(f, `"${n}" is not an issue number; epic and issues hold numbers only`);
+        for (const n of [...(tracker ? [...pageEpic, ...briefEpic] : []), ...pageIssues, ...briefIssues]) if (!/^\d+$/.test(n)) err(f, `"${n}" is not an issue number; ${tracker ? "epic and issues hold" : "issues hold"} numbers only`);
         if (pageEpic.length > 1 || briefEpic.length > 1) err(f, "a flow belongs to one epic");
         if (tracker && !pageEpic.length) err(f, `needs <meta name="kit:epic" content="<issue number>">: the tracker is on, so every flow names its epic`);
         if (tracker && !pageIssues.length) err(f, `needs <meta name="kit:issues" content="<n>, <n>">: the tracker is on, so every flow names the issues it covers (no issue, no story)`);
         if (brief && pageEpic.join() !== briefEpic.join()) err(b, `epic ${briefEpic.join() || "(none)"} doesn't match the page (kit:epic ${pageEpic.join() || "(none)"})`);
         if (brief && [...pageIssues].sort().join() !== [...briefIssues].sort().join()) err(b, `issues [${briefIssues.join(", ")}] don't match the page (kit:issues ${pageIssues.join(", ") || "(none)"})`);
-        if (tracker && epics.size && pageEpic.length && !epics.has(pageEpic[0])) warn(f, `epic ${pageEpic[0]} has no row in stories/epics.md; add | ${pageEpic[0]} | title | what it's for |`);
+        if (epics.size && pageEpic.length && !epics.has(pageEpic[0])) warn(f, `epic ${pageEpic[0]} has no row in stories/epics.md; add | ${pageEpic[0]} | title | what it's for |`);
       }
 
       // History and the lifecycle past approval.

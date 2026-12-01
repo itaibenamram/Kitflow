@@ -115,7 +115,7 @@ function withIssues(page, raw) {
   const issues = issueList(meta(raw, "issues"));
   if (!epic.length && !issues.length) return page;
   const chip = (n, label) => (issueUrl ? `<a class="chip line" href="${issueUrl(n)}" target="_blank" rel="noopener">${label}</a>` : `<span class="chip line">${label}</span>`);
-  const chips = [...epic.map((n) => chip(n, `epic #${n}`)), ...issues.map((n) => chip(n, `#${n}`))].join("");
+  const chips = [...epic.map((n) => chip(n, `epic ${/^\d+$/.test(n) ? "#" : ""}${n}`)), ...issues.map((n) => chip(n, `#${n}`))].join("");
   return page.replace(/(<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?)(<\/div>)/i, (_, head, close) => `${head}<span class="row kit-issues">${chips}</span>${close}`);
 }
 
