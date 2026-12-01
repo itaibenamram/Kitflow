@@ -2,9 +2,9 @@
 // and one theme switch, a sidebar that folds to a rail, one search over stories, checks and decisions, a home
 // with numbers, filters and folding epics, and checks and decisions grouped by the story they belong to.
 // Imported by build.mjs; copied from the plugin, don't edit.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readEpics, readHistory, readProof, readProofs, readTracker, registryProblems, storyGate, text } from "./validate.mjs";
+import { frontmatter, issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readEpics, readHistory, readProof, readProofs, readTracker, registryProblems, storyGate, text } from "./validate.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -25,8 +25,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const issueUrl = tracker?.url ?? null;
   const epics = readEpics(kitDir);
   const stories = built
-    .filter((p) => meta(p.raw, "type") === "flow")
+    .filter((p) => ["flow", "brief"].includes(meta(p.raw, "type")))
     .map(({ name, raw }) => {
+      const isBrief = meta(raw, "type") === "brief";
       const f = parseFlow(raw);
       const slug = name.replace(/^flow-/, "").replace(/\.html$/, "");
       const steps = f.steps.map((s) => ({ num: s.num, title: s.title, checks: [...new Set(s.checks.map((c) => c.id))] }));
@@ -59,8 +60,13 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
         prs: issueList(brief.prs),
         history: readHistory(kitDir, slug).map((h) => ({ version: h.version, status: h.status, why: h.why, file: `history/flow-${slug}.v${h.version}.html` })),
         steps,
+        brief: isBrief,
       };
-      if (proofOn) Object.assign(story, storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
+      if (isBrief) {
+        story.planned = { screens: Number(meta(raw, "screens")) || 0, checks: Number(meta(raw, "checks")) || 0 };
+        story.open = Number(meta(raw, "open")) || 0;
+      }
+      if (proofOn && !isBrief) Object.assign(story, storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
       return story;
     })
     .sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity) || a.file.localeCompare(b.file));
@@ -399,7 +405,7 @@ const facts=$('sb-facts');
 const link=(href,label,out)=>href?'<a href="'+esc(href)+'"'+(out?' target="_blank" rel="noopener"':'')+'>'+esc(label)+'</a>':esc(label);
 function fill(s){
   if(!s){facts.hidden=true;facts.innerHTML='';return}
-  const bits=[s.proof?'<span class="sb-pf" title="'+esc(s.proof.sentence)+'"><span class="sb-vbar" aria-hidden="true"><i style="width:'+(s.proof.total?Math.round(100*s.proof.proven/s.proof.total):0)+'%"></i></span>'+esc(s.proof.sentence)+'</span>':'<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>'];
+  const bits=[s.brief?'<span>Brief, no screens yet'+(s.planned&&s.planned.screens?' · '+esc(s.planned.screens)+' '+(s.planned.screens===1?'screen':'screens')+' planned':'')+'</span>':s.proof?'<span class="sb-pf" title="'+esc(s.proof.sentence)+'"><span class="sb-vbar" aria-hidden="true"><i style="width:'+(s.proof.total?Math.round(100*s.proof.proven/s.proof.total):0)+'%"></i></span>'+esc(s.proof.sentence)+'</span>':'<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>'];
   if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
   if(s.epic)bits.push('<span>Epic '+link(s.epicUrl,s.epicTitle||('#'+s.epic),true)+'</span>');
   if(s.issueLinks&&s.issueLinks.length)bits.push('<span>'+(s.issueLinks.length===1?'Issue ':'Issues ')+s.issueLinks.map(i=>link(i.url,'#'+i.n,true)).join(', ')+'</span>');
@@ -569,7 +575,8 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 
   // Sidebar, and the rail it folds to.
   const legend = [["ok", "approved"], ["warn", "waits on you"], ["acc", "building"], ["", "draft"]];
-  const srow = (s) => `<a class="sb-srow s-${STRIP[s.status] ?? "none"}" href="#${route(s)}" data-route="${route(s)}" title="${esc(`${s.title} · ${s.status}`)}"><span class="t">${esc(s.title)}</span></a>`;
+  const tip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
+  const srow = (s) => `<a class="sb-srow s-${STRIP[s.status] ?? "none"}" href="#${route(s)}" data-route="${route(s)}" title="${esc(tip(s))}"><span class="t">${esc(s.title)}</span></a>`;
   const side = [
     `<button class="sb-find" type="button" data-find aria-label="Search stories, checks and decisions">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
@@ -587,15 +594,16 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     kit ? `<a class="sb-rail-btn" href="#kit" data-route="kit" title="${esc(kit.title)}" aria-label="${esc(kit.title)}">${icon("list", "")}</a>` : "",
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
-    stories.length ? `<div class="sb-rail-dots">${stories.map((s) => `<a href="#${route(s)}" data-route="${route(s)}" title="${esc(`${s.title} · ${s.status}`)}" aria-label="${esc(s.title)}"><span class="dot ${STRIP[s.status] ?? ""}"></span></a>`).join("")}</div>` : "",
+    stories.length ? `<div class="sb-rail-dots">${stories.map((s) => `<a href="#${route(s)}" data-route="${route(s)}" title="${esc(tip(s))}" aria-label="${esc(s.title)}"><span class="dot ${STRIP[s.status] ?? ""}"></span></a>`).join("")}</div>` : "",
   ].join("\n");
 
   // Home: numbers, what needs you, what is being built, filters, then the epics.
+  const planned = (s) => [s.planned?.screens ? count(s.planned.screens, "screen", "screens") : "", s.planned?.checks ? count(s.planned.checks, "check", "checks") : ""].filter(Boolean).join(", ");
   const facts = (s) =>
     [
       s.status,
-      [s.preset, s.version && `v${s.version}`].filter(Boolean).join(" · "),
-      s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks`,
+      [s.brief ? "brief" : s.preset, s.version && `v${s.version}`].filter(Boolean).join(" · "),
+      s.brief ? `no screens yet${planned(s) ? `, ${planned(s)} planned` : ""}` : s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks`,
       s.open ? count(s.open, "open question", "open questions") : "",
       s.issues.length ? s.issues.map((n) => `#${n}`).join(" ") : "",
       s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "",
@@ -630,7 +638,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const home = stories.length
     ? [
         `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
-        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${waiting.map((s) => need(s, [WHY[s.status], `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
+        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
         building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
         dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
         ...groups.map(chapter),
@@ -761,6 +769,116 @@ ${client ? `<script>${client}</script>` : ""}
 
 function esc(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Stories that are only a brief so far: stories/<slug>.brief.md with no src/flow-<slug>.html yet.
+export function briefOnly(kitDir) {
+  const dir = join(kitDir, "stories");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((n) => n.endsWith(".brief.md"))
+    .map((n) => n.slice(0, -".brief.md".length))
+    .filter((slug) => !existsSync(join(kitDir, "src", `flow-${slug}.html`)))
+    .sort();
+}
+
+// A brief-only story's page, written like a src page (kit:type brief), so build.mjs builds it as it builds the
+// others and the storybook opens it where the flow page will be. It shows the brief itself, rendered.
+export function briefSource(kitDir, slug, { kitTitle = "Kit" } = {}) {
+  const raw = readFileSync(join(kitDir, "stories", `${slug}.brief.md`), "utf8");
+  const f = frontmatter(join(kitDir, "stories", `${slug}.brief.md`)) ?? {};
+  const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+  const title = String(f.title ?? slug).trim();
+  const status = String(f.status ?? "draft").trim();
+  const version = String(f.version ?? "1").trim();
+  const screens = (body.split(/^## Screens[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "").split("\n").filter((l) => /^\d+\.\s/.test(l)).length;
+  const checks = new Set(body.match(/\b[A-Z]{1,3}\d+\.\d+\b/g) ?? []).size;
+  const open = (body.split(/^## Open[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "").split("\n").filter((l) => /^\s*(?:[-*]|\d+\.)\s+/.test(l) && !/^\s*(?:[-*]|\d+\.)\s+approved?\b/i.test(l)).length;
+  const metaTag = (name, value) => (value === "" ? "" : `<meta name="kit:${name}" content="${esc(value)}">\n`);
+  const facts = [f.preset && `Preset ${f.preset}`, f.platform && `platform ${f.platform}`, Array.isArray(f.roles) && f.roles.length && `for ${f.roles.join(", ")}`, f.stores_data && `stores data: ${f.stores_data}`].filter(Boolean).join(" · ");
+  const label = [`brief · v${version}`, f.number ? `story ${f.number}` : ""].filter(Boolean).join(" · ");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="brief">
+${metaTag("preset", String(f.preset ?? ""))}${metaTag("status", status)}${metaTag("version", version)}${metaTag("epic", issueList(f.epic).join(", "))}${metaTag("issues", issueList(f.issues).join(", "))}${metaTag("screens", String(screens))}${metaTag("checks", String(checks))}${metaTag("open", String(open))}<title>Brief · ${esc(title)}</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>${esc(kitTitle)}</b></a><span class="chip line">${esc(label)}</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>${esc(title)}</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip ${TONE[status] ?? ""}">${esc(status)} · v${esc(version)}</span></div>
+  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. ${status === "for approval" ? "Approve it, or say what to change, and the screens are drawn next." : "The screens are drawn once it is approved."}${facts ? ` ${esc(facts)}.` : ""}</p>
+${markdown(body).replace(/(<h2 class="sec-hd">Story<\/h2>\n)<p>/, '$1<p class="story">')}
+</div>
+</body>
+</html>
+`;
+}
+
+// The little markdown a brief uses: ## headings, paragraphs, - and 1. lists, | tables |, **bold**, \`code\`.
+// Links keep their words only, and a URL is shown as text, so the page stays self-contained.
+export function markdown(md) {
+  const inline = (t) =>
+    esc(t)
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/`([^`]+)`/g, '<span class="mono">$1</span>')
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/:\/\//g, "&#58;//");
+  const out = [];
+  const lines = String(md).replace(/\r/g, "").split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) {
+      out.push(h[1].length <= 2 ? `<h2 class="sec-hd">${inline(h[2])}</h2>` : `<h3>${inline(h[2])}</h3>`);
+      i++;
+      continue;
+    }
+    if (/^\s*\|/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cellsOf = (r) => r.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+      const body = rows.filter((r) => !/^\s*\|[\s:|-]+\|?\s*$/.test(r)).map(cellsOf);
+      const [head, ...rest] = body;
+      out.push(`<table class="tbl"><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
+    const list = line.match(/^(\s*)([-*]|\d+\.)\s+/);
+    if (list) {
+      const ordered = /\d/.test(list[2]);
+      const itemsOut = [];
+      while (i < lines.length && lines[i].trim()) {
+        const m = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+        if (m && m[1].length <= list[1].length) itemsOut.push(m[3]);
+        else if (itemsOut.length) itemsOut[itemsOut.length - 1] += `\n${lines[i].trim()}`;
+        else break;
+        i++;
+      }
+      const item = (t) => {
+        const [first, ...sub] = t.split("\n");
+        const subs = sub.map((x) => x.replace(/^([-*]|\d+\.)\s+/, "")).filter(Boolean);
+        return `<li>${inline(first)}${subs.length ? `<ul>${subs.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>` : ""}</li>`;
+      };
+      out.push(`<${ordered ? "ol" : "ul"}>${itemsOut.map(item).join("")}</${ordered ? "ol" : "ul"}>`);
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*\||\s*(?:[-*]|\d+\.)\s)/.test(lines[i])) para.push(lines[i++].trim());
+    if (!para.length) { out.push(`<p>${inline(lines[i++])}</p>`); continue; }
+    out.push(`<p>${inline(para.join(" "))}</p>`);
+  }
+  return out.join("\n");
 }
 
 // The story's number: "flow N" in its header, else the brief's number:. Used for order, never shown as a name.

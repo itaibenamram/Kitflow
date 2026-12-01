@@ -10,13 +10,14 @@ sources:
   - Sunup checks.md: 52 done, 50 not started, 4 partly; no story marked shipped
   - skills/story-build/SKILL.md "When the code is built from a story"
   - Independent review by Fable (2026-12-01), asked for by Itai: "a fine line between being helpful and being annoying"
+  - Issues #17 and #18 (v3), seen in Sunup's story H12 with Kitflow 0.8.1 and proof: require
 depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 9
-issues: [11]
-status: shipped
+issues: [11, 17, 18]
+status: approved
 prs: [14]
-version: 2
+version: 3
 ---
 
 ## Story
@@ -33,17 +34,19 @@ Starts from: Storybook › Checks
 4. **Verify run.** `kitflow:verify <story>`, run on request only, runs each check's evidence and writes pass or fail, the date, the commit and who ran it into checks.md. (K2.5)
 5. **Turning it on.** `proof: off | show | require` in kit.brief.md, `show` by default. On the first build, existing done rows read grey "unproven" with one console line and one command, never 52 warnings. (K2.6, K2.8)
 6. **The gate (`proof: require`).** When a story's checks are all done or its PR has merged, the build fails while any check is unproven or failed, and names each one. Evidence must exist: the test file and name, the screenshot file, the commit. (K2.7, K2.9)
+7. **After a squash merge, and in CI (v3).** `--record <ID> pass "<evidence>" --sha <commit>` records proof against the squash commit on main without checking it out, and refuses a commit that doesn't resolve. In a shallow clone (CI's default `fetch-depth: 1`) the build says in one line that proof can't be checked by git and to fetch with depth 0, instead of calling checks unproven. (K2.10, K2.11)
 
 ## Data model
 
 - A **Story** has many **Checks**, and the kit has one **proof** setting.
 - A **Check** has a status (not started, partly, done), zero or more **Evidence** and at most one latest **Verification**.
 - **Evidence** is a screenshot path, a test (file and name), or a PR number. Screenshots are preferred for anything on screen.
-- A **Verification** has a result (pass, fail), a date, the commit it ran on, and who ran it.
+- A **Verification** has a result (pass, fail), a date, the commit it ran on (HEAD, or the one `--sha` names), and who ran it.
 - checks.md becomes: `| ID | Check | Status | Flow | Evidence | Verified |`, where Verified is `pass 2026-12-01 @abc1234 by agent` or blank.
 
 ## Code hygiene
 
+- v3 (#17, #18): `assets/validate.mjs` (`gitFacts()` knows a shallow clone; proof and the gate don't judge by git there, one line says so; `recordArgs()` and `--sha` through `git rev-parse --verify`), `skills/verify/SKILL.md` (when to use `--sha`; CI needs `fetch-depth: 0`), `tests/verify.test.mjs` (K2.10, K2.11), `README.md`. No migration.
 - Added: `skills/verify/SKILL.md` (the verify step), `tests/verify.test.mjs`.
 - Changed: `assets/validate.mjs` (proof states, evidence must exist, the gate under `proof: require`), `assets/build.mjs` (reads `proof:`; one summary line), `assets/storybook.mjs` (proof chip, story counts, rolled-up Needs you), `skills/kit-interview/SKILL.md` (the `proof:` question), `skills/story-build/SKILL.md` (agents name evidence when they build), `README.md`.
 - Not added: no hook. The build line after each edit is the reminder.
@@ -54,7 +57,7 @@ Starts from: Storybook › Checks
 
 - **Key decisions:** one `proof:` dial like the tracker toggle; friction lands on the agent at build time, the owner sees one sentence; no stale detection and no hook in this version.
 - **Contract:** the Verified cell `pass|fail <date> @<short sha> by <who>`.
-- **Edge cases:** an evidence file that doesn't exist (unproven), a commit that doesn't resolve (unproven), no Playwright (verify asks for a screenshot path), a kit with `proof: off` (today's behaviour).
+- **Edge cases:** an evidence file that doesn't exist (unproven), a commit that doesn't resolve (unproven; record again with `--sha`), a shallow clone (one line, proof not judged by git), no Playwright (verify asks for a screenshot path), a kit with `proof: off` (today's behaviour).
 
 ## Left out
 
@@ -75,12 +78,15 @@ Starts from: Storybook › Checks
 - D-13 Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.
 - D-14 Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped.
 - D-15 Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.
+- D-17 In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build.
+- D-18 --record --sha records proof against a given commit, such as the squash commit on main; it must resolve.
 
 ## Open
-- Approved 2026-12-01.
+- Approved 2026-12-01 (Itai, "All 3, as one PR", for issues #15, #17 and #18).
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
 | v1 | 2026-12-01 | approved | "A fine line between being helpful and being annoying": Fable's review cut stale and the hook, added the proof dial | 11 |
+| v2 | 2026-12-01 | shipped | Issues #17 and #18 from Sunup: proof can't be recorded on the squash commit, and a shallow CI clone flips the result | 11 |

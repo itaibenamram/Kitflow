@@ -233,13 +233,16 @@ export function parseEvidence(cell = "") {
 
 // What git knows, read once per kit: merged pull requests (from merge and squash commit subjects), whether a commit
 // resolves, when a file last changed, and when proof: require was turned on. Without git, nothing is known.
+// In a shallow clone (CI's usual fetch-depth: 1) older commits and merges are missing, so none of this can be
+// trusted: shallow is true, and proof doesn't judge by git until the clone has its history.
 export function gitFacts(kitDir) {
   const git = (args, input) => {
     const r = spawnSync("git", args, { cwd: kitDir, encoding: "utf8", input });
     return r.status === 0 ? r.stdout : null;
   };
   const top = git(["rev-parse", "--show-toplevel"])?.trim() || null;
-  if (!top) return { top: null, merged: new Map(), resolves: () => false, changedAt: () => null, requireSince: null };
+  if (!top) return { top: null, shallow: false, merged: new Map(), resolves: () => false, changedAt: () => null, requireSince: null };
+  const shallow = git(["rev-parse", "--is-shallow-repository"])?.trim() === "true";
   const merged = new Map();
   for (const line of (git(["log", "--format=%cI%x09%s", "HEAD"]) ?? "").split("\n")) {
     const [when, subject = ""] = line.split("\t");
@@ -255,7 +258,7 @@ export function gitFacts(kitDir) {
   const changedAt = (...files) => git(["log", "-1", "--format=%cI", "--", ...files])?.trim() || null;
   const committed = git(["log", "-1", "--format=%cI", "-G^proof:[[:space:]]*require", "--", "kit.brief.md"])?.trim();
   const now = readProof(kitDir) === "require" && !(git(["show", "HEAD:./kit.brief.md"]) ?? "").match(/^proof:\s*require\b/m);
-  return { top, merged, resolves, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
+  return { top, shallow, merged, resolves, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
 }
 
 // The proof of one check: proven, unproven or failed, else its own status (not started, partly).
@@ -271,14 +274,14 @@ export function proofOf(row, { kitDir, level, facts, slug }) {
     : missing ? missing.why
     : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> @<sha> by <who>`
     : !verified ? `not verified yet; run kitflow:verify ${slug ?? "<story>"}`
-    : !facts.resolves(verified.sha) && level === "require" ? `commit @${verified.sha} doesn't resolve; verify again on the merged code`
+    : !facts.resolves(verified.sha) && level === "require" && !facts.shallow ? `commit @${verified.sha} doesn't resolve; verify again on the merged code`
     : "";
-  if (!why) return { ...base, state: "proven", why: "", note: facts.resolves(verified.sha) ? "" : "commit unknown" };
+  if (!why) return { ...base, state: "proven", why: "", note: facts.resolves(verified.sha) ? "" : facts.shallow ? "commit not in this shallow clone" : "commit unknown" };
   return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, why: "" };
 }
 
 function evidenceFound(e, kitDir, facts) {
-  if (e.kind === "pr") return facts.merged.has(e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
+  if (e.kind === "pr") return facts.merged.has(e.pr) || facts.shallow ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
   const bases = [kitDir, facts.top, dirname(kitDir)].filter(Boolean);
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p));
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
@@ -508,7 +511,7 @@ export function validate(kitDir) {
         const gate = storyGate({ slug, status: flow.status, prs: issueList(brief?.prs), ids: [...ids], checks, proofs: proof.proofs, facts: proof.facts });
         if (gate.notProven) {
           builtNotProven.push({ slug, prs: gate.merged, failed: gate.open.filter((id) => proof.proofs.get(id)?.state === "failed").length });
-          if (level === "require") {
+          if (level === "require" && !proof.facts.shallow) {
             const lines = gate.open.map((id) => `    ${id}  ${proof.proofs.get(id).why || proof.proofs.get(id).state}`);
             const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run kitflow:verify ${slug}.`;
             if (gate.before) warn(f, `${say} It was built before proof: require, so this only warns; its next version must pass.`);
@@ -517,6 +520,11 @@ export function validate(kitDir) {
         }
       }
     }
+  }
+  if (proof?.facts.shallow) {
+    const say = `proof: git history is shallow, so merged PRs and verified commits can't be checked${level === "require" ? " and the proof gate is off for this build" : ""}; fetch with fetch-depth: 0 (actions/checkout) to check proof.`;
+    if (level === "require") warnings.unshift(say);
+    else notes.push(say);
   }
   if (proof) {
     const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
@@ -540,13 +548,15 @@ export function report({ errors, warnings, notes = [] }) {
 
 // Writes one check's Evidence and Verified cells: what kitflow:verify calls after running a check's evidence.
 // Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
-// as empty). The commit is the current HEAD.
+// as empty). The commit is the current HEAD, or sha when given (after a squash merge, the merged commit on main);
+// a sha must resolve here and is written short.
 export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10), sha } = {}) {
   if (!["pass", "fail"].includes(result)) throw new Error(`result must be pass or fail, not "${result}"`);
   const file = join(kitDir, "stories", "checks.md");
   if (!existsSync(file)) throw new Error("stories/checks.md is missing");
-  const commit = sha ?? spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: kitDir, encoding: "utf8" }).stdout?.trim();
-  if (!commit) throw new Error("no commit to record; commit first, or pass the sha");
+  const commit = sha === undefined ? shortSha(kitDir, "HEAD") : shortSha(kitDir, String(sha).trim());
+  if (!commit && sha !== undefined) throw new Error(`commit ${sha} doesn't resolve here; fetch it first (git fetch origin main)`);
+  if (!commit) throw new Error("no commit to record; commit first, or pass --sha <commit>");
   const esc = (v) => String(v).replace(/\|/g, "\\|");
   let found = false;
   const out = readFileSync(file, "utf8").split("\n").map((line) => {
@@ -565,12 +575,34 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
   return `${result} ${date} @${commit} by ${by}`;
 }
 
+// A commit's short sha, or null when it doesn't resolve here.
+function shortSha(kitDir, ref) {
+  if (!/^[\w./~^-]+$/.test(ref) || ref.startsWith("-")) return null;
+  const r = spawnSync("git", ["rev-parse", "--short", "--verify", "--quiet", `${ref}^{commit}`], { cwd: kitDir, encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() || null : null;
+}
+
+// The arguments after --record: <ID> pass|fail "<evidence>", and the flags --by <who> and --sha <commit>.
+export function recordArgs(argv) {
+  const flags = {};
+  const rest = [];
+  for (let i = 0; i < argv.length; i++) {
+    const m = argv[i].match(/^--(by|sha)(?:=(.*))?$/);
+    if (!m) rest.push(argv[i]);
+    else if (m[2] !== undefined) flags[m[1]] = m[2];
+    else flags[m[1]] = argv[++i] ?? "";
+  }
+  const [id, result, evidence = ""] = rest;
+  const opts = { result, evidence, by: flags.by || "agent" };
+  if (flags.sha !== undefined) opts.sha = flags.sha;
+  return { id, opts };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === "--record") {
-  // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>]
-  const [id, result, evidence = ""] = process.argv.slice(3);
-  const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
+  // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>] [--sha <commit>]
+  const { id, opts } = recordArgs(process.argv.slice(3));
   try {
-    console.log(`${id}  ${recordVerified(dirname(fileURLToPath(import.meta.url)), id, { result, evidence, by })}`);
+    console.log(`${id}  ${recordVerified(dirname(fileURLToPath(import.meta.url)), id, opts)}`);
   } catch (e) {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
