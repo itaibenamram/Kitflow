@@ -55,20 +55,44 @@ function place({ things, links }) {
   return { at };
 }
 
+const mid = (b) => ({ x: b.x + b.w / 2, y: b.y + BOX.h / 2 });
+const side = (b, s) => ({ top: { x: mid(b).x, y: b.y }, bottom: { x: mid(b).x, y: b.y + BOX.h }, left: { x: b.x, y: mid(b).y }, right: { x: b.x + b.w, y: mid(b).y } })[s];
+
 const between = (a, b, c) => {
   if (a.row === b.row && c.row === a.row) return c.col > Math.min(a.col, b.col) && c.col < Math.max(a.col, b.col);
   if (a.col === b.col && c.col === a.col) return c.row > Math.min(a.row, b.row) && c.row < Math.max(a.row, b.row);
   return false;
 };
 
-// A straight link that would run through another box is an error the author fixes by moving a thing.
+// A link that would run through another box is an error the author fixes by moving a thing.
+// An L-shaped link may bend either way; it only fails when both bends run through a box.
+const hits = (c, p, q) => {
+  const [x1, x2] = [Math.min(p.x, q.x), Math.max(p.x, q.x)], [y1, y2] = [Math.min(p.y, q.y), Math.max(p.y, q.y)];
+  return x1 < c.x + c.w && x2 > c.x && y1 < c.y + BOX.h && y2 > c.y;
+};
+const bends = (a, b) => {
+  const v = b.y > a.y ? "bottom" : "top", vIn = b.y > a.y ? "top" : "bottom";
+  const h = b.x > a.x ? "right" : "left", hIn = b.x > a.x ? "left" : "right";
+  const p1 = side(a, v), q1 = side(b, hIn), p2 = side(a, h), q2 = side(b, vIn);
+  return [
+    { vert: true, out: v, in: hIn, segs: [[p1, { x: p1.x, y: q1.y }], [{ x: p1.x, y: q1.y }, q1]] },
+    { vert: false, out: h, in: vIn, segs: [[p2, { x: q2.x, y: p2.y }], [{ x: q2.x, y: p2.y }, q2]] },
+  ];
+};
+const blocked = (at, a, b, bend) => [...at.values()].find((c) => c !== a && c !== b && bend.segs.some(([p, q]) => hits(c, p, q)));
+
 function crossings(at, links) {
   const out = [];
   for (const l of links) {
     const a = at.get(l.from), b = at.get(l.to);
     if (!a || !b) continue;
-    for (const c of at.values()) if (c !== a && c !== b && between(a, b, c)) out.push(`link "${l.from} -> ${l.to}" runs through "${c.name}"; move one of them to another column or row`);
-    if (a.col === b.col && a.row === b.row) out.push(`"${a.name}" and "${b.name}" sit in the same place`);
+    if (a.col === b.col && a.row === b.row) { out.push(`"${a.name}" and "${b.name}" sit in the same place`); continue; }
+    if (a.row === b.row || a.col === b.col) {
+      for (const c of at.values()) if (c !== a && c !== b && between(a, b, c)) out.push(`link "${l.from} -> ${l.to}" runs through "${c.name}"; move one of them to another column or row`);
+      continue;
+    }
+    const stuck = bends(a, b).map((bend) => blocked(at, a, b, bend));
+    if (stuck.every(Boolean)) out.push(`link "${l.from} -> ${l.to}" runs through "${stuck[0].name}"; move one of them to another column or row`);
   }
   return out;
 }
@@ -79,8 +103,6 @@ export function checkModel(src) {
   return crossings(place(model).at, model.links);
 }
 
-const mid = (b) => ({ x: b.x + b.w / 2, y: b.y + BOX.h / 2 });
-const side = (b, s) => ({ top: { x: mid(b).x, y: b.y }, bottom: { x: mid(b).x, y: b.y + BOX.h }, left: { x: b.x, y: mid(b).y }, right: { x: b.x + b.w, y: mid(b).y } })[s];
 
 // Straight links first; each L-shaped link then takes the bend whose exit and entry sides are least used, so arrows don't share a side.
 function edges(at, links) {
@@ -105,18 +127,12 @@ function edges(at, links) {
   for (const l of links) {
     if (out.has(l)) continue;
     const a = at.get(l.from), b = at.get(l.to);
-    const v = b.y > a.y ? "bottom" : "top", vIn = b.y > a.y ? "top" : "bottom";
-    const h = b.x > a.x ? "right" : "left", hIn = b.x > a.x ? "left" : "right";
-    const vertFirst = used(a, v) + used(b, hIn) <= used(a, h) + used(b, vIn);
-    if (vertFirst) {
-      const p = side(a, v), q = side(b, hIn);
-      take(a, v); take(b, hIn);
-      out.set(l, { d: `M${p.x} ${p.y} L${p.x} ${q.y} L${q.x} ${q.y}`, lx: p.x + 8, ly: (p.y + q.y) / 2 + 4, anchor: "start" });
-    } else {
-      const p = side(a, h), q = side(b, vIn);
-      take(a, h); take(b, vIn);
-      out.set(l, { d: `M${p.x} ${p.y} L${q.x} ${p.y} L${q.x} ${q.y}`, lx: q.x + 8, ly: (p.y + q.y) / 2 + 4, anchor: "start" });
-    }
+    const options = bends(a, b).filter((bend) => !blocked(at, a, b, bend));
+    const cost = (bend) => used(a, bend.out) + used(b, bend.in);
+    const bend = options.reduce((best, o) => (cost(o) < cost(best) ? o : best));
+    const [[p, corner], [, q]] = bend.segs;
+    take(a, bend.out); take(b, bend.in);
+    out.set(l, { d: `M${p.x} ${p.y} L${corner.x} ${corner.y} L${q.x} ${q.y}`, lx: (bend.vert ? p.x : q.x) + 8, ly: (p.y + q.y) / 2 + 4, anchor: "start" });
   }
   return out;
 }

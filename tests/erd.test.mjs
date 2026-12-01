@@ -121,3 +121,15 @@ test("the diagram is drawn at its own size, wide enough for every name and label
   assert.ok(+rect[1] > 280, `Message's box widened for its long note (${rect[1]})`);
   rmSync(dir, { recursive: true });
 });
+
+test("an L-shaped link takes the bend that clears every box, and fails only when both bends are blocked", async () => {
+  const { checkModel, renderModel } = await import(join(root, "assets/erd.mjs"));
+  const around = "A | one | 0,0\nB | two | 1,0\nC | three | 0,1\nD | four | 1,1\nA -> D : reaches";
+  assert.match(checkModel(around).join("\n"), /link "A -> D" runs through/);
+  const clear = "A | one | 0,0\nB | two | 1,1\nC | three | 0,1\nA -> B : reaches\nC -> B : sits by";
+  assert.deepEqual(checkModel(clear), []);
+  const path = renderModel(clear).svg.match(/<path d="(M[^"]+)"/)[1];
+  const [, , , cornerY] = path.match(/M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)/);
+  const c = renderModel(clear).svg.match(/<rect x="[\d.]+" y="([\d.]+)"[^>]*\/><text class="t"[^>]*>C</);
+  assert.ok(+cornerY < +c[1], "the bend runs along the top row instead of down through C");
+});
