@@ -11,9 +11,9 @@ sources:
   - skills/story-build/SKILL.md "When the code is built from a story"
 depends_on: [flow-storybook-shell]
 stores_data: yes
-epic: TBD
-issues: [TBD]
-status: for approval
+epic: 9
+issues: [11]
+status: approved
 prs: []
 version: 1
 ---
@@ -64,12 +64,14 @@ Starts from: Storybook › Checks
 
 - Playwright is available where verify drives the app; when it isn't, verify asks for a screenshot instead.
 
-## Open
+## Decided
+- D-5 A check goes stale when the files in its story's Code hygiene change.
+- D-6 A claimed check counts as not verified everywhere.
+- D-7 The verify reminder is a hook now; CI is a later opt-in.
 
-- Approve this story, or mark changes on it.
-- Stale when Code hygiene files change, or when any file in the PR changes? Proposed: Code hygiene files, so it's predictable.
-- Should a "claimed" check count toward "done" anywhere? Proposed: no, it counts as not verified everywhere.
-- Hook or CI for the reminder? Proposed: the hook now, CI as an opt-in later.
+## Open
+- Approved 2026-12-01.
+- (added while drawing) Should "built, not verified" wait a grace period after the PR merges? Proposed: no, show it at once; it leaves as soon as verify passes.
 
 ## History
 

@@ -10,9 +10,9 @@ sources:
   - Sunup kit/index.html as built on 2026-12-01 (11 stories, 110 checks, 53 decisions)
 depends_on: []
 stores_data: yes
-epic: TBD
-issues: [TBD]
-status: for approval
+epic: 9
+issues: [10]
+status: approved
 prs: []
 version: 1
 ---
@@ -60,13 +60,16 @@ Read only; nothing new is stored except two optional brief fields.
 - Dates come from git at build time; without git the build leaves them out, it doesn't fail.
 - The sidebar remembers collapsed state and folded groups in `localStorage`.
 
-## Open
+## Decided
+- D-1 Decisions are grouped by the story they were made in, not by product area.
+- D-2 Created dates come from git; `created:` in the brief overrides it.
+- D-3 An optional `short:` name per brief for tight columns; the title is the fallback.
+- D-4 The folded sidebar is a 56px rail with a status dot per story.
 
-- Approve this story, or mark changes on it.
-- Decisions grouped by story or by product area? Proposed: by story, where each was made.
-- Created date from git or a `created:` field in the brief? Proposed: git, with `created:` to override.
-- Short names: an optional `short:` in each brief for tight columns? Proposed: yes, falling back to the title.
-- Collapsed sidebar: a rail of status dots, or hidden completely? Proposed: a rail.
+## Open
+- Approved 2026-12-01.
+- (added while drawing) A shallow clone has no history, so every story looks created today. Proposed: when the clone is shallow, show only "changed" and leave "created" to the `created:` field.
+- (added while drawing) Checks are grouped by story too. Proposed: yes, with "Group by Status" as the alternative.
 
 ## History
 
