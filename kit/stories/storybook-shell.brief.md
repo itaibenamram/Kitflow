@@ -65,11 +65,11 @@ Read only; nothing new is stored except two optional brief fields.
 - D-2 Created dates come from git; `created:` in the brief overrides it.
 - D-3 An optional `short:` name per brief for tight columns; the title is the fallback.
 - D-4 The folded sidebar is a 56px rail with a status dot per story.
+- D-8 In a shallow clone only "changed" is shown; "created" comes from the brief's `created:` field.
+- D-9 Checks are grouped by story, with "Group by Status" as the alternative.
 
 ## Open
 - Approved 2026-12-01.
-- (added while drawing) A shallow clone has no history, so every story looks created today. Proposed: when the clone is shallow, show only "changed" and leave "created" to the `created:` field.
-- (added while drawing) Checks are grouped by story too. Proposed: yes, with "Group by Status" as the alternative.
 
 ## History
 

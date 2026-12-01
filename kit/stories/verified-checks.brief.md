@@ -68,10 +68,10 @@ Starts from: Storybook › Checks
 - D-5 A check goes stale when the files in its story's Code hygiene change.
 - D-6 A claimed check counts as not verified everywhere.
 - D-7 The verify reminder is a hook now; CI is a later opt-in.
+- D-10 "Built, not verified" shows in Needs you as soon as the PR merges, with no grace period.
 
 ## Open
 - Approved 2026-12-01.
-- (added while drawing) Should "built, not verified" wait a grace period after the PR merges? Proposed: no, show it at once; it leaves as soon as verify passes.
 
 ## History
 

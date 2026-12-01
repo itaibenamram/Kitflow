@@ -125,8 +125,8 @@ README.md                       checks, evidence and verify
 - D-5 A check goes stale when the files in its story's Code hygiene change, not any file in the PR.
 - D-6 A claimed check counts as not verified everywhere.
 - D-7 The verify reminder is a hook now; CI is a later opt-in.
+- D-10 "Built, not verified" shows in Needs you as soon as the PR merges, with no grace period.
 
 ## Open questions
 
 1. Approved.
-2. (added while drawing) Should "built, not verified" in Needs you also wait a grace period (say a day) after the PR merges? Proposed: no, show it at once; it leaves as soon as verify passes.

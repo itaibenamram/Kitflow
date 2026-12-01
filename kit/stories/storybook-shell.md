@@ -110,9 +110,9 @@ REMOVED  the sidebar's version and status badges; the second theme control
 - D-2 Created dates come from git (the brief's first commit); created: in the brief overrides it.
 - D-3 Each brief may carry an optional short: name for tight columns; the title is the fallback.
 - D-4 The folded sidebar is a 56px rail with a status dot per story, not hidden.
+- D-8 In a shallow clone only "changed" is shown; "created" comes from the brief's created: field.
+- D-9 Checks are grouped by story, with "Group by Status" as the alternative.
 
 ## Open questions
 
 1. Approved.
-2. (added while drawing) A shallow clone has no history, so every story looks created today. Proposed: when the clone is shallow, show only "changed" and leave "created" to the created: field.
-3. (added while drawing) Checks are grouped by story too (step 6). Proposed: yes, with "Group by Status" as the alternative.
