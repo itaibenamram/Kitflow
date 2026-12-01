@@ -7,6 +7,8 @@ roles: [developer, workspace owner]
 modules: [key decisions, architecture, data and contract, independent review, edge cases, file layout and gates]
 sources: [store/ code, ui/settings/]
 stores_data: yes
+epic: 5
+issues: [21, 22]
 status: for approval
 version: 1
 ---

@@ -12,7 +12,8 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 ## Steps
 
 1. **Read first.**
-   - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules.
+   - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules, and `tracker`.
+   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new. Read the issue with `gh` or `glab` when they're installed, as a source; the build itself never calls the tracker.
    - The class names in `kit/kit.css`.
    - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
@@ -42,6 +43,8 @@ roles: [developer]
 sources: [what the user said, files read]
 depends_on: []
 stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
+epic: 32                     # tracker on: the epic's issue number (required); off: leave out
+issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
 status: for approval         # always the same as kit:status on the page
 version: 1                   # always the same as kit:version on the page
 ---

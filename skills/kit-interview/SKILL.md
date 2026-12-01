@@ -38,6 +38,7 @@ include: { skeletons: <bool>, motion: none | state | brand, data_viz: <bool>, fo
                               # motion brand = one signature animation; overlays = sheets, dialogs, menus, toasts
 stories: { check_prefix: <letter>, decision_prefix: D-, status: [not started, partly, done], approver: <role> }
 kit_dir: kit
+tracker: off                 # or { kind: github | gitlab, repo: owner/name, host: <gitlab host> }
 ---
 ## Product        (3–4 sentences: who, what, what makes it different)
 ## Design idea    (the look in 3–5 sentences, with numbers: type size, radius, touch size)

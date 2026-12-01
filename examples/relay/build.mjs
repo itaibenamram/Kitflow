@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { meta, parseFlow, readChecks, report, validate } from "./validate.mjs";
+import { issueList, meta, parseFlow, readChecks, readTracker, report, validate } from "./validate.mjs";
 import { renderStorybook, storyIndex } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
@@ -26,6 +26,11 @@ addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.steps').forEach(s=>{const v=b.dataset.widthSet;s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));})();
 </script>`;
 
+const tracker = readTracker(here);
+const issueUrl = tracker?.url ?? null;
+// With the tracker on, the only outside links a page may hold are its own issue links.
+const ownIssueLink = issueUrl ? new RegExp(issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+"), "g") : null;
+
 const fail = [];
 const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
@@ -35,7 +40,8 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
-  if (/https?:\/\/(?!www\.w3\.org)/i.test(page)) { fail.push(`src/${name}: outside link, not built`); continue; }
+  if (meta(raw, "type") === "flow") page = withIssues(page, raw);
+  if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
@@ -50,6 +56,16 @@ result.errors.unshift(...fail);
 report(result);
 process.exit(result.errors.length ? 1 : 0);
 
+// The flow's epic and issues as chips at the end of its header: links when the tracker is on, plain numbers when it isn't.
+function withIssues(page, raw) {
+  const epic = issueList(meta(raw, "epic"));
+  const issues = issueList(meta(raw, "issues"));
+  if (!epic.length && !issues.length) return page;
+  const chip = (n, label) => (issueUrl ? `<a class="chip line" href="${issueUrl(n)}" target="_blank" rel="noopener">${label}</a>` : `<span class="chip line">${label}</span>`);
+  const chips = [...epic.map((n) => chip(n, `epic #${n}`)), ...issues.map((n) => chip(n, `#${n}`))].join("");
+  return page.replace(/(<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?)(<\/div>)/i, (_, head, close) => `${head}<span class="row kit-issues">${chips}</span>${close}`);
+}
+
 function twin(raw, name) {
   const f = parseFlow(raw);
   const checks = readChecks(here);
@@ -58,6 +74,7 @@ function twin(raw, name) {
     `# ${f.title}`,
     "",
     `Status: ${f.status} · version ${f.version} · preset ${f.preset}`,
+    ...issueLine(f),
     "",
     "## Story",
     "",
@@ -82,6 +99,14 @@ function twin(raw, name) {
   if (f.decided.length) out.push("", "## Decided", "", ...f.decided.map((d) => `- ${d}`));
   if (f.open.length) out.push("", "## Open questions", "", ...f.open.map((q, i) => `${i + 1}. ${q}`));
   return out.join("\n") + "\n";
+}
+
+function issueLine(f) {
+  const ref = (n) => (issueUrl ? `[#${n}](${issueUrl(n)})` : `#${n}`);
+  const epic = issueList(f.epic);
+  const issues = issueList(f.issues);
+  const parts = [epic.length && `Epic: ${ref(epic[0])}`, issues.length && `Issues: ${issues.map(ref).join(", ")}`].filter(Boolean);
+  return parts.length ? ["", parts.join(" · ")] : [];
 }
 
 function fence(code, indent) {

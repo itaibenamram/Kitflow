@@ -26,12 +26,15 @@ kit/
   stories/<slug>.md         markdown twin (generated)
   stories/checks.md         every check: ID | Check | Status | Flow
   stories/decisions.md      D-numbers for answered questions
+  stories/epics.md          tracker on: each epic's number, title and what it's for
   index.html           storybook: every story, the approval queue, checks and decisions
 ```
 
 Open `kit/index.html` to move between stories: search a check ID like `L6.3` to jump to the step that cites it. No server needed.
 
-Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
+Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
+
+**Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
 
 ## Inside the plugin
 

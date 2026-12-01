@@ -11,9 +11,13 @@ Worked examples: `../../examples/relay/src/flow-hand-off.html` (ux) and `flow-lo
 <meta name="kit:preset" content="ux">          <!-- ux | blueprint | delta -->
 <meta name="kit:status" content="for approval"> <!-- draft | for approval | approved | decided -->
 <meta name="kit:version" content="1">           <!-- whole number; story-revise bumps it -->
+<meta name="kit:epic" content="32">             <!-- tracker on: the epic's issue number -->
+<meta name="kit:issues" content="35, 36">       <!-- tracker on: the issues this flow covers -->
 <title>Flow · Export a room to markdown</title>
 <style>/*KIT_CSS*/</style>
 ```
+
+With the tracker on (`tracker:` in `kit.brief.md`), `kit:epic` and `kit:issues` are required and must match the brief's `epic` and `issues`. Write numbers only, never links: the build adds the issue chips to the `.flow-head`, linked through the tracker, and the markdown twin gets an "Epic · Issues" line. With the tracker off, both are optional and show as plain numbers.
 
 The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back to `kit.html` and the theme `.seg`, then `<div class="page">`.
 

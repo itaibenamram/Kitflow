@@ -61,6 +61,8 @@ export function parseFlow(html) {
     status: meta(html, "status"),
     version: meta(html, "version"),
     preset: meta(html, "preset"),
+    epic: meta(html, "epic"),
+    issues: meta(html, "issues"),
     story: text((html.match(/<p[^>]*class="[^"]*\bstory\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i) || [])[1]),
     roles: items((html.match(/<ul[^>]*class="[^"]*\broles\b[^"]*"[^>]*>([\s\S]*?)<\/ul>/i) || [])[1]),
     steps,
@@ -98,20 +100,59 @@ export function readDecisions(kitDir) {
   return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1], decision: c[2], date: c[3], from: c[4] }));
 }
 
-// The frontmatter of a story brief: scalars and [a, b] lists only. Comments after " #" are dropped.
-export function readBrief(kitDir, slug) {
-  const file = join(kitDir, "stories", `${slug}.brief.md`);
+// Frontmatter: scalars, [a, b] lists and { key: value } maps on one line. Comments after " #" are dropped.
+function parseValue(raw) {
+  const value = raw.trim().replace(/^(["'])(.*)\1$/, "$2");
+  if (/^\[.*\]$/.test(value)) return value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean);
+  if (/^\{.*\}$/.test(value))
+    return Object.fromEntries(
+      value.slice(1, -1).split(",").map((pair) => pair.split(":")).filter((kv) => kv.length >= 2).map(([k, ...v]) => [k.trim(), parseValue(v.join(":"))]),
+    );
+  return value;
+}
+
+export function frontmatter(file) {
   if (!existsSync(file)) return null;
   const head = (readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
   if (!head) return {};
-  const brief = {};
+  const out = {};
   for (const line of head.split(/\r?\n/)) {
     const m = line.match(/^([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
-    if (!m) continue;
-    const value = m[2].replace(/^(["'])(.*)\1$/, "$2");
-    brief[m[1]] = /^\[.*\]$/.test(value) ? value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean) : value;
+    if (m) out[m[1]] = parseValue(m[2]);
   }
-  return brief;
+  return out;
+}
+
+export const readBrief = (kitDir, slug) => frontmatter(join(kitDir, "stories", `${slug}.brief.md`));
+
+// Issue trackers. A kit turns one on in kit.brief.md: tracker: { kind: github, repo: owner/name }
+// (GitLab adds host: gitlab.example.com). Off by default. The build stores numbers and never calls the tracker.
+export const TRACKERS = {
+  github: ({ repo, host = "github.com" }) => (n) => `https://${host}/${repo}/issues/${n}`,
+  gitlab: ({ repo, host = "gitlab.com" }) => (n) => `https://${host}/${repo}/-/issues/${n}`,
+};
+
+export function readTracker(kitDir) {
+  const t = frontmatter(join(kitDir, "kit.brief.md"))?.tracker;
+  if (!t || typeof t !== "object" || Array.isArray(t)) return null;
+  const make = TRACKERS[t.kind];
+  if (!make || !/^[\w.-]+(?:\/[\w.-]+)+$/.test(t.repo ?? "")) return { ...t, error: `tracker needs kind: ${Object.keys(TRACKERS).join(" | ")} and repo: owner/name` };
+  return { ...t, url: make(t) };
+}
+
+// "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
+export const issueList = (v) => (v === undefined || v === "" ? [] : (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().replace(/^#/, "")).filter(Boolean));
+
+export function readEpics(kitDir) {
+  return new Map(
+    existsSync(join(kitDir, "stories", "epics.md"))
+      ? readFileSync(join(kitDir, "stories", "epics.md"), "utf8")
+          .split("\n")
+          .map((line) => line.split("|").map((c) => c.trim()))
+          .filter((c) => c.length >= 5 && /^#?\d+$/.test(c[1]))
+          .map((c) => [c[1].replace(/^#/, ""), { title: c[2], purpose: c[3] }])
+      : [],
+  );
 }
 
 // A module counts as one of the required sections by its id, or by an older title agents have used.
@@ -147,6 +188,9 @@ export function validate(kitDir) {
   if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings };
 
   const checks = readChecks(kitDir);
+  const tracker = readTracker(kitDir);
+  if (tracker?.error) err("kit.brief.md", tracker.error);
+  const epics = readEpics(kitDir);
   const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
@@ -204,6 +248,21 @@ export function validate(kitDir) {
         if (brief.version === undefined) err(b, `needs version: ${flow.version ?? "N"} to match the page`);
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+      }
+
+      if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {
+        const b = `stories/${slug}.brief.md`;
+        const pageEpic = issueList(flow.epic);
+        const pageIssues = issueList(flow.issues);
+        const briefEpic = issueList(brief?.epic);
+        const briefIssues = issueList(brief?.issues);
+        for (const n of [...pageEpic, ...pageIssues, ...briefEpic, ...briefIssues]) if (!/^\d+$/.test(n)) err(f, `"${n}" is not an issue number; epic and issues hold numbers only`);
+        if (pageEpic.length > 1 || briefEpic.length > 1) err(f, "a flow belongs to one epic");
+        if (tracker && !pageEpic.length) err(f, `needs <meta name="kit:epic" content="<issue number>">: the tracker is on, so every flow names its epic`);
+        if (tracker && !pageIssues.length) err(f, `needs <meta name="kit:issues" content="<n>, <n>">: the tracker is on, so every flow names the issues it covers (no issue, no story)`);
+        if (brief && pageEpic.join() !== briefEpic.join()) err(b, `epic ${briefEpic.join() || "(none)"} doesn't match the page (kit:epic ${pageEpic.join() || "(none)"})`);
+        if (brief && [...pageIssues].sort().join() !== [...briefIssues].sort().join()) err(b, `issues [${briefIssues.join(", ")}] don't match the page (kit:issues ${pageIssues.join(", ") || "(none)"})`);
+        if (tracker && epics.size && pageEpic.length && !epics.has(pageEpic[0])) warn(f, `epic ${pageEpic[0]} has no row in stories/epics.md; add | ${pageEpic[0]} | title | what it's for |`);
       }
 
       const storesData = brief?.stores_data;

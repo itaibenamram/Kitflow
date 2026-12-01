@@ -12,6 +12,7 @@ building_blocks: [agents, messages, work items, ask card, composer, window]
 include: { skeletons: true, motion: state, data_viz: false, forms: true, tables: false, overlays: true, empty_error: true, rtl: false, drift_audit: false }
 stories: { check_prefix: L, decision_prefix: D-, status: [not started, partly, done], approver: the product owner }
 kit_dir: kit
+tracker: { kind: github, repo: relay-app/relay }   # off (the default) | { kind: github | gitlab, repo: owner/name, host: … }
 ---
 
 ## Product
