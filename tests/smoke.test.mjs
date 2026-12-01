@@ -1,0 +1,158 @@
+// The storybook in a real browser: the Relay example at 1280×800 and on a 390×844 phone (story K1).
+// Needs Playwright; where it isn't installed, these are skipped rather than failed.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+let chromium = null;
+try {
+  ({ chromium } = createRequire(import.meta.url)("playwright"));
+} catch {
+  chromium = null;
+}
+const skip = !chromium && "playwright is not installed";
+
+function relay() {
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
+  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "assets", f), join(dir, f));
+  const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  return dir;
+}
+
+async function open(viewport, fn) {
+  const dir = relay();
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = pathToFileURL(join(dir, "index.html")).href;
+    await page.goto(`${url}#home`);
+    await fn(page, url, dir);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(dir, { recursive: true });
+  }
+}
+
+// Pages on file:// are cross-origin to the storybook, so read the frame through Playwright, by its URL.
+async function frameOf(page, part = "?sb") {
+  for (let i = 0; i < 100; i++) {
+    const frame = page.frames().find((f) => f !== page.mainFrame() && f.url().includes(part));
+    if (frame) {
+      await frame.waitForLoadState("load");
+      return frame;
+    }
+    await page.waitForTimeout(50);
+  }
+  throw new Error(`no frame with ${part}; frames: ${page.frames().map((f) => f.url()).join(", ")}`);
+}
+
+test("desktop: [ folds the sidebar to a rail and the choice is remembered (K1.4)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page) => {
+    assert.equal(await page.isVisible("nav.sb-rail"), false);
+    await page.keyboard.press("[");
+    assert.equal(await page.isVisible("nav.sb-side"), false);
+    assert.equal(await page.isVisible("nav.sb-rail"), true);
+    assert.equal(await page.$eval("nav.sb-rail", (n) => n.getBoundingClientRect().width), 56);
+    assert.equal(await page.getAttribute('nav.sb-rail a[data-route="flow-local-api"]', "title"), "Read room status from scripts with a personal API key · for approval");
+    await page.reload();
+    assert.equal(await page.isVisible("nav.sb-rail"), true, "still folded after a reload");
+    await page.click("#sb-fold");
+    assert.equal(await page.isVisible("nav.sb-side"), true);
+  }));
+
+test("desktop: / and Ctrl+K open one search, and Enter on a check opens its story at that step (K1.5)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    assert.equal(await page.isVisible("#sb-pal"), true);
+    await page.keyboard.type("L6.3");
+    assert.match(await page.textContent("#sb-hits"), /Checks[\s\S]*L6\.3[\s\S]*the secret is shown once[\s\S]*Read room status from scripts with a personal API key · step 3/);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#flow-local-api");
+    assert.equal(await page.isVisible("#sb-pal"), false);
+    await frameOf(page, "flow-local-api.html?sb&scheme=light%20dark#check-L6.3");
+    await page.keyboard.press("Control+k");
+    assert.equal(await page.isVisible("#sb-pal"), true);
+    await page.keyboard.type("worker");
+    assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /Hand off from planning to a worker room/);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.isVisible("#sb-pal"), false);
+    // From inside a page, / reaches the storybook's search.
+    const frame = await frameOf(page);
+    await frame.focus("body");
+    await page.keyboard.press("/");
+    await page.waitForSelector("#sb-pal:not([hidden])");
+  }));
+
+test("desktop: the kit and a story fill the height under one bar, with the storybook's theme (K1.6, K1.7, K1.8)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    await page.goto(`${url}#kit`);
+    let frame = await frameOf(page, "kit.html?sb");
+    const fill = () => page.evaluate(() => ({ frame: document.getElementById("sb-frame").getBoundingClientRect(), win: innerHeight }));
+    let f = await fill();
+    assert.ok(Math.abs(f.frame.bottom - f.win) <= 1 && f.frame.height > 700, `kit frame fills the height: ${JSON.stringify(f)}`);
+    assert.equal(await frame.isVisible(".kit-bar"), false, "the kit's own bar is hidden inside the storybook");
+    assert.ok((await frame.$$(".kit-chips a.chip")).length >= 3, "its section links became chips");
+    await page.click('.sb-top [data-scheme="dark"]');
+    await frame.waitForFunction(() => document.documentElement.style.colorScheme === "dark");
+    await page.goto(`${url}#flow-local-api`);
+    frame = await frameOf(page, "flow-local-api.html?sb");
+    f = await fill();
+    assert.ok(Math.abs(f.frame.bottom - f.win) <= 1 && f.frame.height > 650, `story frame fills the height under the facts line: ${JSON.stringify(f)}`);
+    assert.equal(await frame.isVisible(".kit-bar"), false);
+    assert.equal(await page.textContent("#sb-title"), "Read room status from scripts with a personal API key");
+    assert.equal(await page.textContent("#sb-crumb"), "Relay from your own scripts ›");
+    assert.equal(await page.getAttribute("#sb-prev", "title"), "Previous: Hand off from planning to a worker room");
+    assert.equal(await page.isVisible("#sb-width"), true, "the width toggle moved into the storybook's bar");
+    // Opened alone, a page keeps its own bar.
+    await page.goto(pathToFileURL(join(dirname(fileURLToPath(url)), "flow-local-api.html")).href);
+    assert.equal(await page.isVisible(".kit-bar"), true);
+  }));
+
+test("desktop: filters narrow home, epics fold and stay folded, and checks columns never wrap (K1.2, K1.3, K1.9)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page) => {
+    const visible = () => page.$$eval(".sb-sline", (ls) => ls.filter((l) => !l.hidden).map((l) => l.getAttribute("href")));
+    assert.deepEqual(await visible(), ["#flow-hand-off", "#flow-local-api"]);
+    await page.click('[data-f="preset"][data-v="blueprint"]');
+    assert.deepEqual(await visible(), ["#flow-local-api"]);
+    assert.equal(await page.isVisible('.sb-chapter[data-epic="2"]'), false, "an epic with nothing left hides");
+    await page.click('[data-f="preset"][data-v="blueprint"]');
+    await page.click('.sb-chapter[data-epic="5"] .sb-fh');
+    assert.equal(await page.isVisible('.sb-chapter[data-epic="5"] .sb-sline'), false);
+    assert.equal(await page.isVisible('.sb-chapter[data-epic="5"] .sb-count'), true, "a folded epic keeps its count");
+    await page.reload();
+    assert.equal(await page.isVisible('.sb-chapter[data-epic="5"] .sb-sline'), false, "still folded after a reload");
+    await page.goto(page.url().replace(/#.*$/, "#checks"));
+    const cols = await page.$$eval('[data-by="story"] td.fit', (tds) => tds.map((td) => ({ ws: getComputedStyle(td).whiteSpace, one: td.getBoundingClientRect().height < 2.2 * parseFloat(getComputedStyle(td).lineHeight || "18") + 22 })));
+    assert.ok(cols.length > 0 && cols.every((c) => c.ws === "nowrap" && c.one), "ID, status and step never wrap");
+    assert.ok(await page.$eval(".sb-body", (b) => b.scrollWidth <= b.clientWidth + 1), "no sideways scroll");
+  }));
+
+test("phone: the sidebar is a drawer with 44px rows, KPIs are two by two, and tables stack with no sideways scroll (K1.13)", { skip }, () =>
+  open({ width: 390, height: 844 }, async (page, url) => {
+    assert.equal(await page.isVisible("nav.sb-side"), false);
+    assert.equal(await page.$eval(".sb-kpis", (k) => getComputedStyle(k).gridTemplateColumns.split(" ").length), 2);
+    await page.click("#sb-menu");
+    assert.equal(await page.isVisible("nav.sb-side"), true);
+    const heights = await page.$$eval("nav.sb-side .sb-srow", (rows) => rows.map((r) => r.getBoundingClientRect().height));
+    assert.ok(heights.length && heights.every((h) => h >= 44), `drawer rows are 44px: ${heights}`);
+    await page.click(".sb-scrim", { position: { x: 370, y: 400 } });
+    assert.equal(await page.isVisible("nav.sb-side"), false, "tapping outside closes the drawer");
+    for (const r of ["home", "checks", "decisions"]) {
+      await page.goto(`${url}#${r}`);
+      const fit = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.querySelector(".sb-body").scrollWidth, clip: document.querySelector(".sb-body").clientWidth }));
+      assert.ok(fit.doc <= 390 && fit.body <= fit.clip + 1, `${r} has no sideways scroll: ${JSON.stringify(fit)}`);
+    }
+    await page.goto(`${url}#checks`);
+    assert.equal(await page.$eval('[data-by="story"] tbody tr', (tr) => getComputedStyle(tr).display), "grid", "check rows stack");
+  }));

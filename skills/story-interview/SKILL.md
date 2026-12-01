@@ -37,6 +37,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 ---
 flow: export-room            # slug: page is kit/src/flow-export-room.html
 title: Export a room to markdown
+short: Room export           # optional: a short name for tight columns in the storybook; the title is the fallback
 number: 9                    # existing flows + 1
 preset: ux                   # ux | blueprint | delta
 roles: [developer]
@@ -48,6 +49,7 @@ issues: [35, 36]             # tracker on: the issues this flow covers (required
 status: for approval         # always the same as kit:status on the page
 prs: []                      # in development / shipped: the pull requests that build it
 version: 1                   # always the same as kit:version on the page
+created: 2026-11-28          # optional: YYYY-MM-DD; the storybook takes it from git, set it only when git can't tell (a shallow clone)
 ---
 ## Story
 As a <role>, I … (2–4 sentences, plain words; the build requires the first words "As a" or "As an")

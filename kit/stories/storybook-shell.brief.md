@@ -12,8 +12,8 @@ depends_on: []
 stores_data: yes
 epic: 9
 issues: [10]
-status: approved
-prs: []
+status: shipped
+prs: [12]
 version: 1
 ---
 
