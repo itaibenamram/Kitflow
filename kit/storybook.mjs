@@ -18,7 +18,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
 
   const level = readProof(kitDir);
   const proofOn = level === "show" || level === "require";
-  const { checks: checkRows, proofs, facts: gitInfo } = readProofs(kitDir, { level: proofOn ? level : "off", ...(facts ? { facts } : {}) });
+  const proofOpts = { level: proofOn ? level : "off" };
+  if (facts) proofOpts.facts = facts;
+  const { checks: checkRows, proofs, facts: gitInfo } = readProofs(kitDir, proofOpts);
   const tracker = readTracker(kitDir);
   const issueUrl = tracker?.url ?? null;
   const epics = readEpics(kitDir);
@@ -32,7 +34,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
       const brief = readBrief(kitDir, slug) ?? {};
       const git = dates(slug) ?? {};
       const epic = issueList(f.epic)[0] ?? null;
-      return {
+      const story = {
         slug,
         file: name,
         num: storyNumber(kitDir, slug, raw),
@@ -55,10 +57,11 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
         checksDone: ids.filter((id) => checkRows.get(id)?.status === "done").length,
         open: f.open.filter((q) => !/^approve|^approved\.?$/i.test(q)).length,
         prs: issueList(brief.prs),
-        ...(proofOn ? storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }) : {}),
         history: readHistory(kitDir, slug).map((h) => ({ version: h.version, status: h.status, why: h.why, file: `history/flow-${slug}.v${h.version}.html` })),
         steps,
       };
+      if (proofOn) Object.assign(story, storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
+      return story;
     })
     .sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity) || a.file.localeCompare(b.file));
 
