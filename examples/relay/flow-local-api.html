@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -380,6 +382,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
+  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#architecture">Architecture</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#review">Review</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#files">Files</a></nav>
   <div class="flow-head"><h1>Flow · Read room status from scripts with a personal API key</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 6</span><span class="chip warn">for your approval</span><span class="row kit-issues"><a class="chip line" href="https://github.com/relay-app/relay/issues/5" target="_blank" rel="noopener">epic #5</a><a class="chip line" href="https://github.com/relay-app/relay/issues/21" target="_blank" rel="noopener">#21</a><a class="chip line" href="https://github.com/relay-app/relay/issues/22" target="_blank" rel="noopener">#22</a></span></div>
   <p class="story"><b>As a developer,</b> I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can turn the whole API off in one switch.</p>
   <ul class="roles">
@@ -546,9 +549,6 @@ addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitSchem
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
-const st=document.createElement('style');st.textContent='html.in-storybook .kit-bar{display:none}.kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}';document.head.appendChild(st);
-const links=[...document.querySelectorAll('.kit-bar nav a[href^="#"]')],pg=document.querySelector('.page');
-if(links.length&&pg){const row=document.createElement('nav');row.className='kit-chips';links.forEach(a=>{const c=a.cloneNode(true);c.className='chip line';row.appendChild(c)});pg.prepend(row)}
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}

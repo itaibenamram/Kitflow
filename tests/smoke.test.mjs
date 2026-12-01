@@ -61,14 +61,19 @@ test("desktop: [ folds the sidebar to a rail and the choice is remembered (K1.4)
   open({ width: 1280, height: 800 }, async (page) => {
     assert.equal(await page.isVisible("nav.sb-rail"), false);
     await page.keyboard.press("[");
-    assert.equal(await page.isVisible("nav.sb-side"), false);
-    assert.equal(await page.isVisible("nav.sb-rail"), true);
-    assert.equal(await page.$eval("nav.sb-rail", (n) => n.getBoundingClientRect().width), 56);
+    // The column slides to 56px while the sidebar fades out and the rail fades in.
+    const mid = await page.$eval(".sb-navcol", (c) => [getComputedStyle(document.querySelector(".sb-app")).transitionProperty, c.getBoundingClientRect().width]);
+    assert.equal(mid[0], "grid-template-columns");
+    assert.ok(mid[1] > 56, `the fold is animated, not a snap (${mid[1]}px right after the key)`);
+    await page.waitForSelector("nav.sb-side", { state: "hidden" });
+    await page.waitForSelector("nav.sb-rail", { state: "visible" });
+    await page.waitForFunction(() => document.querySelector(".sb-navcol").getBoundingClientRect().width === 56);
     assert.equal(await page.getAttribute('nav.sb-rail a[data-route="flow-local-api"]', "title"), "Read room status from scripts with a personal API key · for approval");
     await page.reload();
     assert.equal(await page.isVisible("nav.sb-rail"), true, "still folded after a reload");
     await page.click("#sb-fold");
-    assert.equal(await page.isVisible("nav.sb-side"), true);
+    await page.waitForSelector("nav.sb-side", { state: "visible" });
+    await page.waitForFunction(() => document.querySelector(".sb-navcol").getBoundingClientRect().width === 248);
   }));
 
 test("desktop: / and Ctrl+K open one search, and Enter on a check opens its story at that step (K1.5)", { skip }, () =>
