@@ -334,7 +334,11 @@ test("a page opened inside the storybook hides its own bar and takes the storybo
     const runtime = html.split("kitflow-runtime")[1];
     assert.match(html, /<div class="kit-bar">/, `${page} keeps its bar when opened alone`);
     assert.match(runtime, /inSb=P\.has\('sb'\)/);
-    assert.match(runtime, /html\.in-storybook \.kit-bar\{display:none\}/);
+    // Settled in <head>, before the first paint, so the bar never shows and then hides (no jump between pages).
+    const head = html.split("<body")[0];
+    assert.match(head, /kitflow-embed[\s\S]*classList\.add\('in-storybook'\)[\s\S]*html\.in-storybook \.kit-bar\{display:none\}/);
+    assert.match(head, /r\.style\.colorScheme=s/);
+    assert.match(html, /<div class="page">\s*<nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#/, `${page}: the section chips are built in, not added late`);
     assert.match(runtime, /if\(SCHEMES\.includes\(d\.kitScheme\)\)set\(d\.kitScheme\)/);
     assert.doesNotMatch(runtime, /typeof/);
   }
