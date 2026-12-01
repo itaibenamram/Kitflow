@@ -63,17 +63,18 @@ test("the sidebar lists the kit, then each story with version and status (L7.1)"
   rmSync(dir, { recursive: true });
 });
 
-test("Home lists only stories waiting for approval, and all stories in a table (L7.2)", () => {
+test("Home starts with what needs you, then a chapter per epic in story order (L7.2)", () => {
   const dir = relayCopy();
   setStatus(dir, "flow-local-api.html", "approved");
   const home = view(storybookHtml(dir), "home");
-  const waiting = home.split("All stories")[0];
-  assert.match(waiting, /Waiting for your approval/);
-  assert.match(waiting, /Hand off from planning to a worker room/);
-  assert.doesNotMatch(waiting, /Read room status/);
-  const table = home.split("All stories")[1];
-  assert.match(table, /Read room status/);
-  assert.match(table, /chip ok">approved</);
+  const needs = (home.match(/<div class="sb-ch" id="sb-needs">[\s\S]*?<\/div><\/div>/) || [])[0] ?? "";
+  assert.match(needs, /<b>Needs you<\/b><span class="chip warn">1</);
+  assert.match(needs, /Hand off from planning to a worker room/);
+  assert.doesNotMatch(needs, /Read room status/);
+  const chapters = [...home.matchAll(/<div class="sb-ch sb-chapter" data-epic="(\d+)">[\s\S]*?<b>([^<]+)<\/b>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(chapters, [["2", "Rooms that work together"], ["5", "Relay from your own scripts"]]);
+  assert.match(home, /data-epic="5">[\s\S]*Reading what rooms do and cost[\s\S]*Read room status[\s\S]*chip ok">approved</);
+  assert.doesNotMatch(home, /Not yet placed/);
   rmSync(dir, { recursive: true });
 });
 
@@ -99,7 +100,8 @@ test("the decisions view has every decision, linked or marked not in this kit (L
 test("it is one offline file, rebuilt every time (L7.8, L7.9)", () => {
   const dir = relayCopy();
   const html = storybookHtml(dir);
-  assert.doesNotMatch(html.replaceAll("http://www.w3.org", ""), /https?:\/\//);
+  // The only outside links are the kit's own issue links, and only because its tracker is on.
+  assert.doesNotMatch(html.replaceAll("http://www.w3.org", "").replace(/https:\/\/github\.com\/relay-app\/relay\/issues\/\d+/g, ""), /https?:\/\//);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet/);
   assert.match(html, /Built by kit\/build\.mjs at \d\d:\d\d/);
   writeFileSync(join(dir, "index.html"), "hand edit");

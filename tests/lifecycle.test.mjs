@@ -167,8 +167,8 @@ test("the storybook asks for you on reopened and changed flows", () => {
   changedRow(dir, "local-api", "Reword the expiry line");
   assert.equal(run(dir, "build.mjs").status, 0);
   const home = (readFileSync(join(dir, "index.html"), "utf8").match(/<section data-view="home">([\s\S]*?)<\/section>/) || [])[1];
-  const waiting = home.split("All stories")[0];
-  assert.match(waiting, /Read room status[\s\S]*chip warn">changed</);
+  const needs = home.split("sb-chapter")[0];
+  assert.match(needs, /Needs you[\s\S]*Read room status[\s\S]*chip warn">changed</);
   assert.ok(existsSync(join(dir, "history/flow-local-api.v1.html")));
   rmSync(dir, { recursive: true });
 });

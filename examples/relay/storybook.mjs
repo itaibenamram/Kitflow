@@ -1,9 +1,9 @@
-// Kitflow storybook. Turns the built pages and the registries into kit/index.html:
-// a sidebar with the kit, every story and the registries, and the chosen page beside it.
+// Kitflow storybook. Turns the built pages and the registries into kit/index.html: the story of the app,
+// a chapter per epic, what needs you and what is being built, and each story with its facts and past versions.
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { issueList, meta, parseFlow, readChecks, readDecisions, text } from "./validate.mjs";
+import { issueList, meta, parseFlow, readBrief, readChecks, readDecisions, readEpics, readHistory, readTracker, text } from "./validate.mjs";
 
 export function storyIndex(kitDir, built) {
   const kitPage = built.find((p) => p.name === "kit.html");
@@ -11,12 +11,17 @@ export function storyIndex(kitDir, built) {
     ? { title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit", version: meta(kitPage.raw, "version") ?? "" }
     : null;
 
+  const checkRows = readChecks(kitDir);
+  const tracker = readTracker(kitDir);
+  const issueUrl = tracker?.url ?? null;
   const stories = built
     .filter((p) => meta(p.raw, "type") === "flow")
     .map(({ name, raw }) => {
       const f = parseFlow(raw);
       const slug = name.replace(/^flow-/, "").replace(/\.html$/, "");
       const steps = f.steps.map((s) => ({ num: s.num, title: s.title, checks: [...new Set(s.checks.map((c) => c.id))] }));
+      const ids = [...new Set(steps.flatMap((s) => s.checks))];
+      const brief = readBrief(kitDir, slug) ?? {};
       return {
         slug,
         file: name,
@@ -28,14 +33,18 @@ export function storyIndex(kitDir, built) {
         epic: issueList(f.epic)[0] ?? null,
         issues: issueList(f.issues),
         screens: steps.length,
-        checkCount: new Set(steps.flatMap((s) => s.checks)).size,
+        checkCount: ids.length,
+        checksDone: ids.filter((id) => checkRows.get(id)?.status === "done").length,
+        open: f.open.filter((q) => !/^approve|^approved\.?$/i.test(q)).length,
+        prs: issueList(brief.prs),
+        history: readHistory(kitDir, slug).map((h) => ({ version: h.version, status: h.status, why: h.why, file: `history/flow-${slug}.v${h.version}.html` })),
         steps,
       };
     })
     .sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity) || a.file.localeCompare(b.file));
 
   const byFile = new Map(stories.map((s) => [s.file, s]));
-  const checks = [...readChecks(kitDir)].map(([id, row]) => {
+  const checks = [...checkRows].map(([id, row]) => {
     const owner = byFile.get(`${row.flow}.html`) ?? null;
     const cites = (s) => s.steps.find((st) => st.checks.includes(id)) ?? null;
     const story = owner && cites(owner) ? owner : stories.find(cites) ?? owner;
@@ -45,7 +54,13 @@ export function storyIndex(kitDir, built) {
 
   const decisions = readDecisions(kitDir).map((d) => ({ ...d, file: byFile.has(`${d.from}.html`) ? `${d.from}.html` : null }));
 
-  return { kit, stories, checks, decisions };
+  // Chapters follow stories/epics.md; a story whose epic isn't there, or that has none, is "Not yet placed".
+  const epics = readEpics(kitDir);
+  const chapters = [...epics].map(([id, e]) => ({ id, title: e.title, purpose: e.purpose, url: issueUrl && /^\d+$/.test(id) ? issueUrl(id) : null, stories: stories.filter((s) => s.epic === id).map((s) => s.file) }));
+  const unplaced = stories.filter((s) => !s.epic || !epics.has(s.epic)).map((s) => s.file);
+  for (const s of stories) s.issueLinks = s.issues.map((n) => ({ n, url: issueUrl ? issueUrl(n) : null }));
+
+  return { kit, stories, checks, decisions, chapters, unplaced };
 }
 
 const TONE = { approved: "ok", "in development": "ok", shipped: "ok", "for approval": "warn", changed: "warn", reopened: "warn", partly: "warn", done: "ok" };
@@ -76,6 +91,27 @@ body.sb { overflow: hidden; }
 .sb a.list-row { color: inherit; text-decoration: none; }
 #sb-pager .dis { opacity: .35; pointer-events: none; }
 [hidden] { display: none !important; }
+.app > .main.sb-main { grid-template-rows: auto auto 1fr; }
+.sb-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 20px; border-bottom: 1px solid var(--line); }
+.sb-facts a { color: inherit; }
+.sb-ch { display: grid; gap: 6px; }
+.sb-ch-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sb-ch-h a { color: inherit; text-decoration: none; }
+.sb-row-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sb-row-meta a { color: inherit; }
+#sb-menu { display: none; }
+@media (max-width: 720px) {
+  body.sb { overflow: hidden; }
+  .app.sb-app { grid-template-columns: 1fr; }
+  .app > .side.sb-side { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; box-shadow: var(--sh); }
+  body.sb-nav .app > .side.sb-side { display: grid; }
+  #sb-menu { display: inline-grid; }
+  .app > .main > .top { flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
+  .app > .main > .top .seg button { padding: 3px 8px; }
+  .app > .main > .body.sb-body { padding: 14px 16px; }
+  .sb-facts { padding: 8px 16px; }
+  .sb-results { top: 8px; }
+}
 `;
 
 const CLIENT = `(()=>{
@@ -93,7 +129,22 @@ const post=()=>{try{frame.contentWindow.postMessage({kitScheme:scheme},'*')}catc
 frame.addEventListener('load',post);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{if(SCHEMES.includes(b.dataset.scheme)){scheme=b.dataset.scheme;post()}}));
 function pager(a,s){if(s){a.href='#flow-'+s.slug;a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
+const menu=$('sb-menu');
+if(menu)menu.addEventListener('click',()=>{const on=document.body.classList.toggle('sb-nav');menu.setAttribute('aria-expanded',String(on))});
+const facts=$('sb-facts');
+const link=(href,label)=>href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':esc(label);
+function fill(s){
+  if(!s){facts.hidden=true;facts.innerHTML='';return}
+  const bits=[];
+  if(s.prs&&s.prs.length)bits.push('<span>Built in '+s.prs.map(n=>'PR #'+esc(n)).join(', ')+'</span>');
+  bits.push('<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>');
+  if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
+  if(s.issueLinks&&s.issueLinks.length)bits.push('<span>Issues '+s.issueLinks.map(i=>link(i.url,'#'+i.n)).join(', ')+'</span>');
+  if(s.history&&s.history.length)bits.push('<span>Past versions '+s.history.map(h=>'<a href="'+esc(h.file)+'" target="_blank" title="'+esc(h.status+(h.why?' · '+h.why:''))+'">v'+esc(h.version)+'</a>').join(' ')+'</span>');
+  facts.innerHTML=bits.join('');facts.hidden=false;
+}
 function show(){
+  document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false');
   let r=decodeURIComponent(location.hash.slice(1))||'home';
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
@@ -111,6 +162,7 @@ function show(){
     jump=null;
     $('sb-own').href=file;
   }
+  fill(s);
   if(s){
     $('sb-title').textContent=s.title;$('sb-meta').textContent='';
     $('sb-chips').innerHTML='<span class="chip line">v'+esc(s.version)+' · '+esc(s.preset)+'</span>'+chip(s.status);
@@ -146,6 +198,7 @@ input.addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}});
 document.addEventListener('click',e=>{
+  if(e.target.closest('.sb-side a')){document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false')}
   const a=e.target.closest('a[data-jump]');
   if(a){jump=a.dataset.jump;if(location.hash===a.getAttribute('href')){e.preventDefault();show()}}
   if(e.target.closest('#sb-results a.mi')){input.value='';close()}
@@ -156,7 +209,7 @@ show();
 })();`;
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, checks, decisions } = index;
+  const { kit, stories, checks, decisions, chapters = [], unplaced = stories.map((x) => x.file) } = index;
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
   const chip = (status) => (status ? `<span class="chip ${TONE[status] ?? ""}">${esc(status)}</span>` : "");
   const icon = (id) => `<svg class="i sm"><use href="#i-${id}"/></svg>`;
@@ -170,16 +223,35 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     return `<a href="#${route(s)}">${esc(`Flow ${num ?? s.num ?? s.slug}${step ? `, step ${step}` : ""}`)}</a>`;
   };
 
+  const byFile = new Map(stories.map((s) => [s.file, s]));
+  const pick = (files) => files.map((f) => byFile.get(f)).filter(Boolean);
+  const groups = chapters.length
+    ? [...chapters.map((c) => ({ ...c, stories: pick(c.stories) })), { id: null, title: "Not yet placed", purpose: "", url: null, stories: pick(unplaced) }].filter((g) => g.id !== null || g.stories.length)
+    : [{ id: null, title: "Stories", purpose: "", url: null, stories }];
+  const navItem = (s) => `<a class="nav sb-story" href="#${route(s)}" data-route="${route(s)}" data-file="${esc(s.file)}"><span class="mono xs faint">${esc(s.num ?? "")}</span><span class="grow"><span>${esc(s.title)}</span><span class="row xs"><span class="mute">v${esc(s.version)}</span>${chip(s.status)}</span></span></a>`;
+  const facts = (s) =>
+    [
+      `v${esc(s.version)} · ${esc(s.preset)}`,
+      `${s.checksDone} of ${s.checkCount} checks done`,
+      s.open ? count(s.open, "open question", "open questions") : "",
+      s.issues.length ? `issues ${s.issues.map((n) => `#${esc(n)}`).join(", ")}` : "",
+      s.prs.length ? `PR ${s.prs.map((n) => `#${esc(n)}`).join(", ")}` : "",
+      s.history.length ? `${count(s.history.length, "past version", "past versions")}` : "",
+    ].filter(Boolean).join(" · ");
+  const row = (s) => `<a class="list-row" href="#${route(s)}"><span class="mono xs faint">${esc(s.num ?? "")}</span><span class="grow"><span>${esc(s.title)}</span><br><span class="xs mute">${facts(s)}</span></span>${chip(s.status)}${icon("right")}</a>`;
+  const list = (items, none) => (items.length ? `<div class="surface">${items.map(row).join("")}</div>` : `<p class="xs mute">${none}</p>`);
+  const building = stories.filter((x) => x.status === "in development");
+  const shipped = stories.filter((x) => x.status === "shipped");
+
   const side = [
     `<label class="input sm sb-search">${icon("search")}<input id="sb-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search stories or checks"><span class="kbd">/</span></label>`,
     `<div id="sb-results" class="menu sb-results" hidden></div>`,
     `<a class="nav on" href="#home" data-route="home">${icon("home")}Home</a>`,
     `<div class="sb-h">Kit</div>`,
     kit ? `<a class="nav" href="#kit" data-route="kit" data-file="kit.html">${icon("list")}${esc(kit.title)}<span class="grow"></span><span class="xs mute">v${esc(kit.version)}</span></a>` : `<div class="xs faint sb-none">No kit page</div>`,
-    `<div class="sb-h">Stories</div>`,
     ...(stories.length
-      ? stories.map((s) => `<a class="nav sb-story" href="#${route(s)}" data-route="${route(s)}" data-file="${esc(s.file)}"><span class="mono xs faint">${esc(s.num ?? "")}</span><span class="grow"><span>${esc(s.title)}</span><span class="row xs"><span class="mute">v${esc(s.version)}</span>${chip(s.status)}</span></span></a>`)
-      : [`<div class="xs faint sb-none">None yet</div>`]),
+      ? groups.flatMap((g) => [`<div class="sb-h">${esc(g.title)}</div>`, ...g.stories.map(navItem)])
+      : [`<div class="sb-h">Stories</div>`, `<div class="xs faint sb-none">None yet</div>`]),
     `<div class="sb-h">Registries</div>`,
     `<a class="nav" href="#checks" data-route="checks">${icon("check")}Checks<span class="grow"></span><span class="xs mute">${checks.length}</span></a>`,
     `<a class="nav" href="#decisions" data-route="decisions">${icon("info")}Decisions<span class="grow"></span><span class="xs mute">${decisions.length}</span></a>`,
@@ -187,14 +259,16 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 
   const home = stories.length
     ? [
-        `<div class="row"><b>Waiting for your approval</b><span class="chip warn">${waiting.length}</span></div>`,
-        waiting.length
-          ? `<div class="surface">${waiting.map((s) => `<a class="list-row" href="#${route(s)}"><span class="mono xs faint">${esc(s.num ?? "")}</span><span class="grow"><span>${esc(s.title)}</span><br><span class="xs mute">v${esc(s.version)} · ${esc(s.preset)} · ${s.screens} screens · ${s.checkCount} checks</span></span>${chip(s.status)}${icon("right")}</a>`).join("")}</div>`
-          : `<p class="xs mute">Nothing waits for your approval.</p>`,
-        `<b>All stories</b>`,
-        `<table class="tbl"><tr><th>#</th><th>Story</th><th>Preset</th><th>Version</th><th class="num">Screens</th><th class="num">Checks</th><th>Status</th></tr>`,
-        ...stories.map((s) => `<tr><td class="mono">${esc(s.num ?? "")}</td><td><a href="#${route(s)}">${esc(s.title)}</a></td><td>${esc(s.preset)}</td><td>v${esc(s.version)}</td><td class="num">${s.screens}</td><td class="num">${s.checkCount}</td><td>${chip(s.status)}</td></tr>`),
-        `</table>`,
+        `<div class="sb-ch" id="sb-needs"><div class="row"><b>Needs you</b><span class="chip warn">${waiting.length}</span></div>`,
+        list(waiting, "Nothing needs you: no story waits for approval, and none is changed or reopened."),
+        `</div>`,
+        building.length || shipped.length
+          ? `<div class="sb-ch" id="sb-flight"><b>Being built</b>${list(building, "Nothing is in development.")}${shipped.length ? `<span class="xs mute">Shipped</span>${list(shipped, "")}` : ""}</div>`
+          : "",
+        ...groups.map(
+          (g) =>
+            `<div class="sb-ch sb-chapter"${g.id ? ` data-epic="${esc(g.id)}"` : ""}><div class="sb-ch-h">${g.id && /^\d+$/.test(g.id) ? `<span class="mono xs faint">${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">#${esc(g.id)}</a>` : `#${esc(g.id)}`}</span>` : ""}<b>${esc(g.title)}</b><span class="xs mute">${count(g.stories.length, "story", "stories")}</span></div>${g.purpose ? `<p class="xs mute">${esc(g.purpose)}</p>` : ""}${list(g.stories, g.id ? "No stories yet." : "")}</div>`,
+        ),
       ].join("\n")
     : `<div class="empty">${icon("list")}<b>No stories yet</b><span>The kit is ready. Write the first story with <span class="mono">/story &lt;what a user does&gt;</span>.</span>${kit ? `<a class="btn" href="#kit">Open the kit</a>` : ""}</div>`;
 
@@ -230,7 +304,8 @@ ${icons}
 ${side}
 </nav>
 <div class="main sb-main">
-<div class="top"><span id="sb-num" class="mono xs faint"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-meta" class="xs mute">${esc(summary)}</span><span id="sb-chips" class="row"></span><span class="grow"></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i"><use href="#i-external"/></svg></a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button><span id="sb-num" class="mono xs faint"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-meta" class="xs mute">${esc(summary)}</span><span id="sb-chips" class="row"></span><span class="grow"></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i"><use href="#i-external"/></svg></a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div id="sb-facts" class="sb-facts xs mute" hidden></div>
 <div class="body sb-body">
 <section data-view="home">
 ${home}
