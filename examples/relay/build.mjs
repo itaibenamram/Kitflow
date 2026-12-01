@@ -15,6 +15,11 @@ const css = readFileSync(join(here, "kit.css"), "utf8");
 const icons = readFileSync(join(here, "icons.svg"), "utf8");
 const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.svg"), "utf8") : "";
 
+// Runs first thing in <head>, before anything paints: inside the storybook the page's own bar and the
+// storybook's theme are settled before the first frame, so nothing jumps or flashes while the page loads.
+const EMBED = `<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>`;
+
 // Every page gets this runtime: the theme switch, jumping to a check, and the width toggle. Inside the storybook
 // (opened as page.html?sb) the page hides its own bar, turns the bar's section links into chips, takes theme and
 // width from the storybook, and hands search keys and links to other pages back to it.
@@ -32,9 +37,6 @@ addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitSchem
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
-const st=document.createElement('style');st.textContent='html.in-storybook .kit-bar{display:none}.kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}';document.head.appendChild(st);
-const links=[...document.querySelectorAll('.kit-bar nav a[href^="#"]')],pg=document.querySelector('.page');
-if(links.length&&pg){const row=document.createElement('nav');row.className='kit-chips';links.forEach(a=>{const c=a.cloneNode(true);c.className='chip line';row.appendChild(c)});pg.prepend(row)}
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
@@ -60,6 +62,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
+  if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
   if (meta(raw, "type") === "flow") page = withIssues(page, raw);
   page = withNames(page, names);
   if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`src/${name}: outside link, not built`); continue; }
@@ -125,6 +128,16 @@ function adoptHistory() {
     writeFileSync(briefFile, head + hist.replace(/\s*$/, "\n") + rows.join("\n") + "\n" + (rest.length ? "\n" + rest.join("") : ""));
     console.log(`adopted ${rows.length} past version(s) into stories/${slug}.brief.md`);
   }
+}
+
+// The bar's section links, drawn again as chips at the top of the page. They show only inside the storybook,
+// where the bar is hidden; built into the page so they don't appear late and push the page down.
+function withChips(page) {
+  const nav = (page.match(/<div class="kit-bar[^"]*">[\s\S]*?<nav>([\s\S]*?)<\/nav>/i) || [])[1];
+  const links = nav ? [...nav.matchAll(/<a\s+href="(#[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)] : [];
+  if (!links.length) return page;
+  const chips = `<nav class="kit-chips" aria-label="Sections">${links.map((m) => `<a class="chip line" href="${m[1]}">${m[2]}</a>`).join("")}</nav>`;
+  return page.replace(/(<div class="page[^"]*">)/i, `$1\n  ${chips}`);
 }
 
 // Story titles by number, so a link the source writes as "Flow 7" (or "Flow 7, step 3") reads as the story's name.

@@ -103,11 +103,17 @@ body.sb { overflow: hidden; margin: 0; }
 .sb a { text-decoration: none; }
 .sb-app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; height: 100dvh; }
 body.sb-folded .sb-app { grid-template-columns: 56px minmax(0, 1fr); }
-.sb-side, .sb-rail { background: var(--sunk); border-right: 1px solid var(--line); min-width: 0; overflow-y: auto; overflow-x: hidden; }
-.sb-side { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; }
-.sb-rail { display: none; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0; }
-body.sb-folded .sb-side { display: none; }
-body.sb-folded .sb-rail { display: flex; }
+/* The sidebar and its rail share one column that slides between 248px and 56px; one fades out as the other fades in. */
+.sb-navcol { position: relative; min-width: 0; overflow: hidden; background: var(--sunk); border-right: 1px solid var(--line); }
+.sb-side, .sb-rail { position: absolute; inset: 0 auto 0 0; overflow-y: auto; overflow-x: hidden; }
+.sb-side { width: 248px; display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; }
+.sb-rail { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0; opacity: 0; visibility: hidden; }
+body.sb-folded .sb-side { opacity: 0; visibility: hidden; }
+body.sb-folded .sb-rail { opacity: 1; visibility: visible; }
+body.sb-anim .sb-app { transition: grid-template-columns .22s cubic-bezier(.2, .8, .2, 1); }
+body.sb-anim .sb-side, body.sb-anim .sb-rail { transition: opacity .16s ease, visibility 0s linear .16s; }
+body.sb-anim.sb-folded .sb-rail, body.sb-anim:not(.sb-folded) .sb-side { transition: opacity .16s ease .06s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { body.sb-anim .sb-app, body.sb-anim .sb-side, body.sb-anim .sb-rail { transition: none; } }
 .sb-find { display: flex; align-items: center; gap: 8px; flex: none; height: var(--h-control); padding: 0 8px 0 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
 .sb-find .kbd { margin-left: auto; }
 .sb-srow { position: relative; display: flex; align-items: center; gap: 8px; flex: none; min-height: 30px; padding: 4px 8px 4px 12px; border-radius: var(--r-sm); color: var(--ink2); font-size: var(--fs-sm); white-space: nowrap; min-width: 0; }
@@ -127,7 +133,7 @@ body.sb-folded .sb-rail { display: flex; }
 .sb-side-head .n { margin-left: auto; font-family: var(--mono); color: var(--faint); }
 .sb-sgroup-body { display: flex; flex-direction: column; gap: 1px; }
 .sb-sgroup.shut > .sb-sgroup-body { display: none; }
-.sb-side-head .i, .sb-fh .sb-chev { transition: transform .15s ease; }
+.sb-side-head .i, .sb-fh .sb-chev, #sb-fold .i { transition: transform .15s ease; }
 .shut > .sb-side-head .i, .shut > .sb-fh .sb-chev { transform: rotate(-90deg); }
 .sb-side-foot { display: flex; flex-wrap: wrap; gap: 4px 10px; flex: none; margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
 .sb-side-foot span { display: inline-flex; align-items: center; gap: 5px; }
@@ -243,7 +249,8 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 
 @media (max-width: 720px) {
   .sb-app, body.sb-folded .sb-app { grid-template-columns: minmax(0, 1fr); }
-  .sb-side, body.sb-folded .sb-side { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; box-shadow: var(--sh); }
+  .sb-navcol { display: contents; }
+  .sb-side, body.sb-folded .sb-side { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; box-shadow: var(--sh); background: var(--sunk); opacity: 1; visibility: visible; }
   body.sb-nav .sb-side { display: flex; }
   body.sb-nav .sb-scrim { display: block; position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   .sb-rail, body.sb-folded .sb-rail { display: none; }
@@ -298,6 +305,7 @@ document.querySelectorAll('.sb-top [data-scheme]').forEach(b=>b.addEventListener
 const foldBtn=$('sb-fold');
 function fold(on){document.body.classList.toggle('sb-folded',on);save('kit-sb-folded',on);foldBtn.setAttribute('aria-pressed',String(on));foldBtn.title=on?'Unfold the sidebar ( [ )':'Fold the sidebar ( [ )'}
 fold(load('kit-sb-folded',false)===true);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('sb-anim')));
 foldBtn.addEventListener('click',()=>fold(!document.body.classList.contains('sb-folded')));
 
 // Groups fold (sidebar epics, home epics, checks and decisions by story), remembered.
@@ -653,12 +661,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 <body class="sb">
 ${icons}
 <div class="sb-app">
+<div class="sb-navcol">
 <nav class="sb-side" aria-label="Storybook">
 ${side}
 </nav>
 <nav class="sb-rail" aria-label="Storybook, folded">
 ${rail}
 </nav>
+</div>
 <div class="sb-main">
 <div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div id="sb-facts" class="sb-facts" hidden></div>

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -375,6 +377,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
+  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#agents">Agents</a><a class="chip line" href="#messages">Messages</a><a class="chip line" href="#work">Work</a><a class="chip line" href="#composer">Composer</a><a class="chip line" href="#window">Window</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error, loading</a></nav>
   <h1>Relay design kit · v1.0</h1>
   <div class="brand-bar"></div>
   <p class="lede">The pieces every Relay screen and every story is built from. Quiet everywhere: 12–13px type, soft surfaces, one indigo accent that means "you". The brand gradient appears only on what is alive: a working agent, a handoff, work in progress. Messages are rows, never cards. Controls are icons with a tooltip. Light and dark follow the system.</p>
@@ -585,9 +588,6 @@ addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitSchem
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
-const st=document.createElement('style');st.textContent='html.in-storybook .kit-bar{display:none}.kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}';document.head.appendChild(st);
-const links=[...document.querySelectorAll('.kit-bar nav a[href^="#"]')],pg=document.querySelector('.page');
-if(links.length&&pg){const row=document.createElement('nav');row.className='kit-chips';links.forEach(a=>{const c=a.cloneNode(true);c.className='chip line';row.appendChild(c)});pg.prepend(row)}
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
