@@ -5,6 +5,8 @@ Status: approved · version 2 · preset blueprint
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#11](https://github.com/itaibenamram/kitflow/issues/11)
 
+Proof: 0 of 9 proven · 9 not started
+
 ## Story
 
 As a product owner, I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. As a coding agent, once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.

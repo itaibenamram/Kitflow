@@ -4,18 +4,21 @@
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { issueList, meta, parseFlow, problemText, readBrief, readChecks, readDecisions, readEpics, readHistory, readTracker, registryProblems, text } from "./validate.mjs";
+import { issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readEpics, readHistory, readProof, readProofs, readTracker, registryProblems, storyGate, text } from "./validate.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // dates(slug) gives { created, changed } as YYYY-MM-DD; build.mjs reads them from git. The brief's created: wins.
-export function storyIndex(kitDir, built, { dates = () => ({}) } = {}) {
+// proof is the kit's proof setting; under off, checks keep their plain status and nothing about proof is shown.
+export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const kitPage = built.find((p) => p.name === "kit.html");
   const kit = kitPage
     ? { title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit", version: meta(kitPage.raw, "version") ?? "" }
     : null;
 
-  const checkRows = readChecks(kitDir);
+  const level = readProof(kitDir);
+  const proofOn = level === "show" || level === "require";
+  const { checks: checkRows, proofs, facts: gitInfo } = readProofs(kitDir, { level: proofOn ? level : "off", ...(facts ? { facts } : {}) });
   const tracker = readTracker(kitDir);
   const issueUrl = tracker?.url ?? null;
   const epics = readEpics(kitDir);
@@ -52,6 +55,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}) } = {}) {
         checksDone: ids.filter((id) => checkRows.get(id)?.status === "done").length,
         open: f.open.filter((q) => !/^approve|^approved\.?$/i.test(q)).length,
         prs: issueList(brief.prs),
+        ...(proofOn ? storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }) : {}),
         history: readHistory(kitDir, slug).map((h) => ({ version: h.version, status: h.status, why: h.why, file: `history/flow-${slug}.v${h.version}.html` })),
         steps,
       };
@@ -64,7 +68,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}) } = {}) {
     const cites = (s) => s.steps.find((st) => st.checks.includes(id)) ?? null;
     const story = owner && cites(owner) ? owner : stories.find(cites) ?? owner;
     const step = story ? cites(story) : null;
-    return { id, check: row.check, status: row.status, flow: row.flow, file: story?.file ?? null, num: story?.num ?? null, step: step?.num ?? null, stepTitle: step?.title ?? null };
+    const p = proofs.get(id);
+    const proof = proofOn ? { state: p.state, why: p.why, note: p.note, evidence: p.evidence.map((e) => ({ label: e.label, kind: e.kind, ok: e.ok, why: e.why ?? "" })), verified: p.verified } : null;
+    return { id, check: row.check, status: row.status, state: proofOn ? p.state : row.status, proof, flow: row.flow, file: story?.file ?? null, num: story?.num ?? null, step: step?.num ?? null, stepTitle: step?.title ?? null };
   });
 
   const decisions = readDecisions(kitDir).map((d) => ({ ...d, ...splitDecision(d.decision), by: supersededBy(d), file: byFile.has(`${d.from}.html`) ? `${d.from}.html` : null }));
@@ -74,7 +80,14 @@ export function storyIndex(kitDir, built, { dates = () => ({}) } = {}) {
   const unplaced = stories.filter((s) => !s.epic || !epics.has(s.epic)).map((s) => s.file);
   for (const s of stories) s.issueLinks = s.issues.map((n) => ({ n, url: issueUrl ? issueUrl(n) : null }));
 
-  return { kit, stories, checks, decisions, chapters, unplaced, problems: registryProblems(kitDir) };
+  return { kit, stories, checks, decisions, chapters, unplaced, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+}
+
+// A story's proof: its counts and one sentence, and whether it is built but not proven.
+function storyProof({ slug, status, prs, ids, checks, proofs, facts }) {
+  const counts = proofCounts(ids, proofs);
+  const gate = storyGate({ slug, status, prs, ids, checks, proofs, facts });
+  return { proof: counts, builtNotProven: gate.notProven, mergedPrs: gate.merged };
 }
 
 // A decision leads with its headline, its first sentence (or the part before ";"); the rest is the reasoning.
@@ -95,6 +108,7 @@ const NEEDS_YOU = ["for approval", "changed", "reopened"];
 const WHY = { "for approval": "waits for your approval", changed: "changed, waits for your approval", reopened: "reopened, waits for your approval" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const CHECK_ORDER = ["not started", "partly", "done"];
+const PROOF_ORDER = ["proven", "unproven", "failed", "partly", "not started"];
 
 const SHELL_CSS = `
 html:has(body.sb), body.sb { height: 100%; }
@@ -224,6 +238,23 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sb-dec.old .hl { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line2); }
 .sb-flash { outline: 2px solid var(--sel); outline-offset: -2px; }
+.sb-proof { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink2); font: inherit; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.sb-proof.proven { background: var(--okb); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 28%, transparent); }
+.sb-proof.failed { background: var(--badb); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 28%, transparent); }
+.sb-proof[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--selb); }
+.sb-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-ev[hidden] { display: none; }
+.sb-evid { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); color: var(--acc); }
+.sb-evid.no { color: var(--faint); text-decoration: line-through; }
+.sb-evwhy { flex-basis: 100%; color: var(--ink2); }
+.sb-pf { display: inline-flex; align-items: center; gap: 8px; }
+.sb-vbar { display: inline-flex; width: 72px; height: 6px; border-radius: 99px; overflow: hidden; background: var(--sunk); border: 1px solid var(--line); }
+.sb-vbar > i { display: block; height: 100%; background: var(--ok); }
+.sb-roll > summary { list-style: none; cursor: pointer; }
+.sb-roll > summary::-webkit-details-marker { display: none; }
+.sb-rollchev { flex: none; margin-left: auto; color: var(--mute); transition: transform .15s ease; }
+.sb-roll[open] > summary .sb-rollchev { transform: rotate(180deg); }
+.sb-roll > .sb-need { padding-left: 28px; }
 
 .sb-pal-wrap { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
 .sb-pal { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
@@ -357,7 +388,7 @@ const facts=$('sb-facts');
 const link=(href,label,out)=>href?'<a href="'+esc(href)+'"'+(out?' target="_blank" rel="noopener"':'')+'>'+esc(label)+'</a>':esc(label);
 function fill(s){
   if(!s){facts.hidden=true;facts.innerHTML='';return}
-  const bits=['<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>'];
+  const bits=[s.proof?'<span class="sb-pf" title="'+esc(s.proof.sentence)+'"><span class="sb-vbar" aria-hidden="true"><i style="width:'+(s.proof.total?Math.round(100*s.proof.proven/s.proof.total):0)+'%"></i></span>'+esc(s.proof.sentence)+'</span>':'<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>'];
   if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
   if(s.epic)bits.push('<span>Epic '+link(s.epicUrl,s.epicTitle||('#'+s.epic),true)+'</span>');
   if(s.issueLinks&&s.issueLinks.length)bits.push('<span>'+(s.issueLinks.length===1?'Issue ':'Issues ')+s.issueLinks.map(i=>link(i.url,'#'+i.n,true)).join(', ')+'</span>');
@@ -404,7 +435,7 @@ function show(){
     $('sb-state').innerHTML='';$('sb-title').title='';
     $('sb-crumb').textContent=kit?'Kit ›':'';
     $('sb-title').textContent=kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
-    $('sb-meta').textContent=kit?'v'+D.kit.version:r==='checks'?D.checks.length+' · from stories/checks.md':r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
+    $('sb-meta').textContent=kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -460,6 +491,8 @@ document.addEventListener('click',e=>{
   if(f){const k=f.dataset.f,v=f.dataset.v,list=F[k]||[];F[k]=list.includes(v)?list.filter(x=>x!==v):[...list,v];save('kit-sb-filter',F);filterHome();return}
   const so=el.closest('[data-sort]');
   if(so){F.sort=so.dataset.sort;save('kit-sb-filter',F);filterHome();return}
+  const ev=el.closest('[data-ev]');
+  if(ev){const box=$('ev-'+ev.dataset.ev),on=ev.getAttribute('aria-expanded')!=='true';if(box)box.hidden=!on;ev.setAttribute('aria-expanded',String(on));return}
   const cf=el.closest('[data-cf]');
   if(cf){const v=cf.dataset.cf;C.status=C.status.includes(v)?C.status.filter(x=>x!==v):[...C.status,v];save('kit-sb-checks',C);filterChecks();return}
   const gb=el.closest('[data-gb]');
@@ -495,7 +528,9 @@ show();
 })();`;
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, checks, decisions, chapters = [], unplaced = stories.map((x) => x.file), problems = [] } = index;
+  const { kit, stories, checks, decisions, chapters = [], unplaced = stories.map((x) => x.file), problems = [], proof = "off" } = index;
+  const proofOn = proof !== "off";
+  const proven = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
   const chip = (status) => (status ? `<span class="chip ${TONE[status] ?? ""}">${esc(status)}</span>` : "");
   const icon = (id, cls = "sm") => `<svg class="i ${cls}"><use href="#i-${id}"/></svg>`;
@@ -549,7 +584,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     [
       s.status,
       [s.preset, s.version && `v${s.version}`].filter(Boolean).join(" · "),
-      `${s.checksDone} of ${s.checkCount} checks`,
+      s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks`,
       s.open ? count(s.open, "open question", "open questions") : "",
       s.issues.length ? s.issues.map((n) => `#${n}`).join(" ") : "",
       s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "",
@@ -559,7 +594,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const sline = (s) =>
     `<a class="sb-sline" href="#${route(s)}" data-status="${esc(s.status)}" data-epic="${esc(s.epic ?? "")}" data-preset="${esc(s.preset)}" data-platform="${esc(s.platform)}" data-num="${esc(s.num ?? "")}" data-changed="${esc(s.changed ?? "")}" data-created="${esc(s.created ?? "")}">${strip(s)}<span class="sb-sl"><span class="sb-nm">${esc(s.title)}</span><span class="sb-fx">${facts(s)}</span></span>${dates(s)}</a>`;
   const need = (s, why) => `<a class="sb-need" href="#${route(s)}">${strip(s)}<span class="sb-nm">${esc(s.title)}</span><span class="sb-why">${esc(why)}</span>${chip(s.status)}<span class="btn">Open</span></a>`;
-  const done = checks.filter((c) => c.status === "done").length;
+  const done = checks.filter((c) => (proofOn ? c.state === "proven" : c.status === "done")).length;
+  // Built, not proven: one rolled-up line that opens to the stories, never one line per story or per check.
+  const unproven = proofOn ? stories.filter((s) => s.builtNotProven) : [];
+  const rollWhy = (s) => [s.mergedPrs?.length ? `PR ${s.mergedPrs.map((n) => `#${n}`).join(", ")}` : "", s.proof.failed ? `${s.proof.failed} failed` : ""].filter(Boolean).join(", ");
+  const roll = unproven.length
+    ? `<details class="sb-roll"><summary class="sb-need"><span class="sb-strip bad"></span><span class="sb-nm">${count(unproven.length, "story", "stories")} built, not proven</span><span class="sb-why">${esc(unproven.map((s) => `${nameOf(s)}${rollWhy(s) ? ` (${rollWhy(s)})` : ""}`).join(" · "))}</span>${icon("down", "sm sb-rollchev")}</summary>${unproven.map((s) => need(s, [rollWhy(s), s.proof.sentence].filter(Boolean).join(" · "))).join("")}</details>`
+    : "";
+  const needCount = waiting.length + (roll ? 1 : 0);
   const openQs = stories.reduce((n, s) => n + s.open, 0);
   const kpi = (k, v, small = "", cls = "") => `<div class="sb-kpi${cls ? ` ${cls}` : ""}"><span class="k">${k}</span><span class="v">${v}${small ? ` <small>${small}</small>` : ""}</span></div>`;
   const values = (k, label) => {
@@ -576,9 +618,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   };
   const home = stories.length
     ? [
-        `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi("Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", waiting.length, "", waiting.length ? "warn" : "")}</div>`,
-        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${waiting.length}</span></div>${waiting.length ? waiting.map((s) => need(s, [WHY[s.status], `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("") : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, and none is changed or reopened.</span></div>`}</div>`,
-        building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", `${s.checksDone} of ${s.checkCount} checks done`].filter(Boolean).join(" · "))).join("")}</div>` : "",
+        `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
+        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${waiting.map((s) => need(s, [WHY[s.status], `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
+        building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
         dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
         ...groups.map(chapter),
       ].join("\n")
@@ -595,19 +637,35 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     const label = by === "story" ? stepLabel(c) || nameOf(s) : `${nameOf(s)}${c.step ? ` · step ${c.step}` : ""}`;
     return `<a href="#${route(s)}" data-jump="${esc(c.id)}" title="${esc(`${s.title}${c.step ? `, step ${c.step}${c.stepTitle ? `: ${c.stepTitle}` : ""}` : ""}`)}">${esc(label)}</a>`;
   };
-  const checkRow = (c, by) => `<tr data-status="${esc(c.status)}"><td class="fit id">${esc(c.id)}</td><td class="txt">${esc(c.check)}</td><td class="fit st">${chip(c.status) || `<span class="chip">${esc(c.status)}</span>`}</td><td class="fit where">${where(c, by)}</td></tr>`;
-  const regTable = (rows, by) => `<table class="sb-reg"><thead><tr><th>ID</th><th>Check</th><th>Status</th><th>${by === "story" ? "Step" : "Story"}</th></tr></thead><tbody>${rows.map((c) => checkRow(c, by)).join("")}</tbody></table>`;
+  // Under proof, the Status column is a proof chip: proven, unproven, failed (the only red), else the plain status.
+  // A proof chip opens to its evidence, the result, the date, the commit and who ran it.
+  const evLine = (c) => {
+    const p = c.proof;
+    const ev = p.evidence.length
+      ? p.evidence.map((e) => `<span class="sb-evid${e.ok ? "" : " no"}" title="${esc(e.ok ? e.kind : e.why)}">${icon(e.kind === "shot" ? "camera" : e.kind === "pr" ? "external" : "check")}${esc(e.label)}</span>`).join("")
+      : "";
+    const v = p.verified?.result ? `<span>${esc(p.verified.result)} · ${esc(day(p.verified.date) || p.verified.date)} @${esc(p.verified.sha)}${p.note ? ` (${esc(p.note)})` : ""} · by ${esc(p.verified.by)}</span>` : "";
+    return `<div class="sb-ev" id="ev-${esc(c.id)}" hidden>${ev}${v}${p.why ? `<span class="sb-evwhy">${esc(p.why)}</span>` : ""}</div>`;
+  };
+  const stateLabel = (st) => st.charAt(0).toUpperCase() + st.slice(1);
+  const stateChip = (c) =>
+    c.proof && ["proven", "unproven", "failed"].includes(c.state)
+      ? `<button type="button" class="sb-proof ${esc(c.state)}" data-ev="${esc(c.id)}" aria-expanded="false" aria-controls="ev-${esc(c.id)}" title="${esc(c.proof.why || "Show the evidence")}">${c.state === "proven" ? icon("check") : ""}${esc(c.state)}</button>`
+      : chip(c.status) || `<span class="chip">${esc(c.status)}</span>`;
+  const checkRow = (c, by) => `<tr data-status="${esc(c.state)}"><td class="fit id">${esc(c.id)}</td><td class="txt">${esc(c.check)}${c.proof && ["proven", "unproven", "failed"].includes(c.state) ? evLine(c) : ""}</td><td class="fit st">${stateChip(c)}</td><td class="fit where">${where(c, by)}</td></tr>`;
+  const regTable = (rows, by) => `<table class="sb-reg"><thead><tr><th>ID</th><th>Check</th><th>${proofOn ? "Proof" : "Status"}</th><th>${by === "story" ? "Step" : "Story"}</th></tr></thead><tbody>${rows.map((c) => checkRow(c, by)).join("")}</tbody></table>`;
   const fold = (id, title, meta, inner) => `<div class="sb-fold" data-fold="${esc(id)}"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true">${icon("down", "sm sb-chev")}<b>${title}</b><span class="sb-meta">${meta}</span></div>${inner}</div>`;
   const outside = checks.filter((c) => !c.file);
   const byStory = [
-    ...stories.map((s) => ({ s, rows: checks.filter((c) => c.file === s.file) })).filter((g) => g.rows.length).map(({ s, rows }) => fold(`checks-${route(s)}`, esc(s.title), `${rows.filter((c) => c.status === "done").length} of ${rows.length} done`, regTable(rows, "story"))),
+    ...stories.map((s) => ({ s, rows: checks.filter((c) => c.file === s.file) })).filter((g) => g.rows.length).map(({ s, rows }) => fold(`checks-${route(s)}`, esc(s.title), s.proof ? esc(s.proof.sentence) : `${rows.filter((c) => c.status === "done").length} of ${rows.length} done`, regTable(rows, "story"))),
     outside.length ? fold("checks-outside", "Not in this kit", `${outside.length} ${outside.length === 1 ? "check" : "checks"}`, regTable(outside, "status")) : "",
   ].join("\n");
-  const statuses = [...CHECK_ORDER.filter((x) => checks.some((c) => c.status === x)), ...new Set(checks.map((c) => c.status).filter((x) => !CHECK_ORDER.includes(x)))];
-  const byStatus = statuses.map((st) => { const rows = checks.filter((c) => c.status === st); return fold(`checks-status-${st}`, esc(st.charAt(0).toUpperCase() + st.slice(1)), count(rows.length, "check", "checks"), regTable(rows, "status")); }).join("\n");
+  const order = proofOn ? PROOF_ORDER : CHECK_ORDER;
+  const statuses = [...order.filter((x) => checks.some((c) => c.state === x)), ...new Set(checks.map((c) => c.state).filter((x) => !order.includes(x)))];
+  const byStatus = statuses.map((st) => { const rows = checks.filter((c) => c.state === st); return fold(`checks-status-${st}`, esc(stateLabel(st)), count(rows.length, "check", "checks"), regTable(rows, "status")); }).join("\n");
   const checksView = checks.length
     ? [
-        `<div class="sb-bar">${statuses.map((st) => `<button class="sb-fchip" type="button" data-cf="${esc(st)}" aria-pressed="false">${esc(st.charAt(0).toUpperCase() + st.slice(1))} <span class="n">${checks.filter((c) => c.status === st).length}</span></button>`).join("")}<span class="lbl">Group by</span><span class="seg"><button type="button" data-gb="story" aria-pressed="true">Story</button><button type="button" data-gb="status" aria-pressed="false">Status</button></span></div>`,
+        `<div class="sb-bar">${statuses.map((st) => `<button class="sb-fchip" type="button" data-cf="${esc(st)}" aria-pressed="false">${esc(stateLabel(st))} <span class="n">${checks.filter((c) => c.state === st).length}</span></button>`).join("")}<span class="lbl">Group by</span><span class="seg"><button type="button" data-gb="story" aria-pressed="true">Story</button><button type="button" data-gb="status" aria-pressed="false">Status</button></span></div>`,
         problemBox,
         `<div class="sb-groups" data-by="story">${byStory}</div>`,
         `<div class="sb-groups" data-by="status" hidden>${byStatus}</div>`,
@@ -634,10 +692,11 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const data = JSON.stringify({
     kitName,
     summary,
+    proof,
     sort,
     kit,
     stories: stories.map(({ steps: _steps, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "" })),
-    checks,
+    checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
   }).replace(/</g, "\\u003c");
 

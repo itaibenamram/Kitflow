@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Kitflow guardrails. Checks every kit/src/*.html against the kit contract.
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
@@ -90,42 +91,47 @@ export function parseFlow(html) {
 // A markdown table row split into cells. "\|" is a literal bar inside a cell, never a column break.
 export const cells = (line) => line.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 
-// Each registry has four columns. A row with more cells (a "|" in the text) keeps its first and last columns,
-// and the extra text is joined back into the text column, so nothing is lost; the build warns about it.
+// Each registry has four columns; checks.md may add two more, Evidence and Verified, when its header names them.
+// A row with more cells than its table (a "|" in the text) keeps its first and last columns, and the extra text is
+// joined back into the text column, so nothing is lost; the build warns about it. A shorter row reads as empty cells.
 const REGISTRY_WIDTH = 4;
+const CHECKS_WIDTH = 6;
 
-function registryLines(kitDir, name) {
+function registryTable(kitDir, name) {
   const file = join(kitDir, "stories", name);
-  if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
+  if (!existsSync(file)) return { width: REGISTRY_WIDTH, lines: [] };
+  const all = readFileSync(file, "utf8")
     .split("\n")
     .filter((line) => line.trim().startsWith("|"))
     .map((line) => {
-      const all = cells(line);
-      return all.slice(1, all[all.length - 1] === "" ? -1 : undefined);
-    })
-    .filter((inner) => inner.length >= REGISTRY_WIDTH && inner[0] && !/^-+$/.test(inner[0]) && !/^(?:id|#)$/i.test(inner[0]));
+      const c = cells(line);
+      return c.slice(1, c[c.length - 1] === "" ? -1 : undefined);
+    });
+  const head = all.find((inner) => /^(?:id|#)$/i.test(inner[0] ?? ""));
+  const width = name === "checks.md" && head && head.length >= CHECKS_WIDTH && /evidence/i.test(head[4] ?? "") ? CHECKS_WIDTH : REGISTRY_WIDTH;
+  const lines = all.filter((inner) => inner.length >= REGISTRY_WIDTH && inner[0] && !/^-+$/.test(inner[0]) && !/^(?:id|#)$/i.test(inner[0]));
+  return { width, lines };
 }
 
 function registryRows(kitDir, name) {
-  return registryLines(kitDir, name).map((inner) => {
-    const tail = REGISTRY_WIDTH - 2;
-    const fixed = inner.length > REGISTRY_WIDTH ? [inner[0], inner.slice(1, inner.length - tail).join(" | "), ...inner.slice(inner.length - tail)] : inner;
+  const { width, lines } = registryTable(kitDir, name);
+  return lines.map((inner) => {
+    const tail = width - 2;
+    const fixed = inner.length > width ? [inner[0], inner.slice(1, inner.length - tail).join(" | "), ...inner.slice(inner.length - tail)] : [...inner, ...Array(width - inner.length).fill("")];
     return ["", ...fixed, ""];
   });
 }
 
 // Rows of checks.md and decisions.md with more cells than the registry has columns.
 export function registryProblems(kitDir) {
-  return ["checks.md", "decisions.md"].flatMap((name) =>
-    registryLines(kitDir, name)
-      .filter((inner) => inner.length > REGISTRY_WIDTH)
-      .map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: REGISTRY_WIDTH })),
-  );
+  return ["checks.md", "decisions.md"].flatMap((name) => {
+    const { width, lines } = registryTable(kitDir, name);
+    return lines.filter((inner) => inner.length > width).map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: width }));
+  });
 }
 
 export function readChecks(kitDir) {
-  return new Map(registryRows(kitDir, "checks.md").map((c) => [c[1], { check: c[2], status: c[3], flow: c[4] }]));
+  return new Map(registryRows(kitDir, "checks.md").map((c) => [c[1], { check: c[2], status: c[3], flow: c[4], evidence: c[5] ?? "", verified: c[6] ?? "" }]));
 }
 
 export function readDecisions(kitDir) {
@@ -189,6 +195,130 @@ export function readTracker(kitDir) {
   return { ...t, url: make(t) };
 }
 
+// Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
+// a proof state and the build prints one summary line; under require, a story whose checks are all done or whose
+// PR has merged also fails the build while any check is not proven. off is the storybook as it was before.
+export const PROOF_LEVELS = ["off", "show", "require"];
+export const PROOF_STATES = ["proven", "unproven", "failed"];
+
+export function readProof(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.proof;
+  return v === undefined || v === "" ? "show" : String(v);
+}
+
+// The Verified cell: pass|fail <date> @<short sha> by <who>.
+const VERIFIED = /^(pass|fail)\s+(\d{4}-\d{2}-\d{2})\s+@([0-9a-f]{4,40})\s+by\s+(\S.*)$/i;
+export function parseVerified(cell = "") {
+  const v = String(cell).trim();
+  if (!v) return null;
+  const m = v.match(VERIFIED);
+  return m ? { result: m[1].toLowerCase(), date: m[2], sha: m[3].toLowerCase(), by: m[4].trim() } : { error: v };
+}
+
+// The Evidence cell: items joined by " · ". "PR #84" is a pull request; "file › test name" (or " > ") is a test;
+// anything else is a file, a screenshot when it ends in an image extension.
+export function parseEvidence(cell = "") {
+  return String(cell)
+    .split(/\s+·\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((label) => {
+      const pr = label.match(/^PR\s*#?(\d+)$/i);
+      if (pr) return { label, kind: "pr", pr: pr[1] };
+      const t = label.match(/^(\S+?)\s+(?:›|>)\s+(.+)$/);
+      if (t) return { label, kind: "test", file: t[1], name: t[2].trim() };
+      return { label, kind: /\.(?:png|jpe?g|webp|gif|avif)$/i.test(label) ? "shot" : "file", file: label };
+    });
+}
+
+// What git knows, read once per kit: merged pull requests (from merge and squash commit subjects), whether a commit
+// resolves, when a file last changed, and when proof: require was turned on. Without git, nothing is known.
+export function gitFacts(kitDir) {
+  const git = (args, input) => {
+    const r = spawnSync("git", args, { cwd: kitDir, encoding: "utf8", input });
+    return r.status === 0 ? r.stdout : null;
+  };
+  const top = git(["rev-parse", "--show-toplevel"])?.trim() || null;
+  if (!top) return { top: null, merged: new Map(), resolves: () => false, changedAt: () => null, requireSince: null };
+  const merged = new Map();
+  for (const line of (git(["log", "--format=%cI%x09%s", "HEAD"]) ?? "").split("\n")) {
+    const [when, subject = ""] = line.split("\t");
+    const n = (subject.match(/^Merge pull request #(\d+)\b/) || subject.match(/\(#(\d+)\)\s*$/) || [])[1];
+    if (n && !merged.has(n)) merged.set(n, when);
+  }
+  const seen = new Map();
+  const resolves = (sha) => {
+    if (!sha) return false;
+    if (!seen.has(sha)) seen.set(sha, git(["cat-file", "-e", `${sha}^{commit}`]) !== null);
+    return seen.get(sha);
+  };
+  const changedAt = (...files) => git(["log", "-1", "--format=%cI", "--", ...files])?.trim() || null;
+  const committed = git(["log", "-1", "--format=%cI", "-G^proof:[[:space:]]*require", "--", "kit.brief.md"])?.trim();
+  const now = readProof(kitDir) === "require" && !(git(["show", "HEAD:./kit.brief.md"]) ?? "").match(/^proof:\s*require\b/m);
+  return { top, merged, resolves, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
+}
+
+// The proof of one check: proven, unproven or failed, else its own status (not started, partly).
+// level is the kit's proof setting; under require a commit that doesn't resolve leaves the check unproven.
+export function proofOf(row, { kitDir, level, facts, slug }) {
+  const evidence = parseEvidence(row.evidence).map((e) => ({ ...e, ...evidenceFound(e, kitDir, facts) }));
+  const verified = parseVerified(row.verified);
+  const base = { evidence, verified, note: "" };
+  if (verified?.result === "fail") return { ...base, state: "failed", why: `failed on @${verified.sha}` };
+  const missing = evidence.find((e) => !e.ok);
+  const why =
+    !evidence.length ? "no evidence named; add a screenshot or a test"
+    : missing ? missing.why
+    : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> @<sha> by <who>`
+    : !verified ? `not verified yet; run kitflow:verify ${slug ?? "<story>"}`
+    : !facts.resolves(verified.sha) && level === "require" ? `commit @${verified.sha} doesn't resolve; verify again on the merged code`
+    : "";
+  if (!why) return { ...base, state: "proven", why: "", note: facts.resolves(verified.sha) ? "" : "commit unknown" };
+  return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, why: "" };
+}
+
+function evidenceFound(e, kitDir, facts) {
+  if (e.kind === "pr") return facts.merged.has(e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
+  const bases = [kitDir, facts.top, dirname(kitDir)].filter(Boolean);
+  const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p));
+  if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
+  if (e.kind === "test" && !readFileSync(file, "utf8").includes(e.name)) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
+  return { ok: true };
+}
+
+// Every check's proof, and each story's counts, merged PRs and whether the gate holds it.
+export function readProofs(kitDir, { level = readProof(kitDir), facts = gitFacts(kitDir) } = {}) {
+  const checks = readChecks(kitDir);
+  const proofs = new Map();
+  for (const [id, row] of checks) proofs.set(id, level === "off" ? { state: row.status, evidence: [], verified: null, why: "", note: "" } : proofOf(row, { kitDir, level, facts, slug: row.flow?.replace(/^flow-/, "") }));
+  return { level, facts, checks, proofs };
+}
+
+export function proofCounts(ids, proofs) {
+  const n = (s) => ids.filter((id) => proofs.get(id)?.state === s).length;
+  const proven = n("proven"), unproven = n("unproven"), failed = n("failed");
+  const partly = n("partly");
+  const todo = ids.length - proven - unproven - failed - partly;
+  const sentence = [`${proven} of ${ids.length} proven`, unproven && `${unproven} unproven`, failed && `${failed} failed`, partly && `${partly} partly`, todo && `${todo} not started`].filter(Boolean).join(" · ");
+  return { total: ids.length, proven, unproven, failed, partly, todo, sentence };
+}
+
+// The gate: a story is built when one of its PRs merged (or it shipped) or all its checks are done. A built story
+// with checks that aren't proven is "built, not proven". Under require it fails the build, unless it was built before
+// proof: require was turned on; that one only warns, and its next version must pass.
+export function storyGate({ slug, status, prs, ids, checks, proofs, facts }) {
+  const merged = prs.filter((n) => facts.merged.has(n));
+  const shipped = status === "shipped";
+  const allDone = ids.length > 0 && ids.every((id) => checks.get(id)?.status === "done");
+  const built = merged.length > 0 || shipped || allDone;
+  const open = ids.filter((id) => proofs.get(id)?.state !== "proven");
+  // Git dates carry their own time zone, so they are compared as times, never as text.
+  const when = merged.length ? Math.max(...merged.map((n) => Date.parse(facts.merged.get(n)))) : Date.parse(facts.changedAt(`stories/${slug}.brief.md`, `src/flow-${slug}.html`) ?? "");
+  const before = Boolean(facts.requireSince) && when < Date.parse(facts.requireSince);
+  const reason = merged.length ? `PR ${merged.map((n) => `#${n}`).join(", ")} merged` : shipped ? "shipped" : "all checks done";
+  return { built, notProven: built && open.length > 0, open, merged, reason, before };
+}
+
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
 export const issueList = (v) => (v === undefined || v === "" ? [] : (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().replace(/^#/, "")).filter(Boolean));
 
@@ -227,6 +357,7 @@ function lintColors(raw) {
 export function validate(kitDir) {
   const errors = [];
   const warnings = [];
+  const notes = [];
   const err = (f, m) => errors.push(`${f}: ${m}`);
   const warn = (f, m) => warnings.push(`${f}: ${m}`);
   const srcDir = join(kitDir, "src");
@@ -234,12 +365,16 @@ export function validate(kitDir) {
   if (!existsSync(join(kitDir, "kit.brief.md"))) err("kit", "missing kit.brief.md (run the kit interview first)");
   if (!existsSync(join(kitDir, "kit.css"))) err("kit", "missing kit.css");
   if (!existsSync(join(kitDir, "icons.svg"))) err("kit", "missing icons.svg");
-  if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings };
+  if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings, notes };
 
   const checks = readChecks(kitDir);
   const tracker = readTracker(kitDir);
   if (tracker?.error) err("kit.brief.md", tracker.error);
   const epics = readEpics(kitDir);
+  const level = readProof(kitDir);
+  if (!PROOF_LEVELS.includes(level)) err("kit.brief.md", `proof: "${level}" must be one of: ${PROOF_LEVELS.join(", ")} (missing means show)`);
+  const proof = PROOF_LEVELS.includes(level) && level !== "off" ? readProofs(kitDir, { level }) : null;
+  const builtNotProven = [];
   const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
@@ -368,18 +503,79 @@ export function validate(kitDir) {
         if (checks.size && !row) err(f, `check ${id} is not in stories/checks.md`);
         else if (row && !CHECK_STATES.includes(row.status)) err("stories/checks.md", `${id} status "${row.status}" must be one of: ${CHECK_STATES.join(", ")}`);
       }
+
+      if (proof) {
+        const gate = storyGate({ slug, status: flow.status, prs: issueList(brief?.prs), ids: [...ids], checks, proofs: proof.proofs, facts: proof.facts });
+        if (gate.notProven) {
+          builtNotProven.push({ slug, prs: gate.merged, failed: gate.open.filter((id) => proof.proofs.get(id)?.state === "failed").length });
+          if (level === "require") {
+            const lines = gate.open.map((id) => `    ${id}  ${proof.proofs.get(id).why || proof.proofs.get(id).state}`);
+            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run kitflow:verify ${slug}.`;
+            if (gate.before) warn(f, `${say} It was built before proof: require, so this only warns; its next version must pass.`);
+            else err(f, say);
+          }
+        }
+      }
     }
   }
-  return { errors, warnings };
+  if (proof) {
+    const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
+    const failed = [...proof.proofs].filter(([, p]) => p.state === "failed").map(([id]) => id);
+    const bare = unproven.filter(([id]) => !proof.checks.get(id).evidence.trim()).length;
+    if (unproven.length)
+      notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done ${bare === unproven.length ? "with no evidence" : "but not proven"} and ${unproven.length === 1 ? "reads" : "now read"} as unproven.\n       Run kitflow:verify <story> to prove them, story by story.`);
+    if (failed.length) notes.push(`proof: ${failed.length === 1 ? "1 check failed" : `${failed.length} checks failed`}: ${failed.join(", ")}.`);
+    if (builtNotProven.length && level === "show")
+      notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.map((b) => `${b.slug}${b.prs.length ? ` (PR ${b.prs.map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.`);
+  }
+  return { errors, warnings, notes };
 }
 
-export function report({ errors, warnings }) {
+export function report({ errors, warnings, notes = [] }) {
+  for (const n of notes) console.log(n);
   for (const w of warnings) console.log(`warn  ${w}`);
   for (const e of errors) console.log(`ERROR ${e}`);
   console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s)` : `\nvalid · ${warnings.length} warning(s)`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Writes one check's Evidence and Verified cells: what kitflow:verify calls after running a check's evidence.
+// Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
+// as empty). The commit is the current HEAD.
+export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10), sha } = {}) {
+  if (!["pass", "fail"].includes(result)) throw new Error(`result must be pass or fail, not "${result}"`);
+  const file = join(kitDir, "stories", "checks.md");
+  if (!existsSync(file)) throw new Error("stories/checks.md is missing");
+  const commit = sha ?? spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: kitDir, encoding: "utf8" }).stdout?.trim();
+  if (!commit) throw new Error("no commit to record; commit first, or pass the sha");
+  const esc = (v) => String(v).replace(/\|/g, "\\|");
+  let found = false;
+  const out = readFileSync(file, "utf8").split("\n").map((line) => {
+    if (!line.trim().startsWith("|")) return line;
+    const c = cells(line);
+    const inner = c.slice(1, c[c.length - 1] === "" ? -1 : undefined);
+    if (/^(?:id|#)$/i.test(inner[0] ?? "") && inner.length < CHECKS_WIDTH) return `${line.replace(/\s*$/, "")} Evidence | Verified |`;
+    if (/^-+$/.test(inner[0] ?? "") && inner.length < CHECKS_WIDTH) return `${line.replace(/\s*$/, "")}---|---|`;
+    if (inner[0] !== id) return line;
+    found = true;
+    const keep = line.split(/(?<!\\)\|/).slice(1, 5).map((x) => x.trim());
+    return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} @${commit} by ${by} |`;
+  });
+  if (!found) throw new Error(`${id} is not in stories/checks.md`);
+  writeFileSync(file, out.join("\n"));
+  return `${result} ${date} @${commit} by ${by}`;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === "--record") {
+  // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>]
+  const [id, result, evidence = ""] = process.argv.slice(3);
+  const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
+  try {
+    console.log(`${id}  ${recordVerified(dirname(fileURLToPath(import.meta.url)), id, { result, evidence, by })}`);
+  } catch (e) {
+    console.log(`ERROR ${e.message}`);
+    process.exit(1);
+  }
+} else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const result = validate(dirname(fileURLToPath(import.meta.url)));
   report(result);
   process.exit(result.errors.length ? 1 : 0);

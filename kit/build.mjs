@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { issueList, meta, parseFlow, readChecks, readHistory, readTracker, report, text, validate } from "./validate.mjs";
+import { issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
 import { renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
@@ -48,6 +48,12 @@ const issueUrl = tracker?.url ?? null;
 // With the tracker on, the only outside links a page may hold are its own issue links.
 const ownIssueLink = issueUrl ? new RegExp(issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+"), "g") : null;
 
+// proof: off | show | require in kit.brief.md (missing means show). Under show and require each check chip on a
+// page takes its proof state, and the markdown twin ticks a check only when it is proven.
+const level = readProof(here);
+const proof = level === "show" || level === "require" ? readProofs(here, { level }) : null;
+const PROOF_CSS = `<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>`;
+
 if (process.argv.includes("--adopt-history")) adoptHistory();
 
 const fail = [];
@@ -60,7 +66,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
-  if (meta(raw, "type") === "flow") page = withIssues(page, raw);
+  if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
   page = withNames(page, names);
   if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
@@ -175,6 +181,16 @@ function withIssues(page, raw) {
   return page.replace(/(<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?)(<\/div>)/i, (_, head, close) => `${head}<span class="row kit-issues">${chips}</span>${close}`);
 }
 
+// Each check chip on the page gets data-proof (proven, unproven, failed) and the colors that go with it.
+function withProof(page) {
+  if (!proof) return page;
+  const marked = page.replace(/(<[a-z]+\b[^>]*\bdata-check="([^"]+)")/gi, (m, open, id) => {
+    const state = proof.proofs.get(id)?.state;
+    return ["proven", "unproven", "failed"].includes(state) ? `${open} data-proof="${state}" title="${state}${proof.proofs.get(id).why ? `: ${proof.proofs.get(id).why.replace(/"/g, "&quot;")}` : ""}"` : m;
+  });
+  return marked === page ? page : marked.replace(/<\/head>/i, `${PROOF_CSS}\n</head>`);
+}
+
 function twin(raw, name) {
   const f = parseFlow(raw);
   const checks = readChecks(here);
@@ -184,6 +200,7 @@ function twin(raw, name) {
     "",
     `Status: ${f.status} · version ${f.version} · preset ${f.preset}`,
     ...issueLine(f),
+    ...(proof ? ["", `Proof: ${proofCounts([...new Set(f.steps.flatMap((s) => s.checks.map((c) => c.id)))], proof.proofs).sentence}`] : []),
     "",
     "## Story",
     "",
@@ -194,7 +211,7 @@ function twin(raw, name) {
   if (f.steps[0]?.from) out.push(`Starts from: ${f.steps[0].from}`, "");
   for (const s of f.steps) {
     out.push(`${s.num}. ${s.title ? `**${s.title}.** ` : ""}${s.text}`);
-    for (const c of s.checks) out.push(`   - [${checks.get(c.id)?.status === "done" ? "x" : " "}] \`${c.id}\` ${checks.get(c.id)?.check ?? c.label}`);
+    for (const c of s.checks) out.push(`   - [${(proof ? proof.proofs.get(c.id)?.state === "proven" : checks.get(c.id)?.status === "done") ? "x" : " "}] \`${c.id}\` ${checks.get(c.id)?.check ?? c.label}${proof && ["unproven", "failed"].includes(proof.proofs.get(c.id)?.state) ? ` (${proof.proofs.get(c.id).state})` : ""}`);
     for (const c of s.code) out.push("", fence(c, "   "), "");
   }
   for (const m of f.modules) {

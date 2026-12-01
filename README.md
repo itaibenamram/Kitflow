@@ -38,6 +38,8 @@ Two optional brief fields feed it: `short:` (a short name for tight columns) and
 
 Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
 
+**Proof that checks were verified.** Each check in `kit/stories/checks.md` can name its Evidence (a test as `tests/x.test.mjs › its name`, a screenshot path, or `PR #84`) and carry a Verified cell (`pass 2026-12-01 @a1b2c3d by agent`) that **kitflow:verify** writes after running the evidence, on request only. A check is proven when its evidence exists, it passed, and its commit resolves; a check marked done without that reads as grey *unproven*, and a failed one is the only red. The storybook gives each check a proof chip that opens to its evidence, each story one sentence ("4 of 6 proven · 1 unproven · 1 failed"), and Needs you one line for every story that is built but not proven. Set `proof:` in `kit/kit.brief.md`: `show` (the default) shows all this and prints one summary line; `require` also fails the build when a story's PR has merged or its checks are all done while any check isn't proven (stories built before you turned it on only warn); `off` is the storybook without proof. Old four-column `checks.md` files still build.
+
 **Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
 
 ## Inside the plugin
@@ -50,6 +52,7 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 | `skills/story-interview` | Picks ux, blueprint or delta; writes `<slug>.brief.md`; approval |
 | `skills/story-build` | Writes the story page, registers checks, builds, review |
 | `skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
+| `skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `agents/` | Fresh-eyes kit and story reviewers |
 | `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams) |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |

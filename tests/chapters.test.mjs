@@ -126,7 +126,7 @@ test("on a 375px phone the storybook fits, the stories sit behind a menu, and a 
       await page.click('nav.sb-side a[data-route="flow-local-api"]');
       assert.equal(await page.isVisible("nav.sb-side"), false, "choosing a story closes the menu");
       await page.waitForSelector("#sb-facts:not([hidden])");
-      assert.match(await page.textContent("#sb-facts"), /0 of 5 checks done[\s\S]*Issues #21, #22/);
+      assert.match(await page.textContent("#sb-facts"), /0 of 5 proven · 5 not started[\s\S]*Issues #21, #22/);
       await page.close();
     }
   } finally {
