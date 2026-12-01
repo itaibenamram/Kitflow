@@ -153,7 +153,7 @@ export const TRACKERS = {
 
 export function readTracker(kitDir) {
   const t = frontmatter(join(kitDir, "kit.brief.md"))?.tracker;
-  if (!t || typeof t !== "object" || Array.isArray(t)) return null;
+  if (t?.kind === undefined && t?.repo === undefined) return null; // "off", or no tracker line
   const make = TRACKERS[t.kind];
   if (!make || !/^[\w.-]+(?:\/[\w.-]+)+$/.test(t.repo ?? "")) return { ...t, error: `tracker needs kind: ${Object.keys(TRACKERS).join(" | ")} and repo: owner/name` };
   return { ...t, url: make(t) };
