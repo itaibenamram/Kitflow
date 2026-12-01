@@ -121,7 +121,7 @@ function edges(at, links) {
   return out;
 }
 
-export function sentence({ things, links }) {
+export function sentence({ links }) {
   const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   const parts = links.map((l) => `${lower(l.from)} ${l.label || "links to"} ${lower(l.to)}`);
   return `Data model: ${parts.join("; ")}.`;
@@ -142,10 +142,10 @@ export function renderModel(src, id = "erd") {
     const label = l.label ? `<text class="e" x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor}">${esc(l.label)}</text>` : "";
     return `<path d="${e.d}" marker-end="url(#${id}-arrow)"/>${label}`;
   });
-  const shapes = boxes.map((b) => `<g${b.key ? ' class="key"' : ""}><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${BOX.h}" rx="8"/><text class="t" x="${b.x + 12}" y="${b.y + 23}">${esc(b.name)}</text>${b.note ? `<text class="s" x="${b.x + 12}" y="${b.y + 42}">${esc(b.note)}</text>` : ""}</g>`);
+  const thingBoxes = boxes.map((b) => `<g${b.key ? ' class="key"' : ""}><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${BOX.h}" rx="8"/><text class="t" x="${b.x + 12}" y="${b.y + 23}">${esc(b.name)}</text>${b.note ? `<text class="s" x="${b.x + 12}" y="${b.y + 42}">${esc(b.note)}</text>` : ""}</g>`);
   const svg = `<div class="erd-wrap"><svg class="erd" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(sentence(model))}">` +
     `<defs><marker id="${id}-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs>` +
-    arrows.join("") + shapes.join("") + `</svg></div>`;
+    arrows.join("") + thingBoxes.join("") + `</svg></div>`;
   return { svg, errors: [] };
 }
 
