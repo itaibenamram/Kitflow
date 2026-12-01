@@ -3,6 +3,8 @@
 
 Status: for approval · version 1 · preset ux
 
+Epic: [#2](https://github.com/relay-app/relay/issues/2) · Issues: [#14](https://github.com/relay-app/relay/issues/14)
+
 ## Story
 
 As a developer, I plan a piece of work in a planning room, then send it to the room that builds it. I see exactly what will be sent and can change it first. The builders get the goal and its sources, not our whole planning chat. When they deliver, the planning room hears about it in one quiet line.

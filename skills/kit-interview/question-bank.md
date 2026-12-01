@@ -34,6 +34,7 @@ Theme is light, dark or system. Don't ask: use the repo's theme if it has one, e
 |---|---|---|
 | Loading skeletons in v1? | Yes, for the slow screens · No | `include.skeletons` |
 | Motion in v1? | State changes only (hover, a row updating) · One signature animation · None | `include.motion`: `state` · `brand` · `none` |
+| Link stories to issues? | Off: stories stand alone (recommended unless the repo already tracks work in issues) · On, GitHub: every story names its epic and issues, linked · On, GitLab (say the host) | `tracker`: `off` · `{ kind: github, repo: owner/name }` · `{ kind: gitlab, repo: group/project, host: gitlab.example.com }` |
 | Which kinds of parts? (multi-select) | Tables · Forms · Charts · Sheets, dialogs, menus and toasts · Empty and error states · Right-to-left | `include.tables` · `forms` · `data_viz` · `overlays` · `empty_error` · `rtl` |
 
 Recommend skeletons for data-heavy consoles and not for small local-first apps. Recommend motion = state only.

@@ -7,6 +7,8 @@ roles: [developer]
 sources: [planning room thread 14:51, docs/billing/export.md]
 depends_on: [flow-open-room (L1.13)]
 stores_data: no
+epic: 2
+issues: [14]
 status: for approval
 version: 1
 ---

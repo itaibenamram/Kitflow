@@ -3,7 +3,7 @@
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { meta, parseFlow, readChecks, readDecisions, text } from "./validate.mjs";
+import { issueList, meta, parseFlow, readChecks, readDecisions, text } from "./validate.mjs";
 
 export function storyIndex(kitDir, built) {
   const kitPage = built.find((p) => p.name === "kit.html");
@@ -25,6 +25,8 @@ export function storyIndex(kitDir, built) {
         status: f.status ?? "",
         version: f.version ?? "",
         preset: f.preset ?? "",
+        epic: issueList(f.epic)[0] ?? null,
+        issues: issueList(f.issues),
         screens: steps.length,
         checkCount: new Set(steps.flatMap((s) => s.checks)).size,
         steps,
