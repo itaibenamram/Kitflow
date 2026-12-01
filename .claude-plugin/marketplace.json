@@ -1,0 +1,13 @@
+{
+  "name": "kitflow",
+  "owner": { "name": "itaibe" },
+  "description": "Kitflow: interview a product into a one-file HTML UI kit, then turn it into versioned user stories.",
+  "plugins": [
+    {
+      "name": "kitflow",
+      "source": "./",
+      "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories.",
+      "version": "0.2.0"
+    }
+  ]
+}

@@ -48,6 +48,24 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
 | `references/` | Tool names per harness |
 
+## Install
+
+**Claude Code**, from any project:
+
+```
+/plugin marketplace add itaibenamram/kitflow
+/plugin install kitflow@kitflow
+```
+
+**Inside a repo, vendored** (works for Cursor, Claude Code and cloud sessions with no setup): keep a copy at `.cursor/plugins/kitflow` with git subtree.
+
+```
+git subtree add  --prefix=.cursor/plugins/kitflow https://github.com/itaibenamram/kitflow.git main --squash
+git subtree pull --prefix=.cursor/plugins/kitflow https://github.com/itaibenamram/kitflow.git main --squash
+```
+
+Fix Kitflow here, not in a project's copy, then pull it into the project. Projects report Kitflow bugs as issues on this repo.
+
 ## Install for local testing
 
 - **Cursor:** symlink or copy this folder into `~/.cursor/plugins/local/kitflow`.
