@@ -15,9 +15,9 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/kit.base.css" kit/kit.css && cp "$P/assets/icons.base.svg" kit/icons.svg
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" kit/
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
    ```
-   In update mode, keep `kit.css` and `icons.svg`, and copy only the three `.mjs` files again: nobody edits them, and `build.mjs` needs `storybook.mjs`.
+   In update mode, keep `kit.css` and `icons.svg`, and copy only the four `.mjs` files again: nobody edits them, and `build.mjs` needs `storybook.mjs` and `erd.mjs`.
 2. **Set the tokens** in the `:root` block of `kit/kit.css` from the brief. Always set the brand tokens (`--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`); with no gradient in the brief, `--brand: var(--acc)`; change neutrals, status colors, type sizes, radii and heights when the design idea calls for it. Every token change stays inside `:root`.
    - `--sel` colors selection and focus (switches, selected tabs, the tab bar, focus rings). It defaults to the accent. When `accent_means` is narrower than "your selection", set `--sel: var(--ink)` and `--selb: var(--sunk)`, keep `.btn.primary` for the action the accent means, and use `.btn.strong` (ink) for other main buttons.
    - One main button per screen. An action repeated on every row of a list (water, retry, open) is an `.ib` or a plain `.btn`, never `.btn.primary` or `.btn.strong`.

@@ -17,6 +17,7 @@ You review a user story you did not write. You get the kit folder and the story 
    - **Checks are testable.** Each `data-check` reads as something a tester can say yes or no to ("Private rooms warn before export"), not a task ("Implement warning").
    - **Real content.** Product nouns and realistic values that agree across steps (the same room name, the same counts).
    - **Open questions are questions.** The first item is always the approval line ("Approve this flow, or mark changes on it.", or "Approved." once approved). Every other item is a real question, with a proposed answer when the brief gives one.
+   - **Data model is a diagram.** A flow that stores or reads data has a Data model section drawn from `<pre class="model">`, named in the screens' words. Text, an indented list or a schema there is a `[must]`.
    - **Revisions.** At version 2 or above, every change from the user's feedback appears in the "changed" table, and answered questions moved to decided with a `D-` number.
 
 ## Report

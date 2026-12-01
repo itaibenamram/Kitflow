@@ -22,8 +22,9 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
 5. **Edit `kit/src/flow-<slug>.html`:**
    - `kit:version` goes to N+1, and `kit:status` back to `for approval`. The brief's `version` and `status` always match the page.
    - Add or extend `<section id="changed">`: a `.tbl` with one row per change, in the columns **Was** (vN), **Now** (vN+1) and **Why** (the user's words). Changes from earlier versions stay below. Leave out "first version" rows.
-   - **Decisions:** feedback that settles an open question is a decision, even when it only implies the answer. Move each answered question from `#open` to `#decided` as `<li><b>D-n</b> …</li>`, using the next free number in `kit/stories/decisions.md`, and add the row there (`| D-n | decision | date | flow-<slug> |`).
+   - **Decisions:** feedback that settles an open question is a decision, even when it only implies the answer. Move each answered question from `#open` to `#decided` as `<li><b>D-n</b> …</li>`, using the next free number in `kit/stories/decisions.md` across every flow (other branches may have taken numbers; the build fails on a number used twice), and add the row there (`| D-n | decision | date | flow-<slug> |`).
    - **Checks:** add rows for new checks to `checks.md`, and draw each new check on the step where it shows. If a step reaches 3 checks, split the step. Merge two checks only when they test the same thing; a check with two parts is two checks. Delete a check's row only if no other flow cites it.
+   - **Data model:** feedback on the data model changes the things and links in `<pre class="model">`. It stays a diagram, never text.
    - **Kit follow-ups:** if the change makes a kit figure out of date (the kit still shows the old way), say so in the hand-over as a one-line kit follow-up. Don't leave it unmentioned.
 6. **Build, review, hand over.** Same as **kitflow:story-build** steps 4–6. Say what changed in one line per change.
 

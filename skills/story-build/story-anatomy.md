@@ -57,11 +57,12 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 ```html
 <div class="ops" id="decisions"><div class="ops-tile"><div class="k">Key format</div><div class="v mono">…</div></div></div>
 <section class="module" id="architecture"><h2 class="sec-hd">How it fits</h2><div class="diagram"><svg>…</svg></div></section>
+<section class="module" id="data-model"><h2 class="sec-hd">Data model</h2><pre class="model">…</pre><table class="tbl">…</table></section>
 <section class="module" id="contract"><h2 class="sec-hd">Data and contract</h2><div class="grid2"><pre class="code">…</pre><pre class="code">…</pre></div></section>
 <section class="module" id="edges"><h2 class="sec-hd">Edge cases</h2><table class="tbl">…</table></section>
 ```
 
-Pick modules from the brief: `decisions` (key-decision strip), `architecture`, `contract`, `review` (independent review), `edges`, `files` (file layout), `left-out` (the brief's "Left out" list; every preset gets it when that list isn't empty). Each one needs an `h2.sec-hd` and real content. Tables, lists, paragraphs and `pre.code` all reach the markdown twin.
+Pick modules from the brief: `data-model` (every flow that stores or reads data has one), `decisions` (key-decision strip), `architecture`, `contract`, `review` (independent review), `edges`, `files` (file layout), `left-out` (the brief's "Left out" list; every preset gets it when that list isn't empty). Each one needs an `h2.sec-hd` and real content. Tables, lists, paragraphs and `pre.code` all reach the markdown twin.
 
 ## Registries
 
@@ -69,3 +70,26 @@ Pick modules from the brief: `decisions` (key-decision strip), `architecture`, `
 - `kit/stories/decisions.md`: `| ID | Decision | Date | From |`. Add a row when a question is decided.
 
 Create both files with a `# Checks` or `# Decisions` heading and that table header if they don't exist.
+
+## Data model
+
+The data model is always a diagram, never indented text or a schema in `pre.code`. Write it as things and links in `<pre class="model">`, and the build draws it as an SVG (`.erd`) and puts a Mermaid diagram in the markdown twin. A Data model section with text in it fails the build.
+
+```html
+<section class="module" id="data-model">
+  <h2 class="sec-hd">Data model</h2>
+  <pre class="model">
+Household | people and agents | 0,0
+*Goal | start → end · one active | 1,0
+Goal version | who · why | 2,0
+Household -> Goal : has
+Goal -> Goal version : versions
+  </pre>
+  <table class="tbl">…one row per thing: Thing, What it holds, Rule…</table>
+</section>
+```
+
+- A thing is `Name | one short line | column,row`. Mark the one or two things the screens are built on with `*`. Column and row are optional; without them a thing sits one column right of what links to it.
+- A link is `From -> To : how they relate`, in plain words a person would say ("has", "belongs to one").
+- Name things in the words the screens use. Put code names (table and column names) in one line under the table, not in the boxes.
+- Schemas and migrations belong in the contract section, after the diagram.

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Kitflow build. Inlines kit.css and icons.svg into every src/*.html, writes the self-contained
-// pages next to this file, a markdown twin of each flow in stories/, and the storybook index.html; then validates.
+// pages next to this file (drawing each <pre class="model"> as a data model diagram), a markdown twin of each flow in stories/, and the storybook index.html; then validates.
 // Usage: node kit/build.mjs        (exit 1 when validation finds errors)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { meta, parseFlow, readChecks, report, validate } from "./validate.mjs";
 import { renderStorybook, storyIndex } from "./storybook.mjs";
+import { drawModels, mermaid } from "./erd.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "kit.css"), "utf8");
@@ -32,7 +33,7 @@ mkdirSync(join(here, "stories"), { recursive: true });
 for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html")).sort()) {
   const raw = readFileSync(join(here, "src", name), "utf8");
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
-  let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+  let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
   if (/https?:\/\/(?!www\.w3\.org)/i.test(page)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
@@ -71,6 +72,7 @@ function twin(raw, name) {
   }
   for (const m of f.modules) {
     out.push("", `## ${m.title}`, "", ...m.points.map((p) => `- ${p}`));
+    for (const src of m.models) out.push(mermaid(src));
     for (const t of m.tables) out.push("", table(t));
     for (const c of m.code) out.push("", fence(c, ""));
   }

@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkModel } from "./erd.mjs";
 
 export const STATUSES = ["draft", "for approval", "approved", "decided"];
 export const PRESETS = ["ux", "blueprint", "delta"];
@@ -70,6 +71,9 @@ export function parseFlow(html) {
       points: ((b) => [...all(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi, b), ...all(/<li[^>]*>([\s\S]*?)<\/li>/gi, b)])(m[1].replace(/<table[\s\S]*?<\/table>/gi, "")).map((x) => text(x[1])).filter(Boolean),
       tables: all(/<table[^>]*>([\s\S]*?)<\/table>/gi, m[1]).map((t) => rows(t[1])).filter((r) => r.length > 1),
       code: codeBlocks(m[1]),
+      models: all(/<pre[^>]*class="[^"]*\bmodel\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi, m[1]).map((x) => x[1]),
+      isDataModel: /\bid="data-model"/i.test(m[0].slice(0, m[0].indexOf(">"))) || /data model/i.test(text((m[1].match(/<h2[^>]*>([\s\S]*?)<\/h2>/i) || [])[1])),
+      diagram: /<pre[^>]*class="[^"]*\bmodel\b|<svg[^>]*class="[^"]*\berd\b/i.test(m[1]),
     })),
   };
 }
@@ -114,6 +118,9 @@ export function validate(kitDir) {
   if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings };
 
   const checks = readChecks(kitDir);
+  const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
+  twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
+  twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html")) err("kit", "missing src/kit.html");
 
@@ -153,6 +160,11 @@ export function validate(kitDir) {
       if (!flow.open.length && !flow.decided.length) err(f, 'missing <section id="open"> or <section id="decided"> with <li> items');
       if ((version > 1 || flow.preset === "delta") && flow.changed.length < 2) err(f, 'version > 1 needs <section id="changed"> with a table of what changed');
       if (flow.preset !== "ux" && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
+      for (const m of flow.modules.filter((x) => x.isDataModel)) {
+        if (!m.diagram || m.code.length) err(f, `Data model must be a diagram: write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
+        for (const src of m.models) for (const e of checkModel(src)) err(f, `data model: ${e}`);
+      }
+      if (flow.preset !== "ux" && flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c))) && !flow.modules.some((m) => m.isDataModel)) warn(f, 'stores or reads data but has no Data model diagram (<section class="module" id="data-model">)');
       const ids = new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)));
       if (!checks.size && ids.size) err(f, "stories/checks.md is missing; every check needs a row there");
       for (const id of ids) {

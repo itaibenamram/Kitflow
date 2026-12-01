@@ -19,7 +19,7 @@ Works in Cursor, Claude Code and Codex.
 kit/
   kit.brief.md         the approved answers every later step reads
   kit.css  icons.svg   the kit's look (base + your product's parts)
-  build.mjs  validate.mjs  storybook.mjs
+  build.mjs  validate.mjs  storybook.mjs  erd.mjs
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
   stories/<slug>.brief.md   approved story brief
@@ -44,7 +44,7 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 | `skills/story-build` | Writes the story page, registers checks, builds, review |
 | `skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `agents/` | Fresh-eyes kit and story reviewers |
-| `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs` |
+| `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams) |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
 | `references/` | Tool names per harness |
 
