@@ -48,7 +48,8 @@ export function storyIndex(kitDir, built) {
   return { kit, stories, checks, decisions };
 }
 
-const TONE = { approved: "ok", decided: "ok", "for approval": "warn", partly: "warn", done: "ok" };
+const TONE = { approved: "ok", "in development": "ok", shipped: "ok", "for approval": "warn", changed: "warn", reopened: "warn", partly: "warn", done: "ok" };
+const NEEDS_YOU = ["for approval", "changed", "reopened"];
 
 const SHELL_CSS = `
 html:has(body.sb), body.sb { height: 100%; }
@@ -83,7 +84,7 @@ const $=id=>document.getElementById(id);
 const frame=$('sb-frame'),body=document.querySelector('.sb-body'),input=$('sb-search'),res=$('sb-results');
 const views=[...document.querySelectorAll('[data-view]')],navs=[...document.querySelectorAll('.sb-side [data-route]')];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const tone={approved:'ok',decided:'ok','for approval':'warn'};
+const tone={approved:'ok','in development':'ok',shipped:'ok','for approval':'warn',changed:'warn',reopened:'warn'};
 const chip=s=>s?'<span class="chip '+(tone[s]||'')+'">'+esc(s)+'</span>':'';
 const SCHEMES=['light dark','light','dark'];
 let jump=null,cur='',scheme='light dark';
@@ -160,7 +161,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const chip = (status) => (status ? `<span class="chip ${TONE[status] ?? ""}">${esc(status)}</span>` : "");
   const icon = (id) => `<svg class="i sm"><use href="#i-${id}"/></svg>`;
   const route = (s) => `flow-${s.slug}`;
-  const waiting = stories.filter((s) => s.status === "for approval");
+  const waiting = stories.filter((s) => NEEDS_YOU.includes(s.status));
   const hhmm = `${String(builtAt.getHours()).padStart(2, "0")}:${String(builtAt.getMinutes()).padStart(2, "0")}`;
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const summary = [count(stories.length, "story", "stories"), count(checks.length, "check", "checks"), count(decisions.length, "decision", "decisions")].join(" · ");

@@ -46,6 +46,7 @@ stores_data: yes             # yes | no: does the flow store or read data? yes m
 epic: 32                     # tracker on: the epic's issue number (required); off: leave out
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
 status: for approval         # always the same as kit:status on the page
+prs: []                      # in development / shipped: the pull requests that build it
 version: 1                   # always the same as kit:version on the page
 ---
 ## Story
@@ -62,6 +63,9 @@ Starts from: <screen> › <control>             # where the person is before ste
 ## Decided          (filled by story-revise: D-n and the answer)
 ## Open
 - <question>? Proposed: <answer>.
+## History          (story-revise adds a row each time a version is kept in kit/history/)
+| Version | Date | Status | Why it changed | Issues |
+|---|---|---|---|---|
 ```
 
 Example: `../../examples/relay/stories/hand-off.brief.md`.

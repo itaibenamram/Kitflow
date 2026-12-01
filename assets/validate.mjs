@@ -6,7 +6,11 @@ import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 
-export const STATUSES = ["draft", "for approval", "approved", "decided"];
+// A story's life: draft → for approval → approved → in development → shipped. A change request on an
+// approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
+// and both lead to the next version, for approval.
+export const STATUSES = ["draft", "for approval", "approved", "in development", "shipped", "changed", "reopened"];
+export const SETTLED = ["approved", "in development", "shipped"];
 export const PRESETS = ["ux", "blueprint", "delta"];
 export const CHECK_STATES = ["not started", "partly", "done"];
 
@@ -125,6 +129,21 @@ export function frontmatter(file) {
 
 export const readBrief = (kitDir, slug) => frontmatter(join(kitDir, "stories", `${slug}.brief.md`));
 
+// A brief's "## History" table: one row per past version, kept in kit/history/flow-<slug>.v<N>.html.
+//   | Version | Date | Status | Why it changed | Issues |
+export function readHistory(kitDir, slug) {
+  const file = join(kitDir, "stories", `${slug}.brief.md`);
+  if (!existsSync(file)) return [];
+  const body = readFileSync(file, "utf8").split(/^## History[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "";
+  return body
+    .split("\n")
+    .map((line) => line.split("|").map((c) => c.trim()))
+    .filter((c) => c.length >= 6 && /^v?\d+$/i.test(c[1]))
+    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], status: c[3], why: c[4], issues: issueList(c[5]?.replace(/[—–-]/g, "") ?? "") }));
+}
+
+export const historyFile = (slug, version) => `history/flow-${slug}.v${version}.html`;
+
 // Issue trackers. A kit turns one on in kit.brief.md: tracker: { kind: github, repo: owner/name }
 // (GitLab adds host: gitlab.example.com). Off by default. The build stores numbers and never calls the tracker.
 export const TRACKERS = {
@@ -240,8 +259,9 @@ export function validate(kitDir) {
 
       // Story rules added in 0.3.0. An approved flow written before them gets a warning; its next version must pass.
       const brief = readBrief(kitDir, slug);
-      const rule = flow.status === "approved" ? warn : err;
-      const later = flow.status === "approved" ? " (fix it in the next version)" : "";
+      const settled = SETTLED.includes(flow.status);
+      const rule = settled ? warn : err;
+      const later = settled ? " (fix it in the next version)" : "";
       if (!brief) warn(f, `no story brief at stories/${slug}.brief.md`);
       else {
         const b = `stories/${slug}.brief.md`;
@@ -264,6 +284,25 @@ export function validate(kitDir) {
         if (brief && [...pageIssues].sort().join() !== [...briefIssues].sort().join()) err(b, `issues [${briefIssues.join(", ")}] don't match the page (kit:issues ${pageIssues.join(", ") || "(none)"})`);
         if (tracker && epics.size && pageEpic.length && !epics.has(pageEpic[0])) warn(f, `epic ${pageEpic[0]} has no row in stories/epics.md; add | ${pageEpic[0]} | title | what it's for |`);
       }
+
+      // History and the lifecycle past approval.
+      const history = readHistory(kitDir, slug);
+      const b = `stories/${slug}.brief.md`;
+      for (const h of history) if (!existsSync(join(kitDir, historyFile(slug, h.version)))) err(b, `history row v${h.version} has no copy at ${historyFile(slug, h.version)}`);
+      for (const n of (existsSync(join(kitDir, "history")) ? readdirSync(join(kitDir, "history")) : []).filter((x) => x.startsWith(`flow-${slug}.v`) && x.endsWith(".html"))) {
+        const v = Number((n.match(/\.v(\d+)\.html$/) || [])[1]);
+        if (v && !history.some((h) => h.version === v)) rule(b, `history/${n} has no row in the brief's ## History table (run node kit/build.mjs --adopt-history)${later}`);
+      }
+      if (["changed", "reopened"].includes(flow.status)) {
+        if (!history.some((h) => h.version === version)) err(b, `a ${flow.status} flow keeps the version it reopens: copy kit/flow-${slug}.html to ${historyFile(slug, version)} and add its row to ## History`);
+        if (flow.changed.length < 2) err(f, `a ${flow.status} flow needs <section id="changed"> with a row whose Why names the request`);
+        if (flow.status === "reopened" && tracker) {
+          const before = [...history].reverse().find((h) => SETTLED.includes(h.status));
+          const fresh = issueList(flow.issues).filter((n) => !before?.issues.includes(n));
+          if (!fresh.length) err(f, `reopened, but every issue in kit:issues was already in v${before?.version ?? "?"}; add the issue that reopens it`);
+        }
+      }
+      if (["in development", "shipped"].includes(flow.status) && !issueList(brief?.prs).length) err(b, `a flow that is ${flow.status} names its pull requests: prs: [<number>, …]`);
 
       const storesData = brief?.stores_data;
       const contractData = flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c)));

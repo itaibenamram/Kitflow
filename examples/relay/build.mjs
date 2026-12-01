@@ -2,10 +2,11 @@
 // Kitflow build. Inlines kit.css and icons.svg into every src/*.html, writes the self-contained
 // pages next to this file (drawing each <pre class="model"> as a data model diagram), a markdown twin of each flow in stories/, and the storybook index.html; then validates.
 // Usage: node kit/build.mjs        (exit 1 when validation finds errors)
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { issueList, meta, parseFlow, readChecks, readTracker, report, validate } from "./validate.mjs";
+import { issueList, meta, parseFlow, readChecks, readHistory, readTracker, report, text, validate } from "./validate.mjs";
 import { renderStorybook, storyIndex } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
@@ -31,6 +32,8 @@ const issueUrl = tracker?.url ?? null;
 // With the tracker on, the only outside links a page may hold are its own issue links.
 const ownIssueLink = issueUrl ? new RegExp(issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+"), "g") : null;
 
+if (process.argv.includes("--adopt-history")) adoptHistory();
+
 const fail = [];
 const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
@@ -48,6 +51,8 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
 
+markPastVersions();
+
 writeFileSync(join(here, "index.html"), renderStorybook(storyIndex(here, built), { css, icons, runtime: RUNTIME }));
 console.log("built index.html");
 
@@ -55,6 +60,54 @@ const result = validate(here);
 result.errors.unshift(...fail);
 report(result);
 process.exit(result.errors.length ? 1 : 0);
+
+// Past versions live in kit/history/flow-<slug>.v<N>.html. Each one gets a bar saying it is not the current
+// version, with a link to the one that is, so nobody builds from an old page.
+function markPastVersions() {
+  const dir = join(here, "history");
+  if (!existsSync(dir)) return;
+  for (const n of readdirSync(dir).filter((x) => /^flow-.+\.v\d+\.html$/.test(x))) {
+    const page = readFileSync(join(dir, n), "utf8");
+    if (page.includes("kit-past")) continue;
+    const [, slug, v] = n.match(/^flow-(.+)\.v(\d+)\.html$/);
+    const bar = `<div class="kit-bar kit-past"><span class="chip warn">past version</span><span class="sm">v${v} · ${meta(page, "status") ?? ""}</span><span class="grow"></span><a class="sm" href="../flow-${slug}.html">Open the current version</a></div>`;
+    writeFileSync(join(dir, n), page.replace(/(<body[^>]*>)/i, `$1\n${bar}`));
+  }
+}
+
+// Writes a ## History row into each brief for every copy in kit/history/ that has none: version, the date the copy
+// was made (git, else the file's date), the status it had, the Why the next version gives for it, and its issues.
+function adoptHistory() {
+  const dir = join(here, "history");
+  if (!existsSync(dir)) return;
+  const bySlug = new Map();
+  for (const n of readdirSync(dir)) {
+    const m = n.match(/^flow-(.+)\.v(\d+)\.html$/);
+    if (m) bySlug.set(m[1], [...(bySlug.get(m[1]) ?? []), Number(m[2])]);
+  }
+  for (const [slug, versions] of bySlug) {
+    const briefFile = join(here, "stories", `${slug}.brief.md`);
+    if (!existsSync(briefFile)) continue;
+    const have = new Set(readHistory(here, slug).map((h) => h.version));
+    const current = existsSync(join(here, "src", `flow-${slug}.html`)) ? parseFlow(readFileSync(join(here, "src", `flow-${slug}.html`), "utf8")) : null;
+    const rows = versions.filter((v) => !have.has(v)).sort((a, b) => a - b).map((v) => {
+      const file = join(dir, `flow-${slug}.v${v}.html`);
+      const page = readFileSync(file, "utf8");
+      const git = spawnSync("git", ["log", "-1", "--format=%cs", "--", file], { cwd: here, encoding: "utf8" });
+      const date = (git.status === 0 && git.stdout.trim()) || statSync(file).mtime.toISOString().slice(0, 10);
+      const why = current?.changed.slice(1).find((r) => new RegExp(`^v${v}\\b`, "i").test(r[0]))?.[2] ?? "";
+      const cell = (x) => text(x).replaceAll("|", "/").slice(0, 160) || "—";
+      return `| v${v} | ${date} | ${meta(page, "status") ?? "—"} | ${cell(why)} | ${issueList(meta(page, "issues")).join(", ") || "—"} |`;
+    });
+    if (!rows.length) continue;
+    let brief = readFileSync(briefFile, "utf8");
+    if (!/^## History/m.test(brief)) brief = `${brief.replace(/\s*$/, "")}\n\n## History\n\n| Version | Date | Status | Why it changed | Issues |\n|---|---|---|---|---|\n`;
+    const head = brief.slice(0, brief.search(/^## History/m));
+    const [hist, ...rest] = brief.slice(head.length).split(/(?=^## (?!History))/m);
+    writeFileSync(briefFile, head + hist.replace(/\s*$/, "\n") + rows.join("\n") + "\n" + (rest.length ? "\n" + rest.join("") : ""));
+    console.log(`adopted ${rows.length} past version(s) into stories/${slug}.brief.md`);
+  }
+}
 
 // The flow's epic and issues as chips at the end of its header: links when the tracker is on, plain numbers when it isn't.
 function withIssues(page, raw) {
@@ -96,6 +149,9 @@ function twin(raw, name) {
   }
   if (f.needs.length) out.push("", "## What this flow needs", "", table(f.needs));
   if (f.changed.length) out.push("", "## What changed", "", table(f.changed));
+  const slug = basename(name, ".html").replace(/^flow-/, "");
+  const history = readHistory(here, slug);
+  if (history.length) out.push("", "## Past versions", "", table([["Version", "Date", "Status", "Why it changed", "Page"], ...history.map((h) => [`v${h.version}`, h.date, h.status, h.why, `history/flow-${slug}.v${h.version}.html`])]));
   if (f.decided.length) out.push("", "## Decided", "", ...f.decided.map((d) => `- ${d}`));
   if (f.open.length) out.push("", "## Open questions", "", ...f.open.map((q, i) => `${i + 1}. ${q}`));
   return out.join("\n") + "\n";
