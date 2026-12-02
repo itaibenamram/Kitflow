@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="delta">
+<meta name="kit:status" content="in development">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="9">
+<meta name="kit:issues" content="20">
+<title>Flow · See which Kitflow version a storybook was built with</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.2 · flow 3</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · See which Kitflow version a storybook was built with</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 3</span><span class="chip acc">in development · v1</span></div>
+  <p class="story"><b>As a product owner</b> with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version. It only tells me; it never checks for updates or asks me to do anything.</p>
+  <p class="lede xs mute">A delta on the storybook Kitflow 0.9.0 ships (<span class="mono">assets/storybook.mjs</span>), from Itai's request of 2026-12-02: "similar to what Superpowers plugin does, where it shows on the top right in the header which version you're running". Drawn with Sunup's storybook at 1280×800 and 390×844.</p>
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+<section class="step" data-from="Finder › kit/index.html">
+<div class="frame desktop" style="height:250px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">9</span></div><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Sunup storybook</h3><span class="xs mute">11 stories · 110 checks · 53 decisions</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.10.0">Kitflow 0.10.0</span></div><div class="shell-body"><div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">11</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">4 <small>of 110</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">7</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div></div></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>The last thing in the top bar is the Kitflow version</h3><p>After the theme switch, "Kitflow 0.10.0" in faint mono, on every view: home, the kit, a story, checks and decisions. It is plain text with no link, and nothing compares it with a newer release. It is the version of the <span class="mono">storybook.mjs</span> that built the page, which is also the version the project's flows were built with, so a repo that hasn't taken the new assets shows its old number.</p><div class="checks"><span class="check" data-check="K3.1">K3.1 the top bar ends with "Kitflow &lt;version&gt;", the same version as every plugin manifest · done</span><span class="check" data-check="K3.2">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="frame phone"><div class="status"><span>9:41</span><span>Sunup storybook</span></div><div class="phone-body" style="opacity:.35"><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><span class="k">Stories</span><span class="v">11</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div></div><div class="drawer"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">/</span></div><a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">9</span></div><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span><span class="shell-ver" style="flex-basis:100%">Kitflow 0.10.0</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>On a phone it sits at the foot of the drawer</h3><p>The phone's top bar already gives the title little room, so the version moves to the foot of the drawer, under the status legend. Open the menu to see it.</p><div class="checks"><span class="check" data-check="K3.2">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="frame desktop" style="height:170px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div><a class="srow s-ok on" title="Follow every shekel in and out"><span class="t">Follow every shekel in and out</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Everyday app ›</span><h3>Follow every shekel in and out</h3><span class="strip ok"></span><span class="xs mute">shipped · v1</span><span class="grow"></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span><span class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></span><span class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.10.0">Kitflow 0.10.0</span></div><div class="shell-body page-in"><span class="xs mute" style="padding:18px 28px;display:block">the story page fills everything below the bar</span></div></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>On a story it stays last, after the pager and the theme</h3><p>A story adds its name, status, width toggle and pager to the bar; the version still ends it. A repo whose <span class="mono">kit/</span> was built before 0.10.0 shows no tag at all, which says just as plainly that it is behind; from 0.10.0 on, it shows the number it was built with until kit-build copies newer assets.</p><div class="checks"><span class="check" data-check="K3.2">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+</section>
+</div>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Kitflow's assets are plain Node ES modules with no dependencies, copied into each project's <span class="mono">kit/</span>. They must stay free of runtime <span class="mono">typeof</span> checks (Sunup's oxlint bans them) and of any outside link.</p>
+<pre class="code">assets/storybook.mjs   KITFLOW_VERSION, one constant per release; the tag ends .sb-top and,
+                       on a phone, .sb-side-foot; .sb-kitflow style (faint mono, xs)
+.claude-plugin/*.json  0.10.0
+.codex-plugin, .cursor-plugin   0.10.0
+tests/storybook.test.mjs  K3.1: the tag matches every manifest, so a release can't bump one
+                       and forget the other
+tests/smoke.test.mjs   K3.2: desktop on every view, phone drawer
+kit/src/kit.html       kit v1.2: the shell part shows the tag; the rule that Kitflow's name
+                       never appears in the chrome now allows this one tag
+README.md              one sentence in the storybook section</pre>
+<p>Migration: none. A project picks it up when kit-build copies the new <span class="mono">assets/*.mjs</span> into <span class="mono">kit/</span>; until then its storybook has no tag, which also says it is older than 0.10.0.</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>Checking for a newer Kitflow, comparing with the latest release, or any notice to update.</li><li>A link from the tag. It is plain text.</li><li>The version on story pages opened on their own, and in the markdown twins.</li></ul>
+</section>
+
+<h2 class="sec-hd">What this flow needs</h2>
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K3.1–K3.2</td><td>The version tag in the top bar and the phone drawer</td><td><span class="chip acc">in 0.10.0</span></td></tr>
+<tr><td class="mono">K1.13</td><td>The phone drawer this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+</table>
+
+<section id="changed">
+<h2 class="sec-hd">What changes</h2>
+<table class="tbl"><tr><th>Was (0.9.0)</th><th>Now (0.10.0)</th><th>Why</th></tr>
+<tr><td>Nothing in a storybook says which Kitflow built it</td><td>"Kitflow 0.10.0" ends the top bar, and the phone drawer's foot (steps 1 to 3)</td><td>Itai, 2026-12-02: "to enable me to easily understand if my repo is running the old version" (issue #20)</td></tr>
+<tr><td>Kit rule: Kitflow's name never appears in the chrome</td><td>Only this one faint tag, at the end of the bar (kit v1.2)</td><td>The tag is the point of the story; everything else stays the product's own</td></tr>
+</table>
+</section>
+
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-19</b> The storybook shows the Kitflow version it was built with as plain text at the end of the top bar, and at the foot of the drawer on a phone; no update check.</li>
+<li><b>D-20</b> The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old.</li>
+</ol>
+</section>
+
+<section id="open">
+<h2 class="sec-hd">Open for you</h2>
+<ol class="open-q">
+<li>Built straight from Itai's request of 2026-12-02 (issue #20); review it in the PR.</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

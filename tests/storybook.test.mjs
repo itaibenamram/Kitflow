@@ -504,3 +504,18 @@ test("a brief with no flow page yet never fails or warns the build (K1.16)", () 
   assert.match(run.stdout, /valid · 0 warning\(s\)/);
   rmSync(dir, { recursive: true });
 });
+
+test("the top bar ends with the Kitflow version the storybook was built with, the same as the plugin's (K3.1)", async () => {
+  const dir = relayCopy();
+  try {
+    const { KITFLOW_VERSION } = await import(pathToFileURL(join(dir, "storybook.mjs")).href);
+    const manifest = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+    const versions = { ".claude-plugin/marketplace.json": manifest(".claude-plugin/marketplace.json").plugins[0].version };
+    for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"]) versions[path] = manifest(path).version;
+    for (const [path, version] of Object.entries(versions)) assert.equal(version, KITFLOW_VERSION, `${path} and assets/storybook.mjs name the same version`);
+    const top = storybookHtml(dir).match(/<div class="sb-top">[\s\S]*?<\/div>\n/)[0];
+    assert.match(top, new RegExp(`<span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow ${KITFLOW_VERSION.replaceAll(".", "\\.")}">Kitflow ${KITFLOW_VERSION.replaceAll(".", "\\.")}</span></div>\\n$`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

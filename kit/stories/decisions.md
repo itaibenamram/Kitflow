@@ -20,3 +20,5 @@
 | D-16 | A brief with no flow page is a story from the start; it opens to its rendered brief where the flow page will be, and never fails the build | 2026-12-01 | flow-storybook-shell |
 | D-17 | In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build | 2026-12-01 | flow-verified-checks |
 | D-18 | --record --sha records proof against a given commit, such as the squash commit on main; it must resolve | 2026-12-01 | flow-verified-checks |
+| D-19 | The storybook shows the Kitflow version it was built with as plain text at the end of the top bar, and at the foot of the drawer on a phone; no update check | 2026-12-02 | flow-kitflow-version |
+| D-20 | The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old | 2026-12-02 | flow-kitflow-version |

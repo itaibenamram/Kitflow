@@ -8,6 +8,10 @@ import { frontmatter, issueList, meta, parseFlow, problemText, proofCounts, read
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+// The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
+// drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
+export const KITFLOW_VERSION = "0.10.0";
+
 // dates(slug) gives { created, changed } as YYYY-MM-DD; build.mjs reads them from git. The brief's created: wins.
 // proof is the kit's proof setting; under off, checks keep their plain status and nothing about proof is shown.
 export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
@@ -160,6 +164,7 @@ body.sb-anim.sb-folded .sb-rail, body.sb-anim:not(.sb-folded) .sb-side { transit
 .shut > .sb-side-head .i, .shut > .sb-fh .sb-chev { transform: rotate(-90deg); }
 .sb-side-foot { display: flex; flex-wrap: wrap; gap: 4px 10px; flex: none; margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
 .sb-side-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.sb-side-foot .sb-kitflow { display: none; flex-basis: 100%; }
 .sb-none { padding: 4px 8px; font-size: var(--fs-xs); color: var(--faint); }
 .sb-rail-btn { display: grid; place-items: center; flex: none; width: 40px; height: 32px; border: 0; border-radius: var(--r-sm); background: none; color: var(--mute); cursor: pointer; }
 .sb-rail-btn:hover { background: var(--panel); color: var(--ink); }
@@ -188,6 +193,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-body { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 40px; }
 .sb-body.framed { padding: 0; overflow: hidden; }
 .sb-body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; max-width: 1180px; }
+.sb-kitflow { flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .sb-top button.ib { border: 0; background: none; padding: 0; font: inherit; }
 .sb-top button.ib:hover { background: var(--sunk); }
 .sb-body.framed > [data-view="page"] { display: block; height: 100%; max-width: none; }
@@ -295,7 +301,8 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   body.sb-nav .sb-scrim { display: block; position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   .sb-rail, body.sb-folded .sb-rail { display: none; }
   #sb-menu { display: inline-grid; }
-  #sb-fold, #sb-width, .sb-crumb, #sb-meta, #sb-pos { display: none; }
+  #sb-fold, #sb-width, .sb-crumb, #sb-meta, #sb-pos, #sb-kitflow { display: none; }
+  .sb-side-foot .sb-kitflow { display: block; }
   .sb-srow, .sb-side-head { min-height: 44px; }
   .sb-top { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
   .sb-top h3 { flex: 1; }
@@ -586,7 +593,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     ...(stories.length
       ? groups.map((g) => `<div class="sb-sgroup" data-fold="side-${key(g)}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(g.title)}</span><span class="n">${g.stories.length}</span></button><div class="sb-sgroup-body">${g.stories.map(srow).join("") || `<div class="sb-none">No stories yet</div>`}</div></div>`)
       : [`<div class="sb-side-head">Stories</div>`, `<div class="sb-none">None yet</div>`]),
-    `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}</div>`,
+    `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}<span class="sb-kitflow">Kitflow ${KITFLOW_VERSION}</span></div>`,
   ].join("\n");
   const rail = [
     `<button class="sb-rail-btn" type="button" data-find title="Search (/ or ⌘K)" aria-label="Search">${icon("search", "")}</button>`,
@@ -740,7 +747,7 @@ ${rail}
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span><span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow ${KITFLOW_VERSION}">Kitflow ${KITFLOW_VERSION}</span></div>
 <div id="sb-facts" class="sb-facts" hidden></div>
 <div class="sb-body">
 <section data-view="home">
