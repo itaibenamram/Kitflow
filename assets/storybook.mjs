@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.10.0";
+export const KITFLOW_VERSION = "0.10.1";
 
 // dates(slug) gives { created, changed } as YYYY-MM-DD; build.mjs reads them from git. The brief's created: wins.
 // proof is the kit's proof setting; under off, checks keep their plain status and nothing about proof is shown.
@@ -19,6 +19,13 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const kit = kitPage
     ? { title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit", version: meta(kitPage.raw, "version") ?? "" }
     : null;
+  const screens = built
+    .filter(({ raw }) => meta(raw, "type") === "screen")
+    .map(({ name, raw }) => {
+      const slug = name.replace(/^screen-|\.html$/g, "");
+      const title = text(raw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]) || text(raw.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
+      return { file: name, route: `screen-${slug}`, title: title || slug };
+    });
 
   const level = readProof(kitDir);
   const proofOn = level === "show" || level === "require";
@@ -93,7 +100,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const unplaced = stories.filter((s) => !s.epic || !epics.has(s.epic)).map((s) => s.file);
   for (const s of stories) s.issueLinks = s.issues.map((n) => ({ n, url: issueUrl ? issueUrl(n) : null }));
 
-  return { kit, stories, checks, decisions, chapters, unplaced, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+  return { kit, stories, screens, checks, decisions, chapters, unplaced, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
 }
 
 // A story's proof: its counts and one sentence, and whether it is built but not proven.
@@ -433,15 +440,16 @@ function show(){
   let r=decodeURIComponent(location.hash.slice(1))||'home';
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
-  if(!s&&!kit&&!['home','checks','decisions'].includes(r)){r='home';history.replaceState(null,'','#home')}
-  const page=s||kit;
+  const screen=D.screens.find(x=>x.route===r);
+  const page=s||kit||screen;
+  if(!page&&!['home','checks','decisions'].includes(r)){r='home';history.replaceState(null,'','#home')}
   navs.forEach(n=>n.classList.toggle('on',n.dataset.route===r));
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
   body.classList.toggle('framed',!!page);
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
-    const file=s?s.file:'kit.html';
+    const file=page.file||'kit.html';
     if(file!==cur){cur=file;const u=new URL(file,location.href);u.search='?sb&scheme='+encodeURIComponent(scheme);if(jump)u.hash='check-'+encodeURIComponent(jump);frame.contentWindow.location.replace(u.href)}
     else if(jump)toFrame({kitJump:jump});
     jump=null;
@@ -456,10 +464,10 @@ function show(){
     $('sb-pos').textContent=(i+1)+' of '+D.stories.length;
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
   }else{
-    $('sb-state').innerHTML='';$('sb-title').title='';
-    $('sb-crumb').textContent=kit?'Kit ›':'';
-    $('sb-title').textContent=kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
-    $('sb-meta').textContent=kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
+    $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
+    $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
+    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
+    $('sb-meta').textContent=screen?'':kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -540,8 +548,8 @@ addEventListener('message',e=>{
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
-    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f);
-    const next=s?'#flow-'+s.slug:f==='kit.html'?'#kit':'';
+    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
+    const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
     if(location.hash===next)show();else location.hash=next;
@@ -552,7 +560,7 @@ show();
 })();`;
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, checks, decisions, chapters = [], unplaced = stories.map((x) => x.file), problems = [], proof = "off" } = index;
+  const { kit, stories, screens = [], checks, decisions, chapters = [], unplaced = stories.map((x) => x.file), problems = [], proof = "off" } = index;
   const proofOn = proof !== "off";
   const proven = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
@@ -582,8 +590,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 
   // Sidebar, and the rail it folds to.
   const legend = [["ok", "approved"], ["warn", "waits on you"], ["acc", "building"], ["", "draft"]];
-  const tip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
-  const srow = (s) => `<a class="sb-srow s-${STRIP[s.status] ?? "none"}" href="#${route(s)}" data-route="${route(s)}" title="${esc(tip(s))}"><span class="t">${esc(s.title)}</span></a>`;
+  const storyTip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
+  const navRoute = (path) => `href="#${esc(encodeURIComponent(path))}" data-route="${esc(path)}"`;
+  const navRow = (cls, path, label, tip = label) => `<a class="sb-srow ${cls}" ${navRoute(path)} title="${esc(tip)}"><span class="t">${esc(label)}</span></a>`;
+  const storyRow = (s) => navRow(`s-${STRIP[s.status] ?? "none"}`, route(s), s.title, storyTip(s));
+  const screenRow = (screen) => navRow("link", screen.route, screen.title);
+  const sideGroup = (title, id, rows) => `<div class="sb-sgroup" data-fold="${id}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(title)}</span><span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
+  const railDot = (path, label, tip, tone) => `<a ${navRoute(path)} title="${esc(tip)}" aria-label="${esc(label)}"><span class="dot${tone ? ` ${tone}` : ""}"></span></a>`;
+  const railDots = (dots) => dots.length ? `<div class="sb-rail-dots">${dots.join("")}</div>` : "";
   const side = [
     `<button class="sb-find" type="button" data-find aria-label="Search stories, checks and decisions">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
@@ -591,8 +605,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<a class="sb-srow link" href="#checks" data-route="checks">${icon("check")}<span class="t">Checks</span><span class="n">${checks.length}</span></a>`,
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
     ...(stories.length
-      ? groups.map((g) => `<div class="sb-sgroup" data-fold="side-${key(g)}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(g.title)}</span><span class="n">${g.stories.length}</span></button><div class="sb-sgroup-body">${g.stories.map(srow).join("") || `<div class="sb-none">No stories yet</div>`}</div></div>`)
+      ? groups.map((g) => sideGroup(g.title, `side-${key(g)}`, g.stories.map(storyRow)))
       : [`<div class="sb-side-head">Stories</div>`, `<div class="sb-none">None yet</div>`]),
+    ...(screens.length ? [sideGroup("Screens", "screens", screens.map(screenRow))] : []),
     `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}<span class="sb-kitflow">Kitflow ${KITFLOW_VERSION}</span></div>`,
   ].join("\n");
   const rail = [
@@ -601,8 +616,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     kit ? `<a class="sb-rail-btn" href="#kit" data-route="kit" title="${esc(kit.title)}" aria-label="${esc(kit.title)}">${icon("list", "")}</a>` : "",
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
-    stories.length ? `<div class="sb-rail-dots">${stories.map((s) => `<a href="#${route(s)}" data-route="${route(s)}" title="${esc(tip(s))}" aria-label="${esc(s.title)}"><span class="dot ${STRIP[s.status] ?? ""}"></span></a>`).join("")}</div>` : "",
-  ].join("\n");
+    railDots(stories.map((s) => railDot(route(s), s.title, storyTip(s), STRIP[s.status]))),
+    railDots(screens.map((screen) => railDot(screen.route, screen.title, screen.title))),
+  ].filter(Boolean).join("\n");
 
   // Home: numbers, what needs you, what is being built, filters, then the epics.
   const planned = (s) => [s.planned?.screens ? count(s.planned.screens, "screen", "screens") : "", s.planned?.checks ? count(s.planned.checks, "check", "checks") : ""].filter(Boolean).join(", ");
@@ -721,6 +737,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     proof,
     sort,
     kit,
+    screens,
     stories: stories.map(({ steps: _steps, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "" })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),

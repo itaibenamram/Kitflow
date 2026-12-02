@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frontmatter, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
+import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 
@@ -42,13 +42,17 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:flow-[\\w-]+|kit)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\\w-]+|kit)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>`;
+
+function withRuntime(page) {
+  return page.replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${RUNTIME}\n${close}`);
+}
 
 const tracker = readTracker(here);
 const issueUrl = tracker?.url ?? null;
 // With the tracker on, the only outside links a page may hold are its own issue links.
-const ownIssueLink = issueUrl ? new RegExp(issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+"), "g") : null;
+const ownIssueLink = issueUrl ? new RegExp(`^${issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+")}$`) : null;
 
 // proof: off | show | require in kit.brief.md (missing means show). Under show and require each check chip on a
 // page takes its proof state, and the markdown twin ticks a check only when it is proven.
@@ -67,11 +71,11 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   const raw = readFileSync(join(here, "src", name), "utf8");
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
-  if (!page.includes("kitflow-runtime")) page = page.replace(/<\/body>/i, `${RUNTIME}\n</body>`);
+  if (!page.includes("kitflow-runtime")) page = withRuntime(page);
   if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
   page = withNames(page, names);
-  if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`src/${name}: outside link, not built`); continue; }
+  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
@@ -85,8 +89,8 @@ for (const slug of briefOnly(here)) {
   const name = `flow-${slug}.html`;
   const raw = briefSource(here, slug, { kitTitle: product });
   let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
-  page = withNames(withIssues(page.replace(/<\/body>/i, `${RUNTIME}\n</body>`).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), raw), names);
-  if (/https?:\/\/(?!www\.w3\.org)/i.test(ownIssueLink ? page.replace(ownIssueLink, "") : page)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
+  page = withNames(withIssues(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), raw), names);
+  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
   console.log(`built ${name} from the brief (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);

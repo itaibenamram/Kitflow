@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -130,6 +130,51 @@ test("a kit with no stories shows the next step", () => {
   assert.match(home, /No stories yet/);
   assert.match(home, /\/story/);
   rmSync(dir, { recursive: true });
+});
+
+test("the runtime is injected after an embedded document and before the last closing body tag", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  const file = join(dir, "src/kit.html");
+  const embedded = '<script>const preview = "<html><body>Preview</body></html>";</script>';
+  writeFileSync(file, readFileSync(file, "utf8").replace("</body>", `${embedded}\n</BODY>`));
+  storybookHtml(dir);
+  const page = readFileSync(join(dir, "kit.html"), "utf8");
+  assert.ok(page.includes(embedded));
+  assert.equal(page.match(/kitflow-runtime/g)?.length, 1);
+  assert.match(page, /kitflow-runtime[\s\S]*?<\/script>\s*<\/BODY>/);
+});
+
+test("a standalone screen is built and listed under Screens without story rules", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  const name = "screen-overview.html";
+  const file = join(dir, "src", name);
+  const page = `<!doctype html>
+<html><head><meta name="kit:type" content="screen"><title>Overview &amp; activity</title>
+<style>/*KIT_CSS*/</style></head><body><!--KIT_ICONS-->
+<figure class="frame desktop"><p>Overview</p><figcaption>Activity at a glance</figcaption></figure>
+</body></html>`;
+  writeFileSync(file, page);
+  writeFileSync(join(dir, "src", "dashboard.html"), page.replace("Overview &amp; activity", "Dashboard"));
+  const html = storybookHtml(dir);
+  assert.match(html, /data-fold="screens"[\s\S]*?Screens[\s\S]*?<a class="sb-srow link" href="#screen-overview"[^>]*><span class="t">Overview &amp; activity<\/span>/);
+  assert.match(html, /<a class="sb-srow link" href="#screen-dashboard"[^>]*><span class="t">Dashboard<\/span>/);
+  assert.match(html, /href="#screen-dashboard"[^>]*aria-label="Dashboard"><span class="dot"><\/span>/);
+  const data = JSON.parse(html.match(/id="sb-data">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.screens, [
+    { file: "dashboard.html", route: "screen-dashboard", title: "Dashboard" },
+    { file: name, route: "screen-overview", title: "Overview & activity" },
+  ]);
+  assert.equal(data.stories.length, 2);
+  assert.match(readFileSync(join(dir, name), "utf8"), /kitflow-runtime/);
+  assert.ok(!existsSync(join(dir, "stories/screen-overview.md")));
+
+  writeFileSync(file, page.replace('<p>Overview</p><figcaption>Activity at a glance</figcaption>', '<p style="color:#abc">Overview</p>'));
+  const result = build(dir);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /src\/screen-overview\.html: 1 figure\(s\) without a figcaption/);
+  assert.match(result.stdout, /src\/screen-overview\.html: raw color outside kit\.css/);
 });
 
 test("titles are escaped in the page and in the embedded data", () => {

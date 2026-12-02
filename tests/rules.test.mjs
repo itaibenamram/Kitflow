@@ -2,7 +2,7 @@
 // whenever the flow stores data, and an entry point on step 1. An approved flow written before them warns.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -44,6 +44,78 @@ test("the Relay example passes every rule", () => {
   assert.ok(ok, out);
   assert.match(out, /valid · 0 warning/);
   rmSync(dir, { recursive: true });
+});
+
+test("the validator runs when invoked through a symlink", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  const alias = join(dir, "linked-kit");
+  symlinkSync(dir, alias, "dir");
+  const { ok, out } = validate(alias);
+  assert.ok(ok, out);
+  assert.match(out, /valid · 0 warning/);
+});
+
+test("URLs shown as prose and code pass validation and build", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  edit(dir, "src/kit.html", "</body>", `
+<p title="Example: src='https://example.test/image'" data-src="https://example.test/photo">Help at https://example.test/help</p>
+<pre class="code">curl https://example.test/api
+&lt;img src="https://example.test/photo"&gt;
+background: url(https://example.test/bg)</pre>
+<!-- <img src="https://example.test/ignored"> -->
+<style>/* url(https://example.test/ignored) */ .example::after { content: "url(https://example.test/text)"; }</style>
+<svg xmlns="http://www.w3.org/2000/svg"></svg>
+<a href="https://www.w3.org/TR/SVG2/">SVG specification</a>
+</body>`);
+  for (const script of ["validate.mjs", "build.mjs"]) {
+    const run = spawnSync(process.execPath, [join(dir, script)], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.match(run.stdout, /valid · 0 warning/);
+  }
+  assert.match(readFileSync(join(dir, "kit.html"), "utf8"), /curl https:\/\/example\.test\/api/);
+});
+
+test("URL attributes and CSS references to outside resources fail validation", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  const file = join(dir, "src/kit.html");
+  const page = readFileSync(file, "utf8");
+  for (const resource of [
+    '<img src="https://example.test/photo">',
+    "<a HREF='http://example.test/help'>Help</a>",
+    '<img srcset="data:image/svg+xml,local 1x, https://example.test/photo 2x">',
+    '<img srcset="local.png, https://example.test/photo 2x">',
+    '<img srcset="data:image/svg+xml,<svg/>, https://example.test/photo 2x">',
+    '<form action=https://example.test/submit></form>',
+    '<video poster="https://example.test/poster"></video>',
+    '<style>div { background: url(https://example.test/background); }</style>',
+    '<style>@import "https://example.test/style.css";</style>',
+    "<style>@import 'https://example.test/style.css';</style>",
+    `<div style="background: url('https://example.test/background')"></div>`,
+    `<div style="content: 'a < b'; background: url(https://example.test/bg); content: 'c > d'"></div>`,
+    '<svg><use xlink:href="https://example.test/icons.svg#a"/></svg>',
+    '<button formaction="https://example.test/submit">Submit</button>',
+    '<img/src="https://example.test/photo">',
+  ]) {
+    writeFileSync(file, page.replace("</body>", `${resource}\n</body>`));
+    const { ok, out } = validate(dir);
+    assert.equal(ok, false, resource);
+    assert.match(out, /outside link found; pages must be self-contained/, resource);
+  }
+});
+
+test("relative stylesheets and scripts with a src still fail validation", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  for (const resource of ['<link rel="stylesheet" href="local.css">', '<script src="local.js"></script>']) {
+    edit(dir, "src/kit.html", "</head>", `${resource}\n</head>`);
+    const { ok, out } = validate(dir);
+    assert.equal(ok, false);
+    assert.match(out, /external stylesheet or script; use kit.css only/);
+    edit(dir, "src/kit.html", `${resource}\n`, "");
+  }
 });
 
 test("a brief whose version or status differs from its page fails the build", () => {

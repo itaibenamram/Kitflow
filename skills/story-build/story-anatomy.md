@@ -4,6 +4,10 @@ A story page is `kit/src/flow-<slug>.html`. `node kit/build.mjs` checks it, buil
 
 Worked examples: `../../examples/relay/src/flow-hand-off.html` (ux) and `flow-local-api.html` (blueprint).
 
+## Standalone screens
+
+Put a single-screen mockup in `kit/src/screen-<slug>.html` with `<meta name="kit:type" content="screen">`, a title, the kit CSS and icons markers, and one frame. The build writes `kit/screen-<slug>.html` and lists it under **Screens** in the storybook. A screen follows the page rules for self-contained assets, token colors, and captions on any `<figure>`. The story brief, steps, checks, and markdown twin apply to flows.
+
 ## Head
 
 ```html

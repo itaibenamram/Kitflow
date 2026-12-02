@@ -23,6 +23,7 @@ kit/
   build.mjs  validate.mjs  storybook.mjs  erd.mjs
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
+  src/screen-*.html    standalone screens → kit/screen-*.html
   stories/<slug>.brief.md   story brief (in the storybook from the start)
   stories/<slug>.md         markdown twin (generated)
   stories/checks.md         every check: ID | Check | Status | Flow
@@ -36,7 +37,7 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 
 Two optional brief fields feed it: `short:` (a short name for tight columns) and `created:` (YYYY-MM-DD, when git can't tell, as in a shallow clone). In `checks.md` and `decisions.md`, write a bar inside a cell as `\|`; a row with too many cells is a build warning that names its ID.
 
-Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. It also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
+Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. URLs in prose and code samples are allowed. Standalone mockups with `<meta name="kit:type" content="screen">` appear under **Screens** in the storybook. The build also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
 
 **Proof that checks were verified.** Each check in `kit/stories/checks.md` can name its Evidence (a test as `tests/x.test.mjs › its name`, a screenshot path, or `PR #84`) and carry a Verified cell (`pass 2026-12-01 @a1b2c3d by agent`) that **kitflow:verify** writes after running the evidence, on request only. A check is proven when its evidence exists, it passed, and its commit resolves; a check marked done without that reads as grey *unproven*, and a failed one is the only red. The storybook gives each check a proof chip that opens to its evidence, each story one sentence ("4 of 6 proven · 1 unproven · 1 failed"), and Needs you one line for every story that is built but not proven. Set `proof:` in `kit/kit.brief.md`: `show` (the default) shows all this and prints one summary line; `require` also fails the build when a story's PR has merged or its checks are all done while any check isn't proven (stories built before you turned it on only warn); `off` is the storybook without proof. Old four-column `checks.md` files still build.
 
