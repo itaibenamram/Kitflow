@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Kitflow guardrails. Checks every kit/src/*.html against the kit contract.
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,53 @@ export function text(html = "") {
 export function meta(html, name) {
   const tag = html.match(new RegExp(`<meta[^>]*name="kit:${name}"[^>]*>`, "i"));
   return tag ? (tag[0].match(/content="([^"]*)"/i) || [])[1] : undefined;
+}
+
+const isOutsideUrl = (value) => {
+  const url = value.trim();
+  if (!/^https?:\/\//i.test(url)) return false;
+  try { return new URL(url).hostname !== "www.w3.org"; } catch { return true; }
+};
+
+// Match CSS URLs while skipping comments and strings such as content: "url(…)".
+function hasOutsideCssUrl(css) {
+  const urls = /\/\*[\s\S]*?\*\/|\burl\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gi;
+  for (const [, quoted, single, bare] of css.matchAll(urls)) {
+    if (isOutsideUrl(quoted ?? single ?? bare ?? "")) return true;
+  }
+  return false;
+}
+
+export function hasOutsideLink(html, allowedHref) {
+  const tags = /<!--[\s\S]*?-->|<([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+  const attributes = /([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
+  let tag;
+  while ((tag = tags.exec(html))) {
+    if (!tag[1]) continue;
+    const name = tag[1].toLowerCase();
+    for (const [, attr, quoted, single, bare] of tag[2].matchAll(attributes)) {
+      const key = attr.toLowerCase();
+      if (!/^(href|src|srcset|action|poster|style)$/.test(key)) continue;
+      const value = decode(quoted ?? single ?? bare ?? "").trim();
+      if (key === "style") {
+        if (hasOutsideCssUrl(value)) return true;
+      } else if (key === "srcset") {
+        // A candidate's URL can contain commas (such as data: URLs). Skip its descriptors.
+        for (const [, url] of value.matchAll(/([^,\s]\S*)(?:(?<=,)|\s+[^,]*)?/g)) {
+          if (isOutsideUrl(url.replace(/,+$/, ""))) return true;
+        }
+      } else if (isOutsideUrl(value) && !(key === "href" && allowedHref?.test(value))) return true;
+    }
+    // These elements hold text. Only <style> text can contain a CSS reference.
+    if (/^(style|script|title|textarea|iframe|xmp|noembed|noframes)$/.test(name)) {
+      const end = new RegExp(`</${name}\\s*>`, "ig");
+      end.lastIndex = tags.lastIndex;
+      const close = end.exec(html);
+      if (name === "style" && hasOutsideCssUrl(html.slice(tags.lastIndex, close?.index))) return true;
+      tags.lastIndex = close ? end.lastIndex : html.length;
+    }
+  }
+  return false;
 }
 
 const all = (re, s) => [...s.matchAll(re)];
@@ -391,16 +438,16 @@ export function validate(kitDir) {
     const type = meta(raw, "type");
     for (const marker of ["/*KIT_CSS*/", "<!--KIT_ICONS-->"]) if (!raw.includes(marker)) err(f, `missing marker ${marker}`);
     if (!["kit", "flow", "screen"].includes(type)) err(f, 'needs <meta name="kit:type" content="kit|flow|screen">');
-    if (/https?:\/\/(?!www\.w3\.org)/i.test(raw)) err(f, "outside link found; pages must be self-contained");
+    if (hasOutsideLink(raw)) err(f, "outside link found; pages must be self-contained");
     if (/<link[^>]+stylesheet|<script[^>]+src=/i.test(raw)) err(f, "external stylesheet or script; use kit.css only");
     for (const c of lintColors(raw)) err(f, `raw color outside kit.css (${c}); use a token, or wrap a drift sample in <!-- drift:start --> … <!-- drift:end -->`);
 
-    if (type === "kit") {
-      if (!meta(raw, "version")) err(f, 'needs <meta name="kit:version">');
+    if (type === "kit" && !meta(raw, "version")) err(f, 'needs <meta name="kit:version">');
+    if (type === "kit" || type === "screen") {
       const figs = all(/<figure[^>]*>([\s\S]*?)<\/figure>/gi, raw);
       const bare = figs.filter((m) => !/<figcaption/i.test(m[1])).length;
       if (bare) err(f, `${bare} figure(s) without a figcaption`);
-      if (figs.length < 6) warn(f, `only ${figs.length} figures; a kit usually has 15+`);
+      if (type === "kit" && figs.length < 6) warn(f, `only ${figs.length} figures; a kit usually has 15+`);
     }
 
     if (type === "flow") {
@@ -598,17 +645,19 @@ export function recordArgs(argv) {
   return { id, opts };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === "--record") {
+const script = fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && existsSync(process.argv[1]) && realpathSync(script) === realpathSync(process.argv[1]);
+if (isMain && process.argv[2] === "--record") {
   // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>] [--sha <commit>]
   const { id, opts } = recordArgs(process.argv.slice(3));
   try {
-    console.log(`${id}  ${recordVerified(dirname(fileURLToPath(import.meta.url)), id, opts)}`);
+    console.log(`${id}  ${recordVerified(dirname(script), id, opts)}`);
   } catch (e) {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
   }
-} else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const result = validate(dirname(fileURLToPath(import.meta.url)));
+} else if (isMain) {
+  const result = validate(dirname(script));
   report(result);
   process.exit(result.errors.length ? 1 : 0);
 }
