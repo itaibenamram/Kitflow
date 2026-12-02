@@ -2,7 +2,7 @@
 // Needs Playwright; where it isn't installed, these are skipped rather than failed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -18,17 +18,18 @@ try {
 }
 const skip = !chromium && "playwright is not installed";
 
-function relay() {
+function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
   for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "assets", f), join(dir, f));
+  prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   return dir;
 }
 
-async function open(viewport, fn) {
-  const dir = relay();
+async function open(viewport, fn, prepare) {
+  const dir = relay(prepare);
   const browser = await chromium.launch();
   const errors = [];
   try {
@@ -141,6 +142,30 @@ test("desktop: filters narrow home, epics fold and stay folded, and checks colum
     const cols = await page.$$eval('[data-by="story"] td.fit', (tds) => tds.map((td) => ({ ws: getComputedStyle(td).whiteSpace, one: td.getBoundingClientRect().height < 2.2 * parseFloat(getComputedStyle(td).lineHeight || "18") + 22 })));
     assert.ok(cols.length > 0 && cols.every((c) => c.ws === "nowrap" && c.one), "ID, status and step never wrap");
     assert.ok(await page.$eval(".sb-body", (b) => b.scrollWidth <= b.clientWidth + 1), "no sideways scroll");
+  }));
+
+test("an internal screen link keeps storybook navigation and theme in sync", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    await page.goto(`${url}#kit`);
+    const kit = await frameOf(page, "kit.html?sb");
+    await page.click('.sb-top [data-scheme="dark"]');
+    await kit.click('a[href="screen-overview.html"]');
+    await page.waitForFunction(() => location.hash === "#screen-overview");
+    const screen = await frameOf(page, "screen-overview.html?sb&scheme=dark");
+    assert.equal(await screen.isVisible(".kit-bar"), false);
+    assert.equal(await page.textContent("#sb-title"), "Standalone overview");
+    assert.equal(await page.getAttribute("#sb-title", "title"), "Standalone overview");
+    assert.equal(await page.isVisible('nav.sb-side a[data-route="screen-overview"].on'), true);
+    await page.click('.sb-top [data-scheme="light"]');
+    await screen.waitForFunction(() => document.documentElement.style.colorScheme === "light");
+  }, (dir) => {
+    const kit = join(dir, "src", "kit.html");
+    writeFileSync(kit, readFileSync(kit, "utf8").replace("</body>", '<a href="screen-overview.html">Open overview</a>\n</body>'));
+    writeFileSync(join(dir, "src", "screen-overview.html"), `<!doctype html>
+<html><head><meta name="kit:type" content="screen"><title>Standalone overview</title>
+<style>/*KIT_CSS*/</style></head><body><!--KIT_ICONS-->
+<div class="kit-bar">Screen controls</div><div class="frame desktop">Overview</div>
+</body></html>`);
   }));
 
 test("phone: the sidebar is a drawer with 44px rows, KPIs are two by two, and tables stack with no sideways scroll (K1.13)", { skip }, () =>

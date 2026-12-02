@@ -156,10 +156,16 @@ test("a standalone screen is built and listed under Screens without story rules"
 <figure class="frame desktop"><p>Overview</p><figcaption>Activity at a glance</figcaption></figure>
 </body></html>`;
   writeFileSync(file, page);
+  writeFileSync(join(dir, "src", "dashboard.html"), page.replace("Overview &amp; activity", "Dashboard"));
   const html = storybookHtml(dir);
-  assert.match(html, /data-fold="screens"[\s\S]*?Screens[\s\S]*?href="#screen-overview"[^>]*><span class="t">Overview &amp; activity<\/span>/);
+  assert.match(html, /data-fold="screens"[\s\S]*?Screens[\s\S]*?<a class="sb-srow link" href="#screen-overview"[^>]*><span class="t">Overview &amp; activity<\/span>/);
+  assert.match(html, /<a class="sb-srow link" href="#screen-dashboard"[^>]*><span class="t">Dashboard<\/span>/);
+  assert.match(html, /href="#screen-dashboard"[^>]*aria-label="Dashboard"><span class="dot"><\/span>/);
   const data = JSON.parse(html.match(/id="sb-data">([\s\S]*?)<\/script>/)[1]);
-  assert.deepEqual(data.screens, [{ file: name, route: "screen-overview", title: "Overview & activity" }]);
+  assert.deepEqual(data.screens, [
+    { file: "dashboard.html", route: "screen-dashboard", title: "Dashboard" },
+    { file: name, route: "screen-overview", title: "Overview & activity" },
+  ]);
   assert.equal(data.stories.length, 2);
   assert.match(readFileSync(join(dir, name), "utf8"), /kitflow-runtime/);
   assert.ok(!existsSync(join(dir, "stories/screen-overview.md")));

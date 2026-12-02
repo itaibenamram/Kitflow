@@ -86,10 +86,18 @@ test("URL attributes and CSS references to outside resources fail validation", (
     '<img src="https://example.test/photo">',
     "<a HREF='http://example.test/help'>Help</a>",
     '<img srcset="data:image/svg+xml,local 1x, https://example.test/photo 2x">',
+    '<img srcset="local.png, https://example.test/photo 2x">',
+    '<img srcset="data:image/svg+xml,<svg/>, https://example.test/photo 2x">',
     '<form action=https://example.test/submit></form>',
     '<video poster="https://example.test/poster"></video>',
     '<style>div { background: url(https://example.test/background); }</style>',
+    '<style>@import "https://example.test/style.css";</style>',
+    "<style>@import 'https://example.test/style.css';</style>",
     `<div style="background: url('https://example.test/background')"></div>`,
+    `<div style="content: 'a < b'; background: url(https://example.test/bg); content: 'c > d'"></div>`,
+    '<svg><use xlink:href="https://example.test/icons.svg#a"/></svg>',
+    '<button formaction="https://example.test/submit">Submit</button>',
+    '<img/src="https://example.test/photo">',
   ]) {
     writeFileSync(file, page.replace("</body>", `${resource}\n</body>`));
     const { ok, out } = validate(dir);

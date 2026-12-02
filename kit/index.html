@@ -673,7 +673,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 <div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">3</span></div><a class="sb-need" href="#flow-storybook-shell"><span class="sb-strip ok"></span><span class="sb-nm">Find any story by name in one calm storybook that scales</span><span class="sb-why">PR #12, #19 · 16 of 16 proven</span><span class="chip ok">shipped</span><span class="btn">Open</span></a><a class="sb-need" href="#flow-verified-checks"><span class="sb-strip ok"></span><span class="sb-nm">Trust that every check was really verified</span><span class="sb-why">PR #14, #19 · 11 of 11 proven</span><span class="chip ok">shipped</span><span class="btn">Open</span></a><a class="sb-need" href="#flow-kitflow-version"><span class="sb-strip ok"></span><span class="sb-nm">See which Kitflow version a storybook was built with</span><span class="sb-why">PR #21 · 2 of 2 proven</span><span class="chip ok">shipped</span><span class="btn">Open</span></a></div>
 <div class="sb-bar" id="sb-filters"><button class="sb-fchip" type="button" data-f="preset" data-v="delta" aria-pressed="false">delta <span class="n">2</span></button><button class="sb-fchip" type="button" data-f="preset" data-v="blueprint" aria-pressed="false">blueprint <span class="n">1</span></button><span class="lbl">Sort</span><span class="seg"><button type="button" data-sort="changed" aria-pressed="true">Changed</button><button type="button" data-sort="created" aria-pressed="false">Created</button><button type="button" data-sort="number" aria-pressed="false">Number</button></span></div>
 <div class="sb-fold sb-chapter" data-epic="9" data-fold="epic-9"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true"><svg class="i sm sb-chev"><use href="#i-down"/></svg><b>Storybook v2</b><a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">#9</a><span class="sb-meta" title="3 stories · A storybook that reads like one product, scales past a dozen stories, and holds agents to their checks"><span class="sb-count">3 stories</span><span class="sb-purpose"> · A storybook that reads like one product, scales past a dozen stories, and holds agents to their checks</span></span></div><div class="sb-fold-body"><a class="sb-sline" href="#flow-storybook-shell" data-status="shipped" data-epic="9" data-preset="delta" data-platform="" data-num="1" data-changed="2026-12-01" data-created="2026-12-01"><span class="sb-strip ok"></span><span class="sb-sl"><span class="sb-nm">Find any story by name in one calm storybook that scales</span><span class="sb-fx"><span>shipped</span><span>delta · v2</span><span>16 of 16 proven</span><span>#10 #15</span><span>PR #12, #19</span><span>1 past version</span></span></span><span class="sb-dt"><span>changed Dec 1</span><span>created Dec 1</span></span></a><a class="sb-sline" href="#flow-verified-checks" data-status="shipped" data-epic="9" data-preset="blueprint" data-platform="" data-num="2" data-changed="2026-12-01" data-created="2026-12-01"><span class="sb-strip ok"></span><span class="sb-sl"><span class="sb-nm">Trust that every check was really verified</span><span class="sb-fx"><span>shipped</span><span>blueprint · v3</span><span>11 of 11 proven</span><span>#11 #17 #18</span><span>PR #14, #19</span><span>2 past versions</span></span></span><span class="sb-dt"><span>changed Dec 1</span><span>created Dec 1</span></span></a><a class="sb-sline" href="#flow-kitflow-version" data-status="shipped" data-epic="9" data-preset="delta" data-platform="" data-num="3" data-changed="2026-12-02" data-created="2026-12-02"><span class="sb-strip ok"></span><span class="sb-sl"><span class="sb-nm">See which Kitflow version a storybook was built with</span><span class="sb-fx"><span>shipped</span><span>delta · v1</span><span>2 of 2 proven</span><span>1 open question</span><span>#20</span><span>PR #21</span></span></span><span class="sb-dt"><span>changed Dec 2</span><span>created Dec 2</span></span></a></div></div>
-<p class="xs faint">Built by kit/build.mjs at 20:55. The next build replaces this page; edit the stories, not this file.</p>
+<p class="xs faint">Built by kit/build.mjs at 20:56. The next build replaces this page; edit the stories, not this file.</p>
 </section>
 <section data-view="checks" hidden>
 <div class="sb-bar"><button class="sb-fchip" type="button" data-cf="proven" aria-pressed="false">Proven <span class="n">29</span></button><span class="lbl">Group by</span><span class="seg"><button type="button" data-gb="story" aria-pressed="true">Story</button><button type="button" data-gb="status" aria-pressed="false">Status</button></span></div>
@@ -716,7 +716,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:flow-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>
 <script>(()=>{
 const D=JSON.parse(document.getElementById('sb-data').textContent);
@@ -844,7 +844,7 @@ function show(){
     $('sb-pos').textContent=(i+1)+' of '+D.stories.length;
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
   }else{
-    $('sb-state').innerHTML='';$('sb-title').title='';
+    $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
     $('sb-meta').textContent=screen?'':kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
@@ -928,8 +928,8 @@ addEventListener('message',e=>{
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
-    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f);
-    const next=s?'#flow-'+s.slug:f==='kit.html'?'#kit':'';
+    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
+    const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
     if(location.hash===next)show();else location.hash=next;

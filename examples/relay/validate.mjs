@@ -17,12 +17,15 @@ export const CHECK_STATES = ["not started", "partly", "done"];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", rarr: "→", larr: "←", mdash: "—", ndash: "–", hellip: "…", times: "×", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”" };
 
-function decode(html = "") {
-  return html
-    .replace(/<[^>]+>/g, "")
+function decodeEntities(value) {
+  return value
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m);
+}
+
+function decode(html = "") {
+  return decodeEntities(html.replace(/<[^>]+>/g, ""));
 }
 
 export function text(html = "") {
@@ -42,29 +45,29 @@ const isOutsideUrl = (value) => {
 
 // Match CSS URLs while skipping comments and strings such as content: "url(…)".
 function hasOutsideCssUrl(css) {
-  const urls = /\/\*[\s\S]*?\*\/|\burl\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gi;
-  for (const [, quoted, single, bare] of css.matchAll(urls)) {
-    if (isOutsideUrl(quoted ?? single ?? bare ?? "")) return true;
+  const urls = /\/\*[\s\S]*?\*\/|\burl\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)|@import(?:\s|\/\*[\s\S]*?\*\/)*(?:"([^"]*)"|'([^']*)')|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gi;
+  for (const [, quoted, single, bare, importQuoted, importSingle] of css.matchAll(urls)) {
+    if (isOutsideUrl(quoted ?? single ?? bare ?? importQuoted ?? importSingle ?? "")) return true;
   }
   return false;
 }
 
 export function hasOutsideLink(html, allowedHref) {
   const tags = /<!--[\s\S]*?-->|<([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
-  const attributes = /([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
+  const attributes = /([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
   let tag;
   while ((tag = tags.exec(html))) {
     if (!tag[1]) continue;
     const name = tag[1].toLowerCase();
     for (const [, attr, quoted, single, bare] of tag[2].matchAll(attributes)) {
       const key = attr.toLowerCase();
-      if (!/^(href|src|srcset|action|poster|style)$/.test(key)) continue;
-      const value = decode(quoted ?? single ?? bare ?? "").trim();
+      if (!/^(href|xlink:href|src|srcset|action|formaction|poster|style)$/.test(key)) continue;
+      const value = decodeEntities(quoted ?? single ?? bare ?? "").trim();
       if (key === "style") {
         if (hasOutsideCssUrl(value)) return true;
       } else if (key === "srcset") {
-        // A candidate's URL can contain commas (such as data: URLs). Skip its descriptors.
-        for (const [, url] of value.matchAll(/([^,\s]\S*)(?:(?<=,)|\s+[^,]*)?/g)) {
+        // A candidate's URL can contain commas, but a trailing comma ends it without a descriptor.
+        for (const [, url] of value.matchAll(/([^,\s]\S*)(?:(?<!,)\s+[^,]*)?/g)) {
           if (isOutsideUrl(url.replace(/,+$/, ""))) return true;
         }
       } else if (isOutsideUrl(value) && !(key === "href" && allowedHref?.test(value))) return true;

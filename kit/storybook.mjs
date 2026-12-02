@@ -24,7 +24,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
     .map(({ name, raw }) => {
       const slug = name.replace(/^screen-|\.html$/g, "");
       const title = text(raw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]) || text(raw.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
-      return { file: name, route: name.startsWith("screen-") ? `screen-${slug}` : `screen:${name}`, title: title || slug };
+      return { file: name, route: `screen-${slug}`, title: title || slug };
     });
 
   const level = readProof(kitDir);
@@ -464,7 +464,7 @@ function show(){
     $('sb-pos').textContent=(i+1)+' of '+D.stories.length;
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
   }else{
-    $('sb-state').innerHTML='';$('sb-title').title='';
+    $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
     $('sb-meta').textContent=screen?'':kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
@@ -548,8 +548,8 @@ addEventListener('message',e=>{
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
-    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f);
-    const next=s?'#flow-'+s.slug:f==='kit.html'?'#kit':'';
+    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
+    const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
     if(location.hash===next)show();else location.hash=next;
@@ -590,11 +590,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 
   // Sidebar, and the rail it folds to.
   const legend = [["ok", "approved"], ["warn", "waits on you"], ["acc", "building"], ["", "draft"]];
-  const tip = (s) => s.route ? s.title : `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
-  const navRoute = (s) => s.route ? `href="#${esc(encodeURIComponent(s.route))}" data-route="${esc(s.route)}"` : `href="#${route(s)}" data-route="${route(s)}"`;
-  const srow = (s) => `<a class="sb-srow s-${STRIP[s.status] ?? "none"}" ${navRoute(s)} title="${esc(tip(s))}"><span class="t">${esc(s.title)}</span></a>`;
-  const sideGroup = (title, id, pages) => `<div class="sb-sgroup" data-fold="${id}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(title)}</span><span class="n">${pages.length}</span></button><div class="sb-sgroup-body">${pages.map(srow).join("") || `<div class="sb-none">No stories yet</div>`}</div></div>`;
-  const railDots = (pages) => pages.length ? `<div class="sb-rail-dots">${pages.map((s) => `<a ${navRoute(s)} title="${esc(tip(s))}" aria-label="${esc(s.title)}">${s.route ? icon("list", "") : `<span class="dot ${STRIP[s.status] ?? ""}"></span>`}</a>`).join("")}</div>` : "";
+  const storyTip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
+  const navRoute = (path) => `href="#${esc(encodeURIComponent(path))}" data-route="${esc(path)}"`;
+  const navRow = (cls, path, label, tip = label) => `<a class="sb-srow ${cls}" ${navRoute(path)} title="${esc(tip)}"><span class="t">${esc(label)}</span></a>`;
+  const storyRow = (s) => navRow(`s-${STRIP[s.status] ?? "none"}`, route(s), s.title, storyTip(s));
+  const screenRow = (screen) => navRow("link", screen.route, screen.title);
+  const sideGroup = (title, id, rows) => `<div class="sb-sgroup" data-fold="${id}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(title)}</span><span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
+  const railDot = (path, label, tip, tone) => `<a ${navRoute(path)} title="${esc(tip)}" aria-label="${esc(label)}"><span class="dot${tone ? ` ${tone}` : ""}"></span></a>`;
+  const railDots = (dots) => dots.length ? `<div class="sb-rail-dots">${dots.join("")}</div>` : "";
   const side = [
     `<button class="sb-find" type="button" data-find aria-label="Search stories, checks and decisions">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
@@ -602,9 +605,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<a class="sb-srow link" href="#checks" data-route="checks">${icon("check")}<span class="t">Checks</span><span class="n">${checks.length}</span></a>`,
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
     ...(stories.length
-      ? groups.map((g) => sideGroup(g.title, `side-${key(g)}`, g.stories))
+      ? groups.map((g) => sideGroup(g.title, `side-${key(g)}`, g.stories.map(storyRow)))
       : [`<div class="sb-side-head">Stories</div>`, `<div class="sb-none">None yet</div>`]),
-    ...(screens.length ? [sideGroup("Screens", "screens", screens)] : []),
+    ...(screens.length ? [sideGroup("Screens", "screens", screens.map(screenRow))] : []),
     `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}<span class="sb-kitflow">Kitflow ${KITFLOW_VERSION}</span></div>`,
   ].join("\n");
   const rail = [
@@ -613,9 +616,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     kit ? `<a class="sb-rail-btn" href="#kit" data-route="kit" title="${esc(kit.title)}" aria-label="${esc(kit.title)}">${icon("list", "")}</a>` : "",
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
-    railDots(stories),
-    ...(screens.length ? [railDots(screens)] : []),
-  ].join("\n");
+    railDots(stories.map((s) => railDot(route(s), s.title, storyTip(s), STRIP[s.status]))),
+    railDots(screens.map((screen) => railDot(screen.route, screen.title, screen.title))),
+  ].filter(Boolean).join("\n");
 
   // Home: numbers, what needs you, what is being built, filters, then the epics.
   const planned = (s) => [s.planned?.screens ? count(s.planned.screens, "screen", "screens") : "", s.planned?.checks ? count(s.planned.checks, "check", "checks") : ""].filter(Boolean).join(", ");
