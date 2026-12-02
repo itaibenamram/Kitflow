@@ -161,3 +161,30 @@ test("phone: the sidebar is a drawer with 44px rows, KPIs are two by two, and ta
     await page.goto(`${url}#checks`);
     assert.equal(await page.$eval('[data-by="story"] tbody tr', (tr) => getComputedStyle(tr).display), "grid", "check rows stack");
   }));
+
+const tagIn = (page, sel) =>
+  page.evaluate((sel) => {
+    const tags = [...document.querySelectorAll(".sb-kitflow")].filter((e) => e.getBoundingClientRect().width);
+    const box = document.querySelector(sel).getBoundingClientRect();
+    const t = tags[0]?.getBoundingClientRect();
+    const last = [...document.querySelectorAll(`${sel} > *`)].filter((e) => e.getBoundingClientRect().width).pop();
+    return { shown: tags.length, text: tags[0]?.textContent, inside: !!t && t.right <= box.right + 1 && t.top >= box.top && t.bottom <= box.bottom + 1, last: last?.className ?? "", doc: document.documentElement.scrollWidth };
+  }, sel);
+
+test("the Kitflow version ends the top bar on every view, and on a phone the drawer's foot instead (K3.2)", { skip }, async () => {
+  await open({ width: 1280, height: 800 }, async (page, url) => {
+    for (const r of ["home", "kit", "checks", "decisions"]) {
+      await page.goto(`${url}#${r}`);
+      const tag = await tagIn(page, ".sb-top");
+      assert.match(tag.text ?? "", /^Kitflow \d+\.\d+\.\d+$/);
+      assert.ok(tag.shown === 1 && tag.inside && tag.last === "sb-kitflow", `#${r}: ${JSON.stringify(tag)}`);
+    }
+  });
+  await open({ width: 390, height: 844 }, async (page) => {
+    assert.equal((await tagIn(page, ".sb-top")).shown, 0, "the phone's top bar leaves its room to the title");
+    await page.click("#sb-menu");
+    const tag = await tagIn(page, ".sb-side-foot");
+    assert.match(tag.text ?? "", /^Kitflow \d+\.\d+\.\d+$/);
+    assert.ok(tag.shown === 1 && tag.inside && tag.last === "sb-kitflow" && tag.doc <= 390, JSON.stringify(tag));
+  });
+});
