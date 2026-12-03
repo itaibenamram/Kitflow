@@ -564,3 +564,9 @@ test("the top bar ends with the Kitflow version the storybook was built with, th
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a Needs you row keeps its name whole and lets the reason truncate instead (#24)", () => {
+  const css = readFileSync(join(root, "assets", "storybook.mjs"), "utf8");
+  assert.match(css, /\.sb-need > \.sb-nm \{ flex-shrink: 0; max-width: 60%; \}/, "on a wide screen the name never shrinks below its text, up to 60% of the row");
+  assert.match(css, /@media[^{]*\{[\s\S]*\.sb-need \.sb-why, \.sb-purpose \{ display: none; \}\n  \.sb-need > \.sb-nm \{ flex-shrink: 1; max-width: none; \}/, "on a phone, where the reason is hidden, the name may truncate");
+});

@@ -1,6 +1,6 @@
 {
   "name": "kitflow",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories: screen-by-screen HTML pages with a markdown twin for tickets.",
   "author": { "name": "itaibe" },
   "license": "MIT",
