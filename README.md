@@ -68,6 +68,8 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 
 ## Install
 
+Kitflow is a plugin, and this repo is its marketplace. Install it once instead of copying it into each project: a copy drifts from this repo, and agents working in that project take it for project code.
+
 **Claude Code**, from any project:
 
 ```
@@ -75,17 +77,44 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 /plugin install kitflow@kitflow
 ```
 
-**Inside a repo, vendored** (works for Cursor, Claude Code and cloud sessions with no setup): keep a copy at `.cursor/plugins/kitflow` with git subtree.
+Updates: Claude Code doesn't auto-update third-party marketplaces unless you turn it on (`/plugin` → Marketplaces → kitflow). To update by hand, run `claude plugin update kitflow@kitflow`. A new version reaches you only when `version` in `.claude-plugin/plugin.json` changes, so every release bumps it.
+
+**For everyone working in a project.** Commit this to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "kitflow": {
+      "source": { "source": "github", "repo": "itaibenamram/kitflow" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": { "kitflow@kitflow": true }
+}
+```
+
+When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` says Kitflow isn't installed there yet, run `claude plugin install kitflow@kitflow --scope project` once. To pin Kitflow, add `"ref"` (a branch or tag) or `"sha"` (a full commit) to `source`.
+
+**Claude Code on the web.** Cloud sessions don't add marketplaces that a repo declares. Add `itaibenamram/kitflow` once under your account's plugins ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)), and the project's `enabledPlugins` turns it on.
+
+**Cursor:** copy or symlink this folder into `~/.cursor/plugins/local/kitflow` and pull to update. On a Cursor Teams plan, an admin can import this repo as a team marketplace.
+
+**Codex:** add the folder as a local plugin. Its skills are in `skills/`.
+
+**Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
 ```
-git subtree add  --prefix=.cursor/plugins/kitflow https://github.com/itaibenamram/kitflow.git main --squash
-git subtree pull --prefix=.cursor/plugins/kitflow https://github.com/itaibenamram/kitflow.git main --squash
+Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamram/kitflow. Fix Kitflow bugs there, as issues or PRs, not in this repo.
 ```
 
-Fix Kitflow here, not in a project's copy, then pull it into the project. Projects report Kitflow bugs as issues on this repo.
+### What stays in the project
 
-## Install for local testing
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
-- **Cursor:** symlink or copy this folder into `~/.cursor/plugins/local/kitflow`.
-- **Claude Code:** `claude --plugin-dir ./kitflow`.
-- **Codex:** add the folder as a local plugin. Its skills are in `skills/`.
+## Develop Kitflow
+
+Fix Kitflow here, then release it by bumping `version` in `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json` and `KITFLOW_VERSION` in `assets/storybook.mjs`.
+
+- **Claude Code:** `claude --plugin-dir ./kitflow`. Check the manifests with `claude plugin validate .`.
+- **Cursor:** symlink this folder into `~/.cursor/plugins/local/kitflow`.
+- **Codex:** add the folder as a local plugin.

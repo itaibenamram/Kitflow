@@ -27,7 +27,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - **Real, consistent content.** The same room, names and numbers on every screen.
    - Brief **Open** items go in `#open`, with the proposed answer when there is one. **Assumed** items go in the step caption where they show.
    - `kit:status` is `for approval`, `kit:version` is `1`.
-4. **Build.** If `kit/storybook.mjs` or `kit/erd.mjs` is missing, the kit predates them: first copy `build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` from the plugin's `assets/` into `kit/`. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
+4. **Build.** If `kit/storybook.mjs` or `kit/erd.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
 6. **Hand over.** Give the user:
    - the page `kit/flow-<slug>.html` and the twin `kit/stories/<slug>.md`; the story is also in the storybook, `kit/index.html#flow-<slug>`;
