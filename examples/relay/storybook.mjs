@@ -226,6 +226,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-need .sb-strip { height: 16px; }
 .sb-nm { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .sb-why { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sb-need > .sb-nm { flex-shrink: 0; max-width: 60%; }
 .sb-need .btn { flex: none; margin-left: auto; height: 26px; }
 .sb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sb-fchip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--line2); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; cursor: pointer; }
@@ -322,6 +323,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-body { padding: 14px 12px 32px; }
   .sb-kpis { grid-template-columns: 1fr 1fr; }
   .sb-need .sb-why, .sb-purpose { display: none; }
+  .sb-need > .sb-nm { flex-shrink: 1; max-width: none; }
   .sb-sline { grid-template-columns: 3px minmax(0, 1fr); }
   .sb-sline > .sb-dt { grid-column: 2; display: flex; gap: 10px; text-align: left; }
   .sb-bar .lbl, .sb-bar .input { margin-left: 0; }
