@@ -14,7 +14,7 @@ stores_data: no
 epic: 9
 issues: [25]
 status: in development
-prs: []
+prs: [27]
 version: 1
 ---
 

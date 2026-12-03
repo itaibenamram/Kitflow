@@ -5,7 +5,7 @@ Status: in development · version 1 · preset delta
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#25](https://github.com/itaibenamram/kitflow/issues/25)
 
-Proof: 0 of 3 proven · 3 unproven
+Proof: 3 of 3 proven
 
 ## Story
 
@@ -16,12 +16,12 @@ As a product owner with several storybooks open, I spot the Kitflow one by the K
 Starts from: Finder › kit/index.html
 
 1. **The K in the tab, and before the version.** The browser tab shows the Kitflow mark next to "Sunup · storybook", so the storybook is easy to find among open tabs. At the end of the top bar the same mark, 14px, leads "Kitflow 0.11.0". The title, the accent and everything else stay Sunup's: the mark is the only Kitflow branding in the chrome. It is inlined in the page, so the storybook still opens offline from one file.
-   - [ ] `K4.1` The storybook's tab icon is the Kitflow mark, inlined, and the same mark leads the version tag in the bar and the drawer (unproven)
-   - [ ] `K4.2` The mark shows at 14px before the version, centred on it, in the desktop top bar and the phone drawer (unproven)
+   - [x] `K4.1` The storybook's tab icon is the Kitflow mark, inlined, and the same mark leads the version tag in the bar and the drawer
+   - [x] `K4.2` The mark shows at 14px before the version, centred on it, in the desktop top bar and the phone drawer
 2. **On a phone it leads the version at the foot of the drawer.** The version already moves to the foot of the drawer on a phone (story 3); the mark goes with it, at the same size.
-   - [ ] `K4.2` The mark shows at 14px before the version, centred on it, in the desktop top bar and the phone drawer (unproven)
+   - [x] `K4.2` The mark shows at 14px before the version, centred on it, in the desktop top bar and the phone drawer
 3. **The README opens with the Kitflow logo.** The heading is the lockup from brand/: the mark and the "Kitflow" wordmark, 300px wide. GitHub picks the dark lockup when the reader's theme is dark. The text below is unchanged.
-   - [ ] `K4.3` The README opens with the Kitflow lockup, light or dark to match GitHub's theme (unproven)
+   - [x] `K4.3` The README opens with the Kitflow lockup, light or dark to match GitHub's theme
 
 ## Code hygiene
 
