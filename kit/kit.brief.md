@@ -7,7 +7,7 @@ frames: [1280x800, 390x844]
 theme: system
 density: quiet
 accent_means: where you are and what needs you (the current page, your selection, a story waiting on you)
-brand: { logo: none yet, accent: the product's own kit accent (the storybook is drawn in each product's kit) }
+brand: { logo: Kitflow mark (brand/icon-minimal.svg) as the tab icon and before the version tag only; the title stays the product's, accent: the product's own kit accent (the storybook is drawn in each product's kit) }
 building_blocks: [storybook shell, sidebar, story row, status strip, search palette, needs-you list, epic chapter, KPI row, filter bar, story page frame, checks table, decisions list, evidence]
 include: { skeletons: false, motion: state, data_viz: false, forms: false, tables: true, overlays: true, empty_error: true, rtl: false, drift_audit: true }
 stories: { check_prefix: K, decision_prefix: D-, status: [not started, partly, done], approver: Itai (product owner) }

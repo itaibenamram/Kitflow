@@ -278,7 +278,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
-.shell-top .shell-ver { flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
+.shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .shell-body { padding: 18px 20px; display: grid; gap: 16px; align-content: start; overflow: hidden; min-width: 0; }
 .shell-body.page-in { padding: 0; display: block; }

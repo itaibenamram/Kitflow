@@ -559,8 +559,36 @@ test("the top bar ends with the Kitflow version the storybook was built with, th
     for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"]) versions[path] = manifest(path).version;
     for (const [path, version] of Object.entries(versions)) assert.equal(version, KITFLOW_VERSION, `${path} and assets/storybook.mjs name the same version`);
     const top = storybookHtml(dir).match(/<div class="sb-top">[\s\S]*?<\/div>\n/)[0];
-    assert.match(top, new RegExp(`<span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow ${KITFLOW_VERSION.replaceAll(".", "\\.")}">Kitflow ${KITFLOW_VERSION.replaceAll(".", "\\.")}</span></div>\\n$`));
+    const v = KITFLOW_VERSION.replaceAll(".", "\\.");
+    assert.match(top, new RegExp(`<span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow ${v}"><img [^>]*>Kitflow ${v}</span></div>\\n$`));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the Kitflow mark is the tab icon and leads the version tag, inlined so the storybook stays offline (K4.1)", () => {
+  const dir = relayCopy();
+  try {
+    const html = storybookHtml(dir);
+    const icon = html.match(/<link rel="icon" type="image\/svg\+xml" href="(data:image\/svg\+xml,[^"]+)">/)?.[1];
+    assert.ok(icon, "the storybook names an inline SVG tab icon");
+    const svg = decodeURIComponent(icon.slice("data:image/svg+xml,".length));
+    assert.match(svg, /^<svg [^>]*viewBox="0 0 512 512">[\s\S]*<\/svg>$/);
+    for (const color of ["#B8A6FF", "#6D69EF", "#FFB38A"]) assert.ok(svg.includes(color), `the mark keeps the brand's ${color}`);
+    const tags = [...html.matchAll(/<span(?: id="sb-kitflow")? class="sb-kitflow"[^>]*>(<img [^>]*>)Kitflow /g)].map((m) => m[1]);
+    assert.equal(tags.length, 2, "the top bar's tag and the drawer's foot both carry the mark");
+    for (const img of tags) assert.equal(img, `<img src="${icon}" alt="" width="14" height="14">`, "the same mark, decorative, so the tag still reads \"Kitflow <version>\"");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the README opens with the Kitflow lockup, light and dark, from brand/ (K4.3)", () => {
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  const head = readme.slice(0, readme.indexOf("Turn a product"));
+  for (const file of ["lockup-horizontal.svg", "lockup-horizontal-dark.svg"]) {
+    assert.ok(head.includes(`brand/${file}`), `the README's first lines show ${file}`);
+    assert.ok(existsSync(join(root, "brand", file)), `brand/${file} is in the repo`);
+  }
+  assert.match(head, /<picture>[\s\S]*prefers-color-scheme: dark[\s\S]*alt="Kitflow"[\s\S]*<\/picture>/);
 });
