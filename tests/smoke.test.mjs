@@ -213,3 +213,23 @@ test("the Kitflow version ends the top bar on every view, and on a phone the dra
     assert.ok(tag.shown === 1 && tag.inside && tag.last === "sb-kitflow" && tag.doc <= 390, JSON.stringify(tag));
   });
 });
+
+const markIn = (page, sel) =>
+  page.$eval(`${sel} .sb-kitflow`, (tag) => {
+    const img = tag.querySelector("img");
+    const m = img.getBoundingClientRect();
+    const t = tag.getBoundingClientRect();
+    return { loaded: img.complete && img.naturalWidth > 0, w: m.width, h: m.height, first: tag.firstChild === img, centered: Math.abs(m.top + m.height / 2 - (t.top + t.height / 2)) <= 1, tab: document.querySelector('link[rel="icon"]')?.href.startsWith("data:image/svg+xml,") };
+  });
+
+test("the Kitflow mark shows at 14px before the version, in the top bar and the phone drawer, and is the tab icon (K4.2)", { skip }, async () => {
+  await open({ width: 1280, height: 800 }, async (page) => {
+    const mark = await markIn(page, ".sb-top");
+    assert.ok(mark.loaded && mark.first && mark.centered && mark.tab && mark.w === 14 && mark.h === 14, JSON.stringify(mark));
+  });
+  await open({ width: 390, height: 844 }, async (page) => {
+    await page.click("#sb-menu");
+    const mark = await markIn(page, ".sb-side-foot");
+    assert.ok(mark.loaded && mark.first && mark.centered && mark.w === 14 && mark.h === 14, JSON.stringify(mark));
+  });
+});

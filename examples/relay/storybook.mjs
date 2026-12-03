@@ -10,7 +10,12 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.10.2";
+export const KITFLOW_VERSION = "0.11.0";
+
+// The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
+// It is the browser tab's icon and sits before the version tag; the title stays the product's own.
+const KITFLOW_MARK = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="t" x1="8%" y1="6%" x2="94%" y2="96%"><stop offset="0" stop-color="#191B24"/><stop offset="1" stop-color="#0D0E12"/></linearGradient><linearGradient id="p" x2="0" y2="1"><stop offset="0" stop-color="#B8A6FF"/><stop offset="1" stop-color="#6D69EF"/></linearGradient><linearGradient id="l" x1="12%" y1="8%" x2="90%" y2="95%"><stop offset="0" stop-color="#5A57D6"/><stop offset=".52" stop-color="#6D69EF"/><stop offset="1" stop-color="#FFB38A"/></linearGradient><linearGradient id="u" x1="90%" y1="5%" x2="10%" y2="95%"><stop offset="0" stop-color="#C8BAFF"/><stop offset=".48" stop-color="#9B92FF"/><stop offset="1" stop-color="#6D69EF"/></linearGradient></defs><rect x="12" y="12" width="488" height="488" rx="122" fill="url(#t)" stroke="#282934" stroke-width="2"/><rect x="112" y="108" width="72" height="296" rx="24" fill="url(#p)"/><path d="M232 235C258 226 288 236 306 256L394 372A20 20 0 0 1 378 404L342 404A28 28 0 0 1 320 393L226 269A22 22 0 0 1 226 243Z" fill="url(#l)"/><path d="M320 119A28 28 0 0 1 342 108L378 108A20 20 0 0 1 394 140L306 256C278 282 244 286 226 269A22 22 0 0 1 226 243Z" fill="url(#u)"/></svg>`)}`;
+const kitflowTag = (id) => `<span${id ? ` id="${id}"` : ""} class="sb-kitflow" title="Built with Kitflow ${KITFLOW_VERSION}"><img src="${KITFLOW_MARK}" alt="" width="14" height="14">Kitflow ${KITFLOW_VERSION}</span>`;
 
 // dates(slug) gives { created, changed } as YYYY-MM-DD; build.mjs reads them from git. The brief's created: wins.
 // proof is the kit's proof setting; under off, checks keep their plain status and nothing about proof is shown.
@@ -200,7 +205,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-body { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 40px; }
 .sb-body.framed { padding: 0; overflow: hidden; }
 .sb-body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; max-width: 1180px; }
-.sb-kitflow { flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
+.sb-kitflow { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .sb-top button.ib { border: 0; background: none; padding: 0; font: inherit; }
 .sb-top button.ib:hover { background: var(--sunk); }
 .sb-body.framed > [data-view="page"] { display: block; height: 100%; max-width: none; }
@@ -310,7 +315,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-rail, body.sb-folded .sb-rail { display: none; }
   #sb-menu { display: inline-grid; }
   #sb-fold, #sb-width, .sb-crumb, #sb-meta, #sb-pos, #sb-kitflow { display: none; }
-  .sb-side-foot .sb-kitflow { display: block; }
+  .sb-side-foot .sb-kitflow { display: flex; }
   .sb-srow, .sb-side-head { min-height: 44px; }
   .sb-top { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
   .sb-top h3 { flex: 1; }
@@ -610,7 +615,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
       ? groups.map((g) => sideGroup(g.title, `side-${key(g)}`, g.stories.map(storyRow)))
       : [`<div class="sb-side-head">Stories</div>`, `<div class="sb-none">None yet</div>`]),
     ...(screens.length ? [sideGroup("Screens", "screens", screens.map(screenRow))] : []),
-    `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}<span class="sb-kitflow">Kitflow ${KITFLOW_VERSION}</span></div>`,
+    `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}${kitflowTag()}</div>`,
   ].join("\n");
   const rail = [
     `<button class="sb-rail-btn" type="button" data-find title="Search (/ or ⌘K)" aria-label="Search">${icon("search", "")}</button>`,
@@ -752,6 +757,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${esc(kitName)} · storybook</title>
+<link rel="icon" type="image/svg+xml" href="${KITFLOW_MARK}">
 <style>${css}${SHELL_CSS}</style>
 </head>
 <body class="sb">
@@ -766,7 +772,7 @@ ${rail}
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span><span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow ${KITFLOW_VERSION}">Kitflow ${KITFLOW_VERSION}</span></div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
 <div id="sb-facts" class="sb-facts" hidden></div>
 <div class="sb-body">
 <section data-view="home">

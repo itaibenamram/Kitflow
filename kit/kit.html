@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.2">
-<title>Kitflow design kit · v1.2</title>
+<meta name="kit:version" content="1.3">
+<title>Kitflow design kit · v1.3</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -274,7 +274,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
-.shell-top .shell-ver { flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
+.shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .shell-body { padding: 18px 20px; display: grid; gap: 16px; align-content: start; overflow: hidden; min-width: 0; }
 .shell-body.page-in { padding: 0; display: block; }
@@ -442,14 +442,14 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 </svg>
 
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.2 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.3 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#shell">Shell</a><a class="chip line" href="#sidebar">Sidebar</a><a class="chip line" href="#search">Search</a><a class="chip line" href="#home">Home</a><a class="chip line" href="#registries">Checks and decisions</a><a class="chip line" href="#proof">Proof</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error</a><a class="chip line" href="#frames">Frames</a><a class="chip line" href="#drift">Drift</a></nav>
-  <h1>Kitflow design kit · v1.2</h1>
+  <h1>Kitflow design kit · v1.3</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -457,7 +457,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <div class="spec">
     <figure class="surface pad">
       <div class="row"><span class="ib" title="Storybook"><svg class="i"><use href="#i-list"/></svg></span><b style="font-size:15px">Sunup storybook</b><span class="chip line">kit v2.8</span></div>
-      <figcaption>No logo of its own: the storybook is <b>titled with the product's name</b> and takes the product's accent. Kitflow's name appears in the chrome only once: the faint version tag at the end of the top bar.</figcaption>
+      <figcaption>The storybook is <b>titled with the product's name</b> and takes the product's accent. Kitflow appears in the chrome only once: its 14px mark and the faint version tag at the end of the top bar. The same mark is the browser tab's icon.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="swatches">
@@ -518,7 +518,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
         <div class="shell">
           <nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow s-ok on"><span class="t">Follow every shekel in and out</span></a></nav>
           <div class="shell-main">
-            <div class="shell-top"><span class="ib" title="Fold sidebar"><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Everyday app ›</span><h3>Follow every shekel in and out</h3><span class="strip ok"></span><span class="xs mute">approved · v1 · delta</span><span class="grow"></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span><span class="ib" title="Previous: See a purchase the moment I pay with my phone"><svg class="i"><use href="#i-arrow-left"/></svg></span><span class="ib dis" title="Last story"><svg class="i"><use href="#i-arrow-right"/></svg></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.10.0">Kitflow 0.10.0</span></div>
+            <div class="shell-top"><span class="ib" title="Fold sidebar"><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Everyday app ›</span><h3>Follow every shekel in and out</h3><span class="strip ok"></span><span class="xs mute">approved · v1 · delta</span><span class="grow"></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span><span class="ib" title="Previous: See a purchase the moment I pay with my phone"><svg class="i"><use href="#i-arrow-left"/></svg></span><span class="ib dis" title="Last story"><svg class="i"><use href="#i-arrow-right"/></svg></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.11.0"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%228%25%22%20y1%3D%226%25%22%20x2%3D%2294%25%22%20y2%3D%2296%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23191B24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230D0E12%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23B8A6FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2212%25%22%20y1%3D%228%25%22%20x2%3D%2290%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235A57D6%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%236D69EF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFB38A%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22u%22%20x1%3D%2290%25%22%20y1%3D%225%25%22%20x2%3D%2210%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23C8BAFF%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%239B92FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%22488%22%20height%3D%22488%22%20rx%3D%22122%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%23282934%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22108%22%20width%3D%2272%22%20height%3D%22296%22%20rx%3D%2224%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M232%20235C258%20226%20288%20236%20306%20256L394%20372A20%2020%200%200%201%20378%20404L342%20404A28%2028%200%200%201%20320%20393L226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M320%20119A28%2028%200%200%201%20342%20108L378%20108A20%2020%200%200%201%20394%20140L306%20256C278%20282%20244%20286%20226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23u)%22%2F%3E%3C%2Fsvg%3E" alt="" width="14" height="14">Kitflow 0.11.0</span></div>
             <div class="shell-body"><span class="xs mute">the story page fills everything below the bar, at full height</span></div>
           </div>
         </div>

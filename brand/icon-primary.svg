@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Kitflow — Primary Icon (Satin)</title>
+  <desc id="desc">Kitflow app icon featuring an architectural kit pillar and folded flow ribbon in lavender, iris, and warm peach satin.</desc>
+  <defs>
+    <linearGradient id="kf-pri-tile" x1="8%" y1="6%" x2="95%" y2="96%">
+      <stop offset="0%" stop-color="#1E202C"/>
+      <stop offset="52%" stop-color="#14151D"/>
+      <stop offset="100%" stop-color="#0D0E12"/>
+    </linearGradient>
+    <radialGradient id="kf-pri-aura" cx="55%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#6D69EF" stop-opacity=".20"/>
+      <stop offset="62%" stop-color="#B8A6FF" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#0D0E12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kf-pri-pillar" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#D4C9FF"/>
+      <stop offset="28%" stop-color="#B8A6FF"/>
+      <stop offset="72%" stop-color="#6D69EF"/>
+      <stop offset="100%" stop-color="#5350C9"/>
+    </linearGradient>
+    <linearGradient id="kf-pri-lower" x1="12%" y1="6%" x2="92%" y2="95%">
+      <stop offset="0%" stop-color="#4A47BA"/>
+      <stop offset="34%" stop-color="#6D69EF"/>
+      <stop offset="72%" stop-color="#C98AC7"/>
+      <stop offset="100%" stop-color="#FFB38A"/>
+    </linearGradient>
+    <linearGradient id="kf-pri-upper" x1="92%" y1="4%" x2="12%" y2="92%">
+      <stop offset="0%" stop-color="#E3DBFF"/>
+      <stop offset="28%" stop-color="#B8A6FF"/>
+      <stop offset="68%" stop-color="#8581F6"/>
+      <stop offset="100%" stop-color="#625EE3"/>
+    </linearGradient>
+    <linearGradient id="kf-pri-foldshadow" x1="25%" y1="0%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#080912" stop-opacity=".55"/>
+      <stop offset="55%" stop-color="#080912" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#080912" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kf-pri-rim-pillar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".62"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kf-pri-rim-crease" x1="0%" y1="50%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity=".70"/>
+      <stop offset="75%" stop-color="#FFFFFF" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="kf-pri-lower-clip">
+      <path d="M232 235 C258 226, 288 236, 306 256 L394 372 A 20 20 0 0 1 378 404 L342 404 A 28 28 0 0 1 320 393 L226 269 A 22 22 0 0 1 226 243 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect x="12" y="12" width="488" height="488" rx="122" fill="url(#kf-pri-tile)"/>
+  <rect x="12" y="12" width="488" height="488" rx="122" fill="url(#kf-pri-aura)"/>
+  <rect x="13.5" y="13.5" width="485" height="485" rx="120.5" fill="none" stroke="#9A96FF" stroke-opacity=".20" stroke-width="3"/>
+
+  <g id="kitflow-mark">
+    <g transform="translate(0 10)" opacity=".28">
+      <rect x="112" y="108" width="72" height="296" rx="24" fill="#05060C"/>
+      <path d="M320 119 A 28 28 0 0 1 342 108 L378 108 A 20 20 0 0 1 394 140 L306 256 L394 372 A 20 20 0 0 1 378 404 L342 404 A 28 28 0 0 1 320 393 L226 269 A 22 22 0 0 1 226 243 Z" fill="#05060C"/>
+    </g>
+
+    <rect id="kit-pillar" x="112" y="108" width="72" height="296" rx="24" fill="url(#kf-pri-pillar)"/>
+    <rect x="113" y="109" width="70" height="294" rx="23" fill="none" stroke="url(#kf-pri-rim-pillar)" stroke-width="2"/>
+
+    <path id="lower-flow" d="M232 235 C258 226, 288 236, 306 256 L394 372 A 20 20 0 0 1 378 404 L342 404 A 28 28 0 0 1 320 393 L226 269 A 22 22 0 0 1 226 243 Z" fill="url(#kf-pri-lower)"/>
+    <g clip-path="url(#kf-pri-lower-clip)">
+      <path d="M214 268 C240 296, 282 292, 314 256 L342 294 C306 328, 256 330, 224 298 Z" fill="url(#kf-pri-foldshadow)"/>
+    </g>
+
+    <path id="upper-flow" d="M320 119 A 28 28 0 0 1 342 108 L378 108 A 20 20 0 0 1 394 140 L306 256 C278 282, 244 286, 226 269 A 22 22 0 0 1 226 243 Z" fill="url(#kf-pri-upper)"/>
+    <path d="M226 268 C244 285, 278 281, 305 256" fill="none" stroke="url(#kf-pri-rim-crease)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M227 242 L321 120 A 27 27 0 0 1 342 109.5 L376 109.5" fill="none" stroke="url(#kf-pri-rim-pillar)" stroke-width="2.0" stroke-linecap="round"/>
+  </g>
+</svg>
