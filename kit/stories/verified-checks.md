@@ -5,7 +5,7 @@ Status: in development · version 4 · preset blueprint
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#11](https://github.com/itaibenamram/kitflow/issues/11), [#17](https://github.com/itaibenamram/kitflow/issues/17), [#18](https://github.com/itaibenamram/kitflow/issues/18), [#29](https://github.com/itaibenamram/kitflow/issues/29)
 
-Proof: 11 of 12 proven · 1 unproven
+Proof: 12 of 12 proven
 
 ## Story
 
@@ -50,7 +50,7 @@ Starts from: Storybook › Checks
    - [x] `K2.10` --record --sha records proof against the given commit, and refuses one that doesn't resolve
    - [x] `K2.11` In a shallow clone the build says so in one line instead of calling checks unproven
 8. **A story built across several PRs shows what shipped without failing for what hasn't (v4).** The story stays in development, with each PR in prs, until its last part ships. Until then the gate holds only the checks already delivered: those marked done, whose PR #N evidence, if they name one, has merged. Checks not started or partly built are still to build; the build names them under the error and never fails for them, and the story sentence still reads "4 of 7 proven · 3 not started". shipped holds every check. A story marked approved with a merged PR is held to every check, and the error says to set it in development instead of hiding that part 1 shipped.
-   - [ ] `K2.12` While a story is in development, only checks already delivered must be proven; the rest are still to build (unproven)
+   - [x] `K2.12` While a story is in development, only checks already delivered must be proven; the rest are still to build
 
 ## Data model
 
