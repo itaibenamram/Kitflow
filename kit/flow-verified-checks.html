@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="in development">
+<meta name="kit:status" content="shipped">
 <meta name="kit:version" content="4">
 <meta name="kit:epic" content="9">
 <meta name="kit:issues" content="11, 17, 18, 29">
@@ -453,7 +453,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip">in development · v4</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/17" target="_blank" rel="noopener">#17</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/18" target="_blank" rel="noopener">#18</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
+  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">shipped · v4</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/17" target="_blank" rel="noopener">#17</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/18" target="_blank" rel="noopener">#18</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
   <p class="story"><b>As a product owner,</b> I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. <b>As a coding agent,</b> once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.</p>
   <ul class="roles"><li><b>Product owner</b> sees a proof chip per check, one sentence per story, one rolled-up Needs you line.</li><li><b>Coding agent</b> names evidence, runs <span class="mono">kitflow:verify</span> when asked, and is stopped by the build under <span class="mono">proof: require</span>.</li></ul>
   <p class="lede xs mute">Version 2, after an independent review by Fable that Itai asked for: "a fine line between being helpful and being annoying". Sunup today: 110 checks, 52 done with no evidence, 50 not started, 4 partly, no story ever marked shipped.</p>
@@ -633,7 +633,7 @@ not added: no hook; no stale detection</pre>
 <tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
 <tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
 <tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
-<tr><td class="mono">K2.12</td><td>A story built across several PRs, held only to what shipped</td><td><span class="chip">in 0.12.0</span></td></tr>
+<tr><td class="mono">K2.12</td><td>A story built across several PRs, held only to what shipped</td><td><span class="chip ok">done in 0.12.0</span></td></tr>
 <tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
 </table>
 
