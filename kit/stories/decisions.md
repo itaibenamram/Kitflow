@@ -24,3 +24,4 @@
 | D-20 | The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old | 2026-12-02 | flow-kitflow-version |
 | D-21 | The Kitflow mark is the storybook's tab icon and leads the version tag; it is the only Kitflow branding in the chrome, and the title stays the product's | 2026-12-03 | flow-kitflow-logo |
 | D-22 | The mark ships inside storybook.mjs as an inline SVG data URL, so a storybook stays one offline file; brand/ holds the source files | 2026-12-03 | flow-kitflow-logo |
+| D-23 | A story built across several PRs stays in development until the last part ships; until then the gate holds only checks marked done whose PR evidence, if any, has merged. Shipped holds every check | 2026-12-04 | flow-verified-checks |

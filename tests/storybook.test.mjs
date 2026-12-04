@@ -555,7 +555,9 @@ test("the top bar ends with the Kitflow version the storybook was built with, th
   try {
     const { KITFLOW_VERSION } = await import(pathToFileURL(join(dir, "storybook.mjs")).href);
     const manifest = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
-    const versions = { ".claude-plugin/marketplace.json": manifest(".claude-plugin/marketplace.json").plugins[0].version };
+    // plugin.json owns the version; the marketplace entry may leave it out, but if it names one it must match.
+    const listed = manifest(".claude-plugin/marketplace.json").plugins[0].version;
+    const versions = listed === undefined ? {} : { ".claude-plugin/marketplace.json": listed };
     for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"]) versions[path] = manifest(path).version;
     for (const [path, version] of Object.entries(versions)) assert.equal(version, KITFLOW_VERSION, `${path} and assets/storybook.mjs name the same version`);
     const top = storybookHtml(dir).match(/<div class="sb-top">[\s\S]*?<\/div>\n/)[0];
