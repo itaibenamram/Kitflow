@@ -8,10 +8,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="shipped">
-<meta name="kit:version" content="3">
+<meta name="kit:status" content="in development">
+<meta name="kit:version" content="4">
 <meta name="kit:epic" content="9">
-<meta name="kit:issues" content="11, 17, 18">
+<meta name="kit:issues" content="11, 17, 18, 29">
 <title>Flow · Trust that every check was really verified</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -453,7 +453,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">shipped · v3</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/17" target="_blank" rel="noopener">#17</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/18" target="_blank" rel="noopener">#18</a></span></div>
+  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip">in development · v4</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/11" target="_blank" rel="noopener">#11</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/17" target="_blank" rel="noopener">#17</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/18" target="_blank" rel="noopener">#18</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
   <p class="story"><b>As a product owner,</b> I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. <b>As a coding agent,</b> once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.</p>
   <ul class="roles"><li><b>Product owner</b> sees a proof chip per check, one sentence per story, one rolled-up Needs you line.</li><li><b>Coding agent</b> names evidence, runs <span class="mono">kitflow:verify</span> when asked, and is stopped by the build under <span class="mono">proof: require</span>.</li></ul>
   <p class="lede xs mute">Version 2, after an independent review by Fable that Itai asked for: "a fine line between being helpful and being annoying". Sunup today: 110 checks, 52 done with no evidence, 50 not started, 4 partly, no story ever marked shipped.</p>
@@ -461,7 +461,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Dial</div><div class="v"><span class="mono">proof: off | show | require</span></div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>Green means</div><div class="v">Proven: evidence that exists, and a pass</div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-user"/></svg>Who feels it</div><div class="v">The agent, in the build. The owner reads one line</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Gate</div><div class="v">Under <span class="mono">require</span>: all done, or PR merged</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Gate</div><div class="v">Under <span class="mono">require</span>: all done, or PR merged. In development, only what shipped</div></div>
   </div>
 <h2 class="sec-hd">Screens</h2>
 <div class="steps">
@@ -522,16 +522,29 @@ valid · 1 warning(s)
 <b>$ node kit/validate.mjs --record H12.3 pass "tests/mcp.test.ts › lists tools" --sha 4f9e2c1</b>
 H12.3  pass 2026-12-01 @4f9e2c1 by agent</pre></div>
 <div class="cap"><span class="num">7</span><div><h3>Proof survives a squash merge and a shallow CI clone</h3><p>After a squash merge the commit that counts is the squash commit on main, not the branch commit the check ran on. <span class="mono">--sha &lt;commit&gt;</span> records proof against it without checking out main, and refuses a commit that doesn't resolve. Proof reads git, so CI needs the history (<span class="mono">fetch-depth: 0</span>); in a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven one commit and proven the next.</p><div class="checks"><span class="check" data-check="K2.10" data-proof="proven" title="proven">K2.10 --record --sha records proof against the given commit, and refuses one that doesn't resolve · done</span><span class="check" data-check="K2.11" data-proof="proven" title="proven">K2.11 in a shallow clone the build says so in one line instead of calling checks unproven · done</span></div></div></div>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/build.mjs</b>          <span class="xs">(watchlist, part 1 merged in PR #233; price checks wait on a decision)</span>
+built flow-watchlist.html (64 KB)
+
+valid · 0 warning(s)
+
+<b>$ node kit/build.mjs</b>          <span class="xs">(part 1 merged, but H16.2 is done with no evidence)</span>
+<span class="bad">ERROR</span> src/flow-watchlist.html: watchlist: PR #233 merged, but 1 check is not proven:
+    H16.2  no evidence named; add a screenshot or a test
+    Fix them and run kitflow:verify watchlist.
+    Still to build (not held to proof while in development): H16.5, H16.6 (waits on PR #240).</pre></div>
+<div class="cap"><span class="num">8</span><div><h3>A story built across several PRs shows what shipped without failing for what hasn't (v4)</h3><p>The story stays <span class="mono">in development</span>, with each PR in <span class="mono">prs</span>, until its last part ships. Until then the gate holds only the checks already delivered: those marked done, whose <span class="mono">PR #N</span> evidence, if they name one, has merged. Checks not started or partly built are still to build; the build names them under the error and never fails for them, and the story sentence still reads "4 of 7 proven · 3 not started". <span class="mono">shipped</span> holds every check. A story marked <span class="mono">approved</span> with a merged PR is held to every check, and the error says to set it in development instead of hiding that part 1 shipped.</p><div class="checks"><span class="check" data-check="K2.12" data-proof="proven" title="proven">K2.12 while in development, only delivered checks must be proven; the rest are still to build · done</span></div></div></div>
 </section>
 </div>
 
 <section class="module" id="data-model">
 <h2 class="sec-hd">Data model</h2>
-<div class="erd-wrap"><svg class="erd" width="782" height="246" viewBox="0 0 782 246" role="img" aria-label="Data model: story proves with check; check is proven by evidence; check last verified by verification."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M170 58 L261 58" marker-end="url(#erd-arrow)"/><text class="e" x="215.5" y="51" text-anchor="middle">proves with</text><path d="M480 58 L577 58" marker-end="url(#erd-arrow)"/><text class="e" x="528.5" y="51" text-anchor="middle">is proven by</text><path d="M370.5 86 L370.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="378.5" y="132" text-anchor="start">last verified by</text><g><rect x="20" y="30" width="150" height="56" rx="8"/><text class="t" x="32" y="53">Story</text><text class="s" x="32" y="72">status · prs</text></g><g class="key"><rect x="261" y="30" width="219" height="56" rx="8"/><text class="t" x="273" y="53">Check</text><text class="s" x="273" y="72">ID · text · status</text></g><g><rect x="577" y="30" width="185" height="56" rx="8"/><text class="t" x="589" y="53">Evidence</text><text class="s" x="589" y="72">a screenshot, a test or a PR</text></g><g><rect x="261" y="170" width="219" height="56" rx="8"/><text class="t" x="273" y="193">Verification</text><text class="s" x="273" y="212">pass or fail · date · commit · who</text></g></svg></div>
+<div class="erd-wrap"><svg class="erd" width="770" height="246" viewBox="0 0 770 246" role="img" aria-label="Data model: story proves with check; story is built in pR; check is proven by evidence; check last verified by verification; evidence may name pR."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M170 58 L261 58" marker-end="url(#erd-arrow)"/><text class="e" x="215.5" y="51" text-anchor="middle">proves with</text><path d="M95 86 L95 170" marker-end="url(#erd-arrow)"/><text class="e" x="103" y="132" text-anchor="start">is built in</text><path d="M336 86 L336 198 L531 198" marker-end="url(#erd-arrow)"/><text class="e" x="344" y="146" text-anchor="start">is proven by</text><path d="M411 58 L531 58" marker-end="url(#erd-arrow)"/><text class="e" x="471" y="51" text-anchor="middle">last verified by</text><path d="M531 198 L170 198" marker-end="url(#erd-arrow)"/><text class="e" x="350.5" y="191" text-anchor="middle">may name</text><g><rect x="20" y="30" width="150" height="56" rx="8"/><text class="t" x="32" y="53">Story</text><text class="s" x="32" y="72">status · prs</text></g><g class="key"><rect x="261" y="30" width="150" height="56" rx="8"/><text class="t" x="273" y="53">Check</text><text class="s" x="273" y="72">ID · text · status</text></g><g><rect x="531" y="170" width="219" height="56" rx="8"/><text class="t" x="543" y="193">Evidence</text><text class="s" x="543" y="212">a screenshot, a test or a PR</text></g><g><rect x="531" y="30" width="219" height="56" rx="8"/><text class="t" x="543" y="53">Verification</text><text class="s" x="543" y="72">pass or fail · date · commit · who</text></g><g><rect x="20" y="170" width="150" height="56" rx="8"/><text class="t" x="32" y="193">PR</text><text class="s" x="32" y="212">number · merged</text></g></svg></div>
 <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
 <tr><td>Check</td><td>A row of <span class="mono">stories/checks.md</span>, now six cells</td><td>"done" with no existing evidence is unproven</td></tr>
 <tr><td>Evidence</td><td>The fifth cell: <span class="mono">shots/H11.3.png</span>, <span class="mono">tests/x.test.ts › name</span> or <span class="mono">PR #84</span>; several joined by " · "</td><td>The build checks the file and the test name exist</td></tr>
 <tr><td>Verification</td><td>The sixth cell: <span class="mono">pass 2026-12-01 @a1b2c3d by agent</span></td><td>Written by <span class="mono">kitflow:verify</span>; the commit must resolve. HEAD by default, or <span class="mono">--sha</span> (v3)</td></tr>
+<tr><td>PR</td><td>A number in the brief's <span class="mono">prs</span>, merged when git has its merge or squash commit</td><td>One merged PR makes the story built. While the story is in development, a check whose evidence names an unmerged PR waits for it (v4)</td></tr>
 </table>
 <p class="xs mute">The kit brief gains <span class="mono">proof: off | show | require</span>; missing means show.</p>
 </section>
@@ -551,7 +564,11 @@ proof(check) :=
   unproven   if status is done and not proven
   not started | partly   otherwise
 gate (require) := story has prs merged or all checks done
-                  → error for each check not proven</pre>
+                  → error for each held check not proven
+held(check)    := every check, if the story is shipped (or any status
+                  outside in development, changed, reopened)
+                  else status is done and every PR its evidence
+                  names has merged; the rest are "still to build"</pre>
 </div>
 </section>
 
@@ -563,6 +580,9 @@ gate (require) := story has prs merged or all checks done
 <tr><td>A shallow clone (CI's default <span class="mono">fetch-depth: 1</span>)</td><td>One line: proof can't be checked by git, fetch with depth 0. Under require the gate is off for that build; nothing is called unproven for a missing commit or merge</td></tr>
 <tr><td>A check no test can prove</td><td>A screenshot is enough, and preferred for anything on screen</td></tr>
 <tr><td>Playwright not installed</td><td>Verify asks for the screenshot path and records it</td></tr>
+<tr><td>A story built across several PRs</td><td>Stays in development; only delivered checks are held to proof, the rest are named as still to build (v4)</td></tr>
+<tr><td>A check done on the branch of a PR not merged yet</td><td>Names <span class="mono">PR #N</span> in its evidence and waits for it; once #N merges it must be proven</td></tr>
+<tr><td>A story moved back to approved after part 1 merged</td><td>Held to every check; the error says to set it in development</td></tr>
 <tr><td>A story approved before the rule</td><td>A warning, not an error; its next version must pass</td></tr>
 </table>
 </section>
@@ -570,7 +590,17 @@ gate (require) := story has prs merged or all checks done
 <section class="module" id="code-hygiene">
 <h2 class="sec-hd">Code hygiene</h2>
 <p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. The build reads git with <span class="mono">git cat-file</span> only, to see that a commit resolves, and never writes to it.</p>
-<pre class="code">v3 (#17, #18)
+<pre class="code">v4 (#29)
+assets/validate.mjs   storyGate() holds only delivered checks while a story is in
+                      development, changed or reopened (PARTLY_BUILT); returns toBuild
+                      and waitsOn; the error names what is still to build, and an
+                      approved story with a merged PR is told to set in development
+skills/story-build/SKILL.md  a story split across PRs stays in development until the last
+skills/verify/SKILL.md, README.md  the gate while in development
+tests/verify.test.mjs   K2.12, and K2.7 now expects not-started checks as still to build
+tests/storybook.test.mjs  the marketplace entry may leave out the version (plugin.json owns it)
+four plugin manifests  0.12.0
+v3 (#17, #18)
 assets/validate.mjs   gitFacts() reads --is-shallow-repository; in a shallow clone a missing
                       commit or merge doesn't make a check unproven, the gate is off, and
                       validate() says so in one line. recordArgs() and --sha: recordVerified()
@@ -589,7 +619,7 @@ skills/story-build/SKILL.md     agents name evidence when they build a check
 README.md                       proof, evidence and verify
 not added: no hook; no stale detection</pre>
 <p>Migration: checks.md gains two optional columns; nothing is rewritten. <span class="mono">proof:</span> missing means show.</p>
-<p>Tests: <span class="mono">tests/verify.test.mjs</span> covers unproven vs proven (K2.1), chip contents (K2.2), story counts (K2.3), the rolled-up line (K2.4), the Verified cell (K2.5), the upgrade summary line (K2.6), the gate on a merged PR (K2.7), off/show/require (K2.8) and missing evidence (K2.9). Version 3 adds <span class="mono">--sha</span> (K2.10) and a shallow clone (K2.11).</p>
+<p>Tests: <span class="mono">tests/verify.test.mjs</span> covers unproven vs proven (K2.1), chip contents (K2.2), story counts (K2.3), the rolled-up line (K2.4), the Verified cell (K2.5), the upgrade summary line (K2.6), the gate on a merged PR (K2.7), off/show/require (K2.8) and missing evidence (K2.9). Version 3 adds <span class="mono">--sha</span> (K2.10) and a shallow clone (K2.11). Version 4 adds a story built across several PRs (K2.12). No migration: checks.md and the brief keep their shape.</p>
 </section>
 
 <section class="module" id="left-out">
@@ -603,11 +633,16 @@ not added: no hook; no stale detection</pre>
 <tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
 <tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
 <tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
+<tr><td class="mono">K2.12</td><td>A story built across several PRs, held only to what shipped</td><td><span class="chip">in 0.12.0</span></td></tr>
 <tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
 </table>
 
 <section id="changed">
-<h2 class="sec-hd">What changed in version 3</h2>
+<h2 class="sec-hd">What changed in version 4</h2>
+<table class="tbl"><tr><th>Was (v3)</th><th>Now (v4)</th><th>Why</th></tr>
+<tr><td>Once a story's PR merged, every check had to be proven, including ones not built yet</td><td>While the story is in development only delivered checks are held; the rest are still to build (step 8)</td><td>Issue #29, seen in Sunup: the publish went red after PR 197 (flow 22) and PR 233 (flow 16, watchlist) merged part 1, and the watchlist was moved back to approved, "which hides that part 1 shipped". Shipped code changes in Kitflow 0.12.0</td></tr>
+</table>
+<h3>What changed in version 3</h3>
 <table class="tbl"><tr><th>Was (v2)</th><th>Now (v3)</th><th>Why</th></tr>
 <tr><td><span class="mono">--record</span> always records HEAD</td><td><span class="mono">--sha &lt;commit&gt;</span> records against the merged commit, and must resolve (step 7)</td><td>Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0</td></tr>
 <tr><td>A shallow clone calls checks on older commits unproven, and the result flips commit to commit</td><td>One line says the history is shallow; proof isn't judged by git there (step 7)</td><td>Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0</td></tr>
@@ -637,13 +672,14 @@ not added: no hook; no stale detection</pre>
 <li><b>D-15</b> Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.</li>
 <li><b>D-17</b> In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build.</li>
 <li><b>D-18</b> --record --sha records proof against a given commit, such as the squash commit on main; it must resolve.</li>
+<li><b>D-23</b> A story built across several PRs stays in development until the last part ships; until then the gate holds only checks marked done whose PR evidence, if any, has merged. Shipped holds every check.</li>
 </ol>
 </section>
 
 <section id="open">
 <h2 class="sec-hd">Open for you</h2>
 <ol class="open-q">
-<li>Approved 2026-12-01 (Itai, "All 3, as one PR", for issues #15, #17 and #18).</li>
+<li>Issue #29 asked for this (2026-12-04, Itai: "Handle issue 29"). Of its two options, v4 takes the in-development state and keeps the per-check option small: a check names the PR that delivers it as evidence, and waits for it. Say if you'd rather have per-check PRs as a column of their own.</li>
 </ol>
 </section>
 </div>

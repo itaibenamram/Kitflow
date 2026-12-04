@@ -210,13 +210,13 @@ test("under require, a built story fails the build while any check is unproven, 
   let r = build(dir);
   assert.equal(r.status, 1, out(r));
   assert.match(out(r), /ERROR src\/flow-local-api\.html: local-api: all checks done, but 3 checks are not proven:\n {4}L6\.2 {2}no evidence named; add a screenshot or a test\n {4}L6\.5 {2}failed on @\w+\n {4}L6\.6 {2}no evidence named[^\n]*\n {4}Fix them and run kitflow:verify local-api\./);
-  // A merged PR fires it too, even with checks not started.
+  // A merged PR fires it too; in development, a check not started is still to build, not unproven.
   setChecks(dir, { "L6.6": ["not started"] }, { six: false });
   assert.equal(build(dir).status, 0, "not built yet: no gate");
   commit(dir, "Add keys (#5)", "2026-01-03T10:00:00Z");
   r = build(dir);
   assert.equal(r.status, 1);
-  assert.match(out(r), /local-api: PR #5 merged, but 3 checks are not proven/);
+  assert.match(out(r), /local-api: PR #5 merged, but 2 checks are not proven:\n {4}L6\.2 [^\n]*\n {4}L6\.5 [^\n]*\n {4}Fix them and run kitflow:verify local-api\.\n {4}Still to build \(not held to proof while in development\): L6\.6\./);
   rmSync(dir, { recursive: true });
 });
 
@@ -228,7 +228,7 @@ test("a story built before proof: require only warns; its next version must pass
   // Turned on but not committed yet: everything already built only warns.
   let r = build(dir);
   assert.equal(r.status, 0, out(r));
-  assert.match(out(r), /^warn {2}src\/flow-local-api\.html: local-api: PR #5 merged, but 3 checks are not proven:[\s\S]*built before proof: require, so this only warns/m);
+  assert.match(out(r), /^warn {2}src\/flow-local-api\.html: local-api: PR #5 merged, but 2 checks are not proven:[\s\S]*built before proof: require, so this only warns/m);
   commit(dir, "proof: require", "2026-01-02T09:00:00Z");
   r = build(dir);
   assert.equal(r.status, 0, out(r));
@@ -237,7 +237,54 @@ test("a story built before proof: require only warns; its next version must pass
   commit(dir, "Merge pull request #6 from relay/local-api-2", "2026-01-04T10:00:00Z");
   r = build(dir);
   assert.equal(r.status, 1, out(r));
-  assert.match(out(r), /ERROR src\/flow-local-api\.html: local-api: PR #5, #6 merged, but 3 checks are not proven/);
+  assert.match(out(r), /ERROR src\/flow-local-api\.html: local-api: PR #5, #6 merged, but 2 checks are not proven/);
+  rmSync(dir, { recursive: true });
+});
+
+test("a story built across several PRs holds only its delivered checks to proof while in development (K2.12)", () => {
+  const { dir, sha } = provenKit();
+  proof(dir, "require");
+  commit(dir, "proof: require", "2025-12-01T12:00:00Z");
+  // Part 1 merged with L6.1, L6.2, L6.3 and L6.5 delivered and proven; L6.6 is not started yet.
+  setChecks(dir, Object.fromEntries(["L6.2", "L6.5"].map((id) => [id, ["done", "shots/L6.3.png", `pass 2026-12-01 @${sha} by agent`]])), { six: false });
+  commit(dir, "Merge pull request #5 from relay/keys-part-1", "2026-01-02T10:00:00Z");
+  let r = build(dir);
+  assert.equal(r.status, 0, out(r));
+  assert.doesNotMatch(out(r), /not proven/);
+  assert.doesNotMatch(view(readFileSync(join(dir, "index.html"), "utf8"), "home"), /built, not proven/);
+  // The storybook still shows what shipped and what hasn't.
+  assert.equal(data(dir).stories.find((x) => x.slug === "local-api").proof.sentence, "4 of 5 proven · 1 not started");
+
+  // Part 2 is in PR #6: L6.6 is done on its branch and names PR #6, so it waits until #6 merges.
+  edit(dir, "stories/local-api.brief.md", "prs: [5]", "prs: [5, 6]");
+  setChecks(dir, { "L6.6": ["done", "PR #6"] }, { six: false });
+  r = build(dir);
+  assert.equal(r.status, 0, out(r));
+  commit(dir, "Merge pull request #6 from relay/keys-part-2", "2026-01-04T10:00:00Z");
+  r = build(dir);
+  assert.equal(r.status, 1, "merged: now it must be proven");
+  assert.match(out(r), /local-api: PR #5, #6 merged, but 1 check is not proven:\n {4}L6\.6 {2}not verified yet/);
+
+  // Shipped holds every check to proof, done or not.
+  setChecks(dir, { "L6.6": ["not started"] }, { six: false });
+  edit(dir, "src/flow-local-api.html", 'content="in development"', 'content="shipped"');
+  edit(dir, "stories/local-api.brief.md", "status: in development", "status: shipped");
+  r = build(dir);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /local-api: PR #5, #6 merged, but 1 check is not proven:\n {4}L6\.6 {2}not started/);
+  rmSync(dir, { recursive: true });
+});
+
+test("an approved story with a merged PR is held to every check, and the error says how to split it (K2.12)", () => {
+  const { dir } = provenKit();
+  proof(dir, "require");
+  edit(dir, "src/flow-local-api.html", 'content="in development"', 'content="approved"');
+  edit(dir, "stories/local-api.brief.md", "status: in development", "status: approved");
+  commit(dir, "proof: require", "2025-12-01T12:00:00Z");
+  commit(dir, "Merge pull request #5 from relay/local-api", "2026-01-02T10:00:00Z");
+  const r = build(dir);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /local-api: PR #5 merged, but 3 checks are not proven:[\s\S]*L6\.6 {2}not started[\s\S]*If this story is built across several PRs, set status: in development; then only checks already done must be proven\./);
   rmSync(dir, { recursive: true });
 });
 

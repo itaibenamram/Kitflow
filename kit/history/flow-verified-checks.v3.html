@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="shipped">
+<meta name="kit:version" content="3">
+<meta name="kit:epic" content="9">
+<meta name="kit:issues" content="11, 17, 18">
+<title>Flow · Trust that every check was really verified</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<div class="kit-bar kit-past"><span class="chip warn">past version</span><span class="sm">v3 · shipped</span><span class="grow"></span><a class="sm" href="../flow-verified-checks.html">Open the current version</a></div>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.1 · flow 2</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Trust that every check was really verified</h1><span class="grow"></span><span class="chip">kit v1.1 · flow 2</span><span class="chip ok">shipped · v3</span></div>
+  <p class="story"><b>As a product owner,</b> I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven. I see one sentence and one red, never a wall of warnings. <b>As a coding agent,</b> once the kit asks for proof, I can't close out a story until its checks are proven, and the build tells me exactly which ones. A check must never read as done just because someone typed "done"; and turning this on must never make a working kit look broken.</p>
+  <ul class="roles"><li><b>Product owner</b> sees a proof chip per check, one sentence per story, one rolled-up Needs you line.</li><li><b>Coding agent</b> names evidence, runs <span class="mono">kitflow:verify</span> when asked, and is stopped by the build under <span class="mono">proof: require</span>.</li></ul>
+  <p class="lede xs mute">Version 2, after an independent review by Fable that Itai asked for: "a fine line between being helpful and being annoying". Sunup today: 110 checks, 52 done with no evidence, 50 not started, 4 partly, no story ever marked shipped.</p>
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Dial</div><div class="v"><span class="mono">proof: off | show | require</span></div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>Green means</div><div class="v">Proven: evidence that exists, and a pass</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-user"/></svg>Who feels it</div><div class="v">The agent, in the build. The owner reads one line</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Gate</div><div class="v">Under <span class="mono">require</span>: all done, or PR merged</div></div>
+  </div>
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+<section class="step" data-from="Storybook › Checks">
+<div class="frame desktop" style="height:500px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link on"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div><a class="srow s-ok" title="Review household finances across insight-first dashboards"><span class="t">Review household finances across insight-first dashboards</span></a><a class="srow s-warn" title="See every spending category and compare months"><span class="t">See every spending category and compare months</span></a><a class="srow s-ok" title="Manage categories, icons, and display names in Settings"><span class="t">Manage categories, icons, and display names in Settings</span></a><a class="srow s-ok" title="Use Household Ledger on Android with notification capture in Settings"><span class="t">Use Household Ledger on Android with notification capture in Settings</span></a><a class="srow s-ok" title="Update Sunup on Android from inside the app"><span class="t">Update Sunup on Android from inside the app</span></a><a class="srow s-ok" title="Recognize Sunup across the web app, browser, and Android"><span class="t">Recognize Sunup across the web app, browser, and Android</span></a><a class="srow s-ok" title="Read the dashboard at a glance"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok" title="See a purchase the moment I pay with my phone"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok" title="Follow every shekel in and out"><span class="t">Follow every shekel in and out</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Checks</h3><span class="xs mute">110 · 4 proven</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div><div class="shell-body"><div class="filters"><span class="fchip">Proven <span class="n">4</span></span><span class="fchip on">Unproven <span class="n">48</span></span><span class="fchip">Failed <span class="n">1</span></span><span class="fchip">Not started <span class="n">50</span></span></div><div class="fold" style="overflow:hidden"><div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Follow every shekel in and out<span class="meta">4 of 6 proven · 1 unproven · 1 failed</span></div><table class="reg"><tr><th class="fit">ID</th><th>Check</th><th class="fit">Proof</th><th class="fit">Step</th></tr><tr><td class="fit id">H11.1</td><td>The month at a glance shows money in, money out and left over for the chosen month</td><td class="fit"><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span></td><td class="fit"><a class="story">1 · Month</a></td></tr><tr><td class="fit id">H11.3</td><td>Every movement row shows date, merchant, amount and who paid, and opens the transaction dialog<div class="row" style="margin-top:6px"><span class="evid"><svg class="i sm"><use href="#i-camera"/></svg>shots/H11.3-phone.png</span><span class="xs mute">pass · Dec 1 @a1b2c3d · by agent</span></div></td><td class="fit"><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span></td><td class="fit"><a class="story">3 · Movements</a></td></tr><tr><td class="fit id">H11.5</td><td>Filters by person, account and direction combine, and the subtotal matches the list</td><td class="fit"><span class="cst failed">failed</span></td><td class="fit"><a class="story">4 · Filters</a></td></tr><tr><td class="fit id">H11.6</td><td>Search finds a movement by merchant or memo across the window</td><td class="fit"><span class="cst">unproven</span></td><td class="fit"><a class="story">5 · Search</a></td></tr></table></div></div></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>One proof chip per check</h3><p>Each check gets one chip: proven (green), unproven (grey) or failed (the only red). Opening a chip shows its evidence, the result, the date, the commit and who ran it; H11.3 is open here. A check marked done with no evidence, or with evidence that doesn't exist, is unproven and never counts as done.</p><div class="checks"><span class="check" data-check="K2.1">K2.1 done without existing evidence shows as unproven and counts as not proven everywhere · done</span><span class="check" data-check="K2.2">K2.2 a proof chip opens to its evidence, result, date, commit and who ran it · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="frame desktop" style="height:330px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div><a class="srow s-ok" title="Review household finances across insight-first dashboards"><span class="t">Review household finances across insight-first dashboards</span></a><a class="srow s-warn" title="See every spending category and compare months"><span class="t">See every spending category and compare months</span></a><a class="srow s-ok" title="Manage categories, icons, and display names in Settings"><span class="t">Manage categories, icons, and display names in Settings</span></a><a class="srow s-ok" title="Use Household Ledger on Android with notification capture in Settings"><span class="t">Use Household Ledger on Android with notification capture in Settings</span></a><a class="srow s-ok" title="Update Sunup on Android from inside the app"><span class="t">Update Sunup on Android from inside the app</span></a><a class="srow s-ok" title="Recognize Sunup across the web app, browser, and Android"><span class="t">Recognize Sunup across the web app, browser, and Android</span></a><a class="srow s-ok" title="Read the dashboard at a glance"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok" title="See a purchase the moment I pay with my phone"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok on" title="Follow every shekel in and out"><span class="t">Follow every shekel in and out</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Everyday app ›</span><h3>Follow every shekel in and out</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div><div class="shell-body page-in"><div style="padding:18px 28px;display:grid;gap:12px"><div class="row xs mute" style="gap:12px"><span>Epic <a>Everyday app</a></span><span>Issue <span class="mono">#60</span></span><span>PR <span class="mono">#84</span></span></div><div class="col" style="max-width:520px"><div class="row xs"><b>Proof</b><span class="grow"></span><span class="mute">4 of 6 proven · 1 unproven · 1 failed</span></div><div class="vbar"><i class="v" style="width:66%"></i></div></div><div class="checks"><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>H11.1</span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>H11.2</span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>H11.3</span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>H11.4</span><span class="cst failed">H11.5</span><span class="cst">H11.6</span></div><p class="xs faint">…each step's check chips below take the same states</p></div></div></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>A story says how much is proven, in one sentence</h3><p>Under the bar, one proof bar and one sentence. The bar fills green for proven only; unproven stays empty, so nothing turns amber just because proof is missing. The check chips on each step take the same states.</p><div class="checks"><span class="check" data-check="K2.3">K2.3 a story shows proven, unproven and failed counts in one sentence, and its step chips match · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="frame desktop" style="height:380px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div><a class="srow s-ok" title="Review household finances across insight-first dashboards"><span class="t">Review household finances across insight-first dashboards</span></a><a class="srow s-warn" title="See every spending category and compare months"><span class="t">See every spending category and compare months</span></a><a class="srow s-ok" title="Manage categories, icons, and display names in Settings"><span class="t">Manage categories, icons, and display names in Settings</span></a><a class="srow s-ok" title="Use Household Ledger on Android with notification capture in Settings"><span class="t">Use Household Ledger on Android with notification capture in Settings</span></a><a class="srow s-ok" title="Update Sunup on Android from inside the app"><span class="t">Update Sunup on Android from inside the app</span></a><a class="srow s-ok" title="Recognize Sunup across the web app, browser, and Android"><span class="t">Recognize Sunup across the web app, browser, and Android</span></a><a class="srow s-ok" title="Read the dashboard at a glance"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok" title="See a purchase the moment I pay with my phone"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok" title="Follow every shekel in and out"><span class="t">Follow every shekel in and out</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Sunup storybook</h3><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div><div class="shell-body"><div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">11</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">4 <small>of 110</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">7</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div><div class="fold"><div class="need"><span class="strip warn"></span><span class="nm">See every spending category and compare months</span><span class="why">waits for your approval · v2</span><span class="grow"></span><span class="btn">Open</span></div><div class="need"><span class="strip warn"></span><span class="nm">2 stories built, not proven</span><span class="why">Money movements (PR #84, 1 failed) · Clear dashboard (PR #81)</span><span class="grow"></span><span class="ib" title="Expand"><svg class="i"><use href="#i-down"/></svg></span></div></div></div></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>One line for everything built but not proven</h3><p>Stories whose PR merged with checks unproven or failed share one Needs you line, "2 stories built, not proven", that names them with their PR and expands to the list. It shows as soon as the PR merges and disappears when the last check is proven. Never one line per check.</p><div class="checks"><span class="check" data-check="K2.4">K2.4 built-but-unproven stories roll up into one Needs you line with their PRs, shown as soon as the PR merges · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="term"><b>$ kitflow:verify money-movements</b>          <span class="xs">(only when asked)</span>
+reading kit/stories/money-movements.brief.md · 6 checks · commit a1b2c3d
+H11.1  <span class="ok">pass</span>       test  tests/movements.test.ts › month totals
+H11.2  <span class="ok">pass</span>       test  tests/movements.test.ts › every figure opens its movements
+H11.3  <span class="ok">pass</span>       shot  playwright 390x844 → shots/H11.3-phone.png
+H11.4  <span class="ok">pass</span>       test  tests/movements.test.ts › person and account chips
+H11.5  <span class="bad">fail</span>       test  tests/movements.test.ts › filter by person: expected 3 rows, got 0
+H11.6  unproven   no evidence named; add a screenshot step or a test
+<b>4 of 6 proven.</b> Wrote Evidence and Verified for 6 rows in kit/stories/checks.md (by agent).</pre>
+<pre class="code">| H11.3 | Every movement row shows date, merchant, amount and who paid | done | flow-money-movements | shots/H11.3-phone.png | pass 2026-12-01 @a1b2c3d by agent |</pre></div>
+<div class="cap"><span class="num">4</span><div><h3>Verify runs only when asked</h3><p><span class="mono">kitflow:verify &lt;story&gt;</span> never runs by itself. Asked, it runs each check's evidence: the named test, or Playwright for a screenshot, which is the preferred proof for anything on screen. It writes pass or fail, the date, the commit and who ran it into checks.md.</p><div class="checks"><span class="check" data-check="K2.5">K2.5 verify runs each check's evidence on request and writes result, date, commit and who ran it · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="code"># kit/kit.brief.md
+proof: require        # off | show (default) | require</pre>
+<pre class="term"><b>$ node kit/build.mjs</b>
+built 11 flows, kit.html, index.html
+proof: 52 checks are marked done with no evidence and now read as unproven.
+       Run kitflow:verify &lt;story&gt; to prove them, story by story.
+valid · 0 warning(s)</pre></div>
+<div class="cap"><span class="num">5</span><div><h3>Turning it on doesn't break anything</h3><p>Proof is one setting in the kit brief, like the tracker: <span class="mono">off</span> is today's storybook, <span class="mono">show</span> (the default) adds the chips and counts and only warns, <span class="mono">require</span> adds the gate. On the first build, existing done rows read as grey "unproven" and the build prints one summary line with the way forward, never 52 warnings.</p><div class="checks"><span class="check" data-check="K2.6">K2.6 after upgrading, existing done rows read grey unproven and the build prints one summary line · done</span><span class="check" data-check="K2.8">K2.8 proof: off changes nothing, show only warns, require adds the gate · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/build.mjs</b>          <span class="xs">(proof: require)</span>
+built flow-money-movements.html (88 KB)
+<span class="bad">ERROR</span> money-movements: PR #84 merged, but 2 checks are not proven:
+      H11.5 failed on @a1b2c3d
+      H11.6 evidence shots/H11.6.png does not exist
+      Fix them and run kitflow:verify money-movements.
+
+1 error(s), 0 warning(s)</pre></div>
+<div class="cap"><span class="num">6</span><div><h3>Under require, the build won't close unproven work</h3><p>With <span class="mono">proof: require</span>, a story whose checks are all done or whose PR has merged fails the build while any check is unproven or failed, and the error names each one and the way out. Evidence has to exist: the test file and name, the screenshot file, the commit. A typed "pass" with nothing behind it is unproven. Stories approved before the rule only warn.</p><div class="checks"><span class="check" data-check="K2.7">K2.7 under require, a story with all checks done or a merged PR fails the build while any check is unproven · done</span><span class="check" data-check="K2.9">K2.9 evidence that doesn't exist (test, screenshot, commit) makes the check unproven · done</span></div></div></div>
+</section>
+<section class="step">
+<div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/build.mjs</b>          <span class="xs">(CI, actions/checkout fetch-depth: 1)</span>
+built flow-money-movements.html (88 KB)
+<span class="warn">warn</span>  proof: git history is shallow, so merged PRs and verified commits can't be checked
+      and the proof gate is off for this build; fetch with fetch-depth: 0 (actions/checkout) to check proof.
+
+valid · 1 warning(s)
+
+<b>$ node kit/validate.mjs --record H12.3 pass "tests/mcp.test.ts › lists tools" --sha 4f9e2c1</b>
+H12.3  pass 2026-12-01 @4f9e2c1 by agent</pre></div>
+<div class="cap"><span class="num">7</span><div><h3>Proof survives a squash merge and a shallow CI clone</h3><p>After a squash merge the commit that counts is the squash commit on main, not the branch commit the check ran on. <span class="mono">--sha &lt;commit&gt;</span> records proof against it without checking out main, and refuses a commit that doesn't resolve. Proof reads git, so CI needs the history (<span class="mono">fetch-depth: 0</span>); in a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven one commit and proven the next.</p><div class="checks"><span class="check" data-check="K2.10">K2.10 --record --sha records proof against the given commit, and refuses one that doesn't resolve · done</span><span class="check" data-check="K2.11">K2.11 in a shallow clone the build says so in one line instead of calling checks unproven · done</span></div></div></div>
+</section>
+</div>
+
+<section class="module" id="data-model">
+<h2 class="sec-hd">Data model</h2>
+<pre class="model">
+Story | status · prs | 0,0
+*Check | ID · text · status | 1,0
+Evidence | a screenshot, a test or a PR | 2,0
+Verification | pass or fail · date · commit · who | 1,1
+Story -> Check : proves with
+Check -> Evidence : is proven by
+Check -> Verification : last verified by
+</pre>
+<table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+<tr><td>Check</td><td>A row of <span class="mono">stories/checks.md</span>, now six cells</td><td>"done" with no existing evidence is unproven</td></tr>
+<tr><td>Evidence</td><td>The fifth cell: <span class="mono">shots/H11.3.png</span>, <span class="mono">tests/x.test.ts › name</span> or <span class="mono">PR #84</span>; several joined by " · "</td><td>The build checks the file and the test name exist</td></tr>
+<tr><td>Verification</td><td>The sixth cell: <span class="mono">pass 2026-12-01 @a1b2c3d by agent</span></td><td>Written by <span class="mono">kitflow:verify</span>; the commit must resolve. HEAD by default, or <span class="mono">--sha</span> (v3)</td></tr>
+</table>
+<p class="xs mute">The kit brief gains <span class="mono">proof: off | show | require</span>; missing means show.</p>
+</section>
+
+<section class="module" id="contract">
+<h2 class="sec-hd">Data and contract</h2>
+<div class="grid2">
+<pre class="code"># stories/checks.md
+| ID | Check | Status | Flow | Evidence | Verified |
+|---|---|---|---|---|---|
+| H11.3 | … | done | flow-money-movements | shots/H11.3-phone.png | pass 2026-12-01 @a1b2c3d by agent |
+| H11.6 | … | done | flow-money-movements |  |  |</pre>
+<pre class="code">Verified := (pass | fail) " " YYYY-MM-DD " @" short-sha " by " who
+proof(check) :=
+  failed     if Verified starts with fail
+  proven     if pass, evidence exists, commit resolves
+  unproven   if status is done and not proven
+  not started | partly   otherwise
+gate (require) := story has prs merged or all checks done
+                  → error for each check not proven</pre>
+</div>
+</section>
+
+<section class="module" id="edges">
+<h2 class="sec-hd">Edge cases</h2>
+<table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
+<tr><td>Old four-column checks.md</td><td>Still parses; done rows read grey unproven, one summary line</td></tr>
+<tr><td>A commit that doesn't resolve (squash merge, deleted branch)</td><td>Under show: the chip says "commit unknown", no warning. Under require: unproven; record again on the merged commit with <span class="mono">--sha</span></td></tr>
+<tr><td>A shallow clone (CI's default <span class="mono">fetch-depth: 1</span>)</td><td>One line: proof can't be checked by git, fetch with depth 0. Under require the gate is off for that build; nothing is called unproven for a missing commit or merge</td></tr>
+<tr><td>A check no test can prove</td><td>A screenshot is enough, and preferred for anything on screen</td></tr>
+<tr><td>Playwright not installed</td><td>Verify asks for the screenshot path and records it</td></tr>
+<tr><td>A story approved before the rule</td><td>A warning, not an error; its next version must pass</td></tr>
+</table>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. The build reads git with <span class="mono">git cat-file</span> only, to see that a commit resolves, and never writes to it.</p>
+<pre class="code">v3 (#17, #18)
+assets/validate.mjs   gitFacts() reads --is-shallow-repository; in a shallow clone a missing
+                      commit or merge doesn't make a check unproven, the gate is off, and
+                      validate() says so in one line. recordArgs() and --sha: recordVerified()
+                      takes the sha through git rev-parse --verify and writes it short
+skills/verify/SKILL.md  when to use --sha; CI needs fetch-depth: 0
+tests/verify.test.mjs   K2.10, K2.11
+README.md               proof needs the history; --sha after a squash merge
+v2
+NEW  skills/verify/SKILL.md     the verify step, on request only
+NEW  tests/verify.test.mjs      proof states, evidence existence, the dial, the gate
+assets/validate.mjs             six-column checks.md, proven/unproven/failed, gate under require
+assets/build.mjs                reads proof:, prints one summary line
+assets/storybook.mjs            proof chip, story sentence, rolled-up Needs you line
+skills/kit-interview/SKILL.md   asks for proof: (default show)
+skills/story-build/SKILL.md     agents name evidence when they build a check
+README.md                       proof, evidence and verify
+not added: no hook; no stale detection</pre>
+<p>Migration: checks.md gains two optional columns; nothing is rewritten. <span class="mono">proof:</span> missing means show.</p>
+<p>Tests: <span class="mono">tests/verify.test.mjs</span> covers unproven vs proven (K2.1), chip contents (K2.2), story counts (K2.3), the rolled-up line (K2.4), the Verified cell (K2.5), the upgrade summary line (K2.6), the gate on a merged PR (K2.7), off/show/require (K2.8) and missing evidence (K2.9). Version 3 adds <span class="mono">--sha</span> (K2.10) and a shallow clone (K2.11).</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>Stale detection when code changes after a check was proven. Shared files and squash-merges make it noisy; it can come back as an opt-in once the verified commit survives a merge.</li><li>A hook that reminds after each commit. The build line after each edit is the reminder.</li><li>Running the product's tests from the storybook page.</li></ul>
+</section>
+
+<h2 class="sec-hd">What this flow needs</h2>
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
+<tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
+<tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
+<tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+</table>
+
+<section id="changed">
+<h2 class="sec-hd">What changed in version 3</h2>
+<table class="tbl"><tr><th>Was (v2)</th><th>Now (v3)</th><th>Why</th></tr>
+<tr><td><span class="mono">--record</span> always records HEAD</td><td><span class="mono">--sha &lt;commit&gt;</span> records against the merged commit, and must resolve (step 7)</td><td>Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0</td></tr>
+<tr><td>A shallow clone calls checks on older commits unproven, and the result flips commit to commit</td><td>One line says the history is shallow; proof isn't judged by git there (step 7)</td><td>Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0</td></tr>
+</table>
+<h3>What changed in version 2</h3>
+<table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr>
+<tr><td>Always on</td><td><span class="mono">proof: off | show | require</span>, show by default</td><td>"A fine line between being helpful and being annoying" (Itai); simple users get chips, not errors</td></tr>
+<tr><td>Stale when Code hygiene files change (D-5)</td><td>Left out</td><td>Fable: one shared file stales every story; squash-merges erase the verified commit</td></tr>
+<tr><td>A hook after each commit (D-7)</td><td>No hook; the build line is the reminder</td><td>Fable: a reminder on every commit gets tuned out</td></tr>
+<tr><td>Done without evidence is amber "claimed"</td><td>Grey "unproven"; one summary line on upgrade</td><td>Fable: 52 greens turning amber reads as "the plugin broke my project"; "claimed" sounds like an accusation</td></tr>
+<tr><td>One Needs you line per story</td><td>One rolled-up line that expands</td><td>Fable: a permanent wall gets ignored</td></tr>
+<tr><td>Gate only on <span class="mono">shipped</span></td><td>Under require: all checks done or PR merged</td><td>Fable: no Sunup story was ever marked shipped, so the gate would never fire</td></tr>
+<tr><td>Evidence is whatever is typed</td><td>Evidence must exist (K2.9)</td><td>Fable: a typed "pass" is as easy to fake as a typed "done"</td></tr>
+<tr><td>Evidence and Verified columns on the page</td><td>One proof chip that opens to them</td><td>Fable: two more columns make the table unreadable</td></tr>
+</table>
+</section>
+
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-6</b> An unproven check counts as not verified everywhere.</li>
+<li><b>D-10</b> "Built, not proven" shows in Needs you as soon as the PR merges, as one rolled-up line.</li>
+<li><b>D-11</b> Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.</li>
+<li><b>D-12</b> No stale detection and no post-commit hook in this version; replaces D-5 and D-7.</li>
+<li><b>D-13</b> Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.</li>
+<li><b>D-14</b> Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped.</li>
+<li><b>D-15</b> Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven.</li>
+<li><b>D-17</b> In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build.</li>
+<li><b>D-18</b> --record --sha records proof against a given commit, such as the squash commit on main; it must resolve.</li>
+</ol>
+</section>
+
+<section id="open">
+<h2 class="sec-hd">Open for you</h2>
+<ol class="open-q">
+<li>Approved 2026-12-01 (Itai, "All 3, as one PR", for issues #15, #17 and #18).</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

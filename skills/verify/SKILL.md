@@ -9,7 +9,7 @@ description: Use only when the user or the story's build asks to verify a Kitflo
 
 Prove each check of one story with evidence that exists, and record the result in `kit/stories/checks.md`. A check is **proven** when its Evidence exists, the run passed, and the Verified commit resolves. A check marked done without that is **unproven** (grey); a run that fails is **failed** (the only red). Verify runs **only when asked**: there is no hook.
 
-The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails when a story's PR has merged or its checks are all done while any check is unproven or failed).
+The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails when a story's PR has merged or its checks are all done while any check is unproven or failed). A story still `in development` (or `changed`, `reopened`) is built across several PRs: only its delivered checks must be proven, those marked done whose `PR #N` evidence, if any, has merged. `shipped` holds every check.
 
 ## Steps
 
