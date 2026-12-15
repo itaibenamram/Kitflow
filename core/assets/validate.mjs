@@ -415,6 +415,93 @@ function lintColors(raw) {
   return found;
 }
 
+// A game brief (kitflow-game) says engine: godot. Its keys and values differ from a web brief's; a brief without
+// engine: is a web brief and none of these rules apply to it.
+export const GAME = {
+  engines: ["godot"],
+  platforms: ["pc", "phone", "pc+phone", "console-later"],
+  scales: ["integer", "fractional"],
+  ui_scales: ["base", "native"],
+  orientations: ["landscape", "portrait", "both"],
+  motions: ["none", "state", "juicy"],
+  starting_points: ["fresh", "existing"],
+  families: ["base", "items", "inventory", "hud", "touch", "menus", "drift_audit"],
+  required: ["product", "one_liner", "engine", "starting_point", "platform", "base", "scale", "ui_scale", "frames", "orientation", "input", "brand", "accent_means", "tiers", "motion", "include", "stories"],
+};
+const SIZE = /^(\d+)\s*[x×]\s*(\d+)$/;
+export const size = (v) => { const m = String(v ?? "").trim().match(SIZE); return m ? [Number(m[1]), Number(m[2])] : null; };
+
+// The whole-number rule: a frame shows the base size scaled by a whole number k. In landscape k comes from the
+// height and the frame may be wider (a 20:9 phone shows extra world at the sides); in portrait, from the width.
+export function frameScale(base, frame, orientation = "landscape") {
+  const [bw, bh] = size(base) ?? [];
+  const [fw, fh] = size(frame) ?? [];
+  if (!bw || !fw) return null;
+  const fit = (k, room) => (Number.isInteger(k) && k >= 1 && room ? k : null);
+  const land = fit(fh / bh, fw >= bw * (fh / bh));
+  const port = fit(fw / bw, fh >= bh * (fw / bw));
+  return orientation === "portrait" ? port : orientation === "both" ? land ?? port : land;
+}
+
+// The phone frame's pixels per point, safe-area inset (screen px, each side along the long edge) and smallest tap
+// target in points. 2.625 is a common 2400x1080 phone (914x411 pt).
+export const PHONE_DEFAULTS = { dpr: 2.625, safe_inset: 48, min_tap_pt: 44 };
+export function phoneMetrics(b = {}) {
+  const p = typeof b.phone === "object" && b.phone ? b.phone : {};
+  return Object.fromEntries(Object.entries(PHONE_DEFAULTS).map(([k, d]) => [k, p[k] !== undefined && Number(p[k]) > 0 ? Number(p[k]) : d]));
+}
+
+export function gameBriefProblems(b = {}) {
+  const errors = [];
+  const warnings = [];
+  const list = (v) => (Array.isArray(v) ? v : v === undefined || v === "" ? [] : [v]);
+  const one = (key, allowed) => { if (b[key] !== undefined && !allowed.includes(String(b[key]))) errors.push(`${key}: "${b[key]}" must be one of: ${allowed.join(", ")}`); };
+  for (const k of GAME.required) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}:`);
+  one("engine", GAME.engines);
+  one("platform", GAME.platforms);
+  one("scale", GAME.scales);
+  one("ui_scale", GAME.ui_scales);
+  one("orientation", GAME.orientations);
+  one("motion", GAME.motions);
+  one("starting_point", GAME.starting_points);
+  if (b.base !== undefined && !size(b.base)) errors.push(`base: "${b.base}" must be a size like 960x540`);
+  const frames = list(b.frames);
+  for (const f of frames) {
+    if (!size(f)) { errors.push(`frames: "${f}" must be a size like 1920x1080`); continue; }
+    if (!size(b.base)) continue;
+    if (frameScale(b.base, f, b.orientation ?? "landscape") === null) {
+      const say = `frames: ${f} is not a whole-number scale of base ${b.base}`;
+      if (String(b.scale) === "fractional") warnings.push(`${say}; with scale: fractional its pixels will be uneven`);
+      else errors.push(`${say}; with scale: integer each frame must be the base times a whole number (wider in landscape is fine, e.g. ${size(b.base)[0] * 2}x${size(b.base)[1] * 2})`);
+    }
+  }
+  const platform = String(b.platform ?? "");
+  if (platform === "pc+phone" && frames.length < 2) errors.push("frames: pc+phone needs a PC frame and a phone frame");
+  const input = typeof b.input === "object" && b.input ? b.input : {};
+  if (b.input !== undefined) {
+    if (/pc/.test(platform) && !input.pc) errors.push("input: the PC platform needs input.pc (e.g. mouse+keyboard)");
+    if (/phone/.test(platform) && !input.phone) errors.push("input: the phone platform needs input.phone (e.g. touch)");
+  }
+  const include = typeof b.include === "object" && b.include ? b.include : {};
+  for (const k of Object.keys(include)) if (!GAME.families.includes(k)) errors.push(`include.${k} is not a game part family; use: ${GAME.families.join(", ")}`);
+  if (b.include !== undefined && String(include.base) !== "true") errors.push("include.base must be true: every game kit has the Base family");
+  if (String(include.inventory) === "true" && String(include.items) !== "true") errors.push("include.inventory needs include.items: true (the bag shows items)");
+  if (/phone/.test(platform) && b.include !== undefined && include.touch === undefined) warnings.push("include.touch is not set; a phone game usually needs the Touch family once it has a fight screen");
+  if (b.tiers !== undefined && list(b.tiers).length < 2) errors.push("tiers: list at least two rarity tiers, lowest first");
+  if (b.phone !== undefined) {
+    const p = typeof b.phone === "object" && b.phone ? b.phone : {};
+    for (const [k, v] of Object.entries(p)) {
+      if (!(k in PHONE_DEFAULTS)) errors.push(`phone.${k} is not known; use: ${Object.keys(PHONE_DEFAULTS).join(", ")}`);
+      else if (!(Number(v) > 0)) errors.push(`phone.${k}: "${v}" must be a positive number`);
+    }
+  }
+  const brand = typeof b.brand === "object" && b.brand ? b.brand : {};
+  if (b.brand !== undefined) for (const k of ["font", "panel"]) if (!brand[k]) errors.push(`brand.${k} is missing (brand: { font: <file>, panel: wood | stone | flat | <file>, accent: <color> })`);
+  const st = typeof b.stories === "object" && b.stories ? b.stories : {};
+  if (b.stories !== undefined && !/^[A-Z]$/.test(String(st.check_prefix ?? ""))) errors.push("stories.check_prefix must be one capital letter");
+  return { errors, warnings };
+}
+
 export function validate(kitDir) {
   const errors = [];
   const warnings = [];
@@ -424,6 +511,13 @@ export function validate(kitDir) {
   const srcDir = join(kitDir, "src");
 
   if (!existsSync(join(kitDir, "kit.brief.md"))) err("kit", "missing kit.brief.md (run the kit interview first)");
+  const kitBrief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const game = kitBrief.engine !== undefined;
+  if (game) {
+    const g = gameBriefProblems(kitBrief);
+    g.errors.forEach((m) => err("kit.brief.md", m));
+    g.warnings.forEach((m) => warn("kit.brief.md", m));
+  }
   if (!existsSync(join(kitDir, "kit.css"))) err("kit", "missing kit.css");
   if (!existsSync(join(kitDir, "icons.svg"))) err("kit", "missing icons.svg");
   if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings, notes };
@@ -441,7 +535,7 @@ export function validate(kitDir) {
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
-  if (!pages.includes("kit.html")) err("kit", "missing src/kit.html");
+  if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
   for (const name of pages) {
     const raw = readFileSync(join(srcDir, name), "utf8");
