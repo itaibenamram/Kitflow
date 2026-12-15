@@ -5,7 +5,7 @@
 //   node scripts/sync-core.mjs --check   list copies that differ from core/ and exit 1 (the tests run this)
 // Why copies and not links: Claude Code copies each plugin into its cache and drops anything outside the plugin's
 // folder, and Cursor and Codex load a plugin folder as it is, so each plugin must carry the core inside it.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,7 +13,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PLUGINS = ["kitflow", "kitflow-game"];
 // The build scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin.
 export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"];
-const KITS = ["kit", "examples/relay"];
+const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
+// A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
+const GAME_KITS = ["examples/game-inventory/kit"];
+export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/assets/kit.base.css")), readFileSync(join(root, "plugins/kitflow-game/assets/game.css"))]);
 
 function files(dir) {
   return readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]));
@@ -29,7 +32,8 @@ export function copies() {
 }
 
 export function stale() {
-  return copies().filter(([from, to]) => !existsSync(to) || !readFileSync(from).equals(readFileSync(to))).map(([, to]) => relative(root, to));
+  const css = GAME_KITS.map((k) => join(root, k, "kit.css")).filter((to) => !existsSync(to) || !gameKitCss().equals(readFileSync(to)));
+  return [...copies().filter(([from, to]) => !existsSync(to) || !readFileSync(from).equals(readFileSync(to))).map(([, to]) => to), ...css].map((to) => relative(root, to));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -39,5 +43,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(bad.length ? 1 : 0);
   }
   for (const [from, to] of copies()) { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to); }
+  for (const k of GAME_KITS) writeFileSync(join(root, k, "kit.css"), gameKitCss());
   console.log(`synced ${copies().length} file(s) from core/`);
 }

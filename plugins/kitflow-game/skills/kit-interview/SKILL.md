@@ -47,6 +47,7 @@ include: { base: true, items: <bool>, inventory: <bool>, hud: <bool>, touch: <bo
 stories: { check_prefix: <letter>, decision_prefix: D-, approver: <role> }
 kit_dir: kit
 engine_kit_dir: ui/kit            # where the Theme and kit scene live in the game
+game_dir: ..                      # the Godot project (project.godot), from the kit folder
 tracker: off                      # or { kind: github, repo: owner/name }
 proof: show                       # off | show (default) | require
 ---

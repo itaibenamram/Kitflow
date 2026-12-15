@@ -1,6 +1,6 @@
 {
   "name": "kitflow-game",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Kitflow for Godot games: interview a game into a kit that lives in the engine (a Theme and a kit scene), then write mechanic and screen-flow stories with checks proven by headless GDScript tests.",
   "author": { "name": "itaibe" },
   "license": "MIT",

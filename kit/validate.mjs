@@ -13,6 +13,11 @@ import { checkModel, parseModel } from "./erd.mjs";
 export const STATUSES = ["draft", "for approval", "approved", "in development", "shipped", "changed", "reopened"];
 export const SETTLED = ["approved", "in development", "shipped"];
 export const PRESETS = ["ux", "blueprint", "delta"];
+// Story presets for a game kit (kit.brief.md says engine:). A mechanic is the rules as states and numbers; a screen
+// flow is what the player sees and does, on PC and phone side by side.
+export const GAME_PRESETS = ["mechanic", "screen-flow"];
+// Presets whose page carries modules, Code hygiene among them.
+export const MODULE_PRESETS = ["blueprint", "delta", "mechanic"];
 export const CHECK_STATES = ["not started", "partly", "done"];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", rarr: "→", larr: "←", mdash: "—", ndash: "–", hellip: "…", times: "×", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”" };
@@ -399,7 +404,59 @@ export function readEpics(kitDir) {
 export const SECTIONS = {
   "data-model": { ids: ["data-model"], title: /^data model$/i },
   "code-hygiene": { ids: ["code-hygiene", "code", "files"], title: /code hygiene|files touched|^files$|file layout|implementation areas/i },
+  values: { ids: ["values"], title: /^values$/i },
+  states: { ids: ["states"], title: /^states$/i },
+  edges: { ids: ["edges", "edge-cases"], title: /^edge cases$/i },
 };
+
+// Where a game kit's game lives: game_dir in kit.brief.md, relative to the kit folder (default "..": kit/ sits in
+// the game's root, next to project.godot).
+export const gameDir = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) => join(kitDir, String(brief.game_dir ?? ".."));
+
+// A Values row's "Lives in" cell: path, or path:SYMBOL. The path is read from the game folder.
+export function livesIn(cell, dir) {
+  const [path, symbol] = String(cell).trim().replace(/`/g, "").split(/:(?=[A-Za-z_]\w*$)/);
+  const file = path ? join(dir, path) : "";
+  if (!path || !existsSync(file)) return { path, symbol, ok: false, why: "missing" };
+  if (symbol && !new RegExp(`\\b${symbol}\\b`).test(readFileSync(file, "utf8"))) return { path, symbol, ok: false, why: "symbol" };
+  return { path, symbol, ok: true };
+}
+
+const head = (t) => (t[0] ?? []).map((c) => c.toLowerCase());
+export const valuesTable = (flow) => section(flow, "values")?.tables.find((t) => ["name", "value", "unit", "lives in"].every((h) => head(t).includes(h))) ?? null;
+
+// The mechanic preset's own rules: a Values table whose every row points at the game's rules files, a States
+// table, Edge cases that each name a check, and Code hygiene (checked with blueprint and delta). Returns messages.
+export function mechanicProblems(flow, { slug, dir, pageIds, checks }) {
+  const out = [];
+  const vt = valuesTable(flow);
+  if (!vt) out.push(`a mechanic needs a Values section (<section class="module" id="values">) with a table Name | Value | Unit | Lives in`);
+  else {
+    const at = (h) => head(vt).indexOf(h);
+    if (vt.length < 2) out.push(`${slug}: the Values table has no rows`);
+    for (const row of vt.slice(1)) {
+      const name = row[at("name")];
+      const where = livesIn(row[at("lives in")] ?? "", dir);
+      if (!row[at("value")]) out.push(`${slug}: Values row ${name} has no value`);
+      if (where.why === "missing") out.push(`${slug}: Values row ${name} points at ${where.path || "(nothing)"}, which does not exist`);
+      if (where.why === "symbol") out.push(`${slug}: Values row ${name} names ${where.symbol}, which ${where.path} doesn't define`);
+    }
+  }
+  const states = section(flow, "states");
+  if (!states || !(states.tables.some((t) => t.length >= 3) || states.models.length)) out.push(`a mechanic needs a States section (<section class="module" id="states">) with a table of at least two states and what moves each on`);
+  const edges = section(flow, "edges");
+  const et = edges?.tables.find((t) => head(t).some((h) => /^checks?$/.test(h)));
+  if (!edges || !et || et.length < 2) out.push(`a mechanic needs an Edge cases section (<section class="module" id="edges">) with a table Edge case | What happens | Check`);
+  else {
+    const col = head(et).findIndex((h) => /^checks?$/.test(h));
+    for (const row of et.slice(1)) {
+      const ids = (row[col] ?? "").match(/\b[A-Z]\d+\.\d+\b/g) ?? [];
+      if (!ids.length) out.push(`${slug}: edge case "${row[0]}" has no check; every edge case names the check that proves it`);
+      for (const id of ids) if (!pageIds.has(id) && !checks.has(id)) out.push(`${slug}: edge case "${row[0]}" names ${id}, which is not in stories/checks.md`);
+    }
+  }
+  return out;
+}
 export const section = (flow, name) => flow.modules.find((m) => SECTIONS[name].ids.includes(m.id) || SECTIONS[name].title.test(m.title));
 
 // Words a person would type for a thing: "API key" is found in "API keys" and "api key".
@@ -559,10 +616,12 @@ export function validate(kitDir) {
       const flow = parseFlow(raw);
       const slug = basename(name, ".html").replace(/^flow-/, "");
       if (!STATUSES.includes(flow.status)) err(f, `kit:status must be one of: ${STATUSES.join(", ")}`);
-      if (!PRESETS.includes(flow.preset)) err(f, `kit:preset must be one of: ${PRESETS.join(", ")}`);
+      const presets = game ? GAME_PRESETS : PRESETS;
+      if (!presets.includes(flow.preset)) err(f, `kit:preset must be one of: ${presets.join(", ")}${GAME_PRESETS.includes(flow.preset) ? " (mechanic and screen-flow are game presets; this kit's brief has no engine:)" : ""}`);
       const version = Number(flow.version);
       if (!Number.isInteger(version) || version < 1) err(f, "kit:version must be a whole number (1, 2, …)");
-      if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
+      if (flow.preset === "mechanic") { if (!flow.story) err(f, 'a mechanic opens with the rule in one sentence (<p class="story">)'); }
+      else if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
       if (flow.steps.length < 3 || flow.steps.length > 9) err(f, `${flow.steps.length} steps; a story has 3–9`);
       flow.steps.forEach((s, i) => {
         if (!s.num) err(f, `step ${i + 1} has no caption number (.cap .num)`);
@@ -572,7 +631,7 @@ export function validate(kitDir) {
       if (flow.needs.length < 2) err(f, 'missing "What this flow needs" (<table class="needs"> with a header and rows)');
       if (!flow.open.length && !flow.decided.length) err(f, 'missing <section id="open"> or <section id="decided"> with <li> items');
       if ((version > 1 || flow.preset === "delta") && flow.changed.length < 2) err(f, 'version > 1 needs <section id="changed"> with a table of what changed');
-      if (flow.preset !== "ux" && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
+      if (MODULE_PRESETS.includes(flow.preset) && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
       for (const m of flow.modules.filter((x) => x.isDataModel)) {
         if (!m.diagram || m.code.length) err(f, `Data model must be a diagram: write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
         for (const src of m.models) for (const e of checkModel(src)) err(f, `data model: ${e}`);
@@ -639,15 +698,22 @@ export function validate(kitDir) {
         if (unseen.length) rule(f, `data model: ${unseen.join(", ")} never appears on a screen; name things in the screens' words${later}`);
       }
 
-      if (flow.preset !== "ux") {
+      if (MODULE_PRESETS.includes(flow.preset)) {
         const hygiene = section(flow, "code-hygiene");
         const body = hygiene ? [...hygiene.points, ...hygiene.code, ...hygiene.tables.flat(2)].join("\n") : "";
         if (!hygiene) rule(f, `blueprint/delta needs a Code hygiene section (<section class="module" id="code-hygiene">): the files it adds, changes and removes, migrations, and the tests${later}`);
         else {
-          if (!/[\w-]+\/[\w.-]|\b[\w-]+\.(?:[jt]sx?|mjs|py|kt|swift|go|rs|rb|sql|css|html)\b/i.test(body)) rule(f, `Code hygiene names no files; list the files this flow adds, changes and removes${later}`);
+          if (!/[\w-]+\/[\w.-]|\b[\w-]+\.(?:[jt]sx?|mjs|py|kt|swift|go|rs|rb|sql|css|html|gd|tscn|tres|cs)\b/i.test(body)) rule(f, `Code hygiene names no files; list the files this flow adds, changes and removes${later}`);
           if (!/\btests?\b/i.test(body)) rule(f, `Code hygiene says nothing about tests; say which tests prove the checks${later}`);
           if (storesData === "yes" && !/migration|schema|no (?:database|schema|storage) change/i.test(body)) rule(f, `Code hygiene: the flow stores data, so say what the migration is, or "no schema change"${later}`);
         }
+      }
+
+      if (flow.preset === "mechanic") {
+        const dir = gameDir(kitDir, kitBrief);
+        const pageIds = new Set(all(/\bdata-check="([^"]+)"/g, raw).map((m) => m[1]));
+        for (const m of mechanicProblems(flow, { slug, dir, pageIds, checks })) err(f, m);
+        if (brief?.rules_source && !livesIn(brief.rules_source, dir).ok) err(`stories/${slug}.brief.md`, `rules_source ${brief.rules_source} does not exist in the game (game_dir: ${kitBrief.game_dir ?? ".."})`);
       }
 
       if (flow.steps.length && !flow.steps[0].from) rule(f, `step 1 needs data-from="<screen> › <control>": where the person starts, so a reader knows how they got here${later}`);

@@ -21,6 +21,7 @@ building_blocks: [hero, items, bag, stacks, equipment slots, gold, loot]
 include: { base: true, items: true, inventory: true, hud: false, touch: false, menus: false, drift_audit: true }
 stories: { check_prefix: G, decision_prefix: D-, approver: the game owner }
 kit_dir: kit
+game_dir: ../game
 engine_kit_dir: ui/kit
 tracker: off
 proof: show

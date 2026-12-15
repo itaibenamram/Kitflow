@@ -1,0 +1,11 @@
+
+/* ---- Kitflow-game: appended to kit.base.css as kit/kit.css ---- */
+/* Screenshots of the Godot kit keep their pixels: never smoothed, shown at whole-number zoom. */
+.shot { display: block; image-rendering: pixelated; image-rendering: crisp-edges; max-width: none; }
+/* One step or part on PC and phone, side by side; stacked on a narrow screen. */
+.plat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, max-content)); gap: 14px 22px; align-items: start; }
+.plat > figure { margin: 0; display: grid; gap: 6px; }
+.plat .pk { font-size: var(--fs-xs); color: var(--mute); }
+.plat .shotbox { overflow-x: auto; max-width: 100%; }
+.input { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ink2); }
+.input b { color: var(--ink); font-weight: 600; }

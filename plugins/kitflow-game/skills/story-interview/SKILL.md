@@ -3,6 +3,67 @@ name: story-interview
 description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the user asks for a story, a mechanic, game rules, or a screen flow for a feature (inventory, equipping, loot), or types /story. Use before writing any kit/src/flow-*.html page. Use instead of kitflow:story-interview in a Godot project.
 ---
 
-# Story interview
+# Game story interview
 
-Not written yet: this skill lands with the Kitflow-game v1 milestone (epic #1 in github.com/itaibenamram/kitflow). Until then, tell the user that Kitflow-game is installed but this step isn't ready, and don't fall back to the web plugin's skill: its HTML kit and web platforms don't fit a game.
+## Overview
+
+The interview produces `kit/stories/<slug>.brief.md`: the rule or the steps, the checks and the open questions, agreed **before** any page is drawn. **No flow page until the user approves the story brief.** The gate's rules are in `../../references/approval-gate.md`.
+
+Most game features need two stories: a **mechanic** says what the rules are (states and numbers), a **screen flow** says what the player sees and does on PC and phone. Write the mechanic first; the screen flow points at its checks.
+
+## Steps
+
+1. **Read first.**
+   - `kit/kit.brief.md`: platforms, frames, input, `check_prefix`, approver, house rules, `game_dir`, `tracker`.
+   - **Tracker on:** get the issue before anything else (no issue, no story) and its epic in `kit/stories/epics.md`.
+   - The game's rules files (`scripts/rules/` or wherever the brief or repo keeps tuning values) and the logic they feed. Every number in a mechanic comes from a file there, or the story proposes the file and constant.
+   - The kit's parts: `kit/shots/manifest.json` once captured, else `ui/kit/kit.tscn` (each part's `kit_part` and `kit_rule`).
+   - The existing `kit/src/flow-*.html` files (the new flow number is the count plus one), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
+2. **Pick the preset and say so.** Don't ask.
+   - **mechanic:** the feature is rules first: sizes, limits, what happens when something can't fit. Numbers, states, edge cases.
+   - **screen-flow:** what the player sees and presses, step by step, on each platform. Pair it with the mechanic it shows (`pairs_with`).
+3. **Ask one round** of at most 3 questions, each with options and a recommendation.
+   - **Required slot:** "What must be true?" Offer your proposed rules as the recommended option, plus "Something's missing (say what)". Always ask it.
+   - **Mechanic:** use one slot for the edge case the request leaves most open (full bag, two-handed vs off hand, combat), with a proposed answer.
+   - **Screen flow:** use one slot for the input on phone that has no obvious answer (long-press or tap to inspect, drag or tap-tap to move), recommended from the brief's house rules.
+   - Settle without asking, and say in the brief: where the player starts (`Starts from`), `rules_source`, `stores_data: no` unless the feature saves (a save file is data).
+4. **Write the story brief** in the shape below. Every guess goes in **Open** with a proposed answer, or in **Assumed**. Keep checks to 1–2 per step; each is a sentence a headless test (mechanic) or a screenshot or UI test (screen flow) can prove.
+5. **Gate.** Play the brief back: the rule in one sentence, the values and where they live, numbered steps with checks, edge cases, open questions. End with **"Approve, or tell me what to change."** On approval set `status: approved` and use **kitflow-game:story-build**.
+
+## Story brief shape
+
+```markdown
+---
+flow: inventory-rules        # slug: page is kit/src/flow-inventory-rules.html
+title: The hero's bag holds, stacks and swaps items by fixed numbers
+number: 1
+preset: mechanic             # mechanic | screen-flow
+rules_source: scripts/rules/inventory.gd   # mechanic: where the numbers live, from the game folder
+pairs_with: equip-sword      # optional: the other half (screen flow ↔ mechanic)
+epic: bag                    # tracker on: the epic's issue number; off: a short name from stories/epics.md
+stores_data: no
+status: for approval         # always the same as kit:status on the page
+version: 1
+---
+## The rule              (mechanic: one sentence)        ## Story (screen flow: "As a player, I …")
+## Values                (mechanic: Name | Value | Unit | Lives in, one row per number)
+## Steps
+Starts from: <screen> › <what the player does>
+1. <what the player sees or does> (G1.1)
+## Edge cases            (mechanic: each with the check that proves it)
+## Code hygiene          (mechanic: files, where the logic lives, tests)
+## Left out
+## Assumed
+## Decided
+## Open
+## History
+```
+
+Example: `examples/game-inventory/kit/stories/inventory-rules.brief.md` in the Kitflow repo.
+
+## Common mistakes
+
+- **A number in prose with no Values row.** Every number the rule uses is a row that points at the game file that holds it.
+- **Rules inside UI code.** The mechanic's logic lives in plain scripts the UI reads; say so in Code hygiene.
+- **A screen flow that only says one platform's input.** With `pc+phone`, every step names the input on both.
+- **Building straight from the request.** Write the brief and stop at the gate.

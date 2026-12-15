@@ -263,12 +263,12 @@ function twin(raw, name) {
     ...issueLine(f),
     ...(proof ? ["", `Proof: ${proofCounts([...new Set(f.steps.flatMap((s) => s.checks.map((c) => c.id)))], proof.proofs).sentence}`] : []),
     "",
-    "## Story",
+    f.preset === "mechanic" ? "## The rule" : "## Story",
     "",
     f.story,
   ];
   if (f.roles.length) out.push("", "## Roles", "", ...f.roles.map((r) => `- ${r}`));
-  out.push("", "## Screens", "");
+  out.push("", f.preset === "mechanic" ? "## What the player sees and feels" : "## Screens", "");
   if (f.steps[0]?.from) out.push(`Starts from: ${f.steps[0].from}`, "");
   for (const s of f.steps) {
     out.push(`${s.num}. ${s.title ? `**${s.title}.** ` : ""}${s.text}`);

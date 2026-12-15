@@ -56,7 +56,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams): the build, the rules, the storybook |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, and the approval gate every interview ends with |
@@ -67,7 +67,9 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 | `plugins/kitflow/skills/story-interview` | Picks ux, blueprint or delta; writes `<slug>.brief.md`; approval |
 | `plugins/kitflow/skills/story-build` | Writes the story page, registers checks, builds, review |
 | `plugins/kitflow/agents/` | Fresh-eyes kit and story reviewers |
-| `plugins/kitflow/assets/` | Base kit CSS and icon sprite, plus the copies of `core/assets/` |
+| `plugins/kitflow/assets/` | The copies of `core/assets/` |
+| `plugins/kitflow-game/` | The game plugin: game interview (`assets/godot-scan.mjs` reads `project.godot`), mechanic and screen-flow stories, `assets/game.css` (added to the base look) |
+| `examples/game-inventory/` | A small Godot 4 game (`game/`) and its kit (`kit/`): the reference for every game rule |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
 
 A plugin whose kit is not an HTML page puts `kit-render.mjs` next to `kit/build.mjs`; the build then takes `kit.html` from its `renderKit()` instead of `src/kit.html`. The web plugin has none.
