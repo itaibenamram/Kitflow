@@ -25,6 +25,7 @@ game_dir: ../game
 engine_kit_dir: ui/kit
 tracker: off
 proof: show
+verify: { godot: "godot --headless --path {game} -s res://tests/run.gd -- --file={file} --name={name}" }
 ---
 
 ## Product

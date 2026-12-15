@@ -377,7 +377,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">1</span><div>
         <h3>Pick up loot</h3>
         <p>Walking over loot puts it in the bag at once: stacks of the same item fill first, then the first free slot. The player never chooses a slot to pick something up.</p>
-        <div class="checks"><span class="check" data-check="G1.1" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.1 the bag holds 6 × 4 slots</span><span class="check" data-check="G1.2" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.2 stacks hold up to 20</span></div>
+        <div class="checks"><span class="check" data-check="G1.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.1 the bag holds 6 × 4 slots</span><span class="check" data-check="G1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.2 stacks hold up to 20</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -385,7 +385,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">2</span><div>
         <h3>The bag is full</h3>
         <p>What fits goes in; the rest stays on the ground, and the toast says how many. An item is never half-added or deleted.</p>
-        <div class="checks"><span class="check" data-check="G1.4" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.4 a full bag refuses what doesn't fit and says how many</span></div>
+        <div class="checks"><span class="check" data-check="G1.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.4 a full bag refuses what doesn't fit and says how many</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -393,7 +393,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">3</span><div>
         <h3>Move and merge stacks</h3>
         <p>PC drags with the mouse; phone drags with a finger. One gesture, two outcomes, decided by what is underneath.</p>
-        <div class="checks"><span class="check" data-check="G1.3" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.3 same item merges up to 20, anything else swaps</span></div>
+        <div class="checks"><span class="check" data-check="G1.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.3 same item merges up to 20, anything else swaps</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -401,7 +401,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">4</span><div>
         <h3>Equip from the bag</h3>
         <p>The worn item and the bag item trade places. The player can compare and swap back in one move.</p>
-        <div class="checks"><span class="check" data-check="G1.5" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.5 the worn item comes back to the same bag slot</span></div>
+        <div class="checks"><span class="check" data-check="G1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.5 the worn item comes back to the same bag slot</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -409,7 +409,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">5</span><div>
         <h3>A two-handed weapon</h3>
         <p>Two hands means the off hand comes off. If that would leave the buckler nowhere to go, nothing happens and the player is told why (D-2).</p>
-        <div class="checks"><span class="check" data-check="G1.6" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.6 two-handed takes off the off hand</span><span class="check" data-check="G1.7" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.7 refused when the off hand has nowhere to go</span></div>
+        <div class="checks"><span class="check" data-check="G1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.6 two-handed takes off the off hand</span><span class="check" data-check="G1.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.7 refused when the off hand has nowhere to go</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -417,7 +417,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">6</span><div>
         <h3>Take gear off</h3>
         <p>Unequipping needs a free bag slot. Gear is never dropped on the ground to make it fit.</p>
-        <div class="checks"><span class="check" data-check="G1.8" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.8 taking gear off into a full bag is refused</span></div>
+        <div class="checks"><span class="check" data-check="G1.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.8 taking gear off into a full bag is refused</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -425,7 +425,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">7</span><div>
         <h3>Drop during a fight</h3>
         <p>Dropping is refused while the hero is fighting, so a mis-tap can't throw away the lantern gem mid-combat.</p>
-        <div class="checks"><span class="check" data-check="G1.9" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.9 dropping is refused during a fight</span></div>
+        <div class="checks"><span class="check" data-check="G1.9" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.9 dropping is refused during a fight</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -433,7 +433,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       <div class="cap"><span class="num">8</span><div>
         <h3>Sort</h3>
         <p>One press tidies the bag and can free slots by merging split stacks.</p>
-        <div class="checks"><span class="check" data-check="G1.10" data-proof="unproven" title="unproven: no evidence named; add a screenshot or a test">G1.10 sort puts equipment first, then higher tiers, and merges stacks</span></div>
+        <div class="checks"><span class="check" data-check="G1.10" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify inventory-rules">G1.10 sort puts equipment first, then higher tiers, and merges stacks</span></div>
       </div></div>
     </section>
   </div>

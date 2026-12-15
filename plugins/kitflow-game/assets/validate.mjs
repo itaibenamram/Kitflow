@@ -3,7 +3,7 @@
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, basename } from "node:path";
+import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 
@@ -281,7 +281,7 @@ export function parseEvidence(cell = "") {
       const pr = label.match(/^PR\s*#?(\d+)$/i);
       if (pr) return { label, kind: "pr", pr: pr[1] };
       const t = label.match(/^(\S+?)\s+(?:›|>)\s+(.+)$/);
-      if (t) return { label, kind: "test", file: t[1], name: t[2].trim() };
+      if (t) return t[1].endsWith(".gd") ? { label, kind: "test", runner: "godot", file: t[1], name: t[2].trim() } : { label, kind: "test", file: t[1], name: t[2].trim() };
       return { label, kind: /\.(?:png|jpe?g|webp|gif|avif)$/i.test(label) ? "shot" : "file", file: label };
     });
 }
@@ -337,10 +337,12 @@ export function proofOf(row, { kitDir, level, facts, slug }) {
 
 function evidenceFound(e, kitDir, facts) {
   if (e.kind === "pr") return facts.merged.has(e.pr) || facts.shallow ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
-  const bases = [kitDir, facts.top, dirname(kitDir)].filter(Boolean);
+  const bases = [kitDir, facts.top, dirname(kitDir), ...(e.runner === "godot" ? [gameDir(kitDir)] : [])].filter(Boolean);
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p));
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
-  if (e.kind === "test" && !readFileSync(file, "utf8").includes(e.name)) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
+  // A GDScript test is a function: "stacks merge up to 20" is func test_stacks_merge_up_to_20().
+  const named = (src) => src.includes(e.name) || (e.runner === "godot" && src.includes(`test_${e.name.replace(/\s+/g, "_")}(`));
+  if (e.kind === "test" && !named(readFileSync(file, "utf8"))) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
   return { ok: true };
 }
 
@@ -795,6 +797,58 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
   return `${result} ${date} @${commit} by ${by}`;
 }
 
+// Godot tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a GDScript test;
+// verify runs it with Godot, headless. The command comes from kit.brief.md (verify: { godot: "<template>" }) with
+// {game} (the game folder), {file} (the test file, from the game folder) and {name} (the test's name) filled in,
+// one argument per word of the template so a name with spaces stays one argument. Without a template: GUT when the
+// game has addons/gut, else the file runs as a SceneTree script and exit code 0 is a pass.
+export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={name} -gexit";
+export const SCRIPT_COMMAND = "godot --headless --path {game} -s res://{file}";
+
+export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) {
+  const game = gameDir(kitDir, brief);
+  const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : SCRIPT_COMMAND);
+  const found = [game, kitDir, dirname(kitDir)].map((b) => join(b, e.file)).find((p) => existsSync(p)) ?? join(game, e.file);
+  const file = relative(game, found).split(sep).join("/");
+  const argv = String(template).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{name}", e.name));
+  return { bin: argv[0], args: argv.slice(1), file, game };
+}
+
+export const hasGodot = (bin = "godot") => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0;
+
+// Runs every Godot test named in the Evidence of one story's checks and records pass or fail for each check.
+// A check whose evidence holds anything else is left for the agent (screenshots are looked at, not run).
+// Without Godot, nothing is recorded and the checks stay as they are: unproven, never failed.
+export function verifyGodot(kitDir, slug, { by = "agent", run = spawnSync, log = console.log } = {}) {
+  const rows = [...readChecks(kitDir).entries()].filter(([, c]) => c.flow === `flow-${slug}`);
+  if (!rows.length) return { ran: 0, skipped: [], error: `no checks in stories/checks.md for flow-${slug}` };
+  const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const tests = rows.map(([id, c]) => ({ id, c, ev: parseEvidence(c.evidence) }));
+  const runnable = tests.filter((t) => t.ev.length && t.ev.every((e) => e.runner === "godot"));
+  const skipped = tests.filter((t) => !runnable.includes(t)).map((t) => t.id);
+  const bin = runnable.length ? godotCommand(kitDir, runnable[0].ev[0], brief).bin : "godot";
+  if (runnable.length && !hasGodot(bin)) {
+    log(`${bin} not found; run kitflow:verify on a machine with Godot. ${runnable.length} check(s) stay as they are.`);
+    return { ran: 0, skipped, missing: true };
+  }
+  // A fresh clone has no .godot/ cache yet, so class_name scripts don't resolve: import once first.
+  const game = gameDir(kitDir, brief);
+  if (runnable.length && !existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+  const results = [];
+  for (const t of runnable) {
+    const pass = t.ev.every((e) => {
+      const cmd = godotCommand(kitDir, e, brief);
+      const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000 });
+      if (r.status !== 0) log(`${t.id}  ${e.label}: exit ${r.status}\n${String(r.stdout ?? "").split("\n").filter((l) => /FAIL|ERROR|SCRIPT ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
+      return r.status === 0;
+    });
+    const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });
+    log(`${t.id}  ${verified}`);
+    results.push({ id: t.id, pass });
+  }
+  return { ran: results.length, results, skipped };
+}
+
 // A commit's short sha, or null when it doesn't resolve here.
 function shortSha(kitDir, ref) {
   if (!/^[\w./~^-]+$/.test(ref) || ref.startsWith("-")) return null;
@@ -829,6 +883,14 @@ if (isMain && process.argv[2] === "--record") {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
   }
+} else if (isMain && process.argv[2] === "--verify-godot") {
+  // node kit/validate.mjs --verify-godot <slug> [--by <who>]: run the story's Godot tests and record each check.
+  const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
+  const r = verifyGodot(dirname(script), process.argv[3] ?? "", { by });
+  if (r.error) console.log(`ERROR ${r.error}`);
+  if (r.skipped?.length) console.log(`not run here (evidence is not a Godot test): ${r.skipped.join(", ")}`);
+  if (r.results) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
+  process.exit(r.error || r.results?.some((x) => !x.pass) ? 1 : 0);
 } else if (isMain) {
   const result = validate(dirname(script));
   report(result);
