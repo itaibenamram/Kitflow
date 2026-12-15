@@ -1,0 +1,70 @@
+# Kitflow's tests on a clean runner: the Node suite for both plugins, and the Godot example game for real
+# (import, headless GDScript tests, screenshot capture under xvfb, kit build). Godot is pinned so the committed
+# screenshots stay byte-identical.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GODOT_VERSION: 4.8-stable
+      GAME: examples/game-inventory/game
+      KIT: examples/game-inventory/kit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # proof reads which commits merged and which checks were verified at which commit
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+
+      - name: Put Godot on the PATH, with xvfb for capture
+        run: |
+          sudo ln -sf ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          godot --version
+
+      - name: Import the example game (no errors)
+        run: |
+          godot --headless --path "$GAME" --import 2>&1 | tee /tmp/import.log
+          ! grep -E '^(ERROR|SCRIPT ERROR)' /tmp/import.log
+
+      - name: GDScript tests (headless)
+        run: godot --headless --path "$GAME" -s res://tests/run.gd
+
+      - name: Capture the kit screenshots and check they match the committed ones
+        run: |
+          node "$KIT/capture.mjs"
+          git diff --exit-code -- "$KIT/shots"
+
+      - name: Build the example kit
+        run: node "$KIT/build.mjs"
+
+      - name: Playwright for the browser tests
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Node tests
+        run: node --test tests/*.test.mjs

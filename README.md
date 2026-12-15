@@ -138,3 +138,5 @@ Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-
 - **Cursor:** symlink `plugins/kitflow/` into `~/.cursor/plugins/local/kitflow`.
 - **Codex:** add `plugins/kitflow/` as a local plugin.
 - **Tests:** `node --test tests/*.test.mjs`. `tests/web-output.test.mjs` holds the web build's output to a fixture; refresh it with `UPDATE_FIXTURES=1` only for a change meant to alter the output.
+
+CI (`.github/workflows/test.yml`) runs the Node tests with Playwright, and the Godot example for real: Godot 4.8-stable pinned, `--import` with no errors, the headless GDScript tests, `xvfb-run` capture (the committed `kit/shots` must come out byte-identical), and `node kit/build.mjs`. Run the same locally with Godot on the PATH: `node --test tests/*.test.mjs` skips the Godot and browser tests when either is missing.
