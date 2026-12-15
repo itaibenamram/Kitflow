@@ -1,8 +1,34 @@
 ---
 name: kit-drift-audit
-description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the user wants to know where UI scripts and scenes ignore the kit: raw colours, theme overrides, HUDs pinned to fixed positions, small touch targets. Use instead of kitflow:kit-drift-audit in a Godot project.
+description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the user wants to know where UI scripts and scenes ignore the kit: raw colours, theme overrides, HUDs pinned to fixed positions, small touch targets. Also when kit.brief.md has include.drift_audit true. Use instead of kitflow:kit-drift-audit in a Godot project.
 ---
 
-# Kit drift audit
+# Game kit drift audit
 
-Not written yet: this skill lands with the Kitflow-game v1 milestone (epic #1 in github.com/itaibenamram/kitflow). Until then, tell the user that Kitflow-game is installed but this step isn't ready, and don't fall back to the web plugin's skill: its HTML kit and web platforms don't fit a game.
+## Overview
+
+Game UI drifts from its kit in a few repeatable ways: colours typed into scripts, theme overrides per node, HUDs pinned to fixed pixel positions that break on a 20:9 phone, a second font, buttons too small for a thumb. `kit/drift.mjs` finds each of them by file and line, reading `.gd`, `.tscn` and `.tres` as text (no Godot needed). With `include.drift_audit: true` in the brief, the kit page gets a **Drift: game vs kit** section: counts per rule, the three fixes to make first, and every finding. **The audit only reports.** The user decides what to fix; change code only when they ask.
+
+## Steps
+
+1. **Make sure `kit/drift.mjs` is there** (kit-build copies it; else `cp <plugin root>/assets/drift.mjs kit/`). If the game keeps UI outside `scripts/ui`, `scenes/ui` and `ui`, set `drift: { ui: [<folders>] }` in the brief. Only those folders count, and never the kit's own folder (`engine_kit_dir`), so effects scripts (VFX, shaders, particles) may keep their own colours.
+2. **Run** `node kit/drift.mjs`. Each line is `impact rule file:line message`; the last line gives the counts.
+
+   | Rule | Finds | Fix |
+   |---|---|---|
+   | `raw-colour` | `Color("#…")`, `Color(r, g, b)`, `Color.NAME` | a theme type variation from the palette entry the message names |
+   | `theme-override` | `theme_override_*` in scenes, `add_theme_*_override` in scripts | a type variation (`theme_type_variation`) |
+   | `fixed-position` | a Control placed by `position` or `layout_mode = 0` with no anchor | an anchor preset for the edge it belongs to, offset in base pixels |
+   | `font` | a font other than `brand.font`, a `SystemFont`, antialiasing on a pixel font | the theme's font |
+   | `touch-size` | a button smaller than `phone.min_tap_pt` at the phone frame's scale | at least the size the message gives, or the theme's touch size |
+
+3. **Sort the findings** the way the web audit does: **drift** (the code contradicts the approved brief), **proposal** (the kit chose something the game never settled), **missing** (the kit has a part the game lacks, e.g. no HUD anchoring at all). Ask the user about proposals only, at most 3 per round, "Kit (Recommended)" or "Keep the game's"; record each answer as a `D-` row in `kit/stories/decisions.md`. A finding the user keeps is a rule change: update the brief and run kit-build in update mode.
+4. **Build:** `node kit/build.mjs` until it prints `valid`. The kit page's Drift section updates on every build.
+5. **Hand over** the counts per rule, the three fixes to make first (the top of the section), and where the section is (`kit/kit.html#drift`). When kit-build called this skill, give these to its hand-over instead.
+
+## Common mistakes
+
+- **Auditing the whole game.** Colours in VFX scripts are not drift; keep `drift.ui` to the folders that draw UI.
+- **Fixing during the audit.** Report, ask, and fix only what the user chooses.
+- **Counting the kit's own scene.** The build already holds `ui/kit/` to the kit's rules; the audit skips it.
+- **Calling a missing part drift.** A HUD the kit doesn't have yet is backlog for kit-build (a new family), not a finding.

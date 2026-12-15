@@ -5,6 +5,7 @@
 // the theme, and the brief's part families are the ones in the scene.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
 
 export const FAMILIES = ["base", "items", "inventory", "hud", "touch", "menus"];
@@ -62,7 +63,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const rule = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function renderKit({ here }) {
+export async function renderKit({ here }) {
   const brief = frontmatter(join(here, "kit.brief.md")) ?? {};
   const { errors, parts } = sceneProblems(here, brief);
   const manifestFile = join(here, "shots", "manifest.json");
@@ -93,6 +94,7 @@ export function renderKit({ here }) {
     });
     return `<section class="sec" id="${f}"><h2 class="sec-hd">${title(f)}</h2>${figs.join("\n")}</section>`;
   });
+  const drift = String(include.drift_audit) === "true" ? await driftSection(here, warnings) : "";
   const needs = (manifest.problems ?? []).map((p) => `<li data-kit-need="${esc(p.message)}">${esc(p.message)}</li>`);
   const product = esc(brief.product ?? "Kit");
   const page = `<!doctype html>
@@ -110,7 +112,7 @@ export function renderKit({ here }) {
 <!--KIT_ICONS-->
 <div class="kit-bar">
   <a href="index.html"><b>${product}</b></a><span class="chip line">kit v${esc(version)} · Godot</span>
-  <nav>${fams.map((f) => `<a href="#${f}">${title(f)}</a>`).join("")}</nav>
+  <nav>${fams.map((f) => `<a href="#${f}">${title(f)}</a>`).join("")}${drift ? '<a href="#drift">Drift</a>' : ""}</nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
@@ -120,11 +122,29 @@ export function renderKit({ here }) {
   ${needs.length ? `<section class="sec" id="needs"><h2 class="sec-hd">Needs you</h2><ul>${needs.join("")}</ul></section>` : ""}
   ${house.length ? `<section class="sec" id="house-rules"><h2 class="sec-hd">House rules</h2><ul>${house.join("")}</ul></section>` : ""}
   ${sections.join("\n  ")}
+  ${drift}
 </div>
 </body>
 </html>
 `;
   return { page, errors, warnings: [...warnings, ...(manifest.problems ?? []).map((p) => `kit: ${p.message}`)] };
+}
+
+// The drift audit's findings (drift.mjs, next to this file): counts per rule, the top three fixes, every finding.
+const RULE_NAMES = { "raw-colour": "Raw colours", "theme-override": "Theme overrides", "fixed-position": "Fixed positions", font: "Fonts", "touch-size": "Touch size" };
+async function driftSection(here, warnings) {
+  if (!existsSync(join(here, "drift.mjs"))) { warnings.push("kit: include.drift_audit is on but kit/drift.mjs is missing; copy it from the plugin's assets"); return ""; }
+  const { audit, RULES } = await import(pathToFileURL(join(here, "drift.mjs")).href);
+  const r = audit(here);
+  const counts = RULES.map((x) => `<span class="chip${r.counts[x] ? " warn" : ""}">${esc(RULE_NAMES[x] ?? x)} ${r.counts[x]}</span>`).join(" ");
+  const where = r.files.length ? `${r.files.length} UI file(s)` : "no UI files yet";
+  if (!r.findings.length) return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2><p class="sm mute">Audited ${where} outside the kit's own folder: no drift. ${counts}</p></section>`;
+  const top = r.findings.slice(0, 3).map((f) => `<li><span class="mono">${esc(f.file)}:${f.line}</span> ${esc(f.message.replace(/^\S+:\d+ /, ""))} → ${esc(f.fix)}</li>`).join("");
+  const rows = r.findings.map((f, i) => `<tr><td class="num">${i + 1}</td><td>${esc(RULE_NAMES[f.rule] ?? f.rule)}</td><td class="mono">${esc(f.file)}:${f.line}</td><td class="mono">${esc(f.today)}</td><td>${esc(f.fix)}</td><td>${esc(f.impact)}</td></tr>`).join("");
+  return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2>
+  <p class="sm mute">Audited ${where} (node kit/drift.mjs). ${counts}</p>
+  <h3>Fix first</h3><ol>${top}</ol>
+  <table class="tbl"><thead><tr><th>#</th><th>Rule</th><th>Where</th><th>Today</th><th>Fix</th><th>Impact</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
 // Story pages: a screen flow places kit screenshots with <img data-part="bag-grid"> inside

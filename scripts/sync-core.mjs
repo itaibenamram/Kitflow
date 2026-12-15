@@ -17,7 +17,7 @@ const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
 const GAME_KITS = ["examples/game-inventory/kit"];
 // The game plugin's own kit scripts, which a game kit carries next to the core ones.
-export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs"];
+export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs"];
 export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/assets/kit.base.css")), readFileSync(join(root, "plugins/kitflow-game/assets/game.css"))]);
 
 function files(dir) {

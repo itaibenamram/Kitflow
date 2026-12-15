@@ -17,7 +17,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
-   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" kit/
+   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" kit/
    cat "$P/assets/kit.base.css" "$P/assets/game.css" > kit/kit.css
    cp "$P/assets/icons.base.svg" kit/icons.svg
    ```
@@ -33,10 +33,11 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 4. **Import:** `godot --headless --path <game> --import`. It must finish with no `ERROR` lines.
 5. **Capture:** `node kit/capture.mjs`. Godot's headless mode draws nothing, so it needs a renderer: on a desktop it opens a window for a moment; on a server or in CI it runs itself under `xvfb-run` when `DISPLAY` is unset. It prints one line per frame, e.g. `2400x1080: 16 parts, 0 problems`. Fix every problem (touch size, safe area, scale) in the scene or the brief and capture again.
 6. **Build:** `node kit/build.mjs` until it prints `valid`. Kit scene errors name the file and line.
-7. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
-8. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, and what comes next: `/story <what the player does>`.
+7. **If `include.drift_audit` is true**, use **kitflow-game:kit-drift-audit** now, so the review sees the finished kit with its Drift section.
+8. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
+9. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
 
-**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 8. Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
+**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 9. Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
 
 ## Quick reference
 
