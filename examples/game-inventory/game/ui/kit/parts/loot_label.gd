@@ -9,6 +9,6 @@ func show_loot(item, count := 1) -> void:
 	slot.show_item(item, count)
 	var name_label := Label.new()
 	name_label.text = item.name if count < 2 else "%s ×%d" % [item.name, count]
-	name_label.theme_type_variation = StringName("Tier" + String(item.tier).capitalize())
+	name_label.theme_type_variation = StringName("Tier" + String(item.tier).to_pascal_case())
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(name_label)

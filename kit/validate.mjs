@@ -424,7 +424,7 @@ export const gameDir = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")
 
 // A Values row's "Lives in" cell: path, or path:SYMBOL. The path is read from the game folder.
 export function livesIn(cell, dir) {
-  const [path, symbol] = String(cell).trim().replace(/`/g, "").split(/:(?=[A-Za-z_]\w*$)/);
+  const [path, symbol] = String(cell).trim().replace(/`/g, "").replace(/^res:\/\//, "").split(/:(?=[A-Za-z_]\w*$)/);
   const file = path ? join(dir, path) : "";
   if (!path || !existsSync(file)) return { path, symbol, ok: false, why: "missing" };
   if (symbol && !new RegExp(`\\b${symbol}\\b`).test(readFileSync(file, "utf8"))) return { path, symbol, ok: false, why: "symbol" };
@@ -434,8 +434,24 @@ export function livesIn(cell, dir) {
 const head = (t) => (t[0] ?? []).map((c) => c.toLowerCase());
 export const valuesTable = (flow) => section(flow, "values")?.tables.find((t) => ["name", "value", "unit", "lives in"].every((h) => head(t).includes(h))) ?? null;
 
+// Which platform each frame in a game brief stands for: with pc+phone the frame with the widest aspect (20:9) is
+// the phone (the brief check makes sure exactly one has it). Capture, drift and stories all read it from here.
+export function framePlatforms(brief) {
+  const frames = (Array.isArray(brief.frames) ? brief.frames : [brief.frames]).filter(Boolean).map(String);
+  const platform = String(brief.platform ?? "pc");
+  if (platform === "phone") return frames.map((f) => [f, "phone"]);
+  if (platform !== "pc+phone" || !frames.length) return frames.map((f) => [f, "pc"]);
+  const aspect = (f) => size(f)[0] / size(f)[1];
+  const widest = frames.reduce((a, b) => (aspect(b) > aspect(a) ? b : a));
+  return frames.map((f) => [f, f === widest ? "phone" : "pc"]);
+}
+
 // The platforms a game story draws: pc+phone means both, every step.
-export const gamePlatforms = (kitBrief) => (String(kitBrief?.platform ?? "pc") === "pc+phone" ? ["pc", "phone"] : [String(kitBrief?.platform ?? "pc")]);
+// console-later draws as pc for now, the same way capture labels its frames.
+export const gamePlatforms = (kitBrief) => {
+  const p = String(kitBrief?.platform ?? "pc");
+  return p === "pc+phone" ? ["pc", "phone"] : p === "phone" ? ["phone"] : ["pc"];
+};
 
 // The parts a game kit has, from its screenshots (kit/shots/manifest.json), or null before the first capture.
 export function kitParts(kitDir) {
@@ -577,6 +593,12 @@ export function gameBriefProblems(b = {}) {
   }
   const platform = String(b.platform ?? "");
   if (platform === "pc+phone" && frames.length < 2) errors.push("frames: pc+phone needs a PC frame and a phone frame");
+  if (new Set(frames).size < frames.length) errors.push("frames: each frame is listed once (shots are saved by frame size)");
+  if (platform === "pc+phone" && frames.length >= 2 && frames.every((f) => size(f))) {
+    const aspect = (f) => size(f)[0] / size(f)[1];
+    const widest = Math.max(...frames.map(aspect));
+    if (frames.filter((f) => aspect(f) === widest).length > 1) errors.push(`frames: with pc+phone the phone frame is the one with the widest aspect (20:9), and only one frame may have it; ${frames.filter((f) => aspect(f) === widest).join(" and ")} tie`);
+  }
   const input = typeof b.input === "object" && b.input ? b.input : {};
   if (b.input !== undefined) {
     if (/pc/.test(platform) && !input.pc) errors.push("input: the PC platform needs input.pc (e.g. mouse+keyboard)");
@@ -851,18 +873,22 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
 
 // Godot tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a GDScript test;
 // verify runs it with Godot, headless. The command comes from kit.brief.md (verify: { godot: "<template>" }) with
-// {game} (the game folder), {file} (the test file, from the game folder) and {name} (the test's name) filled in,
-// one argument per word of the template so a name with spaces stays one argument. Without a template: GUT when the
-// game has addons/gut, else the file runs as a SceneTree script and exit code 0 is a pass.
-export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={name} -gexit";
+// {game} (the game folder), {file} (the test file, from the game folder), {name} (the test's name, as written) and
+// {func} (its function: test_ and the name with underscores) filled in, one argument per word of the template so a
+// name with spaces stays one argument. Without a template: GUT when the game has addons/gut; else Kitflow-game's
+// runner (kit-gen copies it to <engine_kit_dir>/test_runner.gd), which fails when no test matches; else the file
+// runs as a SceneTree script and exit code 0 is a pass.
+export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={func} -gexit";
+export const RUNNER_COMMAND = "godot --headless --path {game} -s res://{kit}/test_runner.gd -- --file={file} --name={name}";
 export const SCRIPT_COMMAND = "godot --headless --path {game} -s res://{file}";
 
 export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) {
   const game = gameDir(kitDir, brief);
-  const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : SCRIPT_COMMAND);
+  const kit = String(brief.engine_kit_dir ?? "ui/kit").replace(/^res:\/\/|\/+$/g, "");
+  const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : existsSync(join(game, kit, "test_runner.gd")) ? RUNNER_COMMAND : SCRIPT_COMMAND);
   const found = [game, kitDir, dirname(kitDir)].map((b) => join(b, e.file)).find((p) => existsSync(p)) ?? join(game, e.file);
   const file = relative(game, found).split(sep).join("/");
-  const argv = String(template).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{name}", e.name));
+  const argv = String(template).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", `test_${e.name.trim().replace(/\s+/g, "_")}`).replaceAll("{name}", e.name));
   return { bin: argv[0], args: argv.slice(1), file, game };
 }
 

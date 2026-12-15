@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameScale, frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
+import { frameScale, framePlatforms, frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -78,8 +78,7 @@ export function audit(kitDir) {
   const palette = brief.palette ?? {};
   const font = String(brief.brand?.font ?? "").replace(/^res:\/\//, "");
   const phone = phoneMetrics(brief);
-  const frames = (Array.isArray(brief.frames) ? brief.frames : [brief.frames]).filter(Boolean).map(String);
-  const phoneFrame = frames.length > 1 ? frames[frames.length - 1] : frames[0];
+  const phoneFrame = (framePlatforms(brief).find(([, p]) => p === "phone") ?? [])[0];
   const k = phoneFrame ? frameScale(brief.base, phoneFrame, brief.orientation ?? "landscape") : null;
   const phoneOn = /phone/.test(String(brief.platform ?? ""));
   const minBase = k ? Math.ceil((phone.min_tap_pt * phone.dpr) / k) : null;

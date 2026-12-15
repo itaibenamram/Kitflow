@@ -13,5 +13,5 @@ func show_tiers(make_item: Callable) -> void:
 		slot.show_item(make_item.call(tier))
 		var l := Label.new()
 		l.text = String(tier).capitalize()
-		l.theme_type_variation = StringName("Tier" + String(tier).capitalize())
+		l.theme_type_variation = StringName("Tier" + String(tier).to_pascal_case())
 		col.add_child(l)

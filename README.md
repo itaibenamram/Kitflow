@@ -109,6 +109,8 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 
 **Codex:** add `plugins/kitflow/` as a local plugin. Its skills are in `skills/`.
 
+**Moved in 0.13.0.** The web plugin now lives in `plugins/kitflow/`, not at the repo root. If your Cursor link or Codex local plugin points at the repo root, Kitflow stops loading after you pull 0.13.0 or later, with no error. Point it at `plugins/kitflow/` instead (for Cursor: `ln -sfn <repo>/plugins/kitflow ~/.cursor/plugins/local/kitflow`). Claude Code installs from the marketplace are not affected.
+
 **Install for a game.** Kitflow comes as two plugins from the same marketplace. `kitflow` is for web apps: its kit is an HTML page. `kitflow-game` is for Godot games: its kit lives in the engine (a Theme and a kit scene the storybook shows as PC and phone screenshots), and its stories are mechanics (rules as states and numbers) and screen flows, proven by headless GDScript tests. Both share the same storybook, checks, decisions and proof. A game project installs only the game plugin:
 
 ```

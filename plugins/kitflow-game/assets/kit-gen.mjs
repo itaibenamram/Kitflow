@@ -176,7 +176,7 @@ export async function generate(kitDir, { version } = {}) {
   write("theme.tres", themeText(brief, v));
   write("tokens.gd", tokensText(brief, v));
   for (const f of readdirSync(join(T, "parts"))) { copyFileSync(join(T, "parts", f), join(dir, "parts", f)); wrote.push(`parts/${f}`); }
-  for (const f of ["capture.gd"]) if (existsSync(join(T, f))) { copyFileSync(join(T, f), join(dir, f)); wrote.push(f); }
+  for (const f of ["capture.gd", "test_runner.gd"]) if (existsSync(join(T, f))) { copyFileSync(join(T, f), join(dir, f)); wrote.push(f); }
   // A pixel UI (ui_scale: base) draws its font unsmoothed: no antialiasing, no hinting, whole-pixel positions.
   // Godot keeps these in the font's .import file, which exists once the editor or --import has seen the font.
   const fontImport = join(kitDir, String(brief.game_dir ?? ".."), `${String(brief.brand?.font ?? "").replace(/^res:\/\//, "")}.import`);

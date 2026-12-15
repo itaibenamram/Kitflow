@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKIP = new Set([".git", ".godot", ".import", "node_modules", "addons", "kit"]);
-const ORIENTATION = { 0: "landscape", 1: "portrait", 2: "landscape", 3: "portrait", 4: "both", 5: "both", 6: "both" };
+const ORIENTATION = { 0: "landscape", 1: "portrait", 2: "landscape", 3: "portrait", 4: "landscape", 5: "portrait", 6: "both" }; // 4 sensor_landscape, 5 sensor_portrait, 6 sensor
 
 // project.godot is an INI-like file: [section] then key=value, values in Godot's text format.
 export function readProjectGodot(text) {

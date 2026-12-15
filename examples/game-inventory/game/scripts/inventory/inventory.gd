@@ -77,8 +77,9 @@ func move(from: int, to: int) -> void:
 
 
 ## Equips the item in bag slot index. Whatever its slot held goes back to the bag in its place.
-## A two-handed weapon also takes off what's in TWO_HANDED_BLOCKS, which needs a free bag slot;
-## an off-hand item can't go on while a two-handed weapon is worn. Returns false when refused.
+## A two-handed weapon also takes off what's in TWO_HANDED_BLOCKS, which needs a bag slot: a free one, or the
+## weapon's own slot when nothing comes back from the main hand. An off-hand item can't go on while a two-handed
+## weapon is worn. Returns false when refused.
 func equip(index: int) -> bool:
 	var entry = bag[index]
 	if entry == null or entry.item.slot == &"":
@@ -88,9 +89,10 @@ func equip(index: int) -> bool:
 	if item.slot == InventoryRules.TWO_HANDED_BLOCKS and main != null and main.two_handed:
 		return false
 	var blocked = worn[InventoryRules.TWO_HANDED_BLOCKS] if item.two_handed else null
-	if blocked != null and free_slots() == 0:
-		return false
 	var old = worn[item.slot]
+	var frees_own_slot: bool = old == null and entry.count == 1
+	if blocked != null and free_slots() == 0 and not frees_own_slot:
+		return false
 	worn[item.slot] = item
 	bag[index] = { "item": old, "count": 1 } if old != null else null
 	if blocked != null:

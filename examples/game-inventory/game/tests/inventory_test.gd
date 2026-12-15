@@ -81,11 +81,24 @@ func test_a_two_handed_weapon_is_refused_when_the_off_hand_has_nowhere_to_go() -
 	inv.add(buckler)
 	inv.add(greatsword)
 	inv.equip(InventoryRules.BAG_SIZE - 2)
-	check(inv.is_full() == false, "one slot free after equipping the buckler")
+	inv.worn[&"main_hand"] = sword
 	inv.add(cap)
 	check(inv.is_full(), "now full")
-	check(not inv.equip(InventoryRules.BAG_SIZE - 1), "greatsword refused: the buckler has no free slot")
+	check(not inv.equip(InventoryRules.BAG_SIZE - 1), "greatsword refused: the iron sword takes its slot and the buckler has none")
 	equal(inv.worn[&"off_hand"].id, &"buckler", "buckler stays on")
+	equal(inv.worn[&"main_hand"].id, &"iron_sword", "iron sword stays on")
+
+
+func test_a_two_handed_weapon_frees_its_own_slot_for_the_off_hand() -> void:
+	var inv := filled(InventoryRules.BAG_SIZE - 2)
+	inv.add(buckler)
+	inv.add(greatsword)
+	inv.equip(InventoryRules.BAG_SIZE - 2)
+	inv.add(cap)
+	check(inv.is_full(), "full, with nothing in the main hand")
+	check(inv.equip(InventoryRules.BAG_SIZE - 1), "greatsword goes on")
+	equal(inv.bag[InventoryRules.BAG_SIZE - 1].item.id, &"buckler", "the buckler takes the slot the greatsword left")
+	check(inv.worn[&"off_hand"] == null, "off hand is empty")
 
 
 func test_unequipping_into_a_full_bag_is_refused() -> void:

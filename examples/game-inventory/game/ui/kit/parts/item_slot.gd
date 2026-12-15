@@ -18,7 +18,7 @@ var _icon: Texture2D
 func show_item(p_item, p_count := 1) -> void:
 	item = p_item
 	count = p_count
-	_icon = load(item.icon) if item != null else null
+	_icon = load(item.icon) if item != null and String(item.icon) != "" and ResourceLoader.exists(item.icon) else null
 	_resize()
 	queue_redraw()
 
@@ -41,7 +41,7 @@ func _variation() -> StringName:
 		return &"SlotDrop"
 	if item == null:
 		return &"Slot"
-	return StringName("Slot" + String(item.tier).capitalize())
+	return StringName("Slot" + String(item.tier).to_pascal_case())
 
 
 func _draw() -> void:
@@ -54,11 +54,13 @@ func _draw() -> void:
 			var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(font, Vector2(floorf((size.x - w) / 2.0), floorf(size.y / 2.0 + fs / 2.0) - 1), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, get_theme_color("font_color", "LabelMute"))
 		return
-	var scale := 2 if touch else 1
-	var isz := Vector2(_icon.get_size()) * scale
-	var at := ((size - isz) / 2.0).floor()
-	var tint := get_theme_color("dragging", "Slot") if state == "dragging" else get_theme_color("icon", "Slot")
-	draw_texture_rect(_icon, Rect2(at, isz), false, tint)
+	# An item with no icon yet still shows its frame, pips and count.
+	if _icon != null:
+		var scale := 2 if touch else 1
+		var isz := Vector2(_icon.get_size()) * scale
+		var at := ((size - isz) / 2.0).floor()
+		var tint := get_theme_color("dragging", "Slot") if state == "dragging" else get_theme_color("icon", "Slot")
+		draw_texture_rect(_icon, Rect2(at, isz), false, tint)
 	var pip := get_theme_constant("pip", "Slot")
 	var pips := KitTokens.TIERS.find(item.tier) + 1
 	for i in pips:

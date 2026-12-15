@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.20.0";
+export const KITFLOW_VERSION = "0.20.1";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -680,7 +680,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
         dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
         ...groups.map(chapter),
       ].join("\n")
-    : `<div class="empty">${icon("list")}<b>No stories yet</b><span>The kit is ready. Write the first story with <span class="mono">/story &lt;what a user does&gt;</span>.</span>${kit ? `<a class="btn" href="#kit">Open the kit</a>` : ""}</div>`;
+    : `${kitNeeds.length ? `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${kitNeeds.length}</span></div>${kitNeeds.map(kitNeed).join("")}</div>` : ""}<div class="empty">${icon("list")}<b>No stories yet</b><span>${kitNeeds.length ? "Fix what the kit needs above, then write" : "The kit is ready. Write"} the first story with <span class="mono">/story &lt;what a user does&gt;</span>.</span>${kit ? `<a class="btn" href="#kit">Open the kit</a>` : ""}</div>`;
 
   // Checks: grouped by story (or by status); ID, status and where never wrap.
   const problemBox = problems.length

@@ -5,24 +5,16 @@
 // on a desktop it opens a window for a moment; on a server or in CI it runs under xvfb-run when DISPLAY is unset.
 // Each frame is drawn at the base size (frame / whole-number scale) and scaled up with nearest filtering, so two runs
 // with no change give the same bytes.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameScale, frontmatter, gameDir, phoneMetrics, size } from "./validate.mjs";
+import { frameScale, framePlatforms, frontmatter, gameDir, phoneMetrics, size } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Which platform each frame stands for: with pc+phone the widest frame (20:9) is the phone.
-export function framePlatforms(brief) {
-  const frames = (Array.isArray(brief.frames) ? brief.frames : [brief.frames]).filter(Boolean).map(String);
-  const platform = String(brief.platform ?? "pc");
-  if (platform === "phone") return frames.map((f) => [f, "phone"]);
-  if (platform !== "pc+phone") return frames.map((f) => [f, "pc"]);
-  const aspect = (f) => size(f)[0] / size(f)[1];
-  const widest = frames.reduce((a, b) => (aspect(b) > aspect(a) ? b : a));
-  return frames.map((f) => [f, f === widest ? "phone" : "pc"]);
-}
+// Which platform each frame stands for lives in validate.mjs, shared with drift.mjs and the stories.
+export { framePlatforms };
 
 export function readPng(file) {
   const b = readFileSync(file);
@@ -36,7 +28,10 @@ export function capture(kitDir, { log = console.log, run = spawnSync } = {}) {
   const phone = phoneMetrics(brief);
   const bin = process.env.GODOT || "godot";
   const xvfb = !process.env.DISPLAY && spawnSync("which", ["xvfb-run"]).status === 0;
-  const shots = join(kitDir, "shots");
+  // Shots are drawn into shots.new and replace kit/shots only when every frame succeeded, so a failed run never
+  // leaves a kit page with some platforms missing.
+  const final = join(kitDir, "shots");
+  const shots = join(kitDir, "shots.new");
   rmSync(shots, { recursive: true, force: true });
   mkdirSync(shots, { recursive: true });
   if (!existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
@@ -61,13 +56,20 @@ export function capture(kitDir, { log = console.log, run = spawnSync } = {}) {
       const file = join(out, `${p.part}.png`);
       const { w, h } = readPng(file);
       if (w % k || h % k || w !== p.base_w * k || h !== p.base_h * k) mine.push({ part: p.part, kind: "scale", message: `${frame}: ${p.part} is ${w}x${h}, not its base size ${p.base_w}x${p.base_h} times ${k}` });
-      entries.push({ part: p.part, family: p.family, rule: p.rule, new: Boolean(p.new), frame, platform, file: relative(kitDir, file).split("\\").join("/"), w, h, scale: k });
+      entries.push({ part: p.part, family: p.family, rule: p.rule, new: Boolean(p.new), frame, platform, file: `shots/${frame}/${p.part}.png`, w, h, scale: k });
     }
     problems.push(...mine.map((p) => ({ ...p, frame })));
     log(`${frame}: ${got.parts.length} parts, ${mine.length} problems`);
     for (const p of mine) log(`  ${p.message}`);
   }
+  if (failed) {
+    rmSync(shots, { recursive: true, force: true });
+    log(`kit/shots left as it was: capture again once every frame draws`);
+    return { failed, entries, problems };
+  }
   writeFileSync(join(shots, "manifest.json"), JSON.stringify({ base: brief.base, frames: framePlatforms(brief).map(([frame, platform]) => ({ frame, platform, file: `shots/${frame}/_frame.png` })), parts: entries, problems }, null, 2) + "\n");
+  rmSync(final, { recursive: true, force: true });
+  renameSync(shots, final);
   return { failed, entries, problems };
 }
 

@@ -70,6 +70,7 @@ export async function renderKit({ here }) {
   if (!existsSync(manifestFile)) return { errors: [...errors, "kit: no screenshots: run node kit/capture.mjs"] };
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
   const warnings = [];
+  for (const f of manifest.frames ?? []) if (!manifest.parts.some((p) => p.frame === f.frame)) errors.push(`kit: no screenshots for the ${f.platform} frame ${f.frame}; run node kit/capture.mjs`);
   const shot = new Set(manifest.parts.map((p) => p.part));
   const missing = parts.map((p) => p.meta.kit_part).filter((id) => !shot.has(id));
   if (missing.length) warnings.push(`kit: ${missing.join(", ")} not in the screenshots; run node kit/capture.mjs`);
@@ -159,11 +160,10 @@ export function renderPage(page, { here, name }) {
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
   const errors = [];
   const dpr = phoneMetrics(frontmatter(join(here, "kit.brief.md")) ?? {}).dpr;
-  let platform = null;
-  const out = page.split(/(<div\b[^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*>)/i).map((chunk) => {
-    const open = chunk.match(/^<div\b[^>]*\bclass="[^"]*\bshot-frame\b/i);
-    if (open) { platform = (chunk.match(/\bdata-platform="([^"]*)"/i) || [])[1] ?? null; return chunk; }
-    return chunk.replace(/<img\b([^>]*)\bdata-part="([^"]*)"([^>]*)>/gi, (tag, a, id, b) => {
+  // The frame's platform holds up to the frame's own closing </div>; an image outside any frame takes the part's
+  // first shot.
+  const fill = (html, platform) =>
+    html.replace(/<img\b([^>]*)\bdata-part="([^"]*)"([^>]*)>/gi, (tag, a, id, b) => {
       const shot = manifest.parts.find((p) => p.part === id && (!platform || p.platform === platform));
       if (!shot || !existsSync(join(here, shot.file))) { errors.push(`${name}: no ${platform ?? ""} screenshot of part ${id}; run node kit/capture.mjs`); return tag; }
       const rest = `${a}${b}`.replace(/\s(?:src|width|height|class|alt)="[^"]*"/gi, "").trim();
@@ -171,6 +171,18 @@ export function renderPage(page, { here, name }) {
       const z = showZoom(shot, dpr);
       return `<img class="shot" data-part="${esc(id)}" src="${src}" width="${(shot.w / shot.scale) * z}" height="${(shot.h / shot.scale) * z}" alt="${esc(id)} on ${esc(shot.platform)}"${rest ? ` ${rest}` : ""}>`;
     });
+  let platform = null;
+  const out = page.split(/(<div\b[^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*>)/i).map((chunk) => {
+    if (/^<div\b[^>]*\bclass="[^"]*\bshot-frame\b/i.test(chunk)) { platform = (chunk.match(/\bdata-platform="([^"]*)"/i) || [])[1] ?? null; return chunk; }
+    if (!platform) return fill(chunk, null);
+    let depth = 1, end = chunk.length;
+    for (const m of chunk.matchAll(/<div\b|<\/div>/gi)) {
+      depth += m[0].toLowerCase() === "</div>" ? -1 : 1;
+      if (depth === 0) { end = m.index; break; }
+    }
+    const inside = fill(chunk.slice(0, end), platform);
+    platform = null;
+    return inside + fill(chunk.slice(end), null);
   });
   return { page: out.join(""), errors };
 }

@@ -34,7 +34,7 @@ test("the command comes from the brief's template, one argument per word, the te
   assert.equal(cmd.bin, "godot");
   assert.deepEqual(cmd.args, ["--headless", "--path", join(gameExample, "game"), "-s", "res://tests/run.gd", "--", "--file=tests/inventory_test.gd", "--name=stacks merge up to 20"]);
   const plain = V.godotCommand(kit, e, { game_dir: "../game" });
-  assert.deepEqual(plain.args, ["--headless", "--path", join(gameExample, "game"), "-s", "res://tests/inventory_test.gd"], "no template and no GUT: the file runs as a SceneTree script");
+  assert.deepEqual(plain.args, ["--headless", "--path", join(gameExample, "game"), "-s", "res://ui/kit/test_runner.gd", "--", "--file=tests/inventory_test.gd", "--name=stacks merge up to 20"], "no template and no GUT: Kitflow-game's runner, which picks the one test");
 });
 
 test("evidence names a GDScript test by its function: 'stacks merge up to 20' is test_stacks_merge_up_to_20()", () => {
