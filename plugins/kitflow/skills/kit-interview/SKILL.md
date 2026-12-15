@@ -18,7 +18,7 @@ The user is a product person, not a designer. Find out everything you can from t
    - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).
    - Round 1, about the product, is the only open-ended round.
 3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below. Then show the user a short playback: platform and frames, the design idea in two sentences, the accent and what it means, what is in and what is out. End with **"Approve, or tell me what to change."**
-4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow:kit-build**. Don't build anything in this skill.
+4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow:kit-build**. Don't build anything in this skill. The gate is shared with every Kitflow interview: `../../references/approval-gate.md`.
 
 ## Brief shape
 

@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
@@ -60,6 +60,11 @@ const level = readProof(here);
 const proof = level === "show" || level === "require" ? readProofs(here, { level }) : null;
 const PROOF_CSS = `<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>`;
 
+// The kit page's renderer. A plugin whose kit is not an HTML page (Kitflow-game: screenshots of a Godot scene) copies
+// kit-render.mjs next to this file, and its renderKit() writes kit.html in place of src/kit.html. Without one,
+// src/kit.html is built like every other page.
+const kitRender = existsSync(join(here, "kit-render.mjs")) ? await import(pathToFileURL(join(here, "kit-render.mjs")).href) : null;
+
 if (process.argv.includes("--adopt-history")) adoptHistory();
 
 const fail = [];
@@ -67,7 +72,7 @@ const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
 const names = storyNames();
 
-for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html")).sort()) {
+for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html") && !(kitRender && n === "kit.html")).sort()) {
   const raw = readFileSync(join(here, "src", name), "utf8");
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
@@ -80,6 +85,26 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   built.push({ name, raw });
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+}
+
+// renderKit({ here, css, icons, logo }) returns { page, errors?, warnings? }: page is the kit's HTML with the usual
+// /*KIT_CSS*/ and <!--KIT_ICONS--> markers; the build adds the runtime and the storybook embed as for any page.
+const kitWarnings = [];
+if (kitRender) {
+  const out = await kitRender.renderKit({ here, css, icons, logo });
+  fail.push(...(out.errors ?? []));
+  if (out.page) {
+    let page = out.page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+    if (!page.includes("kitflow-runtime")) page = withRuntime(page);
+    if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
+    if (hasOutsideLink(page, ownIssueLink)) fail.push("kit.html: outside link, not built");
+    else {
+      writeFileSync(join(here, "kit.html"), page);
+      built.push({ name: "kit.html", raw: out.page });
+      console.log(`built kit.html with kit-render.mjs (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+    }
+  }
+  kitWarnings.push(...(out.warnings ?? []));
 }
 
 // A story that is only a brief so far still belongs in the storybook: its page shows the brief, where the flow
@@ -103,6 +128,7 @@ console.log("built index.html");
 
 const result = validate(here);
 result.errors.unshift(...fail);
+result.warnings.unshift(...kitWarnings);
 report(result);
 process.exit(result.errors.length ? 1 : 0);
 

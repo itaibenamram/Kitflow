@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -389,7 +389,7 @@ test("a page opened inside the storybook hides its own bar and takes the storybo
     assert.match(runtime, /if\(SCHEMES\.includes\(d\.kitScheme\)\)set\(d\.kitScheme\)/);
     assert.doesNotMatch(runtime, /typeof/);
   }
-  assert.match(readFileSync(join(root, "assets/kit.base.css"), "utf8"), /html\.in-storybook \.kit-bar \{ display: none; \}/);
+  assert.match(readFileSync(join(root, "plugins/kitflow/assets/kit.base.css"), "utf8"), /html\.in-storybook \.kit-bar \{ display: none; \}/);
   assert.match(storybookHtml(dir), /u\.search='\?sb&scheme='/);
   rmSync(dir, { recursive: true });
 });
@@ -558,7 +558,7 @@ test("the top bar ends with the Kitflow version the storybook was built with, th
     // plugin.json owns the version; the marketplace entry may leave it out, but if it names one it must match.
     const listed = manifest(".claude-plugin/marketplace.json").plugins[0].version;
     const versions = listed === undefined ? {} : { ".claude-plugin/marketplace.json": listed };
-    for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"]) versions[path] = manifest(path).version;
+    for (const path of ["plugins/kitflow/.claude-plugin/plugin.json", "plugins/kitflow/.codex-plugin/plugin.json", "plugins/kitflow/.cursor-plugin/plugin.json"]) versions[path] = manifest(path).version;
     for (const [path, version] of Object.entries(versions)) assert.equal(version, KITFLOW_VERSION, `${path} and assets/storybook.mjs name the same version`);
     const top = storybookHtml(dir).match(/<div class="sb-top">[\s\S]*?<\/div>\n/)[0];
     const v = KITFLOW_VERSION.replaceAll(".", "\\.");
@@ -596,7 +596,7 @@ test("the README opens with the Kitflow lockup, light and dark, from brand/ (K4.
 });
 
 test("a Needs you row keeps its name whole and lets the reason truncate instead (#24)", () => {
-  const css = readFileSync(join(root, "assets", "storybook.mjs"), "utf8");
+  const css = readFileSync(join(root, "plugins/kitflow/assets", "storybook.mjs"), "utf8");
   assert.match(css, /\.sb-need > \.sb-nm \{ flex-shrink: 0; max-width: 60%; \}/, "on a wide screen the name never shrinks below its text, up to 60% of the row");
   assert.match(css, /@media[^{]*\{[\s\S]*\.sb-need \.sb-why, \.sb-purpose \{ display: none; \}\n  \.sb-need > \.sb-nm \{ flex-shrink: 1; max-width: none; \}/, "on a phone, where the reason is hidden, the name may truncate");
 });
