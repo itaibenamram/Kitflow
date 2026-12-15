@@ -38,7 +38,8 @@ func _init() -> void:
 			t.call(fn)
 			ran += 1
 			var label := "%s › %s" % [path.trim_prefix("res://"), fn.trim_prefix("test_").replace("_", " ")]
-			var failures = t.get("failures") if "failures" in t else []
+			# A test without a failures array checks nothing, so it can't pass.
+			var failures = t.get("failures") if "failures" in t else ["%s has no failures array; extend a test case" % path]
 			if failures.is_empty():
 				print("ok   ", label)
 			else:

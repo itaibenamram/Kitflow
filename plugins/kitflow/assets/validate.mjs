@@ -434,15 +434,19 @@ export function livesIn(cell, dir) {
 const head = (t) => (t[0] ?? []).map((c) => c.toLowerCase());
 export const valuesTable = (flow) => section(flow, "values")?.tables.find((t) => ["name", "value", "unit", "lives in"].every((h) => head(t).includes(h))) ?? null;
 
-// Which platform each frame in a game brief stands for: with pc+phone the frame with the widest aspect (20:9) is
-// the phone (the brief check makes sure exactly one has it). Capture, drift and stories all read it from here.
+// How long a frame is for its width, the same held sideways or upright (20:9 is 2.22 either way).
+const elongation = (f) => Math.max(...size(f)) / Math.min(...size(f));
+
+// Which platform each frame in a game brief stands for: with pc+phone the most elongated frame (20:9) is
+// the phone, landscape or portrait (the brief check makes sure exactly one has it). Capture, drift and stories all read it from here.
 export function framePlatforms(brief) {
   const frames = (Array.isArray(brief.frames) ? brief.frames : [brief.frames]).filter(Boolean).map(String);
   const platform = String(brief.platform ?? "pc");
   if (platform === "phone") return frames.map((f) => [f, "phone"]);
   if (platform !== "pc+phone" || !frames.length) return frames.map((f) => [f, "pc"]);
-  const aspect = (f) => size(f)[0] / size(f)[1];
-  const widest = frames.reduce((a, b) => (aspect(b) > aspect(a) ? b : a));
+  const valid = frames.filter((f) => size(f));
+  if (!valid.length) return frames.map((f) => [f, "pc"]);
+  const widest = valid.reduce((a, b) => (elongation(b) > elongation(a) ? b : a));
   return frames.map((f) => [f, f === widest ? "phone" : "pc"]);
 }
 
@@ -595,9 +599,8 @@ export function gameBriefProblems(b = {}) {
   if (platform === "pc+phone" && frames.length < 2) errors.push("frames: pc+phone needs a PC frame and a phone frame");
   if (new Set(frames).size < frames.length) errors.push("frames: each frame is listed once (shots are saved by frame size)");
   if (platform === "pc+phone" && frames.length >= 2 && frames.every((f) => size(f))) {
-    const aspect = (f) => size(f)[0] / size(f)[1];
-    const widest = Math.max(...frames.map(aspect));
-    if (frames.filter((f) => aspect(f) === widest).length > 1) errors.push(`frames: with pc+phone the phone frame is the one with the widest aspect (20:9), and only one frame may have it; ${frames.filter((f) => aspect(f) === widest).join(" and ")} tie`);
+    const widest = Math.max(...frames.map(elongation));
+    if (frames.filter((f) => elongation(f) === widest).length > 1) errors.push(`frames: with pc+phone the phone frame is the most elongated one (20:9), and only one frame may be; ${frames.filter((f) => elongation(f) === widest).join(" and ")} tie`);
   }
   const input = typeof b.input === "object" && b.input ? b.input : {};
   if (b.input !== undefined) {
@@ -888,8 +891,16 @@ export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.br
   const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : existsSync(join(game, kit, "test_runner.gd")) ? RUNNER_COMMAND : SCRIPT_COMMAND);
   const found = [game, kitDir, dirname(kitDir)].map((b) => join(b, e.file)).find((p) => existsSync(p)) ?? join(game, e.file);
   const file = relative(game, found).split(sep).join("/");
-  const argv = String(template).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", `test_${e.name.trim().replace(/\s+/g, "_")}`).replaceAll("{name}", e.name));
-  return { bin: argv[0], args: argv.slice(1), file, game };
+  const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
+  const source = existsSync(found) ? readFileSync(found, "utf8") : "";
+  const funcs = [...source.matchAll(/^func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
+  // The runner runs test_<name> methods; a file without one (an older SceneTree test that checks in _init and
+  // quits with its result) still runs as a script.
+  const chosen = template === RUNNER_COMMAND && !funcs.includes(func) ? SCRIPT_COMMAND : template;
+  const argv = String(chosen).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
+  // GUT's -gunit_test_name matches by substring, so other tests that contain this one's name would run too.
+  const ambiguous = String(chosen).includes("-gunit_test_name={func}") ? funcs.filter((f) => f !== func && f.includes(func)) : [];
+  return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous };
 }
 
 export const hasGodot = (bin = "godot") => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0;
@@ -914,11 +925,20 @@ export function verifyGodot(kitDir, slug, { by = "agent", run = spawnSync, log =
   if (runnable.length && !existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
   const results = [];
   for (const t of runnable) {
-    const pass = t.ev.every((e) => {
-      const cmd = godotCommand(kitDir, e, brief);
+    const cmds = t.ev.map((e) => ({ e, cmd: godotCommand(kitDir, e, brief) }));
+    const unclear = cmds.find(({ cmd }) => cmd.ambiguous?.length);
+    if (unclear) {
+      log(`${t.id}  not recorded: GUT matches test names by their start, so ${unclear.cmd.func} would also run ${unclear.cmd.ambiguous.join(", ")}; rename the test or set verify.godot in kit.brief.md`);
+      skipped.push(t.id);
+      continue;
+    }
+    const pass = cmds.every(({ e, cmd }) => {
       const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000 });
-      if (r.status !== 0) log(`${t.id}  ${e.label}: exit ${r.status}\n${String(r.stdout ?? "").split("\n").filter((l) => /FAIL|ERROR|SCRIPT ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
-      return r.status === 0;
+      const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+      // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass.
+      const crashed = /SCRIPT ERROR/.test(said);
+      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${crashed ? "script error" : `exit ${r.status}`}\n${said.split("\n").filter((l) => /FAIL|ERROR|SCRIPT ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
+      return r.status === 0 && !crashed;
     });
     const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });
     log(`${t.id}  ${verified}`);

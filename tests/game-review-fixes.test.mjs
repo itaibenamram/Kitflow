@@ -65,7 +65,7 @@ test("the phone frame is the widest aspect wherever it is listed, and a tie is a
   assert.deepEqual(V.framePlatforms({ platform: "pc+phone", frames: ["2400x1080", "2880x1620"] }), [["2400x1080", "phone"], ["2880x1620", "pc"]]);
   const brief = V.frontmatter(join(gameExample, "kit/kit.brief.md"));
   const tie = V.gameBriefProblems({ ...brief, frames: ["1920x1080", "1280x720"] });
-  assert.ok(tie.errors.some((x) => /only one frame may have it; 1920x1080 and 1280x720 tie/.test(x)), tie.errors.join("\n"));
+  assert.ok(tie.errors.some((x) => /only one frame may be; 1920x1080 and 1280x720 tie/.test(x)), tie.errors.join("\n"));
   assert.ok(V.gameBriefProblems({ ...brief, frames: ["1920x1080", "1920x1080"] }).errors.some((x) => /each frame is listed once/.test(x)));
 });
 
@@ -161,4 +161,54 @@ test("console-later stories draw the pc frame, the same as capture", () => {
 
 test("the README tells Cursor and Codex users the plugin moved to plugins/kitflow/", () => {
   assert.match(readFileSync(join(root, "README.md"), "utf8"), /\*\*Moved in 0\.13\.0\.\*\* The web plugin now lives in `plugins\/kitflow\/`/);
+});
+
+// Second look at the fixes.
+
+test("a portrait phone is still the phone: frames are compared by how elongated they are", () => {
+  assert.deepEqual(V.framePlatforms({ platform: "pc+phone", frames: ["1080x1920", "1080x2400"] }), [["1080x1920", "pc"], ["1080x2400", "phone"]]);
+  assert.deepEqual(V.framePlatforms({ platform: "pc+phone", frames: ["1920x1080", "2400×1080px"] }), [["1920x1080", "phone"], ["2400×1080px", "pc"]], "a malformed frame doesn't crash");
+});
+
+test("a test that crashes is never a pass, even when Godot exits 0", () => {
+  const { dir, kit } = tempGame();
+  try {
+    const git = (...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: dir });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-qm", "example");
+    const fake = () => ({ status: 0, stdout: "ok   tests/inventory_test.gd › stacks merge up to 20", stderr: "SCRIPT ERROR: Invalid call. Nonexistent function 'get_size' in base 'Nil'." });
+    const r = V.verifyGodot(kit, "inventory-rules", { run: fake, log: () => {} });
+    assert.ok(r.results.every((x) => !x.pass));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the runner is used only for files with test_ functions; an older SceneTree test still runs as a script", () => {
+  const { dir, kit, game } = tempGame();
+  try {
+    writeFileSync(join(game, "tests/old_test.gd"), "extends SceneTree\n\nfunc _init() -> void:\n\tquit(0)\n");
+    const old = V.godotCommand(kit, V.parseEvidence("tests/old_test.gd › bag opens")[0], { game_dir: "../game" });
+    assert.deepEqual(old.args.slice(-2), ["-s", "res://tests/old_test.gd"]);
+    const now = V.godotCommand(kit, e, { game_dir: "../game" });
+    assert.ok(now.args.includes("res://ui/kit/test_runner.gd"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("with GUT, a name that other tests contain is not recorded: GUT would run them too", () => {
+  const { dir, kit, game } = tempGame();
+  try {
+    mkdirSync(join(game, "addons/gut"), { recursive: true });
+    writeFileSync(join(game, "addons/gut/gut_cmdln.gd"), "extends SceneTree\n");
+    const cmd = V.godotCommand(kit, V.parseEvidence("tests/inventory_test.gd › stacks merge")[0], { game_dir: "../game" });
+    writeFileSync(join(game, "tests/inventory_test.gd"), readFileSync(join(game, "tests/inventory_test.gd"), "utf8") + "\n\nfunc test_stacks_merge() -> void:\n\tpass\n");
+    const again = V.godotCommand(kit, V.parseEvidence("tests/inventory_test.gd › stacks merge")[0], { game_dir: "../game" });
+    assert.deepEqual(again.ambiguous, ["test_stacks_merge_up_to_20"]);
+    assert.ok(cmd);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
