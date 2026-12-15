@@ -52,7 +52,7 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 
 ## Inside the repo
 
-The repo is one marketplace. The web plugin lives in `plugins/kitflow/`; the parts every Kitflow plugin shares live once in `core/` and are copied into each plugin by `node scripts/sync-core.mjs`, because an installed plugin can only read files inside its own folder.
+The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plugins/kitflow-game/` (Godot); the parts every Kitflow plugin shares live once in `core/` and are copied into each plugin by `node scripts/sync-core.mjs`, because an installed plugin can only read files inside its own folder.
 
 | Part | Role |
 |---|---|
@@ -107,6 +107,15 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 
 **Codex:** add `plugins/kitflow/` as a local plugin. Its skills are in `skills/`.
 
+**Install for a game.** Kitflow comes as two plugins from the same marketplace. `kitflow` is for web apps: its kit is an HTML page. `kitflow-game` is for Godot games: its kit lives in the engine (a Theme and a kit scene the storybook shows as PC and phone screenshots), and its stories are mechanics (rules as states and numbers) and screen flows, proven by headless GDScript tests. Both share the same storybook, checks, decisions and proof. A game project installs only the game plugin:
+
+```
+/plugin marketplace add itaibenamram/kitflow
+/plugin install kitflow-game@kitflow
+```
+
+In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot` or a brief that says `engine: godot`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
+
 **Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
 ```
@@ -119,7 +128,7 @@ Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` are
 
 ## Develop Kitflow
 
-Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-core.mjs` to copy it into each plugin and into `kit/` and `examples/relay/` (the tests fail while a copy differs). Release by bumping `version` in `plugins/kitflow/.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json` and `KITFLOW_VERSION` in `core/assets/storybook.mjs`.
+Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-core.mjs` to copy it into each plugin and into `kit/` and `examples/relay/` (the tests fail while a copy differs). Release by bumping `version` in all six manifests (`plugins/kitflow/` and `plugins/kitflow-game/`, each with `.claude-plugin/`, `.cursor-plugin/` and `.codex-plugin/`) and `KITFLOW_VERSION` in `core/assets/storybook.mjs`; `tests/plugins.test.mjs` holds them equal.
 
 - **Claude Code:** `claude --plugin-dir ./plugins/kitflow`. Check the manifests with `claude plugin validate .`.
 - **Cursor:** symlink `plugins/kitflow/` into `~/.cursor/plugins/local/kitflow`.

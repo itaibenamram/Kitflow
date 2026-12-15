@@ -1,6 +1,6 @@
 ---
 name: story-interview
-description: Use when the user asks for a user story, flow, mockup of a feature, or acceptance criteria and the project has a Kitflow kit (kit/kit.brief.md), or types /story <something>. Use before writing any kit/src/flow-*.html page.
+description: Use when the user asks for a user story, flow, mockup of a feature, or acceptance criteria and the project has a Kitflow kit (kit/kit.brief.md), or types /story <something>. Use before writing any kit/src/flow-*.html page. Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
 ---
 
 # Story interview

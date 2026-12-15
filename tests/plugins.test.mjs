@@ -1,0 +1,61 @@
+// The marketplace lists two plugins over one core (#3). Every manifest names its plugin, all six carry one version,
+// and every path a manifest points at exists, so an install never finds a missing skill or hook.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { root } from "./plugin-paths.mjs";
+
+const json = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
+const market = json(".claude-plugin/marketplace.json");
+const MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"];
+
+test("the marketplace lists kitflow and kitflow-game, each from its own folder", () => {
+  assert.deepEqual(market.plugins.map((p) => p.name), ["kitflow", "kitflow-game"]);
+  for (const p of market.plugins) {
+    assert.equal(p.source, `./plugins/${p.name}`);
+    assert.ok(existsSync(join(root, p.source)), `${p.source} exists`);
+  }
+});
+
+test("all six manifests name their plugin and carry the same version as the storybook", async () => {
+  const { KITFLOW_VERSION } = await import(pathToFileURL(join(root, "core/assets/storybook.mjs")).href);
+  for (const p of market.plugins) for (const m of MANIFESTS) {
+    const man = json(join(p.source, m));
+    assert.equal(man.name, p.name, `${p.source}/${m} names ${p.name}`);
+    assert.equal(man.version, KITFLOW_VERSION, `${p.source}/${m} is at ${KITFLOW_VERSION}`);
+  }
+});
+
+test("every skills and hooks path a manifest names exists, and each skill's name matches its folder", () => {
+  for (const p of market.plugins) {
+    const dir = join(root, p.source);
+    for (const m of MANIFESTS) {
+      const man = json(join(p.source, m));
+      for (const key of ["skills", "hooks"]) if (typeof man[key] === "string") assert.ok(existsSync(join(dir, man[key])), `${p.name} ${m}: ${key} ${man[key]} exists`);
+    }
+    const hooks = readFileSync(join(dir, "hooks/hooks.json"), "utf8");
+    assert.match(hooks, /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/rebuild\.mjs/);
+    assert.ok(existsSync(join(dir, "hooks/rebuild.mjs")), `${p.name} carries the rebuild hook`);
+    for (const c of ["kit.md", "story.md"]) assert.ok(existsSync(join(dir, "commands", c)), `${p.name} has /${c.replace(".md", "")}`);
+    for (const s of readdirSync(join(dir, "skills"))) {
+      const head = readFileSync(join(dir, "skills", s, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+      assert.match(head, new RegExp(`^name: ${s}$`, "m"), `${p.name}/skills/${s} names itself`);
+      assert.match(head, /^description: .{40,}$/m, `${p.name}/skills/${s} has a description`);
+    }
+  }
+});
+
+test("in a Godot project the game skills win: game descriptions name Godot, web ones step aside", () => {
+  const desc = (plugin, s) => readFileSync(join(root, "plugins", plugin, "skills", s, "SKILL.md"), "utf8").match(/^description: (.*)$/m)[1];
+  for (const s of ["kit-interview", "kit-build", "kit-drift-audit", "story-interview", "story-build"]) {
+    assert.match(desc("kitflow-game", s), /Godot/);
+    assert.match(desc("kitflow-game", s), /project\.godot/);
+    assert.match(desc("kitflow-game", s), new RegExp(`instead of kitflow:${s}`));
+    assert.match(desc("kitflow", s), /Not for Godot games/);
+  }
+  const cmd = readFileSync(join(root, "plugins/kitflow-game/commands/kit.md"), "utf8");
+  assert.match(cmd, /kitflow-game:kit-interview/);
+  assert.doesNotMatch(cmd, /\bkitflow:kit/);
+});

@@ -1,6 +1,6 @@
 ---
 name: kit-build
-description: Use when kit/kit.brief.md is approved but kit/src/kit.html does not exist yet, when the user asks to add or change parts of an existing Kitflow kit, or when node kit/build.mjs reports errors in kit.html.
+description: Use when kit/kit.brief.md is approved but kit/src/kit.html does not exist yet, when the user asks to add or change parts of an existing Kitflow kit, or when node kit/build.mjs reports errors in kit.html. Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
 ---
 
 # Kit build

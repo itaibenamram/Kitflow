@@ -1,6 +1,6 @@
 ---
 name: kit-drift-audit
-description: Use when a Kitflow kit exists for a project that already has UI code and the user wants to know where the code disagrees with the kit, when kit.brief.md has include.drift_audit true, or when components ignore the project's own tokens (wrong brand color, radius, hard-coded Tailwind colors).
+description: Use when a Kitflow kit exists for a project that already has UI code and the user wants to know where the code disagrees with the kit, when kit.brief.md has include.drift_audit true, or when components ignore the project's own tokens (wrong brand color, radius, hard-coded Tailwind colors). Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
 ---
 
 # Kit drift audit
