@@ -50,21 +50,29 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 
 **Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
 
-## Inside the plugin
+## Inside the repo
+
+The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plugins/kitflow-game/` (Godot); the parts every Kitflow plugin shares live once in `core/` and are copied into each plugin by `node scripts/sync-core.mjs`, because an installed plugin can only read files inside its own folder.
 
 | Part | Role |
 |---|---|
-| `skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
-| `skills/kit-build` | Copies `assets/`, sets tokens, writes the kit page, builds, review |
-| `skills/kit-drift-audit` | Where existing code disagrees with the kit, and what to do about it |
-| `skills/story-interview` | Picks ux, blueprint or delta; writes `<slug>.brief.md`; approval |
-| `skills/story-build` | Writes the story page, registers checks, builds, review |
-| `skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
-| `skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
-| `agents/` | Fresh-eyes kit and story reviewers |
-| `assets/` | Base kit CSS, icon sprite, `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams) |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
+| `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
+| `core/references/` | Tool names per harness, and the approval gate every interview ends with |
+| `core/hooks/rebuild.mjs` | Rebuilds the kit after an edit in `kit/src/` |
+| `plugins/kitflow/skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
+| `plugins/kitflow/skills/kit-build` | Copies `assets/`, sets tokens, writes the kit page, builds, review |
+| `plugins/kitflow/skills/kit-drift-audit` | Where existing code disagrees with the kit, and what to do about it |
+| `plugins/kitflow/skills/story-interview` | Picks ux, blueprint or delta; writes `<slug>.brief.md`; approval |
+| `plugins/kitflow/skills/story-build` | Writes the story page, registers checks, builds, review |
+| `plugins/kitflow/agents/` | Fresh-eyes kit and story reviewers |
+| `plugins/kitflow/assets/` | The copies of `core/assets/` |
+| `plugins/kitflow-game/` | The game plugin: game interview (`assets/godot-scan.mjs` reads `project.godot`), mechanic and screen-flow stories, `assets/game.css` (added to the base look) |
+| `examples/game-inventory/` | A small Godot 4 game (`game/`) and its kit (`kit/`): the reference for every game rule |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
-| `references/` | Tool names per harness |
+
+A plugin whose kit is not an HTML page puts `kit-render.mjs` next to `kit/build.mjs`; the build then takes `kit.html` from its `renderKit()` instead of `src/kit.html`. The web plugin has none.
 
 ## Install
 
@@ -77,7 +85,7 @@ Kitflow is a plugin, and this repo is its marketplace. Install it once instead o
 /plugin install kitflow@kitflow
 ```
 
-Updates: Claude Code doesn't auto-update third-party marketplaces unless you turn it on (`/plugin` → Marketplaces → kitflow). To update by hand, run `claude plugin update kitflow@kitflow`. A new version reaches you only when `version` in `.claude-plugin/plugin.json` changes, so every release bumps it.
+Updates: Claude Code doesn't auto-update third-party marketplaces unless you turn it on (`/plugin` → Marketplaces → kitflow). To update by hand, run `claude plugin update kitflow@kitflow`. A new version reaches you only when `version` in `plugins/kitflow/.claude-plugin/plugin.json` changes, so every release bumps it.
 
 **For everyone working in a project.** Commit this to the project's `.claude/settings.json`:
 
@@ -97,9 +105,22 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 
 **Claude Code on the web.** Cloud sessions don't add marketplaces that a repo declares. Add `itaibenamram/kitflow` once under your account's plugins ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)), and the project's `enabledPlugins` turns it on.
 
-**Cursor:** copy or symlink this folder into `~/.cursor/plugins/local/kitflow` and pull to update. On a Cursor Teams plan, an admin can import this repo as a team marketplace.
+**Cursor:** copy or symlink `plugins/kitflow/` into `~/.cursor/plugins/local/kitflow` and pull to update. On a Cursor Teams plan, an admin can import this repo as a team marketplace.
 
-**Codex:** add the folder as a local plugin. Its skills are in `skills/`.
+**Codex:** add `plugins/kitflow/` as a local plugin. Its skills are in `skills/`.
+
+**Moved in 0.13.0.** The web plugin now lives in `plugins/kitflow/`, not at the repo root. If your Cursor link or Codex local plugin points at the repo root, Kitflow stops loading after you pull 0.13.0 or later, with no error. Point it at `plugins/kitflow/` instead (for Cursor: `ln -sfn <repo>/plugins/kitflow ~/.cursor/plugins/local/kitflow`). Claude Code installs from the marketplace are not affected.
+
+**Install for a game.** Kitflow comes as two plugins from the same marketplace. `kitflow` is for web apps: its kit is an HTML page. `kitflow-game` is for Godot games: its kit lives in the engine (a Theme and a kit scene the storybook shows as PC and phone screenshots), and its stories are mechanics (rules as states and numbers) and screen flows, proven by headless GDScript tests. Both share the same storybook, checks, decisions and proof. A game project installs only the game plugin:
+
+```
+/plugin marketplace add itaibenamram/kitflow
+/plugin install kitflow-game@kitflow
+```
+
+In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot` or a brief that says `engine: godot`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
+
+A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs` draws the kit scene with a real renderer to take its screenshots: on a desktop it opens a window for a moment; on a server or in CI it runs under `xvfb-run` (install `xvfb`), because Godot's `--headless` mode draws nothing. Mechanic tests run with `--headless` and need no display.
 
 **Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
@@ -113,8 +134,11 @@ Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` are
 
 ## Develop Kitflow
 
-Fix Kitflow here, then release it by bumping `version` in `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json` and `KITFLOW_VERSION` in `assets/storybook.mjs`.
+Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-core.mjs` to copy it into each plugin and into `kit/`, `examples/relay/` and `examples/game-inventory/kit/` (the tests fail while a copy differs). Release by bumping `version` in all six manifests (`plugins/kitflow/` and `plugins/kitflow-game/`, each with `.claude-plugin/`, `.cursor-plugin/` and `.codex-plugin/`) and `KITFLOW_VERSION` in `core/assets/storybook.mjs`; `tests/plugins.test.mjs` holds them equal.
 
-- **Claude Code:** `claude --plugin-dir ./kitflow`. Check the manifests with `claude plugin validate .`.
-- **Cursor:** symlink this folder into `~/.cursor/plugins/local/kitflow`.
-- **Codex:** add the folder as a local plugin.
+- **Claude Code:** `claude --plugin-dir ./plugins/kitflow`. Check the manifests with `claude plugin validate .`.
+- **Cursor:** symlink `plugins/kitflow/` into `~/.cursor/plugins/local/kitflow`.
+- **Codex:** add `plugins/kitflow/` as a local plugin.
+- **Tests:** `node --test tests/*.test.mjs`. `tests/web-output.test.mjs` holds the web build's output to a fixture; refresh it with `UPDATE_FIXTURES=1` only for a change meant to alter the output.
+
+CI (`.github/workflows/test.yml`) runs the Node tests with Playwright, and the Godot example for real: Godot 4.8-stable pinned, `--import` with no errors, the headless GDScript tests, `xvfb-run` capture (the committed `kit/shots` must come out byte-identical), and `node kit/build.mjs`. Run the same locally with Godot on the PATH: `node --test tests/*.test.mjs` skips the Godot and browser tests when either is missing.

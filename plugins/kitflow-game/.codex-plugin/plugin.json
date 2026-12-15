@@ -1,0 +1,21 @@
+{
+  "name": "kitflow-game",
+  "version": "0.20.1",
+  "description": "Kitflow for Godot games: interview a game into a kit that lives in the engine (a Theme and a kit scene), then write mechanic and screen-flow stories with checks proven by headless GDScript tests.",
+  "author": { "name": "itaibe" },
+  "license": "MIT",
+  "keywords": ["godot", "game-ui", "ui-kit", "game-design", "user-stories", "mechanics"],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Kitflow for games",
+    "shortDescription": "Game UI kits and mechanic stories for Godot",
+    "longDescription": "Kitflow-game interviews you about your Godot game and builds its UI kit in the engine: a Theme resource and a kit scene with every part, captured as PC and phone screenshots for the storybook. Then it writes mechanic stories (rules as states and numbers, linked to the game's rules files) and screen-flow stories, each with checks proven by headless GDScript tests.",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Make a game UI kit for this project.",
+      "Write the mechanic story for the inventory."
+    ]
+  }
+}

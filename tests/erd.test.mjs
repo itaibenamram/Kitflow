@@ -12,7 +12,7 @@ const FLOW = "src/flow-local-api.html";
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-erd-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -123,7 +123,7 @@ test("the diagram is drawn at its own size, wide enough for every name and label
 });
 
 test("an L-shaped link takes the bend that clears every box, and fails only when both bends are blocked", async () => {
-  const { checkModel, renderModel } = await import(join(root, "assets/erd.mjs"));
+  const { checkModel, renderModel } = await import(join(root, "plugins/kitflow/assets/erd.mjs"));
   const around = "A | one | 0,0\nB | two | 1,0\nC | three | 0,1\nD | four | 1,1\nA -> D : reaches";
   assert.match(checkModel(around).join("\n"), /link "A -> D" runs through/);
   const clear = "A | one | 0,0\nB | two | 1,1\nC | three | 0,1\nA -> B : reaches\nC -> B : sits by";

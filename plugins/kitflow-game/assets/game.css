@@ -1,0 +1,28 @@
+
+/* ---- Kitflow-game: appended to kit.base.css as kit/kit.css ---- */
+/* Screenshots of the Godot kit keep their pixels: never smoothed, shown at whole-number zoom. */
+.shot { display: block; image-rendering: pixelated; max-width: none; }
+/* One step or part on PC and phone, side by side; stacked on a narrow screen. */
+.plat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, max-content)); gap: 14px 22px; align-items: start; }
+.plat > figure { margin: 0; display: grid; gap: 6px; }
+.plat .pk { font-size: var(--fs-xs); color: var(--mute); }
+.plat .shotbox { overflow-x: auto; max-width: 100%; }
+.input { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ink2); }
+.input b { color: var(--ink); font-weight: 600; }
+/* The game kit page: one figure per part, its shots and its rule. */
+.part { margin: 0 0 22px; display: grid; gap: 8px; }
+.part figcaption { font-size: var(--fs-sm); color: var(--ink2); max-width: 860px; }
+.part .plat figure { min-width: 0; }
+/* On a phone the kit page's bar wraps: product and theme switch on one line, the family links below. */
+@media (max-width: 600px) { .kit-bar { flex-wrap: wrap; row-gap: 4px; padding: 9px 16px; } .kit-bar nav { order: 3; width: 100%; } }
+/* Screen flows: each step shows the PC and the phone frame side by side, built from kit screenshots. */
+.step .plat { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.shot-frame { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.shot-frame .pk { font-size: var(--fs-sm); color: var(--mute); }
+.shot-frame .pk b { color: var(--ink); font-weight: 600; }
+.shot-frame .screen { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding: 10px; background: var(--sunk); border-radius: var(--r-sm); overflow-x: auto; }
+.shot-frame .screen .shot { max-width: none; }
+.steps:has(.shot-frame), .step:has(.shot-frame) { grid-template-columns: minmax(0, 1fr); }
+/* Game checks are whole sentences: let them wrap on a phone. */
+.cap { grid-template-columns: 26px minmax(0, 1fr); }
+.check { white-space: normal; height: auto; min-height: 20px; padding-block: 2px; }

@@ -1,0 +1,27 @@
+; Lantern Keep: the Kitflow-game example. A tiny Godot 4 project that exists to show the inventory kit and stories.
+
+config_version=5
+
+[application]
+
+config/name="Lantern Keep"
+config/description="Kitflow-game example: inventory kit, mechanic and screen-flow stories."
+run/main_scene="res://ui/kit/kit.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="viewport"
+window/stretch/aspect="expand"
+window/stretch/scale_mode="integer"
+window/handheld/orientation=0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0

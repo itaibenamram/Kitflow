@@ -3,7 +3,7 @@
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, basename } from "node:path";
+import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 
@@ -13,6 +13,11 @@ import { checkModel, parseModel } from "./erd.mjs";
 export const STATUSES = ["draft", "for approval", "approved", "in development", "shipped", "changed", "reopened"];
 export const SETTLED = ["approved", "in development", "shipped"];
 export const PRESETS = ["ux", "blueprint", "delta"];
+// Story presets for a game kit (kit.brief.md says engine:). A mechanic is the rules as states and numbers; a screen
+// flow is what the player sees and does, on PC and phone side by side.
+export const GAME_PRESETS = ["mechanic", "screen-flow"];
+// Presets whose page carries modules, Code hygiene among them.
+export const MODULE_PRESETS = ["blueprint", "delta", "mechanic", "screen-flow"];
 export const CHECK_STATES = ["not started", "partly", "done"];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", rarr: "→", larr: "←", mdash: "—", ndash: "–", hellip: "…", times: "×", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”" };
@@ -107,6 +112,13 @@ export function parseFlow(html) {
         code: codeBlocks(s),
         from: text((open.match(/\bdata-from="([^"]*)"/i) || [])[1]),
         screen: text(s),
+        // A game screen flow: one .shot-frame per platform, each with the input the player uses there, built from
+        // kit part screenshots (<img data-part="bag-grid">).
+        frames: all(/<div\b([^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*)>/gi, s).map((m) => ({
+          platform: (m[1].match(/\bdata-platform="([^"]*)"/i) || [])[1] ?? "",
+          input: text((m[1].match(/\bdata-input="([^"]*)"/i) || [])[1]),
+        })),
+        parts: all(/<img\b[^>]*\bdata-part="([^"]*)"/gi, s).map((m) => m[1]),
       };
     });
   const needsHtml = (html.match(/<table[^>]*class="[^"]*\bneeds\b[^"]*"[^>]*>([\s\S]*?)<\/table>/i) || [])[1];
@@ -276,7 +288,7 @@ export function parseEvidence(cell = "") {
       const pr = label.match(/^PR\s*#?(\d+)$/i);
       if (pr) return { label, kind: "pr", pr: pr[1] };
       const t = label.match(/^(\S+?)\s+(?:›|>)\s+(.+)$/);
-      if (t) return { label, kind: "test", file: t[1], name: t[2].trim() };
+      if (t) return t[1].endsWith(".gd") ? { label, kind: "test", runner: "godot", file: t[1], name: t[2].trim() } : { label, kind: "test", file: t[1], name: t[2].trim() };
       return { label, kind: /\.(?:png|jpe?g|webp|gif|avif)$/i.test(label) ? "shot" : "file", file: label };
     });
 }
@@ -332,10 +344,12 @@ export function proofOf(row, { kitDir, level, facts, slug }) {
 
 function evidenceFound(e, kitDir, facts) {
   if (e.kind === "pr") return facts.merged.has(e.pr) || facts.shallow ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
-  const bases = [kitDir, facts.top, dirname(kitDir)].filter(Boolean);
+  const bases = [kitDir, facts.top, dirname(kitDir), ...(e.runner === "godot" ? [gameDir(kitDir)] : [])].filter(Boolean);
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p));
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
-  if (e.kind === "test" && !readFileSync(file, "utf8").includes(e.name)) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
+  // A GDScript test is a function: "stacks merge up to 20" is func test_stacks_merge_up_to_20().
+  const named = (src) => src.includes(e.name) || (e.runner === "godot" && src.includes(`test_${e.name.replace(/\s+/g, "_")}(`));
+  if (e.kind === "test" && !named(readFileSync(file, "utf8"))) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
   return { ok: true };
 }
 
@@ -399,7 +413,113 @@ export function readEpics(kitDir) {
 export const SECTIONS = {
   "data-model": { ids: ["data-model"], title: /^data model$/i },
   "code-hygiene": { ids: ["code-hygiene", "code", "files"], title: /code hygiene|files touched|^files$|file layout|implementation areas/i },
+  values: { ids: ["values"], title: /^values$/i },
+  states: { ids: ["states"], title: /^states$/i },
+  edges: { ids: ["edges", "edge-cases"], title: /^edge cases$/i },
 };
+
+// Where a game kit's game lives: game_dir in kit.brief.md, relative to the kit folder (default "..": kit/ sits in
+// the game's root, next to project.godot).
+export const gameDir = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) => join(kitDir, String(brief.game_dir ?? ".."));
+
+// A Values row's "Lives in" cell: path, or path:SYMBOL. The path is read from the game folder.
+export function livesIn(cell, dir) {
+  const [path, symbol] = String(cell).trim().replace(/`/g, "").replace(/^res:\/\//, "").split(/:(?=[A-Za-z_]\w*$)/);
+  const file = path ? join(dir, path) : "";
+  if (!path || !existsSync(file)) return { path, symbol, ok: false, why: "missing" };
+  if (symbol && !new RegExp(`\\b${symbol}\\b`).test(readFileSync(file, "utf8"))) return { path, symbol, ok: false, why: "symbol" };
+  return { path, symbol, ok: true };
+}
+
+const head = (t) => (t[0] ?? []).map((c) => c.toLowerCase());
+export const valuesTable = (flow) => section(flow, "values")?.tables.find((t) => ["name", "value", "unit", "lives in"].every((h) => head(t).includes(h))) ?? null;
+
+// How long a frame is for its width, the same held sideways or upright (20:9 is 2.22 either way).
+const elongation = (f) => Math.max(...size(f)) / Math.min(...size(f));
+
+// Which platform each frame in a game brief stands for: with pc+phone the most elongated frame (20:9) is
+// the phone, landscape or portrait (the brief check makes sure exactly one has it). Capture, drift and stories all read it from here.
+export function framePlatforms(brief) {
+  const frames = (Array.isArray(brief.frames) ? brief.frames : [brief.frames]).filter(Boolean).map(String);
+  const platform = String(brief.platform ?? "pc");
+  if (platform === "phone") return frames.map((f) => [f, "phone"]);
+  if (platform !== "pc+phone" || !frames.length) return frames.map((f) => [f, "pc"]);
+  const valid = frames.filter((f) => size(f));
+  if (!valid.length) return frames.map((f) => [f, "pc"]);
+  const widest = valid.reduce((a, b) => (elongation(b) > elongation(a) ? b : a));
+  return frames.map((f) => [f, f === widest ? "phone" : "pc"]);
+}
+
+// The platforms a game story draws: pc+phone means both, every step.
+// console-later draws as pc for now, the same way capture labels its frames.
+export const gamePlatforms = (kitBrief) => {
+  const p = String(kitBrief?.platform ?? "pc");
+  return p === "pc+phone" ? ["pc", "phone"] : p === "phone" ? ["phone"] : ["pc"];
+};
+
+// The parts a game kit has, from its screenshots (kit/shots/manifest.json), or null before the first capture.
+export function kitParts(kitDir) {
+  const f = join(kitDir, "shots", "manifest.json");
+  if (!existsSync(f)) return null;
+  try {
+    return new Set((JSON.parse(readFileSync(f, "utf8")).parts ?? []).map((p) => p.part));
+  } catch {
+    return null;
+  }
+}
+
+// The screen-flow preset's own rules: every step names the input on each platform the brief draws, is drawn only
+// from kit parts, and any "see G1.4" points at a check that exists. Returns messages.
+export function screenFlowProblems(flow, { slug, platforms, parts, pageIds, checks }) {
+  const out = [];
+  if (!parts) out.push(`${slug}: no kit screenshots (kit/shots/manifest.json); run node kit/capture.mjs`);
+  flow.steps.forEach((st, i) => {
+    const n = i + 1;
+    if (!st.frames.length) out.push(`${slug} step ${n}: no frames; draw each platform in <div class="shot-frame" data-platform="pc|phone" data-input="…">`);
+    for (const p of platforms) {
+      const fr = st.frames.find((x) => x.platform === p);
+      if (st.frames.length && (!fr || !fr.input)) out.push(`${slug} step ${n}: no ${p} input named`);
+    }
+    for (const fr of st.frames) if (!platforms.includes(fr.platform)) out.push(`${slug} step ${n}: platform "${fr.platform}" is not in the kit brief (${platforms.join("+")})`);
+    if (st.frames.length && !st.parts.length) out.push(`${slug} step ${n}: shows no kit part; place screenshots with <img data-part="<part>">`);
+    if (parts) for (const id of new Set(st.parts)) if (!parts.has(id)) out.push(`${slug} step ${n}: part ${id} is not in the kit (kit/shots/manifest.json)`);
+    for (const m of `${st.title} ${st.text}`.matchAll(/\bsee ([A-Z]\d+\.\d+)\b/g)) if (!pageIds.has(m[1]) && !checks.has(m[1])) out.push(`${slug} step ${n}: "see ${m[1]}" points at a check that is not in stories/checks.md`);
+  });
+  return out;
+}
+
+// The mechanic preset's own rules: a Values table whose every row points at the game's rules files, a States
+// table, Edge cases that each name a check, and Code hygiene (checked with blueprint and delta). Returns messages.
+export function mechanicProblems(flow, { slug, dir, pageIds, checks }) {
+  const out = [];
+  const vt = valuesTable(flow);
+  if (!vt) out.push(`a mechanic needs a Values section (<section class="module" id="values">) with a table Name | Value | Unit | Lives in`);
+  else {
+    const at = (h) => head(vt).indexOf(h);
+    if (vt.length < 2) out.push(`${slug}: the Values table has no rows`);
+    for (const row of vt.slice(1)) {
+      const name = row[at("name")];
+      const where = livesIn(row[at("lives in")] ?? "", dir);
+      if (!row[at("value")]) out.push(`${slug}: Values row ${name} has no value`);
+      if (where.why === "missing") out.push(`${slug}: Values row ${name} points at ${where.path || "(nothing)"}, which does not exist`);
+      if (where.why === "symbol") out.push(`${slug}: Values row ${name} names ${where.symbol}, which ${where.path} doesn't define`);
+    }
+  }
+  const states = section(flow, "states");
+  if (!states || !(states.tables.some((t) => t.length >= 3) || states.models.length)) out.push(`a mechanic needs a States section (<section class="module" id="states">) with a table of at least two states and what moves each on`);
+  const edges = section(flow, "edges");
+  const et = edges?.tables.find((t) => head(t).some((h) => /^checks?$/.test(h)));
+  if (!edges || !et || et.length < 2) out.push(`a mechanic needs an Edge cases section (<section class="module" id="edges">) with a table Edge case | What happens | Check`);
+  else {
+    const col = head(et).findIndex((h) => /^checks?$/.test(h));
+    for (const row of et.slice(1)) {
+      const ids = (row[col] ?? "").match(/\b[A-Z]\d+\.\d+\b/g) ?? [];
+      if (!ids.length) out.push(`${slug}: edge case "${row[0]}" has no check; every edge case names the check that proves it`);
+      for (const id of ids) if (!pageIds.has(id) && !checks.has(id)) out.push(`${slug}: edge case "${row[0]}" names ${id}, which is not in stories/checks.md`);
+    }
+  }
+  return out;
+}
 export const section = (flow, name) => flow.modules.find((m) => SECTIONS[name].ids.includes(m.id) || SECTIONS[name].title.test(m.title));
 
 // Words a person would type for a thing: "API key" is found in "API keys" and "api key".
@@ -415,6 +535,104 @@ function lintColors(raw) {
   return found;
 }
 
+// A game brief (kitflow-game) says engine: godot. Its keys and values differ from a web brief's; a brief without
+// engine: is a web brief and none of these rules apply to it.
+export const GAME = {
+  engines: ["godot"],
+  platforms: ["pc", "phone", "pc+phone", "console-later"],
+  scales: ["integer", "fractional"],
+  ui_scales: ["base", "native"],
+  orientations: ["landscape", "portrait", "both"],
+  motions: ["none", "state", "juicy"],
+  starting_points: ["fresh", "existing"],
+  families: ["base", "items", "inventory", "hud", "touch", "menus", "drift_audit"],
+  required: ["product", "one_liner", "engine", "starting_point", "platform", "base", "scale", "ui_scale", "frames", "orientation", "input", "brand", "accent_means", "tiers", "motion", "include", "stories"],
+};
+const SIZE = /^(\d+)\s*[x×]\s*(\d+)$/;
+export const size = (v) => { const m = String(v ?? "").trim().match(SIZE); return m ? [Number(m[1]), Number(m[2])] : null; };
+
+// The whole-number rule: a frame shows the base size scaled by a whole number k. In landscape k comes from the
+// height and the frame may be wider (a 20:9 phone shows extra world at the sides); in portrait, from the width.
+export function frameScale(base, frame, orientation = "landscape") {
+  const [bw, bh] = size(base) ?? [];
+  const [fw, fh] = size(frame) ?? [];
+  if (!bw || !fw) return null;
+  const fit = (k, room) => (Number.isInteger(k) && k >= 1 && room ? k : null);
+  const land = fit(fh / bh, fw >= bw * (fh / bh));
+  const port = fit(fw / bw, fh >= bh * (fw / bw));
+  return orientation === "portrait" ? port : orientation === "both" ? land ?? port : land;
+}
+
+// The phone frame's pixels per point, safe-area inset (screen px, each side along the long edge) and smallest tap
+// target in points. 2.625 is a common 2400x1080 phone (914x411 pt).
+export const PHONE_DEFAULTS = { dpr: 2.625, safe_inset: 48, min_tap_pt: 44 };
+export function phoneMetrics(b = {}) {
+  const p = typeof b.phone === "object" && b.phone ? b.phone : {};
+  return Object.fromEntries(Object.entries(PHONE_DEFAULTS).map(([k, d]) => [k, p[k] !== undefined && Number(p[k]) > 0 ? Number(p[k]) : d]));
+}
+
+export function gameBriefProblems(b = {}) {
+  const errors = [];
+  const warnings = [];
+  const list = (v) => (Array.isArray(v) ? v : v === undefined || v === "" ? [] : [v]);
+  const one = (key, allowed) => { if (b[key] !== undefined && !allowed.includes(String(b[key]))) errors.push(`${key}: "${b[key]}" must be one of: ${allowed.join(", ")}`); };
+  for (const k of GAME.required) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}:`);
+  one("engine", GAME.engines);
+  one("platform", GAME.platforms);
+  one("scale", GAME.scales);
+  one("ui_scale", GAME.ui_scales);
+  one("orientation", GAME.orientations);
+  one("motion", GAME.motions);
+  one("starting_point", GAME.starting_points);
+  if (b.base !== undefined && !size(b.base)) errors.push(`base: "${b.base}" must be a size like 960x540`);
+  const frames = list(b.frames);
+  for (const f of frames) {
+    if (!size(f)) { errors.push(`frames: "${f}" must be a size like 1920x1080`); continue; }
+    if (!size(b.base)) continue;
+    if (frameScale(b.base, f, b.orientation ?? "landscape") === null) {
+      const say = `frames: ${f} is not a whole-number scale of base ${b.base}`;
+      if (String(b.scale) === "fractional") warnings.push(`${say}; with scale: fractional its pixels will be uneven`);
+      else errors.push(`${say}; with scale: integer each frame must be the base times a whole number (wider in landscape is fine, e.g. ${size(b.base)[0] * 2}x${size(b.base)[1] * 2})`);
+    }
+  }
+  const platform = String(b.platform ?? "");
+  if (platform === "pc+phone" && frames.length < 2) errors.push("frames: pc+phone needs a PC frame and a phone frame");
+  if (new Set(frames).size < frames.length) errors.push("frames: each frame is listed once (shots are saved by frame size)");
+  if (platform === "pc+phone" && frames.length >= 2 && frames.every((f) => size(f))) {
+    const widest = Math.max(...frames.map(elongation));
+    if (frames.filter((f) => elongation(f) === widest).length > 1) errors.push(`frames: with pc+phone the phone frame is the most elongated one (20:9), and only one frame may be; ${frames.filter((f) => elongation(f) === widest).join(" and ")} tie`);
+  }
+  const input = typeof b.input === "object" && b.input ? b.input : {};
+  if (b.input !== undefined) {
+    if (/pc/.test(platform) && !input.pc) errors.push("input: the PC platform needs input.pc (e.g. mouse+keyboard)");
+    if (/phone/.test(platform) && !input.phone) errors.push("input: the phone platform needs input.phone (e.g. touch)");
+  }
+  const include = typeof b.include === "object" && b.include ? b.include : {};
+  for (const k of Object.keys(include)) if (!GAME.families.includes(k)) errors.push(`include.${k} is not a game part family; use: ${GAME.families.join(", ")}`);
+  if (b.include !== undefined && String(include.base) !== "true") errors.push("include.base must be true: every game kit has the Base family");
+  if (String(include.inventory) === "true" && String(include.items) !== "true") errors.push("include.inventory needs include.items: true (the bag shows items)");
+  if (/phone/.test(platform) && b.include !== undefined && include.touch === undefined) warnings.push("include.touch is not set; a phone game usually needs the Touch family once it has a fight screen");
+  if (b.tiers !== undefined && list(b.tiers).length < 2) errors.push("tiers: list at least two rarity tiers, lowest first");
+  if (b.phone !== undefined) {
+    const p = typeof b.phone === "object" && b.phone ? b.phone : {};
+    for (const [k, v] of Object.entries(p)) {
+      if (!(k in PHONE_DEFAULTS)) errors.push(`phone.${k} is not known; use: ${Object.keys(PHONE_DEFAULTS).join(", ")}`);
+      else if (!(Number(v) > 0)) errors.push(`phone.${k}: "${v}" must be a positive number`);
+    }
+  }
+  const palette = typeof b.palette === "object" && b.palette ? b.palette : null;
+  if (palette) {
+    for (const [k, v] of Object.entries(palette)) if (!/^[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(String(v))) errors.push(`palette.${k}: "${v}" must be hex without # (e8b04a), so the brief's parser doesn't read it as a comment`);
+    for (const t of list(b.tiers)) if (!palette[t]) errors.push(`palette has no colour for the tier ${t}`);
+  }
+  if (b.sizes !== undefined) for (const [k, v] of Object.entries(typeof b.sizes === "object" && b.sizes ? b.sizes : {})) if (!/^\d+$/.test(String(v))) errors.push(`sizes.${k}: "${v}" must be a whole number of base pixels`);
+  const brand = typeof b.brand === "object" && b.brand ? b.brand : {};
+  if (b.brand !== undefined) for (const k of ["font", "panel"]) if (!brand[k]) errors.push(`brand.${k} is missing (brand: { font: <file>, panel: wood | stone | flat | <file>, accent: <color> })`);
+  const st = typeof b.stories === "object" && b.stories ? b.stories : {};
+  if (b.stories !== undefined && !/^[A-Z]$/.test(String(st.check_prefix ?? ""))) errors.push("stories.check_prefix must be one capital letter");
+  return { errors, warnings };
+}
+
 export function validate(kitDir) {
   const errors = [];
   const warnings = [];
@@ -424,6 +642,13 @@ export function validate(kitDir) {
   const srcDir = join(kitDir, "src");
 
   if (!existsSync(join(kitDir, "kit.brief.md"))) err("kit", "missing kit.brief.md (run the kit interview first)");
+  const kitBrief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const game = kitBrief.engine !== undefined;
+  if (game) {
+    const g = gameBriefProblems(kitBrief);
+    g.errors.forEach((m) => err("kit.brief.md", m));
+    g.warnings.forEach((m) => warn("kit.brief.md", m));
+  }
   if (!existsSync(join(kitDir, "kit.css"))) err("kit", "missing kit.css");
   if (!existsSync(join(kitDir, "icons.svg"))) err("kit", "missing icons.svg");
   if (!existsSync(srcDir)) return { errors: [...errors, "kit: missing src/"], warnings, notes };
@@ -441,7 +666,7 @@ export function validate(kitDir) {
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
-  if (!pages.includes("kit.html")) err("kit", "missing src/kit.html");
+  if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
   for (const name of pages) {
     const raw = readFileSync(join(srcDir, name), "utf8");
@@ -465,10 +690,12 @@ export function validate(kitDir) {
       const flow = parseFlow(raw);
       const slug = basename(name, ".html").replace(/^flow-/, "");
       if (!STATUSES.includes(flow.status)) err(f, `kit:status must be one of: ${STATUSES.join(", ")}`);
-      if (!PRESETS.includes(flow.preset)) err(f, `kit:preset must be one of: ${PRESETS.join(", ")}`);
+      const presets = game ? GAME_PRESETS : PRESETS;
+      if (!presets.includes(flow.preset)) err(f, `kit:preset must be one of: ${presets.join(", ")}${GAME_PRESETS.includes(flow.preset) ? " (mechanic and screen-flow are game presets; this kit's brief has no engine:)" : ""}`);
       const version = Number(flow.version);
       if (!Number.isInteger(version) || version < 1) err(f, "kit:version must be a whole number (1, 2, …)");
-      if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
+      if (flow.preset === "mechanic") { if (!flow.story) err(f, 'a mechanic opens with the rule in one sentence (<p class="story">)'); }
+      else if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
       if (flow.steps.length < 3 || flow.steps.length > 9) err(f, `${flow.steps.length} steps; a story has 3–9`);
       flow.steps.forEach((s, i) => {
         if (!s.num) err(f, `step ${i + 1} has no caption number (.cap .num)`);
@@ -478,7 +705,7 @@ export function validate(kitDir) {
       if (flow.needs.length < 2) err(f, 'missing "What this flow needs" (<table class="needs"> with a header and rows)');
       if (!flow.open.length && !flow.decided.length) err(f, 'missing <section id="open"> or <section id="decided"> with <li> items');
       if ((version > 1 || flow.preset === "delta") && flow.changed.length < 2) err(f, 'version > 1 needs <section id="changed"> with a table of what changed');
-      if (flow.preset !== "ux" && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
+      if (MODULE_PRESETS.includes(flow.preset) && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
       for (const m of flow.modules.filter((x) => x.isDataModel)) {
         if (!m.diagram || m.code.length) err(f, `Data model must be a diagram: write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
         for (const src of m.models) for (const e of checkModel(src)) err(f, `data model: ${e}`);
@@ -545,15 +772,27 @@ export function validate(kitDir) {
         if (unseen.length) rule(f, `data model: ${unseen.join(", ")} never appears on a screen; name things in the screens' words${later}`);
       }
 
-      if (flow.preset !== "ux") {
+      if (MODULE_PRESETS.includes(flow.preset)) {
         const hygiene = section(flow, "code-hygiene");
         const body = hygiene ? [...hygiene.points, ...hygiene.code, ...hygiene.tables.flat(2)].join("\n") : "";
         if (!hygiene) rule(f, `blueprint/delta needs a Code hygiene section (<section class="module" id="code-hygiene">): the files it adds, changes and removes, migrations, and the tests${later}`);
         else {
-          if (!/[\w-]+\/[\w.-]|\b[\w-]+\.(?:[jt]sx?|mjs|py|kt|swift|go|rs|rb|sql|css|html)\b/i.test(body)) rule(f, `Code hygiene names no files; list the files this flow adds, changes and removes${later}`);
+          if (!/[\w-]+\/[\w.-]|\b[\w-]+\.(?:[jt]sx?|mjs|py|kt|swift|go|rs|rb|sql|css|html|gd|tscn|tres|cs)\b/i.test(body)) rule(f, `Code hygiene names no files; list the files this flow adds, changes and removes${later}`);
           if (!/\btests?\b/i.test(body)) rule(f, `Code hygiene says nothing about tests; say which tests prove the checks${later}`);
           if (storesData === "yes" && !/migration|schema|no (?:database|schema|storage) change/i.test(body)) rule(f, `Code hygiene: the flow stores data, so say what the migration is, or "no schema change"${later}`);
         }
+      }
+
+      if (flow.preset === "screen-flow" && game) {
+        const pageIds = new Set(all(/\bdata-check="([^"]+)"/g, raw).map((m) => m[1]));
+        for (const m of screenFlowProblems(flow, { slug, platforms: gamePlatforms(kitBrief), parts: kitParts(kitDir), pageIds, checks })) err(f, m);
+      }
+
+      if (flow.preset === "mechanic") {
+        const dir = gameDir(kitDir, kitBrief);
+        const pageIds = new Set(all(/\bdata-check="([^"]+)"/g, raw).map((m) => m[1]));
+        for (const m of mechanicProblems(flow, { slug, dir, pageIds, checks })) err(f, m);
+        if (brief?.rules_source && !livesIn(brief.rules_source, dir).ok) err(`stories/${slug}.brief.md`, `rules_source ${brief.rules_source} does not exist in the game (game_dir: ${kitBrief.game_dir ?? ".."})`);
       }
 
       if (flow.steps.length && !flow.steps[0].from) rule(f, `step 1 needs data-from="<screen> › <control>": where the person starts, so a reader knows how they got here${later}`);
@@ -635,6 +874,79 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
   return `${result} ${date} @${commit} by ${by}`;
 }
 
+// Godot tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a GDScript test;
+// verify runs it with Godot, headless. The command comes from kit.brief.md (verify: { godot: "<template>" }) with
+// {game} (the game folder), {file} (the test file, from the game folder), {name} (the test's name, as written) and
+// {func} (its function: test_ and the name with underscores) filled in, one argument per word of the template so a
+// name with spaces stays one argument. Without a template: GUT when the game has addons/gut; else Kitflow-game's
+// runner (kit-gen copies it to <engine_kit_dir>/test_runner.gd), which fails when no test matches; else the file
+// runs as a SceneTree script and exit code 0 is a pass.
+export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={func} -gexit";
+export const RUNNER_COMMAND = "godot --headless --path {game} -s res://{kit}/test_runner.gd -- --file={file} --name={name}";
+export const SCRIPT_COMMAND = "godot --headless --path {game} -s res://{file}";
+
+export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) {
+  const game = gameDir(kitDir, brief);
+  const kit = String(brief.engine_kit_dir ?? "ui/kit").replace(/^res:\/\/|\/+$/g, "");
+  const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : existsSync(join(game, kit, "test_runner.gd")) ? RUNNER_COMMAND : SCRIPT_COMMAND);
+  const found = [game, kitDir, dirname(kitDir)].map((b) => join(b, e.file)).find((p) => existsSync(p)) ?? join(game, e.file);
+  const file = relative(game, found).split(sep).join("/");
+  const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
+  const source = existsSync(found) ? readFileSync(found, "utf8") : "";
+  const funcs = [...source.matchAll(/^func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
+  // The runner runs test_<name> methods; a file without one (an older SceneTree test that checks in _init and
+  // quits with its result) still runs as a script.
+  const chosen = template === RUNNER_COMMAND && !funcs.includes(func) ? SCRIPT_COMMAND : template;
+  const argv = String(chosen).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
+  // GUT's -gunit_test_name matches by substring, so other tests that contain this one's name would run too.
+  const ambiguous = String(chosen).includes("-gunit_test_name={func}") ? funcs.filter((f) => f !== func && f.includes(func)) : [];
+  return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous };
+}
+
+export const hasGodot = (bin = "godot") => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0;
+
+// Runs every Godot test named in the Evidence of one story's checks and records pass or fail for each check.
+// A check whose evidence holds anything else is left for the agent (screenshots are looked at, not run).
+// Without Godot, nothing is recorded and the checks stay as they are: unproven, never failed.
+export function verifyGodot(kitDir, slug, { by = "agent", run = spawnSync, log = console.log } = {}) {
+  const rows = [...readChecks(kitDir).entries()].filter(([, c]) => c.flow === `flow-${slug}`);
+  if (!rows.length) return { ran: 0, skipped: [], error: `no checks in stories/checks.md for flow-${slug}` };
+  const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const tests = rows.map(([id, c]) => ({ id, c, ev: parseEvidence(c.evidence) }));
+  const runnable = tests.filter((t) => t.ev.length && t.ev.every((e) => e.runner === "godot"));
+  const skipped = tests.filter((t) => !runnable.includes(t)).map((t) => t.id);
+  const bin = runnable.length ? godotCommand(kitDir, runnable[0].ev[0], brief).bin : "godot";
+  if (runnable.length && !hasGodot(bin)) {
+    log(`${bin} not found; run kitflow:verify on a machine with Godot. ${runnable.length} check(s) stay as they are.`);
+    return { ran: 0, skipped, missing: true };
+  }
+  // A fresh clone has no .godot/ cache yet, so class_name scripts don't resolve: import once first.
+  const game = gameDir(kitDir, brief);
+  if (runnable.length && !existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+  const results = [];
+  for (const t of runnable) {
+    const cmds = t.ev.map((e) => ({ e, cmd: godotCommand(kitDir, e, brief) }));
+    const unclear = cmds.find(({ cmd }) => cmd.ambiguous?.length);
+    if (unclear) {
+      log(`${t.id}  not recorded: GUT matches test names by their start, so ${unclear.cmd.func} would also run ${unclear.cmd.ambiguous.join(", ")}; rename the test or set verify.godot in kit.brief.md`);
+      skipped.push(t.id);
+      continue;
+    }
+    const pass = cmds.every(({ e, cmd }) => {
+      const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000 });
+      const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+      // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass.
+      const crashed = /SCRIPT ERROR/.test(said);
+      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${crashed ? "script error" : `exit ${r.status}`}\n${said.split("\n").filter((l) => /FAIL|ERROR|SCRIPT ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
+      return r.status === 0 && !crashed;
+    });
+    const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });
+    log(`${t.id}  ${verified}`);
+    results.push({ id: t.id, pass });
+  }
+  return { ran: results.length, results, skipped };
+}
+
 // A commit's short sha, or null when it doesn't resolve here.
 function shortSha(kitDir, ref) {
   if (!/^[\w./~^-]+$/.test(ref) || ref.startsWith("-")) return null;
@@ -669,6 +981,14 @@ if (isMain && process.argv[2] === "--record") {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
   }
+} else if (isMain && process.argv[2] === "--verify-godot") {
+  // node kit/validate.mjs --verify-godot <slug> [--by <who>]: run the story's Godot tests and record each check.
+  const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
+  const r = verifyGodot(dirname(script), process.argv[3] ?? "", { by });
+  if (r.error) console.log(`ERROR ${r.error}`);
+  if (r.skipped?.length) console.log(`not run here (evidence is not a Godot test): ${r.skipped.join(", ")}`);
+  if (r.results) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
+  process.exit(r.error || r.results?.some((x) => !x.pass) ? 1 : 0);
 } else if (isMain) {
   const result = validate(dirname(script));
   report(result);
