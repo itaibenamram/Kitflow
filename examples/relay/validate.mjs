@@ -17,7 +17,7 @@ export const PRESETS = ["ux", "blueprint", "delta"];
 // flow is what the player sees and does, on PC and phone side by side.
 export const GAME_PRESETS = ["mechanic", "screen-flow"];
 // Presets whose page carries modules, Code hygiene among them.
-export const MODULE_PRESETS = ["blueprint", "delta", "mechanic"];
+export const MODULE_PRESETS = ["blueprint", "delta", "mechanic", "screen-flow"];
 export const CHECK_STATES = ["not started", "partly", "done"];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", rarr: "→", larr: "←", mdash: "—", ndash: "–", hellip: "…", times: "×", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”" };
@@ -112,6 +112,13 @@ export function parseFlow(html) {
         code: codeBlocks(s),
         from: text((open.match(/\bdata-from="([^"]*)"/i) || [])[1]),
         screen: text(s),
+        // A game screen flow: one .shot-frame per platform, each with the input the player uses there, built from
+        // kit part screenshots (<img data-part="bag-grid">).
+        frames: all(/<div\b([^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*)>/gi, s).map((m) => ({
+          platform: (m[1].match(/\bdata-platform="([^"]*)"/i) || [])[1] ?? "",
+          input: text((m[1].match(/\bdata-input="([^"]*)"/i) || [])[1]),
+        })),
+        parts: all(/<img\b[^>]*\bdata-part="([^"]*)"/gi, s).map((m) => m[1]),
       };
     });
   const needsHtml = (html.match(/<table[^>]*class="[^"]*\bneeds\b[^"]*"[^>]*>([\s\S]*?)<\/table>/i) || [])[1];
@@ -427,6 +434,40 @@ export function livesIn(cell, dir) {
 const head = (t) => (t[0] ?? []).map((c) => c.toLowerCase());
 export const valuesTable = (flow) => section(flow, "values")?.tables.find((t) => ["name", "value", "unit", "lives in"].every((h) => head(t).includes(h))) ?? null;
 
+// The platforms a game story draws: pc+phone means both, every step.
+export const gamePlatforms = (kitBrief) => (String(kitBrief?.platform ?? "pc") === "pc+phone" ? ["pc", "phone"] : [String(kitBrief?.platform ?? "pc")]);
+
+// The parts a game kit has, from its screenshots (kit/shots/manifest.json), or null before the first capture.
+export function kitParts(kitDir) {
+  const f = join(kitDir, "shots", "manifest.json");
+  if (!existsSync(f)) return null;
+  try {
+    return new Set((JSON.parse(readFileSync(f, "utf8")).parts ?? []).map((p) => p.part));
+  } catch {
+    return null;
+  }
+}
+
+// The screen-flow preset's own rules: every step names the input on each platform the brief draws, is drawn only
+// from kit parts, and any "see G1.4" points at a check that exists. Returns messages.
+export function screenFlowProblems(flow, { slug, platforms, parts, pageIds, checks }) {
+  const out = [];
+  if (!parts) out.push(`${slug}: no kit screenshots (kit/shots/manifest.json); run node kit/capture.mjs`);
+  flow.steps.forEach((st, i) => {
+    const n = i + 1;
+    if (!st.frames.length) out.push(`${slug} step ${n}: no frames; draw each platform in <div class="shot-frame" data-platform="pc|phone" data-input="…">`);
+    for (const p of platforms) {
+      const fr = st.frames.find((x) => x.platform === p);
+      if (st.frames.length && (!fr || !fr.input)) out.push(`${slug} step ${n}: no ${p} input named`);
+    }
+    for (const fr of st.frames) if (!platforms.includes(fr.platform)) out.push(`${slug} step ${n}: platform "${fr.platform}" is not in the kit brief (${platforms.join("+")})`);
+    if (st.frames.length && !st.parts.length) out.push(`${slug} step ${n}: shows no kit part; place screenshots with <img data-part="<part>">`);
+    if (parts) for (const id of new Set(st.parts)) if (!parts.has(id)) out.push(`${slug} step ${n}: part ${id} is not in the kit (kit/shots/manifest.json)`);
+    for (const m of `${st.title} ${st.text}`.matchAll(/\bsee ([A-Z]\d+\.\d+)\b/g)) if (!pageIds.has(m[1]) && !checks.has(m[1])) out.push(`${slug} step ${n}: "see ${m[1]}" points at a check that is not in stories/checks.md`);
+  });
+  return out;
+}
+
 // The mechanic preset's own rules: a Values table whose every row points at the game's rules files, a States
 // table, Edge cases that each name a check, and Code hygiene (checked with blueprint and delta). Returns messages.
 export function mechanicProblems(flow, { slug, dir, pageIds, checks }) {
@@ -715,6 +756,11 @@ export function validate(kitDir) {
           if (!/\btests?\b/i.test(body)) rule(f, `Code hygiene says nothing about tests; say which tests prove the checks${later}`);
           if (storesData === "yes" && !/migration|schema|no (?:database|schema|storage) change/i.test(body)) rule(f, `Code hygiene: the flow stores data, so say what the migration is, or "no schema change"${later}`);
         }
+      }
+
+      if (flow.preset === "screen-flow" && game) {
+        const pageIds = new Set(all(/\bdata-check="([^"]+)"/g, raw).map((m) => m[1]));
+        for (const m of screenFlowProblems(flow, { slug, platforms: gamePlatforms(kitBrief), parts: kitParts(kitDir), pageIds, checks })) err(f, m);
       }
 
       if (flow.preset === "mechanic") {

@@ -14,3 +14,8 @@ Every check a story cites. A check is one thing the game must do that a test can
 | G1.8 | taking gear off into a full bag is refused, and the gear stays on | done | flow-inventory-rules | tests/inventory_test.gd › unequipping into a full bag is refused | pass 2026-12-15 @0acd382 by agent |
 | G1.9 | dropping is refused during a fight | done | flow-inventory-rules | tests/inventory_test.gd › dropping is refused during combat | pass 2026-12-15 @0acd382 by agent |
 | G1.10 | sort puts equipment first, then higher tiers, and merges stacks | done | flow-inventory-rules | tests/inventory_test.gd › sort puts equipment first then higher tiers and merges stacks | pass 2026-12-15 @0acd382 by agent |
+| G2.1 | the bag opens with the equipment beside it | not started | flow-equip-sword |  |  |
+| G2.2 | hover on PC and tap on phone open the same tooltip | not started | flow-equip-sword |  |  |
+| G2.3 | the tooltip compares against the item worn in the same slot | not started | flow-equip-sword |  |  |
+| G2.4 | right-click on PC and long-press on phone equip; a drag onto the slot does too | not started | flow-equip-sword |  |  |
+| G2.5 | the old sword is in the bag slot the new one left, and the bag closes the way it opened | not started | flow-equip-sword |  |  |

@@ -97,7 +97,7 @@ test("with Godot installed, verify runs the real tests headless and proves every
     const run = spawnSync(process.execPath, [join(kit, "validate.mjs"), "--verify-godot", "inventory-rules"], { encoding: "utf8", timeout: 600000 });
     assert.equal(run.status, 0, run.stdout + run.stderr);
     assert.match(run.stdout, /10 of 10 passed/);
-    assert.ok([...V.readProofs(kit).proofs.values()].every((p) => p.state === "proven"));
+    assert.ok([...V.readProofs(kit).proofs.entries()].filter(([id]) => id.startsWith("G1.")).every(([, p]) => p.state === "proven"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -79,6 +79,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
   if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
+  if (kitRender?.renderPage) { const r = kitRender.renderPage(page, { here, name }); page = r.page; fail.push(...(r.errors ?? [])); }
   page = withNames(page, names);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
@@ -87,6 +88,8 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
 
+// A kit-render.mjs may also export renderPage(page, { here, name }) → { page, errors? }, run on every built page
+// (Kitflow-game fills a screen flow's <img data-part> with the kit's screenshots).
 // renderKit({ here, css, icons, logo }) returns { page, errors?, warnings? }: page is the kit's HTML with the usual
 // /*KIT_CSS*/ and <!--KIT_ICONS--> markers; the build adds the runtime and the storybook embed as for any page.
 const kitWarnings = [];
@@ -268,10 +271,11 @@ function twin(raw, name) {
     f.story,
   ];
   if (f.roles.length) out.push("", "## Roles", "", ...f.roles.map((r) => `- ${r}`));
-  out.push("", f.preset === "mechanic" ? "## What the player sees and feels" : "## Screens", "");
+  out.push("", f.preset === "mechanic" ? "## What the player sees and feels" : f.preset === "screen-flow" ? "## Steps" : "## Screens", "");
   if (f.steps[0]?.from) out.push(`Starts from: ${f.steps[0].from}`, "");
   for (const s of f.steps) {
     out.push(`${s.num}. ${s.title ? `**${s.title}.** ` : ""}${s.text}`);
+    if (s.frames?.length) out.push(`   ${s.frames.map((x) => `${x.platform === "pc" ? "PC" : x.platform.charAt(0).toUpperCase() + x.platform.slice(1)}: ${x.input}`).join(" / ")}`);
     for (const c of s.checks) out.push(`   - [${(proof ? proof.proofs.get(c.id)?.state === "proven" : checks.get(c.id)?.status === "done") ? "x" : " "}] \`${c.id}\` ${checks.get(c.id)?.check ?? c.label}${proof && ["unproven", "failed"].includes(proof.proofs.get(c.id)?.state) ? ` (${proof.proofs.get(c.id).state})` : ""}`);
     for (const c of s.code) out.push("", fence(c, "   "), "");
   }

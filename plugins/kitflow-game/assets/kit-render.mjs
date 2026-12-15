@@ -5,7 +5,7 @@
 // the theme, and the brief's part families are the ones in the scene.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { frontmatter, gameDir } from "./validate.mjs";
+import { frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
 
 export const FAMILIES = ["base", "items", "inventory", "hud", "touch", "menus"];
 const RAW = /Color\s*\(|Color\.[A-Z_]{3,}\b|theme_override_|add_theme_\w+_override/;
@@ -125,4 +125,32 @@ export function renderKit({ here }) {
 </html>
 `;
   return { page, errors, warnings: [...warnings, ...(manifest.problems ?? []).map((p) => `kit: ${p.message}`)] };
+}
+
+// Story pages: a screen flow places kit screenshots with <img data-part="bag-grid"> inside
+// <div class="shot-frame" data-platform="pc|phone">. Each is filled with that part's shot for the platform's frame,
+// embedded, and shown at about the size the player sees it: the frame's scale over the device's pixels per point
+// (1 on PC, phone.dpr on phone), rounded to a whole-number zoom of the base pixels so pixels stay square.
+export const showZoom = (shot, dpr) => Math.max(1, Math.round(shot.scale / (shot.platform === "phone" ? dpr : 1)));
+export function renderPage(page, { here, name }) {
+  if (!/<img\b[^>]*\bdata-part="/i.test(page)) return { page };
+  const manifestFile = join(here, "shots", "manifest.json");
+  if (!existsSync(manifestFile)) return { page, errors: [`${name}: no screenshots: run node kit/capture.mjs`] };
+  const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+  const errors = [];
+  const dpr = phoneMetrics(frontmatter(join(here, "kit.brief.md")) ?? {}).dpr;
+  let platform = null;
+  const out = page.split(/(<div\b[^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*>)/i).map((chunk) => {
+    const open = chunk.match(/^<div\b[^>]*\bclass="[^"]*\bshot-frame\b/i);
+    if (open) { platform = (chunk.match(/\bdata-platform="([^"]*)"/i) || [])[1] ?? null; return chunk; }
+    return chunk.replace(/<img\b([^>]*)\bdata-part="([^"]*)"([^>]*)>/gi, (tag, a, id, b) => {
+      const shot = manifest.parts.find((p) => p.part === id && (!platform || p.platform === platform));
+      if (!shot || !existsSync(join(here, shot.file))) { errors.push(`${name}: no ${platform ?? ""} screenshot of part ${id}; run node kit/capture.mjs`); return tag; }
+      const rest = `${a}${b}`.replace(/\s(?:src|width|height|class|alt)="[^"]*"/gi, "").trim();
+      const src = `data:image/png;base64,${readFileSync(join(here, shot.file)).toString("base64")}`;
+      const z = showZoom(shot, dpr);
+      return `<img class="shot" data-part="${esc(id)}" src="${src}" width="${(shot.w / shot.scale) * z}" height="${(shot.h / shot.scale) * z}" alt="${esc(id)} on ${esc(shot.platform)}"${rest ? ` ${rest}` : ""}>`;
+    });
+  });
+  return { page: out.join(""), errors };
 }
