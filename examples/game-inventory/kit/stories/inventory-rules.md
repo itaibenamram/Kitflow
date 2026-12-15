@@ -5,7 +5,7 @@ Status: approved · version 1 · preset mechanic
 
 Epic: #bag
 
-Proof: 0 of 10 proven · 10 unproven
+Proof: 10 of 10 proven
 
 ## The rule
 
@@ -16,23 +16,23 @@ The bag is a fixed grid where one item stacks to a fixed size per slot, equippin
 Starts from: World › walk over loot
 
 1. **Pick up loot.** Walking over loot puts it in the bag at once: stacks of the same item fill first, then the first free slot. The player never chooses a slot to pick something up.
-   - [ ] `G1.1` the bag holds 6 × 4 slots (unproven)
-   - [ ] `G1.2` a stack of one item holds up to 20; the rest starts a new stack (unproven)
+   - [x] `G1.1` the bag holds 6 × 4 slots
+   - [x] `G1.2` a stack of one item holds up to 20; the rest starts a new stack
 2. **The bag is full.** What fits goes in; the rest stays on the ground, and the toast says how many. An item is never half-added or deleted.
-   - [ ] `G1.4` a full bag refuses what doesn't fit, adds nothing by halves, and says how many didn't fit (unproven)
+   - [x] `G1.4` a full bag refuses what doesn't fit, adds nothing by halves, and says how many didn't fit
 3. **Move and merge stacks.** PC drags with the mouse; phone drags with a finger. One gesture, two outcomes, decided by what is underneath.
-   - [ ] `G1.3` moving a stack onto the same item merges up to 20 and leaves the rest; onto anything else, the two swap (unproven)
+   - [x] `G1.3` moving a stack onto the same item merges up to 20 and leaves the rest; onto anything else, the two swap
 4. **Equip from the bag.** The worn item and the bag item trade places. The player can compare and swap back in one move.
-   - [ ] `G1.5` equipping puts what was worn back in the bag slot the new item came from (unproven)
+   - [x] `G1.5` equipping puts what was worn back in the bag slot the new item came from
 5. **A two-handed weapon.** Two hands means the off hand comes off. If that would leave the buckler nowhere to go, nothing happens and the player is told why (D-2).
-   - [ ] `G1.6` a two-handed weapon takes off the off hand and puts it in the bag (unproven)
-   - [ ] `G1.7` a two-handed weapon is refused when the off hand has no free bag slot to go to (unproven)
+   - [x] `G1.6` a two-handed weapon takes off the off hand and puts it in the bag
+   - [x] `G1.7` a two-handed weapon is refused when the off hand has no free bag slot to go to
 6. **Take gear off.** Unequipping needs a free bag slot. Gear is never dropped on the ground to make it fit.
-   - [ ] `G1.8` taking gear off into a full bag is refused, and the gear stays on (unproven)
+   - [x] `G1.8` taking gear off into a full bag is refused, and the gear stays on
 7. **Drop during a fight.** Dropping is refused while the hero is fighting, so a mis-tap can't throw away the lantern gem mid-combat.
-   - [ ] `G1.9` dropping is refused during a fight (unproven)
+   - [x] `G1.9` dropping is refused during a fight
 8. **Sort.** One press tidies the bag and can free slots by merging split stacks.
-   - [ ] `G1.10` sort puts equipment first, then higher tiers, and merges stacks (unproven)
+   - [x] `G1.10` sort puts equipment first, then higher tiers, and merges stacks
 
 ## Values
 
