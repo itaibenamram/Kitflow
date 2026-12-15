@@ -16,6 +16,8 @@ export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.m
 const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
 const GAME_KITS = ["examples/game-inventory/kit"];
+// The game plugin's own kit scripts, which a game kit carries next to the core ones.
+export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs"];
 export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/assets/kit.base.css")), readFileSync(join(root, "plugins/kitflow-game/assets/game.css"))]);
 
 function files(dir) {
@@ -28,6 +30,7 @@ export function copies() {
     for (const f of files(join(root, "core", part))) out.push([f, join(root, "plugins", p, part, relative(join(root, "core", part), f))]);
   }
   for (const k of KITS) for (const f of KIT_SCRIPTS) out.push([join(root, "core/assets", f), join(root, k, f)]);
+  for (const k of GAME_KITS) for (const f of GAME_KIT_SCRIPTS) out.push([join(root, "plugins/kitflow-game/assets", f), join(root, k, f)]);
   return out;
 }
 

@@ -20,10 +20,6 @@ window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
 window/handheld/orientation=0
 
-[gui]
-
-theme/custom="res://ui/kit/theme.tres"
-
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

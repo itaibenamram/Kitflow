@@ -273,7 +273,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 
 /* ---- Kitflow-game: appended to kit.base.css as kit/kit.css ---- */
 /* Screenshots of the Godot kit keep their pixels: never smoothed, shown at whole-number zoom. */
-.shot { display: block; image-rendering: pixelated; image-rendering: crisp-edges; max-width: none; }
+.shot { display: block; image-rendering: pixelated; max-width: none; }
 /* One step or part on PC and phone, side by side; stacked on a narrow screen. */
 .plat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, max-content)); gap: 14px 22px; align-items: start; }
 .plat > figure { margin: 0; display: grid; gap: 6px; }
@@ -281,6 +281,12 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .plat .shotbox { overflow-x: auto; max-width: 100%; }
 .input { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ink2); }
 .input b { color: var(--ink); font-weight: 600; }
+/* The game kit page: one figure per part, its shots and its rule. */
+.part { margin: 0 0 22px; display: grid; gap: 8px; }
+.part figcaption { font-size: var(--fs-sm); color: var(--ink2); max-width: 860px; }
+.part .plat figure { min-width: 0; }
+/* On a phone the kit page's bar wraps: product and theme switch on one line, the family links below. */
+@media (max-width: 600px) { .kit-bar { flex-wrap: wrap; row-gap: 4px; padding: 9px 16px; } .kit-bar nav { order: 3; width: 100%; } }
 </style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>

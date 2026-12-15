@@ -1,8 +1,58 @@
 ---
 name: kit-build
-description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the game brief is approved and the kit scene (ui/kit/kit.tscn) does not exist yet, or when the user asks to add or change game kit parts. Use instead of kitflow:kit-build in a Godot project.
+description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the game brief is approved and the kit scene (ui/kit/kit.tscn) does not exist yet, when the user asks to add or change game kit parts, or when node kit/build.mjs reports kit scene errors. Use instead of kitflow:kit-build in a Godot project.
 ---
 
-# Kit build
+# Game kit build
 
-Not written yet: this skill lands with the Kitflow-game v1 milestone (epic #1 in github.com/itaibenamram/kitflow). Until then, tell the user that Kitflow-game is installed but this step isn't ready, and don't fall back to the web plugin's skill: its HTML kit and web platforms don't fit a game.
+## Overview
+
+A game never runs HTML, so its kit lives in the engine: **one Godot `Theme`** (`theme.tres`), the same values as constants for code (`tokens.gd`), and **a kit scene** (`kit.tscn` + `kit.gd`) that lays out every part with real items and numbers. Each part node carries its rule. `node kit/capture.mjs` photographs the scene on every frame in the brief, and `node kit/build.mjs` turns those screenshots and rules into the kit page the owner approves. What the owner approves is what the game draws.
+
+The page contract (families, part ids, metadata, what each part shows) is in [kit-anatomy.md](kit-anatomy.md).
+
+## Steps
+
+1. **Copy the scripts** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
+   ```bash
+   P=<plugin root>; mkdir -p kit/src kit/stories
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
+   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" kit/
+   cat "$P/assets/kit.base.css" "$P/assets/game.css" > kit/kit.css
+   cp "$P/assets/icons.base.svg" kit/icons.svg
+   ```
+   `kit-render.mjs` next to `build.mjs` tells the build this is a game kit: there is no `src/kit.html`.
+2. **Write the Godot kit from the brief:** `node "$P/assets/kit-gen.mjs" kit`. It writes, under `game_dir`/`engine_kit_dir` (default `ui/kit/`):
+   - `theme.tres` and `tokens.gd`, always, from the same brief values (palette, sizes, tiers, `brand.font`, `brand.panel`), so the two never drift. Never edit them by hand: change the brief and run kit-gen again.
+   - `parts/*.gd` and `capture.gd`, always (the plugin's, like `build.mjs`).
+   - `kit.tscn` and `kit.gd`, only when missing. After the first run they belong to the game.
+   - **Panel frames:** with `brand.panel: flat` the theme draws flat placeholder boxes. Any other value needs `brand.panel_art` (the artist's 9-slice PNG, with `brand.panel_slice`, default 4): code never draws a frame the art should own.
+3. **Fill the kit scene** following [kit-anatomy.md](kit-anatomy.md): one node per part, in the families the brief's `include` turns on (v1: `base`, `items`, `inventory`). Each part gets `kit_part`, `kit_family`, `kit_rule` (a rule, key phrase in `**`) and `kit_new`. Show the brief's own nouns and numbers: real item names, real stack sizes, the real bag size from the game's rules file (`InventoryRules.BAG_COLUMNS`, not a typed 6). Tap targets go in the group `kit_tap`.
+   - Parts are presentational: a part script takes plain data (`show_bag(bag, columns)`) and has no game logic.
+   - No `Color(...)`, `Color.RED`, `theme_override_*` or `add_theme_*_override` in `kit.tscn` or `kit.gd`. A look the theme doesn't have yet is a new type variation in kit-gen's theme, from a brief value.
+4. **Import:** `godot --headless --path <game> --import`. It must finish with no `ERROR` lines.
+5. **Capture:** `node kit/capture.mjs`. Godot's headless mode draws nothing, so it needs a renderer: on a desktop it opens a window for a moment; on a server or in CI it runs itself under `xvfb-run` when `DISPLAY` is unset. It prints one line per frame, e.g. `2400x1080: 16 parts, 0 problems`. Fix every problem (touch size, safe area, scale) in the scene or the brief and capture again.
+6. **Build:** `node kit/build.mjs` until it prints `valid`. Kit scene errors name the file and line.
+7. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
+8. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, and what comes next: `/story <what the player does>`.
+
+**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 8. Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
+
+## Quick reference
+
+| Brief | Kit |
+|---|---|
+| `scale: integer` | the project uses `scale_mode="integer"`; every shot is a whole multiple of base |
+| `ui_scale: base` | UI drawn at base pixels and scaled with the world; font without antialiasing |
+| `frames` with a phone | phone shots at the phone frame, slots at `sizes.touch`, safe inset kept clear |
+| `include.inventory: false` | no inventory part in the scene (the build fails if one is there) |
+| `brand.panel: flat` | flat theme boxes allowed; otherwise `brand.panel_art` is required |
+
+## Common mistakes
+
+- **Colours in code.** `modulate = Color(1, 0, 0)` on a "danger" label. Add a theme type variation (`LabelBad`) from the brief's palette instead.
+- **Rules that describe.** "The bag grid." State what a screen must do: "**The bag is 6 × 4**, filled left to right; the count shows used of total."
+- **Game logic in a part.** A bag grid that sorts or merges stacks. That belongs to the mechanic and its tests; the part only draws what it is given.
+- **Typed numbers that the rules file owns.** The scene reads `InventoryRules` constants so the kit can't drift from the game.
+- **Editing `theme.tres` by hand.** The next kit-gen run overwrites it. Change the brief.
+- **Setting the theme project-wide** (`gui/theme/custom`). The project theme loads before a fresh clone's first import has seen the font, so import reports errors. Each screen's root Control sets `theme = theme.tres`, as `kit.tscn` does.

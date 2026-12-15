@@ -10,6 +10,8 @@ var slot: StringName = &""
 var stackable := false
 var two_handed := false
 var stats: Dictionary = {}
+## The 16x16 icon, res:// path.
+var icon := ""
 
 
 static func make(p_id: StringName, p_name: String, p_tier: StringName = &"common", p_slot: StringName = &"", p_stackable := false, p_two_handed := false, p_stats: Dictionary = {}) -> Item:

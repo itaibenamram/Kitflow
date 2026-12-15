@@ -69,19 +69,22 @@ test("verify records pass and fail from the test's exit code, and the storybook 
   }
 });
 
-test("without Godot, verify prints one line, records nothing, and the checks stay unproven (never failed)", () => {
+test("without Godot, verify prints one line, records nothing, and the checks stay as they were (never failed)", () => {
   const dir = gameRepo();
   try {
     const kit = join(dir, "kit");
     const brief = join(kit, "kit.brief.md");
     writeFileSync(brief, readFileSync(brief, "utf8").replace('verify: { godot: "godot ', 'verify: { godot: "no-such-godot-here '));
     const before = readFileSync(join(kit, "stories/checks.md"), "utf8");
+    const states = () => [...V.readProofs(kit).proofs.values()].map((p) => p.state);
+    const was = states();
     const lines = [];
     const r = V.verifyGodot(kit, "inventory-rules", { log: (l) => lines.push(l) });
     assert.equal(r.missing, true);
     assert.deepEqual(lines, ["no-such-godot-here not found; run kitflow:verify on a machine with Godot. 10 check(s) stay as they are."]);
     assert.equal(readFileSync(join(kit, "stories/checks.md"), "utf8"), before);
-    assert.ok([...V.readProofs(kit).proofs.values()].every((p) => p.state === "unproven"));
+    assert.deepEqual(states(), was, "nothing is re-recorded");
+    assert.ok(!states().includes("failed"), "a missing Godot never marks a check failed");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

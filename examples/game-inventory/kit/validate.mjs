@@ -554,6 +554,12 @@ export function gameBriefProblems(b = {}) {
       else if (!(Number(v) > 0)) errors.push(`phone.${k}: "${v}" must be a positive number`);
     }
   }
+  const palette = typeof b.palette === "object" && b.palette ? b.palette : null;
+  if (palette) {
+    for (const [k, v] of Object.entries(palette)) if (!/^[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(String(v))) errors.push(`palette.${k}: "${v}" must be hex without # (e8b04a), so the brief's parser doesn't read it as a comment`);
+    for (const t of list(b.tiers)) if (!palette[t]) errors.push(`palette has no colour for the tier ${t}`);
+  }
+  if (b.sizes !== undefined) for (const [k, v] of Object.entries(typeof b.sizes === "object" && b.sizes ? b.sizes : {})) if (!/^\d+$/.test(String(v))) errors.push(`sizes.${k}: "${v}" must be a whole number of base pixels`);
   const brand = typeof b.brand === "object" && b.brand ? b.brand : {};
   if (b.brand !== undefined) for (const k of ["font", "panel"]) if (!brand[k]) errors.push(`brand.${k} is missing (brand: { font: <file>, panel: wood | stone | flat | <file>, accent: <color> })`);
   const st = typeof b.stories === "object" && b.stories ? b.stories : {};

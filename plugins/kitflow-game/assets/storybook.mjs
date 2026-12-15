@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.17.0";
+export const KITFLOW_VERSION = "0.18.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -22,7 +22,12 @@ const kitflowTag = (id) => `<span${id ? ` id="${id}"` : ""} class="sb-kitflow" t
 export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const kitPage = built.find((p) => p.name === "kit.html");
   const kit = kitPage
-    ? { title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit", version: meta(kitPage.raw, "version") ?? "" }
+    ? {
+        title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit",
+        version: meta(kitPage.raw, "version") ?? "",
+        // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
+        ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
+      }
     : null;
   const screens = built
     .filter(({ raw }) => meta(raw, "type") === "screen")
@@ -650,7 +655,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const roll = unproven.length
     ? `<details class="sb-roll"><summary class="sb-need"><span class="sb-strip bad"></span><span class="sb-nm">${count(unproven.length, "story", "stories")} built, not proven</span><span class="sb-why">${esc(unproven.map((s) => `${nameOf(s)}${rollWhy(s) ? ` (${rollWhy(s)})` : ""}`).join(" · "))}</span>${icon("down", "sm sb-rollchev")}</summary>${unproven.map((s) => need(s, [rollWhy(s), s.proof.sentence].filter(Boolean).join(" · "))).join("")}</details>`
     : "";
-  const needCount = waiting.length + (roll ? 1 : 0);
+  const kitNeeds = kit?.needs ?? [];
+  const kitNeed = (why) => `<a class="sb-need" href="#kit"><span class="sb-strip bad"></span><span class="sb-nm">${esc(kit.title)}</span><span class="sb-why">${esc(why)}</span><span class="btn">Open</span></a>`;
+  const needCount = waiting.length + (roll ? 1 : 0) + kitNeeds.length;
   const openQs = stories.reduce((n, s) => n + s.open, 0);
   const kpi = (k, v, small = "", cls = "") => `<div class="sb-kpi${cls ? ` ${cls}` : ""}"><span class="k">${k}</span><span class="v">${v}${small ? ` <small>${small}</small>` : ""}</span></div>`;
   const values = (k, label) => {
@@ -668,7 +675,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const home = stories.length
     ? [
         `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
-        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
+        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
         building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
         dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
         ...groups.map(chapter),

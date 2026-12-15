@@ -118,6 +118,8 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 
 In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot` or a brief that says `engine: godot`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
 
+A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs` draws the kit scene with a real renderer to take its screenshots: on a desktop it opens a window for a moment; on a server or in CI it runs under `xvfb-run` (install `xvfb`), because Godot's `--headless` mode draws nothing. Mechanic tests run with `--headless` and need no display.
+
 **Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
 ```
@@ -130,7 +132,7 @@ Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` are
 
 ## Develop Kitflow
 
-Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-core.mjs` to copy it into each plugin and into `kit/` and `examples/relay/` (the tests fail while a copy differs). Release by bumping `version` in all six manifests (`plugins/kitflow/` and `plugins/kitflow-game/`, each with `.claude-plugin/`, `.cursor-plugin/` and `.codex-plugin/`) and `KITFLOW_VERSION` in `core/assets/storybook.mjs`; `tests/plugins.test.mjs` holds them equal.
+Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-core.mjs` to copy it into each plugin and into `kit/`, `examples/relay/` and `examples/game-inventory/kit/` (the tests fail while a copy differs). Release by bumping `version` in all six manifests (`plugins/kitflow/` and `plugins/kitflow-game/`, each with `.claude-plugin/`, `.cursor-plugin/` and `.codex-plugin/`) and `KITFLOW_VERSION` in `core/assets/storybook.mjs`; `tests/plugins.test.mjs` holds them equal.
 
 - **Claude Code:** `claude --plugin-dir ./plugins/kitflow`. Check the manifests with `claude plugin validate .`.
 - **Cursor:** symlink `plugins/kitflow/` into `~/.cursor/plugins/local/kitflow`.

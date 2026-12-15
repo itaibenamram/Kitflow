@@ -13,6 +13,8 @@ orientation: landscape
 phone: { dpr: 2.625, safe_inset: 48, min_tap_pt: 44 }   # 2400x1080 is 914x411 pt; 44 pt = 58 base px at x2
 input: { pc: mouse+keyboard, phone: touch, gamepad: later }
 brand: { font: assets/fonts/Silkscreen-Regular.ttf, panel: flat, accent: lantern gold }
+palette: { sheet: 14121a, panel: 1f1c27, slot: 2a2633, edge: 4b4459, ink: efe6d2, mute: 9c94a6, accent: e8b04a, good: 7cc46e, bad: d0563f, common: b9b3a8, uncommon: 72c06a, rare: 5d9fe0, epic: b57ae6, legendary: ee9a3a }
+sizes: { font: 8, title: 16, border: 1, pad: 4, gap: 4, icon: 16, slot: 24, touch: 58 }
 accent_means: what you can act on now (the selected slot, the item under your finger, the button that confirms)
 tiers: [common, uncommon, rare, epic, legendary]
 motion: state
@@ -34,7 +36,7 @@ Lantern Keep is a tiny dungeon crawler made only to show how Kitflow-game plans 
 
 ## Design idea
 
-Chunky pixel UI drawn at the world's base size and scaled by whole numbers only: ×2 on a 1080p PC screen, ×2 on a 20:9 phone that shows extra world at the sides instead of stretching. One pixel font (Silkscreen, SIL OFL, 8 px at base size, 16 px on screen), flat dark panels with a 1 px light border and 4 px padding, bag slots 32×32 base pixels on PC (64 px on screen) and 58×58 on phone, which is 44 pt on a 2400×1080 phone (2.625 pixels per point). The accent is lantern gold and means "you can act on this now". Rarity tiers each have a colour and a second signal: a corner pip count, 1 for common to 5 for legendary.
+Chunky pixel UI drawn at the world's base size and scaled by whole numbers only: ×2 on a 1080p PC screen, ×2 on a 20:9 phone that shows extra world at the sides instead of stretching. One pixel font (Silkscreen, SIL OFL, 8 px at base size, 16 px on screen), flat dark panels with a 1 px light border and 4 px padding, bag slots 24×24 base pixels on PC (48 px on screen, a 16 px icon with 4 px around it) and 58×58 on phone, which is 44 pt on a 2400×1080 phone (2.625 pixels per point). The accent is lantern gold and means "you can act on this now". Rarity tiers each have a colour and a second signal: a corner pip count, 1 for common to 5 for legendary.
 
 ## House rules
 
