@@ -35,3 +35,10 @@ offset_left = -40.0
 offset_top = -40.0
 custom_minimum_size = Vector2(32, 32)
 text = "Bag"
+
+[node name="Marker" type="ColorRect" parent="Minimap"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 44.0
+offset_bottom = 24.0

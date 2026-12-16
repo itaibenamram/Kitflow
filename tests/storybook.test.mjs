@@ -115,7 +115,9 @@ test("it is one offline file, rebuilt every time (L7.8, L7.9)", () => {
   // The only outside links are the kit's own issue links, and only because its tracker is on.
   assert.doesNotMatch(html.replaceAll("http://www.w3.org", "").replace(/https:\/\/github\.com\/relay-app\/relay\/issues\/\d+/g, ""), /https?:\/\//);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet/);
-  assert.match(html, /Built by kit\/build\.mjs at \d\d:\d\d/);
+  // No build time on the page: a rebuild with nothing changed leaves the committed index.html as it was.
+  assert.match(html, /Built by kit\/build\.mjs\. The next build replaces this page/);
+  assert.equal(storybookHtml(dir), html);
   writeFileSync(join(dir, "index.html"), "hand edit");
   assert.match(storybookHtml(dir), /data-view="home"/);
   rmSync(dir, { recursive: true });

@@ -70,7 +70,121 @@ function sceneNodes(text) {
   return nodes;
 }
 
-const TAPPABLE = /^(Button|TextureButton|CheckBox|CheckButton|OptionButton|MenuButton|LinkButton)$/;
+// A number from a constant sum like `540 - 36`, or the text itself when it uses a variable (`480 + i * 60`).
+function coord(src) {
+  const t = src.trim();
+  if (!/^-?[\d.]+(?:\s*[-+*/]\s*-?[\d.]+)*$/.test(t)) return t;
+  const terms = t.match(/[-+]?\s*[\d.]+(?:\s*[*/]\s*-?[\d.]+)*/g);
+  return terms.reduce((sum, term) => {
+    const [first, ...rest] = term.replace(/\s/g, "").split(/(?=[*/])/);
+    return sum + rest.reduce((v, r) => (r[0] === "*" ? v * Number(r.slice(1)) : v / Number(r.slice(1))), Number(first));
+  }, 0);
+}
+// `Vector2(x, y)` with plain (unnested) arguments, as two coordinates; null for anything else.
+function vec(src) {
+  const m = src.trim().match(/^Vector2i?\(([^()]*)\)$/);
+  const xy = m?.[1].split(",");
+  return xy?.length === 2 ? { x: coord(xy[0]), y: coord(xy[1]) } : null;
+}
+// A call's arguments, split at its top-level commas.
+function args(src) {
+  const out = [];
+  let depth = 0, cur = "";
+  for (const ch of src) {
+    if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; continue; }
+    if ("([{".includes(ch)) depth++;
+    if (")]}".includes(ch)) depth--;
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+// Every `name(...)` call on one line, with its arguments.
+function calls(line, name) {
+  const out = [];
+  for (const m of line.matchAll(new RegExp(`(?:^|[^\\w.])${name}\\(`, "g"))) {
+    let depth = 1, i = m.index + m[0].length;
+    const from = i;
+    for (; i < line.length && depth; i++) depth += line[i] === "(" ? 1 : line[i] === ")" ? -1 : 0;
+    if (!depth) out.push(args(line.slice(from, i - 1)));
+  }
+  return out;
+}
+
+// Where a script puts nodes at a fixed spot on the screen itself. Only a node whose parent is this script's own
+// node (the HUD's CanvasLayer or root Control) counts: a child's offset inside its panel needs no screen anchor.
+// A position handed to a local helper that adds the node to `self` (`_panel(Vector2(12, 504), ...)`) is a
+// placement too, also through another helper (`_rect(self, pos, ...)`).
+export function placements(text) {
+  const lines = text.split("\n");
+  const funcs = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^(?:static\s+)?func\s+(\w+)\s*\(([^)]*)\)/);
+    if (m) funcs.push({ name: m[1], params: args(m[2]).map((a) => a.match(/^\w+/)?.[0]), start: i, body: [] });
+    else if (funcs.length && (/^\s/.test(l) || !l.trim() || /^#/.test(l))) funcs.at(-1).body.push(l);
+    else if (funcs.length && funcs.at(-1).end === undefined) funcs.at(-1).end = i;
+  });
+  // Which parent a receiver is, seen from inside a function: "self", a parameter's index, or null (another node).
+  const parentOf = (recv, fn) => (!recv || recv === "self" ? "self" : fn && fn.params.includes(recv) ? fn.params.indexOf(recv) : null);
+  // helper name → { pos: index of its position parameter, parent: "self" or the index of its parent parameter }
+  const helpers = new Map();
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const fn of funcs) {
+      if (helpers.has(fn.name)) continue;
+      const body = fn.body.join("\n");
+      let found = null;
+      for (const [idx, prm] of fn.params.entries()) {
+        if (!prm || found) continue;
+        const set = body.match(new RegExp(`^\\s*(\\w+)\\.(?:position\\s*=\\s*${prm}\\s*$|set_position\\(\\s*${prm}\\s*\\))`, "m"));
+        const add = set && body.match(new RegExp(`(?:^|[^\\w.])(?:(\\w+)\\.)?add_child\\(\\s*${set[1]}\\s*[,)]`));
+        const parent = add ? parentOf(add[1], fn) : null;
+        if (parent !== null) found = { pos: idx, parent };
+        for (const [name, h] of helpers) {
+          if (found) break;
+          for (const a of fn.body.flatMap((l) => calls(l, name))) {
+            if (a[h.pos] !== prm) continue;
+            const via = h.parent === "self" ? "self" : parentOf(a[h.parent], fn);
+            if (via !== null) { found = { pos: idx, parent: via }; break; }
+          }
+        }
+      }
+      if (found) { helpers.set(fn.name, found); grew = true; }
+    }
+  }
+  const out = [];
+  const comment = (l) => /^\s*#/.test(l);
+  lines.forEach((l, i) => {
+    if (comment(l)) return;
+    const code = l.replace(/\s#.*$/, "");
+    const fn = funcs.findLast((f) => i > f.start && i < (f.end ?? lines.length));
+    // node.position = Vector2(...) on a node this script adds to itself (or the script's own node)
+    const p = code.match(/^\s*(?:([\w.]+)\.)?(?:position|global_position)\s*=\s*(Vector2i?\(.*\))\s*$/) || code.match(/^\s*(?:([\w.]+)\.)?set_(?:global_)?position\((Vector2i?\(.*\))\)\s*$/);
+    const at = p && vec(p[2]);
+    if (at) {
+      const who = p[1] && p[1] !== "self" ? p[1] : null;
+      const esc = who?.replace(/\./g, "\\.");
+      const add = who && text.match(new RegExp(`(?:^|[^\\w.])(?:([\\w.]+)\\.)?add_child\\(\\s*${esc}\\s*[,)]`, "m"));
+      // A node found by path straight under the scene root (`$Bar`, get_node("Bar")) also sits on the root.
+      const onRoot = who && new RegExp(`\\b${esc}\\s*(?::\\s*\\w+)?\\s*:?=\\s*(?:\\$"?\\w+"?|get_node\\(\\s*"\\w+"\\s*\\))\\s*$`, "m").test(text);
+      if (!who || (add && parentOf(add[1], null) === "self") || (!add && onRoot)) out.push({ line: i + 1, who: who ?? "this node", ...at });
+    }
+    // var bar := _panel(Vector2(...), ...) where _panel adds what it makes to this node
+    for (const [name, h] of helpers) {
+      if (fn?.name === name) continue;
+      for (const a of calls(code, name)) {
+        const where = a[h.pos] && vec(a[h.pos]);
+        const parent = h.parent === "self" ? "self" : parentOf(a[h.parent], fn);
+        if (!where || parent !== "self") continue;
+        const v = code.match(/^\s*(?:var\s+)?([\w.]+)\s*(?::\s*\w+)?\s*:?=/);
+        out.push({ line: i + 1, who: v?.[1] ?? `${name}()`, ...where });
+      }
+    }
+  });
+  return out;
+}
+
+const TAPPABLE =/^(Button|TextureButton|CheckBox|CheckButton|OptionButton|MenuButton|LinkButton)$/;
 
 export function audit(kitDir) {
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
@@ -103,17 +217,18 @@ export function audit(kitDir) {
       const o = code.match(/\badd_theme_(color|font|font_size|constant|stylebox|icon)_override\(\s*&?"([^"]+)"/) || code.match(/\btheme_override_(colors|fonts|font_sizes|constants|styles|icons)\/(\w+)/);
       if (o) add("theme-override", f, i + 1, l, `${o[2]} override; use a type variation`, "a type variation in the theme (theme_type_variation)");
       if (f.endsWith(".gd")) {
-        const p = code.match(/^\s*(?:([\w.]+)\.)?(?:position|global_position)\s*=\s*Vector2i?\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/) || code.match(/^\s*(?:([\w.]+)\.)?set_(?:global_)?position\(\s*Vector2i?\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/);
-        if (p) {
-          const who = p[1] ?? "this node";
-          const anchored = new RegExp(`${(p[1] ?? "").replace(/\./g, "\\.")}\\.?(?:set_anchors(?:_and_offsets)?_preset|anchor_(?:left|right|top|bottom)\\s*=)`).test(text);
-          if (!anchored) add("fixed-position", f, i + 1, l, `${who} at (${Number(p[2])}, ${Number(p[3])}) with no anchor; anchor it to a screen edge`, "set_anchors_and_offsets_preset() to the edge it belongs to, with an offset in base pixels");
-        }
         const ld = code.match(/load\(\s*"res:\/\/([^"]+\.(?:ttf|otf|woff2?|fnt))"\s*\)/);
         if (ld && ld[1] !== font) add("font", f, i + 1, l, `font ${ld[1]} is not the kit's font (${font || "none set"})`, `the theme's font (${font})`);
         if (/\bSystemFont\.new\(\)/.test(code)) add("font", f, i + 1, l, "SystemFont: the kit draws one pixel font", `the theme's font (${font})`);
       }
     });
+    if (f.endsWith(".gd")) {
+      for (const pl of placements(text)) {
+        const name = pl.who.replace(/\./g, "\\.");
+        const anchored = new RegExp(`(?:^|[^\\w.])${pl.who === "this node" ? "" : `${name}\\.`}(?:set_anchors(?:_and_offsets)?_preset|anchor_(?:left|right|top|bottom)\\s*=)`, "m").test(text);
+        if (!anchored) add("fixed-position", f, pl.line, lines[pl.line - 1], `${pl.who} at (${pl.x}, ${pl.y}) with no anchor; anchor it to a screen edge`, "set_anchors_and_offsets_preset() to the edge it belongs to, with an offset in base pixels");
+      }
+    }
     if (f.endsWith(".tscn") || f.endsWith(".tres")) {
       for (const m of text.matchAll(/^\[ext_resource type="FontFile"[^\]]*path="res:\/\/([^"]+)"/gm)) if (m[1] !== font) add("font", f, text.slice(0, m.index).split("\n").length, m[0], `font ${m[1]} is not the kit's font (${font || "none set"})`, `the theme's font (${font})`);
     }
@@ -121,7 +236,9 @@ export function audit(kitDir) {
       for (const n of sceneNodes(text)) {
         const lm = n.props.layout_mode?.value;
         const off = n.props.offset_left ?? n.props.position;
-        if (lm === "0" && off) {
+        // Only a node on the scene's root (or the root itself) is placed on the screen; deeper ones sit in a panel.
+        const onRoot = !/\bparent="/.test(n.rest) || /\bparent="\."/.test(n.rest);
+        if (lm === "0" && off && onRoot) {
           const x = n.props.offset_left?.value ?? (n.props.position?.value.match(/\(([-\d.]+)/) || [])[1];
           const y = n.props.offset_top?.value ?? (n.props.position?.value.match(/,\s*([-\d.]+)/) || [])[1];
           add("fixed-position", f, n.line, `[node name="${n.name}"]`, `${n.name} at (${Number(x)}, ${Number(y)}) with no anchor; anchor it to a screen edge`, "an anchor preset (layout_mode = 1) for the edge it belongs to");

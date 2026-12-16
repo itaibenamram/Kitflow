@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.20.1";
+export const KITFLOW_VERSION = "0.20.2";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -587,7 +587,6 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     return `${MONTHS[m - 1]} ${d}${y === builtAt.getFullYear() ? "" : `, ${y}`}`;
   };
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const hhmm = `${String(builtAt.getHours()).padStart(2, "0")}:${String(builtAt.getMinutes()).padStart(2, "0")}`;
   const summary = [count(stories.length, "story", "stories"), count(checks.length, "check", "checks"), count(decisions.length, "decision", "decisions")].join(" · ");
   const byFile = new Map(stories.map((s) => [s.file, s]));
   const pick = (files) => files.map((f) => byFile.get(f)).filter(Boolean);
@@ -784,7 +783,7 @@ ${rail}
 <div class="sb-body">
 <section data-view="home">
 ${home}
-<p class="xs faint">Built by kit/build.mjs at ${hhmm}. The next build replaces this page; edit the stories, not this file.</p>
+<p class="xs faint">Built by kit/build.mjs. The next build replaces this page; edit the stories, not this file.</p>
 </section>
 <section data-view="checks" hidden>
 ${checksView}

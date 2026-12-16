@@ -34,6 +34,24 @@ test("the unanchored HP bar and minimap are found; an anchored label is not", ()
   assert.equal(r.findings.filter((f) => f.rule === "fixed-position").length, 2);
 });
 
+test("a node inside a panel is not flagged: its offset is inside its parent, not on the screen", () => {
+  assert.ok(!r.findings.some((f) => f.rule === "fixed-position" && /Marker/.test(f.message)));
+});
+
+// XPedition Quest's real HUD (its scripts/ui/hud.gd as merged in PR 38): panels built by a helper, labels inside them.
+const xq = D.audit(join(root, "tests/fixtures/game-drift-xq/kit"));
+const placed = xq.findings.filter((f) => f.rule === "fixed-position").map((f) => f.message.match(/hud\.gd:(\d+) /)[1]);
+
+test("a panel placed through a helper is found: the HP bar at hud.gd:39", () => {
+  assert.equal(xq.findings.find((f) => f.message.startsWith("scripts/ui/hud.gd:39 ")).message, "scripts/ui/hud.gd:39 bar at (12, 504) with no anchor; anchor it to a screen edge");
+  assert.match(xq.findings.find((f) => f.rule === "fixed-position" && f.line === 56).message, /slot at \(480 - 52 \+ i \* 60, 478\)/);
+});
+
+test("labels placed inside their panel are not flagged (hud.gd:45, :60, :63)", () => {
+  for (const line of ["45", "60", "63"]) assert.ok(!placed.includes(line), `hud.gd:${line} is a child's offset`);
+  assert.deepEqual(placed, ["39", "50", "56", "68", "73"]);
+});
+
 test("other fonts, an antialiased pixel font and small tap targets are found", () => {
   assert.match(at("font", "scripts/ui/hud.gd:28 ").message, /font assets\/fonts\/roboto\.ttf is not the kit's font/);
   assert.match(at("font", "scenes/ui/hud.tscn:4 ").message, /roboto\.ttf/);

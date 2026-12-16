@@ -27,8 +27,8 @@ function buildCopy(src) {
 
 function outputs(dir) {
   const out = {};
-  // Two parts may differ: the minute the storybook was built, and the Kitflow version it names (a release bumps it).
-  const hash = (p) => createHash("sha256").update(readFileSync(p, "utf8").replace(/(Built by kit\/build\.mjs at )\d\d:\d\d/, "$1hh:mm").replace(/(Kitflow )\d+\.\d+\.\d+/g, "$1x.y.z")).digest("hex");
+  // One part may differ: the Kitflow version the storybook names (a release bumps it).
+  const hash = (p) => createHash("sha256").update(readFileSync(p, "utf8").replace(/(Kitflow )\d+\.\d+\.\d+/g, "$1x.y.z")).digest("hex");
   for (const n of readdirSync(dir).filter((n) => n.endsWith(".html")).sort()) out[n] = hash(join(dir, n));
   for (const n of readdirSync(join(dir, "stories")).filter((n) => n.endsWith(".md") && !n.endsWith(".brief.md")).sort()) out[`stories/${n}`] = hash(join(dir, "stories", n));
   if (existsSync(join(dir, "history"))) for (const n of readdirSync(join(dir, "history")).sort()) out[`history/${n}`] = hash(join(dir, "history", n));

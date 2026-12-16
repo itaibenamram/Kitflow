@@ -61,6 +61,11 @@ jobs:
       - name: Build the example kit
         run: node "$KIT/build.mjs"
 
+      - name: Import, capture and build leave the tree clean (no new or changed files)
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
       - name: Playwright for the browser tests
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0

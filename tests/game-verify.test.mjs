@@ -50,7 +50,7 @@ test("evidence names a GDScript test by its function: 'stacks merge up to 20' is
   }
 });
 
-test("verify records pass and fail from the test's exit code, and the storybook shows a failure red", () => {
+test("verify records pass and fail from the test's exit code, and the storybook shows a failure red", { skip: !V.hasGodot() && "godot is not installed" }, () => {
   const dir = gameRepo();
   try {
     const kit = join(dir, "kit");

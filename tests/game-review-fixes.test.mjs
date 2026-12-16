@@ -170,7 +170,7 @@ test("a portrait phone is still the phone: frames are compared by how elongated 
   assert.deepEqual(V.framePlatforms({ platform: "pc+phone", frames: ["1920x1080", "2400×1080px"] }), [["1920x1080", "phone"], ["2400×1080px", "pc"]], "a malformed frame doesn't crash");
 });
 
-test("a test that crashes is never a pass, even when Godot exits 0", () => {
+test("a test that crashes is never a pass, even when Godot exits 0", { skip: !V.hasGodot() && "godot is not installed" }, () => {
   const { dir, kit } = tempGame();
   try {
     const git = (...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: dir });
