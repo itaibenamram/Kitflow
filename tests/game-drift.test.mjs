@@ -57,6 +57,8 @@ const spots = (src) => D.placements(src).map((p) => `${p.line}:${p.who}@${p.x},$
 test("a local name is looked up in its own function: the same name elsewhere doesn't decide its parent", () => {
   const src = "extends CanvasLayer\n\nfunc a() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(4, 4)\n\tpanel.add_child(l)\n\nfunc b() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(14, 482)\n\tadd_child(l)\n";
   assert.deepEqual(spots(src), ["10:l@14,482"]);
+  const viaHelper = "extends CanvasLayer\n\nfunc a() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(4, 4)\n\t_attach(l)\n\nfunc b() -> void:\n\tvar l := Label.new()\n\tadd_child(l)\n\tvar offset_bar := Panel.new()\n\toffset_bar.set_position(Vector2(12, 504))\n\tadd_child(offset_bar)\n";
+  assert.deepEqual(spots(viaHelper), ["12:offset_bar@12,504"], "a's l is not b's l; a name holding set_ still reads");
 });
 
 test("a full-rect Control on the HUD counts as the screen, in scripts and in scenes", () => {

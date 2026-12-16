@@ -231,7 +231,8 @@ function gitDates() {
     const page = join("src", `flow-${slug}.html`);
     // Author dates: a rebase or merge keeps them, so CI rebuilding after a merge writes the same page. A brief or
     // page with changes not yet committed is changed today, the day its commit will carry.
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; // local, like %as
     const pending = git("status", "--porcelain", "--", brief, page);
     const changed = pending ? today : git("log", "-1", "--format=%as", "--", brief, page) || null;
     const added = (f) => git("log", "--diff-filter=A", "--format=%as", "--", f);

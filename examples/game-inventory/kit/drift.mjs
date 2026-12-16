@@ -141,7 +141,11 @@ export function placements(text) {
   // Where `name` is added as a child: in the function at hand first, else anywhere in the file (a member variable).
   const addedTo = (name, fn) => {
     const re = new RegExp(`(?:^|[^\\w.])(?:([\\w.]+)\\.)?add_child\\(\\s*(?:self\\.)?${reEsc(name)}\\s*[,)]`, "m");
-    return (fn && fn.body.join("\n").match(re)) || text.match(re);
+    if (!fn) return text.match(re);
+    const body = fn.body.join("\n");
+    // A local declared in this function is only ever added here; a member may be added anywhere in the file.
+    const local = new RegExp(`^\\s*var\\s+${reEsc(name)}\\b`, "m").test(body) || fn.params.includes(name);
+    return body.match(re) || (local ? null : text.match(re));
   };
   // Whether a node sits on the whole screen: the script's own node (the HUD's CanvasLayer or root Control), a node
   // straight under the scene root ($Bar, %Bar, get_node("Bar")), or a full-rect Control that itself sits on the screen.
@@ -193,7 +197,7 @@ export function placements(text) {
     const p = code.match(/^\s*(?:([\w.]+)\.)?(?:position|global_position)\s*=\s*(Vector2i?\(.*\))\s*$/);
     const sp = !p && code.match(/^\s*(?:([\w.]+)\.)?set_(?:global_)?position\(/);
     const recv = p ? p[1] : sp ? sp[1] : undefined;
-    const at = p ? vec(p[2]) : sp ? vec(calls(code.slice(code.indexOf("set_")), "set_(?:global_)?position")[0]?.[0] ?? "") : null;
+    const at = p ? vec(p[2]) : sp ? vec(calls(code.slice(sp[0].lastIndexOf("set_")), "set_(?:global_)?position")[0]?.[0] ?? "") : null;
     if (at && onScreen(recv, fn)) {
       const who = recv?.replace(/^self\.?/, "");
       out.push({ line: i + 1, who: who || "this node", ...at });

@@ -615,9 +615,9 @@ test("a story edited, built and then committed builds the same page again; dates
     assert.doesNotMatch(first, /May 6/);
     const brief = join(dir, "stories/hand-off.brief.md");
     writeFileSync(brief, `${readFileSync(brief, "utf8")}\nOne more line.\n`);
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
     const edited = storybookHtml(dir);
-    const [y, m, d] = today.split("-").map(Number);
+    const [y, m, d] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
     assert.match(edited, new RegExp(`changed ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}<`), "an uncommitted edit is changed today");
     git("add", "-A");
     spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "edit"], { cwd: dir });
