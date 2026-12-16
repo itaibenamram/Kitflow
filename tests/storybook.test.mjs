@@ -602,3 +602,28 @@ test("a Needs you row keeps its name whole and lets the reason truncate instead 
   assert.match(css, /\.sb-need > \.sb-nm \{ flex-shrink: 0; max-width: 60%; \}/, "on a wide screen the name never shrinks below its text, up to 60% of the row");
   assert.match(css, /@media[^{]*\{[\s\S]*\.sb-need \.sb-why, \.sb-purpose \{ display: none; \}\n  \.sb-need > \.sb-nm \{ flex-shrink: 1; max-width: none; \}/, "on a phone, where the reason is hidden, the name may truncate");
 });
+
+test("a story edited, built and then committed builds the same page again; dates are author dates (#16)", () => {
+  const dir = relayCopy();
+  try {
+    const git = (...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: "2025-03-04T10:00:00Z", GIT_COMMITTER_DATE: "2025-05-06T10:00:00Z" } });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-qm", "relay");
+    const first = storybookHtml(dir);
+    assert.match(first, /changed Mar 4</, "the author date, not the committer date; the newest story year goes without saying");
+    assert.doesNotMatch(first, /May 6/);
+    const brief = join(dir, "stories/hand-off.brief.md");
+    writeFileSync(brief, `${readFileSync(brief, "utf8")}\nOne more line.\n`);
+    const today = new Date().toISOString().slice(0, 10);
+    const edited = storybookHtml(dir);
+    const [y, m, d] = today.split("-").map(Number);
+    assert.match(edited, new RegExp(`changed ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}<`), "an uncommitted edit is changed today");
+    git("add", "-A");
+    spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "edit"], { cwd: dir });
+    assert.equal(storybookHtml(dir), edited, "committing the edit the same day changes nothing on the page");
+    assert.ok(y >= 2025);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

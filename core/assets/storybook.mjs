@@ -581,10 +581,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const strip = (s) => `<span class="sb-strip ${STRIP[s.status] ?? ""}"></span>`;
   const route = (s) => `flow-${s.slug}`;
   const nameOf = (s) => s.short || s.title;
+  // Dates in the newest story's year leave the year off. Taken from the stories, not the clock, so the page
+  // doesn't change on New Year's Day.
+  const years = stories.flatMap((s) => [s.changed, s.created]).filter((d) => DAY.test(d ?? "")).map((d) => Number(d.slice(0, 4)));
+  const year = years.length ? Math.max(...years) : builtAt.getFullYear();
   const day = (iso) => {
     if (!DAY.test(iso ?? "")) return "";
     const [y, m, d] = iso.split("-").map(Number);
-    return `${MONTHS[m - 1]} ${d}${y === builtAt.getFullYear() ? "" : `, ${y}`}`;
+    return `${MONTHS[m - 1]} ${d}${y === year ? "" : `, ${y}`}`;
   };
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const summary = [count(stories.length, "story", "stories"), count(checks.length, "check", "checks"), count(decisions.length, "decision", "decisions")].join(" · ");

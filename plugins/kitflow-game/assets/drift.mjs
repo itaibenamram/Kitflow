@@ -117,15 +117,47 @@ function calls(line, name) {
 // placement too, also through another helper (`_rect(self, pos, ...)`).
 export function placements(text) {
   const lines = text.split("\n");
+  const indent = (l) => l.match(/^\s*/)[0].replace(/\t/g, "    ").length;
+  // Functions (also in inner classes, also with the signature over several lines): name, parameters, body lines.
   const funcs = [];
-  lines.forEach((l, i) => {
-    const m = l.match(/^(?:static\s+)?func\s+(\w+)\s*\(([^)]*)\)/);
-    if (m) funcs.push({ name: m[1], params: args(m[2]).map((a) => a.match(/^\w+/)?.[0]), start: i, body: [] });
-    else if (funcs.length && (/^\s/.test(l) || !l.trim() || /^#/.test(l))) funcs.at(-1).body.push(l);
-    else if (funcs.length && funcs.at(-1).end === undefined) funcs.at(-1).end = i;
-  });
+  for (let i = 0; i < lines.length; i++) {
+    const head = lines[i].match(/^(\s*)(?:static\s+)?func\s+(\w+)\s*\(/);
+    if (!head) continue;
+    let sig = lines[i], j = i;
+    while ((sig.match(/\(/g) ?? []).length > (sig.match(/\)/g) ?? []).length && j + 1 < lines.length) sig += ` ${lines[++j].trim()}`;
+    const params = args(sig.slice(sig.indexOf("(") + 1, sig.lastIndexOf(")"))).map((x) => x.match(/^\w+/)?.[0]);
+    const own = indent(lines[i]);
+    let end = j + 1;
+    while (end < lines.length && (!lines[end].trim() || /^\s*#/.test(lines[end]) || indent(lines[end]) > own)) end++;
+    funcs.push({ name: head[2], params, start: i, from: j + 1, end, body: lines.slice(j + 1, end) });
+  }
+  const scope = (i) => funcs.findLast((f) => i >= f.from && i < f.end);
   // Which parent a receiver is, seen from inside a function: "self", a parameter's index, or null (another node).
-  const parentOf = (recv, fn) => (!recv || recv === "self" ? "self" : fn && fn.params.includes(recv) ? fn.params.indexOf(recv) : null);
+  const parentOf = (recv, fn) => {
+    const r = recv?.replace(/^self\./, "");
+    return !r || r === "self" ? "self" : fn && fn.params.includes(r) ? fn.params.indexOf(r) : null;
+  };
+  const reEsc = (x) => x.replace(/[.$]/g, "\\$&");
+  // Where `name` is added as a child: in the function at hand first, else anywhere in the file (a member variable).
+  const addedTo = (name, fn) => {
+    const re = new RegExp(`(?:^|[^\\w.])(?:([\\w.]+)\\.)?add_child\\(\\s*(?:self\\.)?${reEsc(name)}\\s*[,)]`, "m");
+    return (fn && fn.body.join("\n").match(re)) || text.match(re);
+  };
+  // Whether a node sits on the whole screen: the script's own node (the HUD's CanvasLayer or root Control), a node
+  // straight under the scene root ($Bar, %Bar, get_node("Bar")), or a full-rect Control that itself sits on the screen.
+  const onScreen = (name, fn, depth = 0) => {
+    const who = name?.replace(/^self\./, "");
+    if (!who || who === "self") return true;
+    if (depth > 4) return false;
+    const add = addedTo(who, fn);
+    if (add) {
+      const parent = add[1]?.replace(/^self\./, "");
+      if (!parent || parent === "self") return true;
+      const fullRect = new RegExp(`(?:^|[^\\w.])${reEsc(parent)}\\.(?:set_anchors(?:_and_offsets)?_preset\\(\\s*(?:Control\\.)?PRESET_FULL_RECT|anchors_preset\\s*=\\s*15\\b)`, "m").test(text);
+      return fullRect && onScreen(parent, fn, depth + 1);
+    }
+    return new RegExp(`(?:^|[^\\w.])${reEsc(who)}\\s*(?::\\s*\\w+)?\\s*:?=\\s*(?:\\$"?\\w+"?|%"?\\w+"?|get_node\\(\\s*"\\w+"\\s*\\))(?:\\s+as\\s+\\w+)?\\s*;?\\s*$`, "m").test(text);
+  };
   // helper name → { pos: index of its position parameter, parent: "self" or the index of its parent parameter }
   const helpers = new Map();
   for (let grew = true; grew; ) {
@@ -136,8 +168,8 @@ export function placements(text) {
       let found = null;
       for (const [idx, prm] of fn.params.entries()) {
         if (!prm || found) continue;
-        const set = body.match(new RegExp(`^\\s*(\\w+)\\.(?:position\\s*=\\s*${prm}\\s*$|set_position\\(\\s*${prm}\\s*\\))`, "m"));
-        const add = set && body.match(new RegExp(`(?:^|[^\\w.])(?:(\\w+)\\.)?add_child\\(\\s*${set[1]}\\s*[,)]`));
+        const set = body.match(new RegExp(`^\\s*(\\w+)\\.(?:position\\s*=\\s*${prm}\\s*;?\\s*$|set_position\\(\\s*${prm}\\s*[,)])`, "m"));
+        const add = set && body.match(new RegExp(`(?:^|[^\\w.])(?:([\\w.]+)\\.)?add_child\\(\\s*${set[1]}\\s*[,)]`));
         const parent = add ? parentOf(add[1], fn) : null;
         if (parent !== null) found = { pos: idx, parent };
         for (const [name, h] of helpers) {
@@ -153,21 +185,18 @@ export function placements(text) {
     }
   }
   const out = [];
-  const comment = (l) => /^\s*#/.test(l);
   lines.forEach((l, i) => {
-    if (comment(l)) return;
-    const code = l.replace(/\s#.*$/, "");
-    const fn = funcs.findLast((f) => i > f.start && i < (f.end ?? lines.length));
-    // node.position = Vector2(...) on a node this script adds to itself (or the script's own node)
-    const p = code.match(/^\s*(?:([\w.]+)\.)?(?:position|global_position)\s*=\s*(Vector2i?\(.*\))\s*$/) || code.match(/^\s*(?:([\w.]+)\.)?set_(?:global_)?position\((Vector2i?\(.*\))\)\s*$/);
-    const at = p && vec(p[2]);
-    if (at) {
-      const who = p[1] && p[1] !== "self" ? p[1] : null;
-      const esc = who?.replace(/\./g, "\\.");
-      const add = who && text.match(new RegExp(`(?:^|[^\\w.])(?:([\\w.]+)\\.)?add_child\\(\\s*${esc}\\s*[,)]`, "m"));
-      // A node found by path straight under the scene root (`$Bar`, get_node("Bar")) also sits on the root.
-      const onRoot = who && new RegExp(`\\b${esc}\\s*(?::\\s*\\w+)?\\s*:?=\\s*(?:\\$"?\\w+"?|get_node\\(\\s*"\\w+"\\s*\\))\\s*$`, "m").test(text);
-      if (!who || (add && parentOf(add[1], null) === "self") || (!add && onRoot)) out.push({ line: i + 1, who: who ?? "this node", ...at });
+    if (/^\s*#/.test(l)) return;
+    const code = l.replace(/\s#.*$/, "").replace(/;\s*$/, "");
+    const fn = scope(i);
+    // node.position = Vector2(...) on a node that sits on the screen (or the script's own node)
+    const p = code.match(/^\s*(?:([\w.]+)\.)?(?:position|global_position)\s*=\s*(Vector2i?\(.*\))\s*$/);
+    const sp = !p && code.match(/^\s*(?:([\w.]+)\.)?set_(?:global_)?position\(/);
+    const recv = p ? p[1] : sp ? sp[1] : undefined;
+    const at = p ? vec(p[2]) : sp ? vec(calls(code.slice(code.indexOf("set_")), "set_(?:global_)?position")[0]?.[0] ?? "") : null;
+    if (at && onScreen(recv, fn)) {
+      const who = recv?.replace(/^self\.?/, "");
+      out.push({ line: i + 1, who: who || "this node", ...at });
     }
     // var bar := _panel(Vector2(...), ...) where _panel adds what it makes to this node
     for (const [name, h] of helpers) {
@@ -184,7 +213,7 @@ export function placements(text) {
   return out;
 }
 
-const TAPPABLE =/^(Button|TextureButton|CheckBox|CheckButton|OptionButton|MenuButton|LinkButton)$/;
+const TAPPABLE = /^(Button|TextureButton|CheckBox|CheckButton|OptionButton|MenuButton|LinkButton)$/;
 
 export function audit(kitDir) {
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
@@ -233,12 +262,22 @@ export function audit(kitDir) {
       for (const m of text.matchAll(/^\[ext_resource type="FontFile"[^\]]*path="res:\/\/([^"]+)"/gm)) if (m[1] !== font) add("font", f, text.slice(0, m.index).split("\n").length, m[0], `font ${m[1]} is not the kit's font (${font || "none set"})`, `the theme's font (${font})`);
     }
     if (f.endsWith(".tscn")) {
-      for (const n of sceneNodes(text)) {
+      // A node is placed on the screen when it sits on the scene's root (or is the root), or in a full-rect
+      // Control that does; deeper ones sit in a panel, and their offsets are inside it.
+      const nodes = sceneNodes(text);
+      const parentPath = (n) => n.rest.match(/\bparent="([^"]*)"/)?.[1];
+      const pathOf = (n) => (parentPath(n) === undefined ? "." : parentPath(n) === "." ? n.name : `${parentPath(n)}/${n.name}`);
+      const byPath = new Map(nodes.map((n) => [pathOf(n), n]));
+      const sceneOnScreen = (n, depth = 0) => {
+        const up = parentPath(n);
+        if (up === undefined || up === ".") return true;
+        const parent = byPath.get(up);
+        return !!parent && depth < 8 && parent.props.anchors_preset?.value === "15" && sceneOnScreen(parent, depth + 1);
+      };
+      for (const n of nodes) {
         const lm = n.props.layout_mode?.value;
         const off = n.props.offset_left ?? n.props.position;
-        // Only a node on the scene's root (or the root itself) is placed on the screen; deeper ones sit in a panel.
-        const onRoot = !/\bparent="/.test(n.rest) || /\bparent="\."/.test(n.rest);
-        if (lm === "0" && off && onRoot) {
+        if (lm === "0" && off && sceneOnScreen(n)) {
           const x = n.props.offset_left?.value ?? (n.props.position?.value.match(/\(([-\d.]+)/) || [])[1];
           const y = n.props.offset_top?.value ?? (n.props.position?.value.match(/,\s*([-\d.]+)/) || [])[1];
           add("fixed-position", f, n.line, `[node name="${n.name}"]`, `${n.name} at (${Number(x)}, ${Number(y)}) with no anchor; anchor it to a screen edge`, "an anchor preset (layout_mode = 1) for the edge it belongs to");
