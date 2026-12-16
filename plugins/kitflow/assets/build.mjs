@@ -229,8 +229,14 @@ function gitDates() {
   return (slug) => {
     const brief = join("stories", `${slug}.brief.md`);
     const page = join("src", `flow-${slug}.html`);
-    const changed = git("log", "-1", "--format=%cs", "--", brief, page) || null;
-    const created = shallow ? null : (git("log", "--diff-filter=A", "--format=%cs", "--", brief) || git("log", "--diff-filter=A", "--format=%cs", "--", page) || "").split("\n").pop() || null;
+    // Author dates: a rebase or merge keeps them, so CI rebuilding after a merge writes the same page. A brief or
+    // page with changes not yet committed is changed today, the day its commit will carry.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; // local, like %as
+    const pending = git("status", "--porcelain", "--", brief, page);
+    const changed = pending ? today : git("log", "-1", "--format=%as", "--", brief, page) || null;
+    const added = (f) => git("log", "--diff-filter=A", "--format=%as", "--", f);
+    const created = shallow ? null : (added(brief) || added(page) || (pending ? today : "")).split("\n").pop() || null;
     return { created, changed };
   };
 }

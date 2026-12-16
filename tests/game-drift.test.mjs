@@ -2,7 +2,7 @@
 // Drift section. The fixture is a HUD written before the kit (tests/fixtures/game-drift).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -32,6 +32,57 @@ test("the unanchored HP bar and minimap are found; an anchored label is not", ()
   assert.equal(at("fixed-position", "scripts/ui/hud.gd:14 ").message, "scripts/ui/hud.gd:14 hp_bar at (12, 504) with no anchor; anchor it to a screen edge");
   assert.equal(at("fixed-position", "scenes/ui/hud.tscn:9 ").message, "scenes/ui/hud.tscn:9 Minimap at (520, 8) with no anchor; anchor it to a screen edge");
   assert.equal(r.findings.filter((f) => f.rule === "fixed-position").length, 2);
+});
+
+test("a node inside a panel is not flagged: its offset is inside its parent, not on the screen", () => {
+  assert.ok(!r.findings.some((f) => f.rule === "fixed-position" && /Marker/.test(f.message)));
+});
+
+// XPedition Quest's real HUD (its scripts/ui/hud.gd as merged in PR 38): panels built by a helper, labels inside them.
+const xq = D.audit(join(root, "tests/fixtures/game-drift-xq/kit"));
+const placed = xq.findings.filter((f) => f.rule === "fixed-position").map((f) => f.message.match(/hud\.gd:(\d+) /)[1]);
+
+test("a panel placed through a helper is found: the HP bar at hud.gd:39", () => {
+  assert.equal(xq.findings.find((f) => f.message.startsWith("scripts/ui/hud.gd:39 ")).message, "scripts/ui/hud.gd:39 bar at (12, 504) with no anchor; anchor it to a screen edge");
+  assert.match(xq.findings.find((f) => f.rule === "fixed-position" && f.line === 56).message, /slot at \(480 - 52 \+ i \* 60, 478\)/);
+});
+
+test("labels placed inside their panel are not flagged (hud.gd:45, :60, :63)", () => {
+  for (const line of ["45", "60", "63"]) assert.ok(!placed.includes(line), `hud.gd:${line} is a child's offset`);
+  assert.deepEqual(placed, ["39", "50", "56", "68", "73"]);
+});
+
+const spots = (src) => D.placements(src).map((p) => `${p.line}:${p.who}@${p.x},${p.y}`);
+
+test("a local name is looked up in its own function: the same name elsewhere doesn't decide its parent", () => {
+  const src = "extends CanvasLayer\n\nfunc a() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(4, 4)\n\tpanel.add_child(l)\n\nfunc b() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(14, 482)\n\tadd_child(l)\n";
+  assert.deepEqual(spots(src), ["10:l@14,482"]);
+  const viaHelper = "extends CanvasLayer\n\nfunc a() -> void:\n\tvar l := Label.new()\n\tl.position = Vector2(4, 4)\n\t_attach(l)\n\nfunc b() -> void:\n\tvar l := Label.new()\n\tadd_child(l)\n\tvar offset_bar := Panel.new()\n\toffset_bar.set_position(Vector2(12, 504))\n\tadd_child(offset_bar)\n";
+  assert.deepEqual(spots(viaHelper), ["12:offset_bar@12,504"], "a's l is not b's l; a name holding set_ still reads");
+});
+
+test("a full-rect Control on the HUD counts as the screen, in scripts and in scenes", () => {
+  const src = "extends CanvasLayer\nvar root: Control\nfunc _ready() -> void:\n\troot = Control.new()\n\troot.set_anchors_preset(Control.PRESET_FULL_RECT)\n\tadd_child(root)\n\tvar bar := Panel.new()\n\tbar.position = Vector2(12, 504)\n\troot.add_child(bar)\n\tvar dot := Panel.new()\n\tdot.position = Vector2(2, 2)\n\tbar.add_child(dot)\n";
+  assert.deepEqual(spots(src), ["8:bar@12,504"]);
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-drift-"));
+  try {
+    cpSync(join(fixture, "kit"), join(dir, "kit"), { recursive: true });
+    mkdirSync(join(dir, "game/scenes/ui"), { recursive: true });
+    writeFileSync(join(dir, "game/scenes/ui/hud.tscn"), '[gd_scene format=3]\n\n[node name="Hud" type="CanvasLayer"]\n\n[node name="HUD" type="Control" parent="."]\nlayout_mode = 3\nanchors_preset = 15\n\n[node name="HPBar" type="Panel" parent="HUD"]\nlayout_mode = 0\noffset_left = 12.0\noffset_top = 504.0\n\n[node name="Dot" type="Panel" parent="HUD/HPBar"]\nlayout_mode = 0\noffset_left = 2.0\noffset_top = 2.0\n');
+    assert.deepEqual(D.audit(join(dir, "kit")).findings.filter((f) => f.rule === "fixed-position").map((f) => f.message), ["scenes/ui/hud.tscn:9 HPBar at (12, 504) with no anchor; anchor it to a screen edge"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("scene nodes by %Unique name or with `as`, self., semicolons and a second set_position argument still count", () => {
+  const src = "extends Control\n@onready var bar: Panel = %HPBar\n@onready var b2 = $Bar as Panel\nfunc _ready() -> void:\n\tbar.position = Vector2(12, 504);\n\tb2.set_position(Vector2(1, 2), true)\n\tself.bar.position = Vector2(3, 4)\n";
+  assert.deepEqual(spots(src), ["5:bar@12,504", "6:b2@1,2", "7:bar@3,4"]);
+});
+
+test("a helper with its signature over several lines is still a placement", () => {
+  const src = "extends CanvasLayer\nfunc _ready() -> void:\n\tvar bar := _panel(Vector2(12, 504), Vector2(20, 20))\n\nfunc _panel(\n\tpos: Vector2,\n\tsize: Vector2\n) -> ColorRect:\n\tvar p := ColorRect.new()\n\tp.position = pos\n\tadd_child(p)\n\treturn p\n";
+  assert.deepEqual(spots(src), ["3:bar@12,504"]);
 });
 
 test("other fonts, an antialiased pixel font and small tap targets are found", () => {
