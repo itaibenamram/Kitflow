@@ -1,0 +1,5 @@
+:root { --ink: #efe6d2; --panel: #1f1c27; }
+#game { image-rendering: pixelated; }
+.hp { position: absolute; top: env(safe-area-inset-top); color: var(--ink); }
+@font-face { font-family: Silkscreen; src: url(/fonts/Silkscreen-Regular.woff2); }
+.bad { color: #ff0000; }

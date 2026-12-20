@@ -1,24 +1,24 @@
 ---
 name: kit-interview
-description: Use when the project is a Godot game (it has project.godot, or kit/kit.brief.md says engine: godot) and the user wants a UI kit, game UI kit, HUD or inventory style guide, or types /kit with no kit/kit.brief.md yet. Also use when a game brief is missing answers (base size, input, tiers, touch). Use instead of kitflow:kit-interview in a Godot project.
+description: Use when the project is a Godot game (it has project.godot) or a three.js game (its package.json depends on three), or kit/kit.brief.md says engine: godot or three, and the user wants a UI kit, game UI kit, HUD or inventory style guide, or types /kit with no kit/kit.brief.md yet. Also use when a game brief is missing answers (base size, input, tiers, touch). Use instead of kitflow:kit-interview in a Godot or three.js project.
 ---
 
 # Game kit interview
 
 ## Overview
 
-The interview produces one file: `kit/kit.brief.md`, a **game brief** (it says `engine: godot`). Every later step (the Godot kit, screenshots, the drift audit, every mechanic and screen-flow story) reads that file, so an answer that lives only in chat is lost. **Nothing is built until the user approves the brief.** The rules of the gate are in `../../references/approval-gate.md`.
+The interview produces one file: `kit/kit.brief.md`, a **game brief** (it says `engine: godot` or `engine: three`). Every later step (the engine kit, screenshots, the drift audit, every mechanic and screen-flow story) reads that file, so an answer that lives only in chat is lost. **Nothing is built until the user approves the brief.** The rules of the gate are in `../../references/approval-gate.md`.
 
 The user is a game owner, not a UI designer. Find out everything you can from the repo first, then ask the rest in short rounds where you already recommend an answer.
 
 ## Steps
 
-1. **Look first.** Run `node <plugin root>/assets/scan.mjs <game folder>` (the plugin root is two folders above this skill). It names the engine (`engine: godot`) and, for Godot, reads `project.godot` (`window/size/viewport_width` and `_height`, `window/stretch/mode`, `scale_mode`, `aspect`, `window/handheld/orientation`, `gui/theme/custom`, `gui/theme/custom_font`), finds Theme resources, fonts and UI scripts, and lists raw `Color(...)` in UI code as drift. It prints the "From the repo" lines you open rounds 2 and 4 with. Also read the README and the game's rules or design notes for the genre, the loop and the nouns. No `project.godot` means this is not a Godot project: stop and say Kitflow-game v1 is Godot only.
+1. **Look first.** Run `node <plugin root>/assets/scan.mjs <game folder>` (the plugin root is two folders above this skill). Its first line names the engine (`engine: godot` or `engine: three`). For Godot it reads `project.godot` (`window/size/viewport_width` and `_height`, `window/stretch/mode`, `scale_mode`, `aspect`, `window/handheld/orientation`, `gui/theme/custom`, `gui/theme/custom_font`), finds Theme resources, fonts and UI scripts, and lists raw `Color(...)` in UI code as drift. For three.js it reads `package.json` (three's version, the bundler, React Three Fiber, UI libraries), the renderer setup (`setSize`, `setPixelRatio`, `antialias`, a pixelated canvas), `index.html`'s viewport (`viewport-fit=cover`), CSS custom properties, fonts and UI files, and lists typed colours in UI code as drift. It prints the "From the repo" lines you open rounds 2 and 4 with. Also read the README and the game's rules or design notes for the genre, the loop and the nouns. When it finds no engine, stop and say Kitflow-game knows Godot and three.js games (a web app takes kitflow:kit-interview).
 2. **Ask in rounds.** Use [question-bank.md](question-bank.md). Each round is **one message with at most 3 questions on one topic**. Every question has 2–4 options (a multi-select may have up to 6), **the recommended option first and marked "(Recommended)"**, and the answer you found in the repo when there is one. Skip any question the repo or the user already answered; instead open the round with the scan's line, e.g. "From the repo: 960×540, whole-number scaling."
    - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).
    - Round 1, about the game, is the only open-ended round.
 3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below and run `node kit/validate.mjs` if the kit folder has it (or `node <plugin root>/assets/validate.mjs`'s `gameBriefProblems`); fix every error. Then show the user a short playback: platforms and frames with their whole-number scale, base size and UI scale, input per platform, the design idea in two sentences with its numbers, the accent and what it means, tiers and their second signal, which part families are in. End with **"Approve, or tell me what to change."**
-4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow-game:kit-build**. Don't build anything in this skill.
+4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow-game:kit-build**. Don't build anything in this skill. (For `engine: three` the kit build comes with Kitflow three.js v1 step 3; until then say the brief is ready and the kit is next.)
 
 ## Brief shape
 
@@ -26,11 +26,13 @@ The user is a game owner, not a UI designer. Find out everything you can from th
 ---
 product: <name>
 one_liner: <genre, camera and the core loop in one line>
-engine: godot                     # v1: godot only
-engine_version: "4.x"
+engine: godot | three             # from the scan
+engine_version: "4.x"             # Godot: project.godot's features; three.js: "0.187" from package.json
+ui_layer: dom | canvas | both     # three.js only: where the UI is drawn; v1 builds parts as HTML over the canvas (dom)
+render: pixel | smooth            # three.js only: pixel = base-size render scaled by whole numbers, pixelated; smooth = device pixel ratio
 starting_point: fresh | existing
 platform: pc | phone | pc+phone | console-later
-base: 960x540                     # the game's base render size (project.godot viewport)
+base: 960x540                     # the game's base render size (project.godot viewport; three.js: the renderer's size)
 scale: integer                    # integer | fractional
 ui_scale: base | native           # UI drawn at base size (chunky, matches the sprites) or at screen size (sharp text)
 frames: [1920x1080, 2400x1080]    # derived: PC and phone landscape, each base x a whole number (wider is fine)
@@ -47,7 +49,7 @@ include: { base: true, items: <bool>, inventory: <bool>, hud: <bool>, touch: <bo
 stories: { check_prefix: <letter>, decision_prefix: D-, approver: <role> }
 kit_dir: kit
 engine_kit_dir: ui/kit            # where the Theme and kit scene live in the game
-game_dir: ..                      # the Godot project (project.godot), from the kit folder
+game_dir: ..                      # the game folder (project.godot or package.json), from the kit folder
 tracker: off                      # or { kind: github, repo: owner/name }
 proof: show                       # off | show (default) | require
 ---
@@ -63,7 +65,7 @@ Write colours as names in the frontmatter (`lantern gold`), not `#hex`: the brie
 
 `kit/validate.mjs` holds a game brief to these rules (a brief without `engine:` goes through the web rules unchanged):
 
-- Every key in the shape above is present; `engine`, `platform`, `scale`, `ui_scale`, `orientation`, `motion` and `starting_point` take only the listed values.
+- Every key in the shape above is present (`ui_layer` and `render` only for `engine: three`); `engine` (an engine Kitflow-game has an adapter for), `platform`, `scale`, `ui_scale`, `orientation`, `motion`, `starting_point`, `ui_layer` and `render` take only the listed values. `ui_layer: canvas` or `both` warns that v1 draws kit parts as HTML over the canvas.
 - With `scale: integer`, every frame is the base times a whole number. In landscape the height decides and the frame may be wider (a 20:9 phone shows more world at the sides); in portrait the width decides. `frames: [1366x768]` on a 960×540 base fails and names the frame. With `scale: fractional` it only warns.
 - `pc+phone` needs two frames and both `input.pc` and `input.phone`.
 - `include.base` is always true; `inventory` needs `items`; only the six families and `drift_audit` are allowed.
@@ -85,5 +87,5 @@ Write colours as names in the frontmatter (`lantern gold`), not `#hex`: the brie
 - **Web questions.** No SaaS console, density or light/dark theme: a game has its own look, platforms and input.
 - **Fractional frames.** A 1366×768 laptop frame on a 960×540 base blurs pixel art. Pick frames that are whole-number scales.
 - **Tiers by colour only.** Every tier needs a second signal (pips, a frame shape, an icon); put it in the design idea.
-- **Asking what `project.godot` says.** State it and move on.
+- **Asking what `project.godot` or `package.json` says.** State it and move on.
 - **Building before approval**, or asking new questions in the approval message.

@@ -635,6 +635,13 @@ export function knownEngines() {
   return existsSync(dir) ? readdirSync(dir).filter((n) => existsSync(join(dir, n, "engine.mjs"))).sort() : [];
 }
 
+// An engine's own brief rules (engines/<engine>/brief.json next to this file), or none.
+export function engineBrief(engine) {
+  if (!knownEngines().includes(String(engine ?? ""))) return {};
+  const f = join(dirname(fileURLToPath(import.meta.url)), "engines", String(engine), "brief.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
+}
+
 export function gameBriefProblems(b = {}) {
   const errors = [];
   const warnings = [];
@@ -642,6 +649,12 @@ export function gameBriefProblems(b = {}) {
   const one = (key, allowed) => { if (b[key] !== undefined && !allowed.includes(String(b[key]))) errors.push(`${key}: "${b[key]}" must be one of: ${allowed.join(", ")}`); };
   for (const k of GAME.required) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}:`);
   one("engine", knownEngines());
+  // Keys only one engine has, from engines/<engine>/brief.json: { required: [...], values: { key: [...] },
+  // warnings: { "key=value": "..." } }. JSON, so this file reads it without importing engine code.
+  const own = engineBrief(b.engine);
+  for (const k of own.required ?? []) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}: (engine: ${b.engine})`);
+  for (const [k, allowed] of Object.entries(own.values ?? {})) one(k, allowed);
+  for (const [kv, w] of Object.entries(own.warnings ?? {})) { const [k, v] = kv.split("="); if (String(b[k]) === v) warnings.push(w); }
   one("platform", GAME.platforms);
   one("scale", GAME.scales);
   one("ui_scale", GAME.ui_scales);
