@@ -1,6 +1,6 @@
 ---
 name: story-build
-description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when a Kitflow story brief (kit/stories/<slug>.brief.md, preset mechanic or screen-flow) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Use instead of kitflow:story-build in a Godot project.
+description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when a Kitflow story brief (kit/stories/<slug>.brief.md, preset mechanic or screen-flow) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Use instead of kitflow:story-build in a Godot or three.js game.
 ---
 
 # Game story build
@@ -25,6 +25,6 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`. The build checks th
 ## When the game is built from a story
 
 - Starting the code: `in development` with `prs: [<n>]` in the brief.
-- **Mechanic checks are proven by headless GDScript tests.** Name each test in the Evidence cell as `tests/inventory_test.gd › stacks merge up to 20` and run **kitflow-game:verify**, which runs it with Godot and records the result.
+- **Mechanic checks are proven by the engine's tests:** headless GDScript tests in Godot, Node tests (`node --test`, or Vitest when the game uses it) in three.js. Name each test in the Evidence cell as `tests/inventory_test.gd › stacks merge up to 20` (Godot) or `tests/inventory.test.js › stacks merge up to 20` (three.js) and run **kitflow-game:verify**, which runs it and records the result.
 - **Screen-flow checks** are proven by a screenshot of the built game screen (not the kit) or a scripted UI test (`.gd` evidence).
 - If the game has to differ from the story, reopen the story (**kitflow-game:story-revise**) before shipping something the story doesn't say.

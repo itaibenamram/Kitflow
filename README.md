@@ -57,7 +57,7 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 
 ## Inside the repo
 
-The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plugins/kitflow-game/` (Godot); the parts every Kitflow plugin shares live once in `core/` and are copied into each plugin by `node scripts/sync-core.mjs`, because an installed plugin can only read files inside its own folder.
+The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plugins/kitflow-game/` (Godot and three.js games); the parts every Kitflow plugin shares live once in `core/` and are copied into each plugin by `node scripts/sync-core.mjs`, because an installed plugin can only read files inside its own folder.
 
 | Part | Role |
 |---|---|
@@ -76,8 +76,9 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 | `plugins/kitflow/agents/` | Fresh-eyes kit and story reviewers |
 | `plugins/kitflow/assets/` | The copies of `core/assets/` |
 | `plugins/kitflow-game/` | The game plugin: game interview (`assets/scan.mjs` names the engine and reads its project file), mechanic and screen-flow stories, `assets/game.css` (added to the base look) |
-| `plugins/kitflow-game/assets/engines/<engine>/` | One engine adapter per game engine (today `godot/`): `engine.mjs` (the kit's parts, capture, the test runner), `drift.mjs`, `gen.mjs` (writes the kit), `scan.mjs`, `templates/`. The brief's `engine:` picks it; nothing outside `engines/` names an engine |
+| `plugins/kitflow-game/assets/engines/<engine>/` | One engine adapter per game engine (`godot/`, `three/`): `engine.mjs` (the kit's parts, capture, the test runner), `drift.mjs`, `gen.mjs` (writes the kit), `scan.mjs`, `templates/`. The brief's `engine:` picks it; nothing outside `engines/` names an engine |
 | `examples/game-inventory/` | A small Godot 4 game (`game/`) and its kit (`kit/`): the reference for every game rule |
+| `examples/three-inventory/` | The same game on three.js (`game/`: plain ES modules, UI as HTML over the canvas) and its kit (`kit/`): the same mechanic story, proven by Node tests |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
 
 A plugin whose kit is not an HTML page puts `kit-render.mjs` next to `kit/build.mjs`; the build then takes `kit.html` from its `renderKit()` instead of `src/kit.html`. The web plugin has none.
@@ -119,16 +120,18 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 
 **Moved in 0.13.0.** The web plugin now lives in `plugins/kitflow/`, not at the repo root. If your Cursor link or Codex local plugin points at the repo root, Kitflow stops loading after you pull 0.13.0 or later, with no error. Point it at `plugins/kitflow/` instead (for Cursor: `ln -sfn <repo>/plugins/kitflow ~/.cursor/plugins/local/kitflow`). Claude Code installs from the marketplace are not affected.
 
-**Install for a game.** Kitflow comes as two plugins from the same marketplace. `kitflow` is for web apps: its kit is an HTML page. `kitflow-game` is for Godot games: its kit lives in the engine (a Theme and a kit scene the storybook shows as PC and phone screenshots), and its stories are mechanics (rules as states and numbers) and screen flows, proven by headless GDScript tests. Both share the same storybook, checks, decisions and proof. A game project installs only the game plugin:
+**Install for a game.** Kitflow comes as two plugins from the same marketplace. `kitflow` is for web apps: its kit is an HTML page. `kitflow-game` is for Godot and three.js games: its kit lives in the engine (a Godot Theme and kit scene, or for three.js a `theme.css` and a kit page over a three.js canvas, which the storybook shows as PC and phone screenshots), and its stories are mechanics (rules as states and numbers) and screen flows, proven by the engine's tests (headless GDScript, or Node tests for three.js). Both share the same storybook, checks, decisions and proof. A game project installs only the game plugin:
 
 ```
 /plugin marketplace add itaibenamram/kitflow
 /plugin install kitflow-game@kitflow
 ```
 
-In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot` or a brief that says `engine: godot`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
+In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot`, a `package.json` that depends on `three`, or a brief that says `engine: godot` or `engine: three`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
 
 A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs` draws the kit scene with a real renderer to take its screenshots: on a desktop it opens a window for a moment; on a server or in CI it runs under `xvfb-run` (install `xvfb`), because Godot's `--headless` mode draws nothing. Mechanic tests run with `--headless` and need no display.
+
+A three.js kit needs `three` installed in the game (`npm install`) and Playwright where capture runs (`npm install --no-save playwright && npx playwright install chromium`). `node kit/capture.mjs` serves the game folder, opens the kit page in headless Chromium at the base size with the device scale set to the whole number, and uses the software renderer: no GPU and no display. Mechanic tests are the game's own Node tests (`node --test`, or Vitest when the game uses it).
 
 **Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
@@ -149,4 +152,4 @@ Fix Kitflow here. Shared code is edited in `core/` only; run `node scripts/sync-
 - **Codex:** add `plugins/kitflow/` as a local plugin.
 - **Tests:** `node --test tests/*.test.mjs`. `tests/web-output.test.mjs` holds the web build's output to a fixture; refresh it with `UPDATE_FIXTURES=1` only for a change meant to alter the output.
 
-CI (`.github/workflows/test.yml`) runs the Node tests with Playwright, and the Godot example for real: Godot 4.8-stable pinned, `--import` with no errors, the headless GDScript tests, `xvfb-run` capture (the committed `kit/shots` must come out byte-identical), and `node kit/build.mjs`. Run the same locally with Godot on the PATH: `node --test tests/*.test.mjs` skips the Godot and browser tests when either is missing.
+CI (`.github/workflows/test.yml`) runs the Node tests with Playwright, and the Godot example for real: Godot 4.8-stable pinned, `--import` with no errors, the headless GDScript tests, `xvfb-run` capture (the committed `kit/shots` must come out byte-identical), and `node kit/build.mjs`; and the three.js example the same way: `npm ci` in its game, Playwright capture (byte-identical shots, Playwright pinned) and the build. Run the same locally with Godot on the PATH: `node --test tests/*.test.mjs` skips the Godot and browser tests when either is missing (three.js capture also needs `npm ci` in `examples/three-inventory/game`).
