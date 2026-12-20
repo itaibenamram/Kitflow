@@ -1,6 +1,6 @@
 # Kitflow for three.js plan
 
-Draft for Itai's approval (2026-12-20). Nothing is built until this plan is approved; then each step in "Build order" becomes an issue in a "Kitflow three.js v1" milestone, like Kitflow-game v1.
+Approved by Itai on 2026-12-20, with the recommended answers. Tracked in the "Kitflow three.js v1" milestone; each step in "Build order" is an issue there.
 
 ## Goal
 
@@ -85,9 +85,12 @@ Each step is its own pull request unless Itai prefers one PR, as for Godot.
 5. **Proof and drift:** Node test runner in verify, the three.js drift rules, CI job.
 6. **A real three.js project**, when there is one to try it on.
 
-## Open questions
+## Decided
 
-- Is there a three.js game to try it on first, like XPedition Quest for Godot, or is the example game enough for v1?
-- Should `ui_layer: canvas` (UI drawn inside the 3D scene) be in v1, or only DOM over the canvas?
-- React Three Fiber: treat it as plain three.js with React UI over it in v1, or give it its own parts?
-- One PR for the whole thing, or one per step?
+Itai approved the recommended answer to each open question on 2026-12-20.
+
+- **Engine adapter** inside kitflow-game, not a third plugin.
+- **No real project yet:** `examples/three-inventory` is the v1 test bed; step 6 waits for a real three.js game.
+- **UI layer:** v1 builds `dom` parts; `canvas` covers only world-space items (loot rings, damage numbers).
+- **React Three Fiber:** treated as plain three.js with its UI over the canvas; no R3F-specific parts in v1.
+- **Pull requests:** one per build step.
