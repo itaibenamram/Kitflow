@@ -60,7 +60,7 @@ const level = readProof(here);
 const proof = level === "show" || level === "require" ? readProofs(here, { level }) : null;
 const PROOF_CSS = `<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>`;
 
-// The kit page's renderer. A plugin whose kit is not an HTML page (Kitflow-game: screenshots of a Godot scene) copies
+// The kit page's renderer. A plugin whose kit is not an HTML page (Kitflow-game: screenshots of the game engine's kit) copies
 // kit-render.mjs next to this file, and its renderKit() writes kit.html in place of src/kit.html. Without one,
 // src/kit.html is built like every other page.
 const kitRender = existsSync(join(here, "kit-render.mjs")) ? await import(pathToFileURL(join(here, "kit-render.mjs")).href) : null;

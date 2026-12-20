@@ -68,7 +68,8 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 | `plugins/kitflow/skills/story-build` | Writes the story page, registers checks, builds, review |
 | `plugins/kitflow/agents/` | Fresh-eyes kit and story reviewers |
 | `plugins/kitflow/assets/` | The copies of `core/assets/` |
-| `plugins/kitflow-game/` | The game plugin: game interview (`assets/godot-scan.mjs` reads `project.godot`), mechanic and screen-flow stories, `assets/game.css` (added to the base look) |
+| `plugins/kitflow-game/` | The game plugin: game interview (`assets/scan.mjs` names the engine and reads its project file), mechanic and screen-flow stories, `assets/game.css` (added to the base look) |
+| `plugins/kitflow-game/assets/engines/<engine>/` | One engine adapter per game engine (today `godot/`): `engine.mjs` (the kit's parts, capture, the test runner), `drift.mjs`, `gen.mjs` (writes the kit), `scan.mjs`, `templates/`. The brief's `engine:` picks it; nothing outside `engines/` names an engine |
 | `examples/game-inventory/` | A small Godot 4 game (`game/`) and its kit (`kit/`): the reference for every game rule |
 | `examples/relay/` | A complete kit with a ux story and a blueprint story |
 
