@@ -7,11 +7,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
-import { gameAssets, gameExample } from "./plugin-paths.mjs";
+import { gameAssets, gameExample, godotEngine } from "./plugin-paths.mjs";
 
 const V = await import(pathToFileURL(join(gameAssets, "validate.mjs")).href);
 const C = await import(pathToFileURL(join(gameAssets, "capture.mjs")).href);
-const noGodot = !V.hasGodot() && "godot is not on PATH";
+const G = await import(pathToFileURL(join(godotEngine, "engine.mjs")).href);
+const noGodot = !G.hasGodot() && "godot is not on PATH";
 
 // A small PNG reader for 8-bit RGB/RGBA, non-interlaced: what Godot's save_png writes.
 function pixels(file) {
@@ -45,12 +46,12 @@ function example() {
 const quiet = { log: () => {} };
 const edit = (f, from, to) => { const t = readFileSync(f, "utf8"); assert.ok(t.includes(from), `${f} has ${from}`); writeFileSync(f, t.replace(from, to)); };
 
-test("the brief's frames map to platforms: with pc+phone the widest frame is the phone", () => {
+test("the brief's frames map to platforms: with pc+phone the widest frame is the phone", async () => {
   assert.deepEqual(C.framePlatforms({ platform: "pc+phone", frames: ["1920x1080", "2400x1080"] }), [["1920x1080", "pc"], ["2400x1080", "phone"]]);
   assert.deepEqual(C.framePlatforms({ platform: "pc", frames: ["1920x1080"] }), [["1920x1080", "pc"]]);
 });
 
-test("the example's manifest has one shot per part per frame, at whole-number scale, with no problems", () => {
+test("the example's manifest has one shot per part per frame, at whole-number scale, with no problems", async () => {
   const kit = join(gameExample, "kit");
   const m = JSON.parse(readFileSync(join(kit, "shots/manifest.json"), "utf8"));
   const parts = readFileSync(join(gameExample, "game/ui/kit/kit.tscn"), "utf8").match(/^metadata\/kit_part = "([^"]+)"/gm).map((l) => l.split('"')[1]);
@@ -67,7 +68,7 @@ test("the example's manifest has one shot per part per frame, at whole-number sc
   assert.deepEqual(m.problems, []);
 });
 
-test("shots are nearest-filter: a panel with a 1 px border holds only the brief's colours, nothing in between", () => {
+test("shots are nearest-filter: a panel with a 1 px border holds only the brief's colours, nothing in between", async () => {
   const brief = V.frontmatter(join(gameExample, "kit/kit.brief.md"));
   const palette = new Set(Object.values(brief.palette).map((h) => String(h).toLowerCase().slice(0, 6)));
   for (const frame of ["1920x1080", "2400x1080"]) for (const part of ["panel-frame", "button", "type-scale"]) {
@@ -77,10 +78,10 @@ test("shots are nearest-filter: a panel with a 1 px border holds only the brief'
   }
 });
 
-test("capture draws the same bytes as the committed shots (deterministic)", { skip: noGodot }, () => {
+test("capture draws the same bytes as the committed shots (deterministic)", { skip: noGodot }, async () => {
   const { dir, kit } = example();
   try {
-    const r = C.capture(kit, quiet);
+    const r = await C.capture(kit, quiet);
     assert.equal(r.failed, false);
     for (const frame of ["1920x1080", "2400x1080"]) for (const f of readdirSync(join(gameExample, "kit/shots", frame))) {
       assert.ok(readFileSync(join(kit, "shots", frame, f)).equals(readFileSync(join(gameExample, "kit/shots", frame, f))), `${frame}/${f} changed between runs`);
@@ -91,12 +92,12 @@ test("capture draws the same bytes as the committed shots (deterministic)", { sk
   }
 });
 
-test("a button below 44 pt on the phone is reported by part and size", { skip: noGodot }, () => {
+test("a button below 44 pt on the phone is reported by part and size", { skip: noGodot }, async () => {
   const { dir, kit, ui } = example();
   try {
     edit(join(ui, "kit.gd"), "n.custom_minimum_size = Vector2(t, t)", 'n.custom_minimum_size = Vector2(48, 48) if n.name == "Sort" else Vector2(t, t)');
     const lines = [];
-    const r = C.capture(kit, { log: (l) => lines.push(l) });
+    const r = await C.capture(kit, { log: (l) => lines.push(l) });
     assert.ok(lines.includes("  2400x1080: sort-button is 36pt, needs 44pt"), lines.join("\n"));
     assert.ok(lines.includes("1920x1080: 16 parts, 0 problems"), "PC frames have no touch rule");
     assert.ok(r.problems.some((p) => p.kind === "touch-size" && p.part === "sort-button"));
@@ -105,12 +106,12 @@ test("a button below 44 pt on the phone is reported by part and size", { skip: n
   }
 });
 
-test("a part under the phone's notch inset is reported by name", { skip: noGodot }, () => {
+test("a part under the phone's notch inset is reported by name", { skip: noGodot }, async () => {
   const { dir, kit, ui } = example();
   try {
     edit(join(ui, "kit.gd"), "$Sheet.offset_left = safe_inset", "$Sheet.offset_left = 0");
     const lines = [];
-    C.capture(kit, { log: (l) => lines.push(l) });
+    await C.capture(kit, { log: (l) => lines.push(l) });
     assert.ok(lines.includes("  2400x1080: panel-frame is under the phone's safe-area inset (48 px each side)"), lines.join("\n"));
   } finally {
     rmSync(dir, { recursive: true, force: true });

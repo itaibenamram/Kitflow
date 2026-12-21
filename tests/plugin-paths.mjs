@@ -9,3 +9,5 @@ export const WEB_KIT_FILES = ["build.mjs", "validate.mjs", "storybook.mjs", "erd
 // The game plugin's assets, and the example game (its kit and its Godot project).
 export const gameAssets = join(root, "plugins/kitflow-game/assets");
 export const gameExample = join(root, "examples/game-inventory");
+// The Godot engine adapter inside the game plugin (engine.mjs, gen.mjs, scan.mjs, drift.mjs, templates/).
+export const godotEngine = join(gameAssets, "engines/godot");

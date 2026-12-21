@@ -1,62 +1,35 @@
 // Kitflow-game's kit page. kit/build.mjs loads this file when it sits next to it (copied in by kit-build), and
-// calls renderKit() in place of building src/kit.html: a game's kit lives in Godot, so the page is made from the
-// kit scene's screenshots (kit/shots, written by node kit/capture.mjs) with each part's rule beside them.
-// It also holds the kit scene to its rules: every part has an id and a rule, no colours or theme overrides outside
-// the theme, and the brief's part families are the ones in the scene.
+// calls renderKit() in place of building src/kit.html: a game's kit lives in the engine, so the page is made from
+// the kit's screenshots (kit/shots, written by node kit/capture.mjs) with each part's rule beside them.
+// It also holds the kit to its rules: every part has an id and a rule, and the brief's part families are the ones
+// in the kit. The engine adapter (engines/<engine>/engine.mjs) reads the parts and adds its own errors, such as
+// colours outside the theme.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
+import { loadEngine } from "./engine.mjs";
+import { frontmatter, phoneMetrics } from "./validate.mjs";
 
 export const FAMILIES = ["base", "items", "inventory", "hud", "touch", "menus"];
-const RAW = /Color\s*\(|Color\.[A-Z_]{3,}\b|theme_override_|add_theme_\w+_override/;
-
-// The nodes of a .tscn, with their metadata. Comment lines (;) are skipped.
-export function sceneParts(text) {
-  const parts = [];
-  let cur = null;
-  text.split("\n").forEach((line, i) => {
-    if (line.startsWith(";")) return;
-    const n = line.match(/^\[node name="([^"]+)"/);
-    if (n) { cur = { node: n[1], line: i + 1, meta: {} }; parts.push(cur); return; }
-    if (line.startsWith("[")) { cur = null; return; }
-    const m = cur && line.match(/^metadata\/(kit_\w+) = (.*)$/);
-    if (m) cur.meta[m[1]] = m[2].replace(/^"(.*)"$/, "$1");
-  });
-  return parts.filter((p) => p.meta.kit_part !== undefined);
-}
-
-// Raw colours and theme overrides in the kit's own files, by line.
-export function rawLines(text, file) {
-  return text.split("\n").flatMap((line, i) => (line.trim().startsWith(";") || line.trim().startsWith("#") || !RAW.test(line) ? [] : [`${file}:${i + 1} ${line.match(RAW)[0].startsWith("Color") ? "raw colour" : "theme override"} ${line.trim().slice(0, 60)}; use the theme`]));
-}
-
-export function sceneProblems(kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) {
+// The kit's parts and every rule they break, from the engine's reading of its kit.
+export function kitProblems({ source, parts, errors: engineErrors }, brief) {
   const errors = [];
-  const ek = String(brief.engine_kit_dir ?? "ui/kit");
-  const dir = join(gameDir(kitDir, brief), ek);
-  const scene = join(dir, "kit.tscn");
-  if (!existsSync(scene)) return { errors: [`no kit scene at ${ek}/kit.tscn: run kitflow-game:kit-build`], parts: [] };
-  const text = readFileSync(scene, "utf8");
-  const parts = sceneParts(text);
   for (const p of parts) {
-    const id = p.meta.kit_part || p.node;
-    if (!p.meta.kit_part) errors.push(`${ek}/kit.tscn:${p.line} node ${p.node} has an empty kit_part`);
-    if (!p.meta.kit_rule?.trim()) errors.push(`${ek}/kit.tscn:${p.line} part ${id} has no kit_rule; every part says the rule it follows`);
-    if (!FAMILIES.includes(p.meta.kit_family)) errors.push(`${ek}/kit.tscn:${p.line} part ${id}: kit_family "${p.meta.kit_family ?? ""}" must be one of: ${FAMILIES.join(", ")}`);
+    const id = p.id || p.node;
+    if (!p.id) errors.push(`${p.where} node ${p.node} has an empty kit_part`);
+    if (!p.rule?.trim()) errors.push(`${p.where} part ${id} has no kit_rule; every part says the rule it follows`);
+    if (!FAMILIES.includes(p.family)) errors.push(`${p.where} part ${id}: kit_family "${p.family ?? ""}" must be one of: ${FAMILIES.join(", ")}`);
   }
-  const ids = parts.map((p) => p.meta.kit_part);
-  for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) errors.push(`${ek}/kit.tscn: part ${id} is used twice`);
+  const ids = parts.map((p) => p.id);
+  for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) errors.push(`${source}: part ${id} is used twice`);
   const include = typeof brief.include === "object" && brief.include ? brief.include : {};
   for (const f of FAMILIES) {
     const on = String(include[f]) === "true";
-    const n = parts.filter((p) => p.meta.kit_family === f).length;
-    if (on && !n) errors.push(`${ek}/kit.tscn: the brief switches on ${f}, but the scene has no ${f} part`);
-    if (!on && n) errors.push(`${ek}/kit.tscn: ${n} ${f} part(s), but the brief has include.${f} off`);
+    const n = parts.filter((p) => p.family === f).length;
+    if (on && !n) errors.push(`${source}: the brief switches on ${f}, but the scene has no ${f} part`);
+    if (!on && n) errors.push(`${source}: ${n} ${f} part(s), but the brief has include.${f} off`);
   }
-  errors.push(...rawLines(text, `${ek}/kit.tscn`));
-  if (existsSync(join(dir, "kit.gd"))) errors.push(...rawLines(readFileSync(join(dir, "kit.gd"), "utf8"), `${ek}/kit.gd`));
-  return { errors, parts };
+  return [...errors, ...engineErrors];
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -65,14 +38,17 @@ const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export async function renderKit({ here }) {
   const brief = frontmatter(join(here, "kit.brief.md")) ?? {};
-  const { errors, parts } = sceneProblems(here, brief);
+  const engine = await loadEngine(here, brief);
+  const kit = engine.kitParts(here, brief);
+  const parts = kit.parts;
+  const errors = kit.missing ? [...kit.errors] : kitProblems(kit, brief);
   const manifestFile = join(here, "shots", "manifest.json");
   if (!existsSync(manifestFile)) return { errors: [...errors, "kit: no screenshots: run node kit/capture.mjs"] };
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
   const warnings = [];
   for (const f of manifest.frames ?? []) if (!manifest.parts.some((p) => p.frame === f.frame)) errors.push(`kit: no screenshots for the ${f.platform} frame ${f.frame}; run node kit/capture.mjs`);
   const shot = new Set(manifest.parts.map((p) => p.part));
-  const missing = parts.map((p) => p.meta.kit_part).filter((id) => !shot.has(id));
+  const missing = parts.map((p) => p.id).filter((id) => !shot.has(id));
   if (missing.length) warnings.push(`kit: ${missing.join(", ")} not in the screenshots; run node kit/capture.mjs`);
   const img = (p) => {
     const file = join(here, p.file);
@@ -84,8 +60,8 @@ export async function renderKit({ here }) {
   const house = (readFileSync(join(here, "kit.brief.md"), "utf8").split(/^## House rules\s*$/m)[1] ?? "").split(/^## /m)[0].split("\n").filter((l) => /^- /.test(l)).map((l) => `<li>${esc(l.slice(2)).replace(/`([^`]+)`/g, '<span class="mono">$1</span>')}</li>`);
   const include = typeof brief.include === "object" && brief.include ? brief.include : {};
   const fams = FAMILIES.filter((f) => String(include[f]) === "true");
-  const version = (() => { const t = join(gameDir(here, brief), String(brief.engine_kit_dir ?? "ui/kit"), "theme.tres"); return existsSync(t) ? (readFileSync(t, "utf8").match(/^metadata\/kit_version = "([^"]+)"/m) || [])[1] ?? "1.0" : "1.0"; })();
-  const order = parts.map((p) => p.meta.kit_part);
+  const version = engine.kitVersion(here, brief);
+  const order = parts.map((p) => p.id);
   const sections = fams.map((f) => {
     const ids = order.filter((id) => manifest.parts.some((p) => p.part === id && p.family === f));
     const figs = ids.map((id) => {
@@ -112,14 +88,14 @@ export async function renderKit({ here }) {
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <a href="index.html"><b>${product}</b></a><span class="chip line">kit v${esc(version)} · Godot</span>
+  <a href="index.html"><b>${product}</b></a><span class="chip line">kit v${esc(version)} · ${esc(engine.label)}</span>
   <nav>${fams.map((f) => `<a href="#${f}">${title(f)}</a>`).join("")}${drift ? '<a href="#drift">Drift</a>' : ""}</nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
   <div class="flow-head"><h1>${product} · v${esc(version)}</h1></div>
-  <p class="sm mute">Screenshots of <span class="mono">${esc(String(brief.engine_kit_dir ?? "ui/kit"))}/kit.tscn</span>, drawn by Godot with <span class="mono">theme.tres</span>: base ${esc(brief.base ?? "")}, ${esc((manifest.frames ?? []).map((f) => `${f.platform} ${f.frame}`).join(", "))}. What you approve here is what the game draws.</p>
+  <p class="sm mute">${engine.kitSource(brief, (manifest.frames ?? []).map((f) => `${f.platform} ${f.frame}`).join(", "), esc)}</p>
   ${needs.length ? `<section class="sec" id="needs"><h2 class="sec-hd">Needs you</h2><ul>${needs.join("")}</ul></section>` : ""}
   ${house.length ? `<section class="sec" id="house-rules"><h2 class="sec-hd">House rules</h2><ul>${house.join("")}</ul></section>` : ""}
   ${sections.join("\n  ")}
@@ -136,7 +112,7 @@ const RULE_NAMES = { "raw-colour": "Raw colours", "theme-override": "Theme overr
 async function driftSection(here, warnings) {
   if (!existsSync(join(here, "drift.mjs"))) { warnings.push("kit: include.drift_audit is on but kit/drift.mjs is missing; copy it from the plugin's assets"); return ""; }
   const { audit, RULES } = await import(pathToFileURL(join(here, "drift.mjs")).href);
-  const r = audit(here);
+  const r = await audit(here);
   const counts = RULES.map((x) => `<span class="chip${r.counts[x] ? " warn" : ""}">${esc(RULE_NAMES[x] ?? x)} ${r.counts[x]}</span>`).join(" ");
   const where = r.files.length ? `${r.files.length} UI file(s)` : "no UI files yet";
   if (!r.findings.length) return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2><p class="sm mute">Audited ${where} outside the kit's own folder: no drift. ${counts}</p></section>`;
