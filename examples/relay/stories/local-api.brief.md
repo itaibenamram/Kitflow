@@ -31,3 +31,9 @@ Writing through the API; keys limited to some rooms.
 ## Open
 
 - Should a key be limited to some rooms?
+
+## Design review
+
+| v | date | STYLE | fixed | deviations | for owner |
+|---|---|---|---|---|---|
+| 1 | 2026-12-21 | fbdb371 | none | none | none |

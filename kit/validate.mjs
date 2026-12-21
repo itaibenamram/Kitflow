@@ -240,6 +240,28 @@ export function readHistory(kitDir, slug) {
     .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], status: c[3], why: c[4], issues: issueList(c[5]?.replace(/[—–-]/g, "") ?? "") }));
 }
 
+// A brief's "## Design review" table: one row per Designer review, newest last.
+//   | v | date | STYLE | fixed | deviations | for owner |
+export function readDesignReviews(kitDir, slug) {
+  const file = join(kitDir, "stories", `${slug}.brief.md`);
+  if (!existsSync(file)) return [];
+  const body = readFileSync(file, "utf8").split(/^## Design review[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "";
+  const none = (c = "") => (/^(none|—|-|)$/i.test(c.trim()) ? "" : c.trim());
+  return body
+    .split("\n")
+    .map(cells)
+    .filter((c) => c.length >= 8 && /^v?\d+$/i.test(c[1]))
+    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], fixed: none(c[4]), deviations: none(c[5]), forOwner: none(c[6]) }));
+}
+
+// designer: on | off in kit.brief.md (missing means on). On, every story the owner is asked to approve has been
+// through the Designer first.
+export const DESIGNER_LEVELS = ["on", "off"];
+export function readDesigner(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.designer;
+  return v === undefined || v === "" ? "on" : String(v);
+}
+
 export const historyFile = (slug, version) => `history/flow-${slug}.v${version}.html`;
 
 // Issue trackers. A kit turns one on in kit.brief.md: tracker: { kind: github, repo: owner/name }
@@ -729,6 +751,9 @@ export function validate(kitDir) {
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
+  const designer = readDesigner(kitDir);
+  const styleFacts = { top: spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: kitDir }).status === 0, shallow: spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: kitDir, encoding: "utf8" }).stdout?.trim() === "true" };
+  if (!DESIGNER_LEVELS.includes(designer)) err("kit.brief.md", `designer: "${designer}" must be on or off (missing means on)`);
   const style = readStyle(kitDir);
   const styleFile = relative(kitDir, stylePath(kitDir, kitBrief)).replaceAll("\\", "/");
   if (style) for (const m of styleProblems(style)) warn(styleFile, m);
@@ -792,6 +817,16 @@ export function validate(kitDir) {
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+        // The Designer reviews a drawn story before its owner does. A review names the STYLE.md commit it judged
+        // against, so a rule added later is easy to tell from one the review missed.
+        const reviews = readDesignReviews(kitDir, slug);
+        for (const r of reviews) {
+          if (r.version > version) warn(b, `design review v${r.version} is newer than the story (v${version})`);
+          if (!/^(none|[0-9a-f]{4,40})$/i.test(r.style)) warn(b, `design review v${r.version}: STYLE "${r.style}" is not a commit; write STYLE.md's short sha, or none when it isn't committed yet`);
+          else if (style && /^[0-9a-f]+$/i.test(r.style) && !styleFacts.shallow && styleFacts.top && !shortSha(kitDir, r.style)) warn(b, `design review v${r.version}: STYLE commit ${r.style} doesn't resolve here`);
+        }
+        if (designer === "on" && style && flow.status === "for approval" && !reviews.some((r) => r.version === version))
+          warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {

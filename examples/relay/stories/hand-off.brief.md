@@ -29,3 +29,9 @@ As a developer, I plan a piece of work in a planning room, then send it to the r
 
 - Hand off directly from any message, or only through a planner's card?
 - Where does billing ask questions about a handed-off goal?
+
+## Design review
+
+| v | date | STYLE | fixed | deviations | for owner |
+|---|---|---|---|---|---|
+| 1 | 2026-12-21 | fbdb371 | none | none | Step 2: Cancel and Not now both close the sheet. Keep both, or let Not now go? |

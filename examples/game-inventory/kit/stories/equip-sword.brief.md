@@ -40,3 +40,9 @@ A bag screen scene that draws kit parts and calls the Inventory from flow 1; inp
 ## Open
 
 1. The bag button on phone is a HUD part, and the HUD family is not in the kit yet. Proposed: add it with the HUD family.
+
+## Design review
+
+| v | date | STYLE | fixed | deviations | for owner |
+|---|---|---|---|---|---|
+| 1 | 2026-12-21 | fbdb371 | none | none | none |

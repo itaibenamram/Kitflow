@@ -143,10 +143,10 @@ How it lands in files, with no new database:
 
 ## Build order
 
-Versions are the next free one on main when each PR merges (the three.js work may take 0.21 to 0.23 first).
+Versions are the next free one on main when each PR merges. Status: step 1 merged in PR 27 (0.21.0); step 2 is 0.22.0.
 
 1. **Rulebook** (0.21.0): `STYLE.md` format, `parseStyle`, build warnings, `style:` key, kit-build seeding, Kitflow's own `kit/STYLE.md`, the relay example.
-2. **Designer** (0.22.0): `core/agents/designer.md`, `shots.mjs`, the self-check and Designer step in story-build and story-revise, the **rule** sort, `## Design review` in the brief.
+2. **Designer** (0.22.0): `core/agents/designer.md`, `shots.mjs` (run from the plugin, `node <plugin>/assets/shots.mjs kit <slug>`, not copied into `kit/`), `designer: on|off`, the build warning for a story sent for approval unreviewed, the self-check and Designer step in story-build and story-revise, the **rule** sort, `## Design review` in the brief.
 3. **Style page** (0.23.0): story brief first (dogfood), then the storybook page.
 4. **Sunup sync**: one Personal-finance PR at the end, as agreed.
 

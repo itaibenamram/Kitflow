@@ -16,7 +16,10 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
    - **decision** (an answer to an open question);
    - **approval**;
    - **a new question**;
-   - **a reopen**: a new issue, a bug, or a redesign that changes a flow already `approved`, `in development` or `shipped` (step 3a).
+   - **a reopen**: a new issue, a bug, or a redesign that changes a flow already `approved`, `in development` or `shipped` (step 3a);
+   - **a rule**: a UI comment whose point holds for the next screen too, in any story ("why two lines? this can be one", "where should the eyes go first?"). Ask: would the owner say the same about a screen in another story? If it is only about this story's content, it is a change or a decision, not a rule. One comment is often both: a change here and a rule everywhere.
+
+   **Teach each rule once.** For every rule, start a fresh Designer with the prompt in `../../agents/designer.md`: "Learn mode. Kit `kit/`. <who>, <date>, on <where: story, step, PR or artifact>: <their words>." It turns the comment into a new or sharper rule in `STYLE.md` (with the tracker on, in its own small PR). Then make this story's own change as usual, by the new rule. Skip this when `designer: off` is in `kit/kit.brief.md`: then add the rule to `STYLE.md` yourself, by the file's "Keeping this file short" rules.
 
    **One comment, many flows.** A comment like "how did you get here?" or "apply the flow 9 rules everywhere" usually touches more than one flow. List every flow it applies to (search the pages for the pattern), say the list to the user, then revise each one: its own version, its own `#changed` row, with the same Why quoting the comment and naming where it came from ("(Itai, on flow 10)").
 2. **Approval, with no changes to screens or checks:** keep the same version. Set `kit:status` to `approved` on the page and `status: approved` in the brief. If the approval also answers open questions (including "your call", which accepts your proposed answer), move them to `#decided` with `D-` numbers, as in step 5. Change the approval line in `#open` to "Approved." so the page doesn't ask again. Rebuild and stop.
@@ -29,7 +32,7 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
    - If the flow is `in development` or `shipped`, say in the Why what the code must now change, so the story never contradicts the code.
    - Then continue at step 4: the next version is drawn, and goes back to `for approval`.
 4. **Update the brief first.** Change its screens, checks and open questions. For a large change (a new screen or a dropped screen) that you had to interpret, show the updated screen list and ask "Approve, or tell me what to change." before drawing. If the user spelled out the exact change, draw it directly.
-5. **Edit `kit/src/flow-<slug>.html`:**
+5. **Edit `kit/src/flow-<slug>.html`**, with `STYLE.md` read in full first (it may have new rules since the last version):
    - `kit:version` goes to N+1, and `kit:status` back to `for approval`. The brief's `version` and `status` always match the page.
    - Add or extend `<section id="changed">`: a `.tbl` with one row per change, in the columns **Was** (vN), **Now** (vN+1) and **Why** (the user's words). Changes from earlier versions stay below. Leave out "first version" rows.
    - **Decisions:** feedback that settles an open question is a decision, even when it only implies the answer. Move each answered question from `#open` to `#decided` as `<li><b>D-n</b> …</li>`, using the next free number in `kit/stories/decisions.md` across every flow (other branches may have taken numbers; the build fails on a number used twice), and add the row there (`| D-n | decision | date | flow-<slug> |`).
@@ -50,6 +53,7 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
 | "Drop the photo screen" | old step gone, a row in `#changed`, its checks dropped if unused elsewhere |
 | New issue on a shipped flow | copy to history, `reopened` with the issue, a `#changed` row, then vN+1 for approval |
 | "Fix this in every flow" | the list of flows first, then one new version each, all citing the same comment |
+| A UI comment that holds beyond this story ("why two lines?") | a Designer in learn mode makes it a `STYLE.md` rule; this story's change follows as usual |
 
 ## Common mistakes
 
@@ -57,4 +61,5 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
 - **Editing an approved or shipped flow in place.** New work on a settled flow is a reopen, never a quiet edit.
 - **A decision without a registry row**, or a number that is already used.
 - **Leaving an answered question in `#open`.**
+- **Fixing a UI comment only where it was made.** If it would hold on the next screen, it is a rule: teach it to `STYLE.md` so no story repeats the mistake.
 - **Calling it approved when the user asked for changes.** Changes mean `for approval` again.

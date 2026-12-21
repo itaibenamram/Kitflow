@@ -30,7 +30,7 @@ function files(dir) {
 
 export function copies() {
   const out = [];
-  for (const p of PLUGINS) for (const part of ["assets", "skills", "references", "hooks"]) {
+  for (const p of PLUGINS) for (const part of ["assets", "skills", "references", "hooks", "agents"]) {
     for (const f of files(join(root, "core", part))) out.push([f, join(root, "plugins", p, part, relative(join(root, "core", part), f))]);
   }
   for (const k of KITS) for (const f of KIT_SCRIPTS) out.push([join(root, "core/assets", f), join(root, k, f)]);
