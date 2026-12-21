@@ -15,6 +15,7 @@ Today the storybook is a list: every story, its checks, its decisions. Itai want
 ## What exists today
 
 - Every story brief already has `depends_on`, and the storybook reads it into "Depends on …" on the story page. **It never shows:** briefs write `flow-storybook-shell`, the storybook looks it up as `storybook-shell`, finds nothing and drops it. So the one connection Kitflow records is invisible today. Fixing that is step 1.
+- **Sunup already writes the map; nobody can see it.** 34 of Sunup's 35 story briefs name the stories they depend on, and 12 of them name the exact checks or decisions they lean on: `flow-household-members (H8.6, H8.7, H8.9)`, `flow-investments-on-plan (D-53)`, `flow-backup-export (Reader role)`. The parser splits those on every comma, so the cited checks are lost too. Step 1 reads this exact format, so Sunup's map appears with no edits to its briefs.
 - `erd.mjs` already draws boxes and links as an SVG with no libraries. The map reuses its layout ideas, not its file.
 - Mechanic stories already hold numbers as `Values` rows that point at the game file that holds them. Character stats work the same way, so a sheet never copies a number the code owns.
 
@@ -53,7 +54,7 @@ erDiagram
 ```
 
 - A **node** is anything on the map: a story, a card, an epic, a decision, an idea. Each has a stable id: `flow-<slug>`, `card:<slug>`, `epic:<id>`, `D-<n>`.
-- A **link** is written once, in the frontmatter of the node it starts from, as one line: type, target, and a short why. The map shows it both ways ("Builds on" on one page, "Built on by" on the other), so nobody keeps two copies in sync.
+- A **link** is written once, in the frontmatter of the node it starts from, as one line: type, target, and a short why. It may cite what it leans on in brackets, the way Sunup already does: `flow-household-members (H8.6, D-53)`. A cited check or decision must exist, and the storybook links to it. The map shows it both ways ("Builds on" on one page, "Built on by" on the other), so nobody keeps two copies in sync.
 - A **card** is one markdown file. Its kind (character, place…) picks a template. Kinds come from the kit brief, so a game and a finance app each get words that fit.
 - A **stat** is a row `Name | Value | Lives in`, like a mechanic's Values: the build warns when the file it names is missing.
 - A **growth** row says how a card changes in a story ("Mira, level 3 → 5, learns to parry, in *The bridge fight*"). Each row is a link to that story, which is what makes a character's arc readable along the game's chapters.
@@ -107,6 +108,8 @@ links:
 | The bridge fight | level 3 → 5, learns to parry |
 ## Open
 ```
+
+For XPedition Quest the first cards come straight from `docs/concept.md`: the **Builder** and the **Archer** (starter heroes), the **Gigglecap** (the pilot foe), the **City** (the follower town where every X follower is a house), and the **hammer, sword and bow**. The Builder's Growth table is where "your hero grows with your real X account" becomes rows a story can point at.
 
 For a web app the same file with `kind: persona` holds who they are, what they're trying to do and which stories serve them; `kind: thing` holds a stored thing (a Goal, an Account) with the stories that create, change or show it, so data models across stories finally meet on one page.
 
@@ -174,8 +177,12 @@ Each step is a story in Kitflow's own kit under a new epic, "Context map", with 
 2. **Context scout** (K6, blueprint): the agent, the interview step, "Connects to" in the playback, `/map check`.
 3. **Cards and ideas** (K7, blueprint): `map:` in the brief, card kinds and templates, character sheets with stats and growth, the ideas inbox, card pages, Needs you lines.
 4. **The map page** (K8, ux): graph and timeline layouts, focus, filters, the phone list.
-5. **Games:** the game interview asks for `map:`, `examples/game-inventory` gets a hero card and an item card so the timeline has real content, and the three.js example inherits it.
+5. **Games:** the game interview asks for `map:`, `examples/game-inventory` gets a hero card and an item card for the tests, and the three.js example inherits it.
 6. **Sunup:** one update PR at the end, as always.
+
+## Real content
+
+Itai said yes to using XPedition Quest (2026-12-21). The game frames of K7 and K8 are drawn with its heroes, foe, City and weapons; the web frames use Sunup's 35 stories and their real dependencies. A story campaign is out of scope in XPedition's concept today, so its timeline starts with growth (hero level, gear, City size) and leaves room for arcs.
 
 ## Open questions
 
@@ -183,9 +190,9 @@ Each has a proposed answer; approving the plan approves these.
 
 - **Game plot: arcs as cards, or a separate story document?** Proposed: an `arc` card kind whose growth rows are its beats, each pointing at the story that builds it. One model, and the timeline draws it.
 - **Should the scout run on every `/story`, or only when asked?** Proposed: every time. It reads one small file first, and a missed connection is the pain this plan is for.
-- **Real content for the map's screens:** XPedition Quest's characters, or invented ones? Proposed: XPedition Quest, if you share who the characters are; otherwise invented ones in the example game.
 - **Web default:** cards off for web apps unless asked? Proposed: yes, like the tracker.
 - **Pull requests:** one per step? Proposed: yes, as for three.js.
+- **The design-rules plan (PR 27):** it puts the Designer agent in `core/agents/` too. Proposed: the scout lands next to it with the same sync step, whichever PR comes first adds the folder.
 
 ## Later
 
