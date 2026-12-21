@@ -1,12 +1,9 @@
-#!/usr/bin/env node
 // What a Godot repo already says, read before the game interview asks anything.
-//   node <plugin>/assets/godot-scan.mjs [project dir]        prints the facts and the "From the repo" lines
-//   node <plugin>/assets/godot-scan.mjs [project dir] --json  the same as JSON
+// Run through node <plugin>/assets/scan.mjs [project dir] [--json], which picks this engine when project.godot is there.
 // Reads project.godot ([display] window size and stretch, handheld orientation, [gui] theme and font), Theme
 // resources, fonts, UI scripts, and raw colours in UI code (reported as drift). Text only: Godot is not needed.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const SKIP = new Set([".git", ".godot", ".import", "node_modules", "addons", "kit"]);
 const ORIENTATION = { 0: "landscape", 1: "portrait", 2: "landscape", 3: "portrait", 4: "landscape", 5: "portrait", 6: "both" }; // 4 sensor_landscape, 5 sensor_portrait, 6 sensor
@@ -90,16 +87,17 @@ export function fromTheRepo(f) {
   };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const dir = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? ".";
-  const s = scan(dir);
-  if (process.argv.includes("--json")) console.log(JSON.stringify(s, null, 2));
-  else if (!s.godot) console.log("no project.godot here: not a Godot project");
-  else {
-    for (const l of Object.values(s.lines).filter(Boolean)) console.log(l);
-    console.log(`Theme resources: ${s.themes.join(", ") || "none"}`);
-    console.log(`Fonts: ${s.fonts.join(", ") || "none"}`);
-    console.log(`UI scripts and scenes: ${s.ui_scripts.join(", ") || "none"}`);
-    for (const d of s.drift) console.log(`drift ${d.file}:${d.line} ${d.text}`);
-  }
+// Whether a folder is a Godot project, for the engine pick in assets/scan.mjs.
+export const detect = (dir) => existsSync(join(dir, "project.godot"));
+
+// The scan as the lines node assets/scan.mjs prints.
+export function report(s) {
+  if (!s.godot) return ["no project.godot here: not a Godot project"];
+  return [
+    ...Object.values(s.lines).filter(Boolean),
+    `Theme resources: ${s.themes.join(", ") || "none"}`,
+    `Fonts: ${s.fonts.join(", ") || "none"}`,
+    `UI scripts and scenes: ${s.ui_scripts.join(", ") || "none"}`,
+    ...s.drift.map((d) => `drift ${d.file}:${d.line} ${d.text}`),
+  ];
 }

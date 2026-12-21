@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
@@ -288,7 +288,7 @@ export function parseEvidence(cell = "") {
       const pr = label.match(/^PR\s*#?(\d+)$/i);
       if (pr) return { label, kind: "pr", pr: pr[1] };
       const t = label.match(/^(\S+?)\s+(?:›|>)\s+(.+)$/);
-      if (t) return t[1].endsWith(".gd") ? { label, kind: "test", runner: "godot", file: t[1], name: t[2].trim() } : { label, kind: "test", file: t[1], name: t[2].trim() };
+      if (t) return { label, kind: "test", file: t[1], name: t[2].trim() };
       return { label, kind: /\.(?:png|jpe?g|webp|gif|avif)$/i.test(label) ? "shot" : "file", file: label };
     });
 }
@@ -344,11 +344,13 @@ export function proofOf(row, { kitDir, level, facts, slug }) {
 
 function evidenceFound(e, kitDir, facts) {
   if (e.kind === "pr") return facts.merged.has(e.pr) || facts.shallow ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
-  const bases = [kitDir, facts.top, dirname(kitDir), ...(e.runner === "godot" ? [gameDir(kitDir)] : [])].filter(Boolean);
+  // A game kit's tests live in the game folder too.
+  const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const bases = [kitDir, facts.top, dirname(kitDir), ...(brief.engine !== undefined ? [gameDir(kitDir, brief)] : [])].filter(Boolean);
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p));
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
-  // A GDScript test is a function: "stacks merge up to 20" is func test_stacks_merge_up_to_20().
-  const named = (src) => src.includes(e.name) || (e.runner === "godot" && src.includes(`test_${e.name.replace(/\s+/g, "_")}(`));
+  // A test is named as written, or as a function: "stacks merge up to 20" is test_stacks_merge_up_to_20().
+  const named = (src) => src.includes(e.name) || src.includes(`test_${e.name.trim().replace(/\s+/g, "_")}(`);
   if (e.kind === "test" && !named(readFileSync(file, "utf8"))) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
   return { ok: true };
 }
@@ -419,7 +421,7 @@ export const SECTIONS = {
 };
 
 // Where a game kit's game lives: game_dir in kit.brief.md, relative to the kit folder (default "..": kit/ sits in
-// the game's root, next to project.godot).
+// the game's root, next to the engine's project file).
 export const gameDir = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) => join(kitDir, String(brief.game_dir ?? ".."));
 
 // A Values row's "Lives in" cell: path, or path:SYMBOL. The path is read from the game folder.
@@ -535,10 +537,9 @@ function lintColors(raw) {
   return found;
 }
 
-// A game brief (kitflow-game) says engine: godot. Its keys and values differ from a web brief's; a brief without
-// engine: is a web brief and none of these rules apply to it.
+// A game brief (kitflow-game) says engine: and names one of the plugin's engine adapters. Its keys and values differ
+// from a web brief's; a brief without engine: is a web brief and none of these rules apply to it.
 export const GAME = {
-  engines: ["godot"],
   platforms: ["pc", "phone", "pc+phone", "console-later"],
   scales: ["integer", "fractional"],
   ui_scales: ["base", "native"],
@@ -571,13 +572,20 @@ export function phoneMetrics(b = {}) {
   return Object.fromEntries(Object.entries(PHONE_DEFAULTS).map(([k, d]) => [k, p[k] !== undefined && Number(p[k]) > 0 ? Number(p[k]) : d]));
 }
 
+// The engines this copy can build for: one folder per engine adapter under engines/ next to this file. Kitflow-game
+// carries them; the web plugin has none.
+export function knownEngines() {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), "engines");
+  return existsSync(dir) ? readdirSync(dir).filter((n) => existsSync(join(dir, n, "engine.mjs"))).sort() : [];
+}
+
 export function gameBriefProblems(b = {}) {
   const errors = [];
   const warnings = [];
   const list = (v) => (Array.isArray(v) ? v : v === undefined || v === "" ? [] : [v]);
   const one = (key, allowed) => { if (b[key] !== undefined && !allowed.includes(String(b[key]))) errors.push(`${key}: "${b[key]}" must be one of: ${allowed.join(", ")}`); };
   for (const k of GAME.required) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}:`);
-  one("engine", GAME.engines);
+  one("engine", knownEngines());
   one("platform", GAME.platforms);
   one("scale", GAME.scales);
   one("ui_scale", GAME.ui_scales);
@@ -874,70 +882,45 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
   return `${result} ${date} @${commit} by ${by}`;
 }
 
-// Godot tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a GDScript test;
-// verify runs it with Godot, headless. The command comes from kit.brief.md (verify: { godot: "<template>" }) with
-// {game} (the game folder), {file} (the test file, from the game folder), {name} (the test's name, as written) and
-// {func} (its function: test_ and the name with underscores) filled in, one argument per word of the template so a
-// name with spaces stays one argument. Without a template: GUT when the game has addons/gut; else Kitflow-game's
-// runner (kit-gen copies it to <engine_kit_dir>/test_runner.gd), which fails when no test matches; else the file
-// runs as a SceneTree script and exit code 0 is a pass.
-export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={func} -gexit";
-export const RUNNER_COMMAND = "godot --headless --path {game} -s res://{kit}/test_runner.gd -- --file={file} --name={name}";
-export const SCRIPT_COMMAND = "godot --headless --path {game} -s res://{file}";
-
-export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) {
-  const game = gameDir(kitDir, brief);
-  const kit = String(brief.engine_kit_dir ?? "ui/kit").replace(/^res:\/\/|\/+$/g, "");
-  const template = (typeof brief.verify === "object" && brief.verify?.godot) || (existsSync(join(game, "addons/gut/gut_cmdln.gd")) ? GUT_COMMAND : existsSync(join(game, kit, "test_runner.gd")) ? RUNNER_COMMAND : SCRIPT_COMMAND);
-  const found = [game, kitDir, dirname(kitDir)].map((b) => join(b, e.file)).find((p) => existsSync(p)) ?? join(game, e.file);
-  const file = relative(game, found).split(sep).join("/");
-  const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
-  const source = existsSync(found) ? readFileSync(found, "utf8") : "";
-  const funcs = [...source.matchAll(/^func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
-  // The runner runs test_<name> methods; a file without one (an older SceneTree test that checks in _init and
-  // quits with its result) still runs as a script.
-  const chosen = template === RUNNER_COMMAND && !funcs.includes(func) ? SCRIPT_COMMAND : template;
-  const argv = String(chosen).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
-  // GUT's -gunit_test_name matches by substring, so other tests that contain this one's name would run too.
-  const ambiguous = String(chosen).includes("-gunit_test_name={func}") ? funcs.filter((f) => f !== func && f.includes(func)) : [];
-  return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous };
-}
-
-export const hasGodot = (bin = "godot") => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0;
-
-// Runs every Godot test named in the Evidence of one story's checks and records pass or fail for each check.
-// A check whose evidence holds anything else is left for the agent (screenshots are looked at, not run).
-// Without Godot, nothing is recorded and the checks stay as they are: unproven, never failed.
-export function verifyGodot(kitDir, slug, { by = "agent", run = spawnSync, log = console.log } = {}) {
+// Engine tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a test that the
+// game's engine runs. The engine adapter (engines/<engine>/engine.mjs) gives the runner:
+//   matches(e)                 whether this evidence is one of its tests
+//   command(kitDir, e, brief)  { bin, args, func, ambiguous } for one test (ambiguous: other tests the command would run too)
+//   available(bin)             whether the runner is installed here
+//   prepare(kitDir, brief, run, bin)  anything to do once before the first test (a fresh clone's import)
+//   crashed(output)            output that is never a pass, even with exit code 0
+//   label, ambiguousFix        words for the log
+// verifyTests runs every such test of one story's checks and records pass or fail for each check. A check whose
+// evidence holds anything else is left for the agent (screenshots are looked at, not run). Without the runner,
+// nothing is recorded and the checks stay as they are: unproven, never failed.
+export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSync, log = console.log } = {}) {
   const rows = [...readChecks(kitDir).entries()].filter(([, c]) => c.flow === `flow-${slug}`);
   if (!rows.length) return { ran: 0, skipped: [], error: `no checks in stories/checks.md for flow-${slug}` };
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
   const tests = rows.map(([id, c]) => ({ id, c, ev: parseEvidence(c.evidence) }));
-  const runnable = tests.filter((t) => t.ev.length && t.ev.every((e) => e.runner === "godot"));
+  const runnable = runner ? tests.filter((t) => t.ev.length && t.ev.every((e) => runner.matches(e))) : [];
   const skipped = tests.filter((t) => !runnable.includes(t)).map((t) => t.id);
-  const bin = runnable.length ? godotCommand(kitDir, runnable[0].ev[0], brief).bin : "godot";
-  if (runnable.length && !hasGodot(bin)) {
-    log(`${bin} not found; run kitflow:verify on a machine with Godot. ${runnable.length} check(s) stay as they are.`);
+  if (!runnable.length) return { ran: 0, results: [], skipped };
+  const bin = runner.command(kitDir, runnable[0].ev[0], brief).bin;
+  if (!runner.available(bin)) {
+    log(`${bin} not found; run kitflow:verify on a machine with ${runner.label}. ${runnable.length} check(s) stay as they are.`);
     return { ran: 0, skipped, missing: true };
   }
-  // A fresh clone has no .godot/ cache yet, so class_name scripts don't resolve: import once first.
-  const game = gameDir(kitDir, brief);
-  if (runnable.length && !existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+  runner.prepare?.(kitDir, brief, run, bin);
   const results = [];
   for (const t of runnable) {
-    const cmds = t.ev.map((e) => ({ e, cmd: godotCommand(kitDir, e, brief) }));
+    const cmds = t.ev.map((e) => ({ e, cmd: runner.command(kitDir, e, brief) }));
     const unclear = cmds.find(({ cmd }) => cmd.ambiguous?.length);
     if (unclear) {
-      log(`${t.id}  not recorded: GUT matches test names by their start, so ${unclear.cmd.func} would also run ${unclear.cmd.ambiguous.join(", ")}; rename the test or set verify.godot in kit.brief.md`);
+      log(`${t.id}  not recorded: ${unclear.cmd.func} would also run ${unclear.cmd.ambiguous.join(", ")}; ${runner.ambiguousFix}`);
       skipped.push(t.id);
       continue;
     }
     const pass = cmds.every(({ e, cmd }) => {
       const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000 });
       const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
-      // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass.
-      const crashed = /SCRIPT ERROR/.test(said);
-      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${crashed ? "script error" : `exit ${r.status}`}\n${said.split("\n").filter((l) => /FAIL|ERROR|SCRIPT ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
+      const crashed = runner.crashed?.(said) ?? false;
+      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${crashed ? "script error" : `exit ${r.status}`}\n${said.split("\n").filter((l) => /FAIL|ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
       return r.status === 0 && !crashed;
     });
     const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });
@@ -981,14 +964,25 @@ if (isMain && process.argv[2] === "--record") {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
   }
-} else if (isMain && process.argv[2] === "--verify-godot") {
-  // node kit/validate.mjs --verify-godot <slug> [--by <who>]: run the story's Godot tests and record each check.
+} else if (isMain && /^--verify(?:-[\w-]+)?$/.test(process.argv[2] ?? "")) {
+  // node kit/validate.mjs --verify <slug> [--by <who>]: run the story's engine tests and record each check.
+  // The runner comes from the kit's engine adapter (engines/<engine>/engine.mjs next to this file). The adapter
+  // imports this file, so it is loaded once this file has finished (no top-level await, which would deadlock).
   const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
-  const r = verifyGodot(dirname(script), process.argv[3] ?? "", { by });
-  if (r.error) console.log(`ERROR ${r.error}`);
-  if (r.skipped?.length) console.log(`not run here (evidence is not a Godot test): ${r.skipped.join(", ")}`);
-  if (r.results) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
-  process.exit(r.error || r.results?.some((x) => !x.pass) ? 1 : 0);
+  const kitDir = dirname(script);
+  const engine = String((frontmatter(join(kitDir, "kit.brief.md")) ?? {}).engine ?? "");
+  const adapter = engine && knownEngines().includes(engine) ? import(pathToFileURL(join(kitDir, "engines", engine, "engine.mjs")).href) : Promise.resolve({});
+  adapter.then(({ runner }) => {
+    if (!runner) {
+      console.log(`ERROR kit.brief.md has no engine with a test runner here (engine: "${engine}"; known: ${knownEngines().join(", ") || "none"})`);
+      process.exit(1);
+    }
+    const r = verifyTests(kitDir, process.argv[3] ?? "", runner, { by });
+    if (r.error) console.log(`ERROR ${r.error}`);
+    if (r.skipped?.length) console.log(`not run here (evidence is not a ${runner.label} test): ${r.skipped.join(", ")}`);
+    if (r.results) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
+    process.exit(r.error || r.results?.some((x) => !x.pass) ? 1 : 0);
+  });
 } else if (isMain) {
   const result = validate(dirname(script));
   report(result);

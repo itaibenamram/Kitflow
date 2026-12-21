@@ -11,7 +11,7 @@ Game UI drifts from its kit in a few repeatable ways: colours typed into scripts
 
 ## Steps
 
-1. **Make sure `kit/drift.mjs` is there** (kit-build copies it; else `cp <plugin root>/assets/drift.mjs kit/`). If the game keeps UI outside `scripts/ui`, `scenes/ui` and `ui`, set `drift: { ui: [<folders>] }` in the brief. Only those folders count, and never the kit's own folder (`engine_kit_dir`), so effects scripts (VFX, shaders, particles) may keep their own colours.
+1. **Make sure `kit/drift.mjs` is there** (kit-build copies it with `kit/engine.mjs` and `kit/engines/<engine>/`; else copy them as in kitflow-game:kit-build step 1). If the game keeps UI outside `scripts/ui`, `scenes/ui` and `ui`, set `drift: { ui: [<folders>] }` in the brief. Only those folders count, and never the kit's own folder (`engine_kit_dir`), so effects scripts (VFX, shaders, particles) may keep their own colours.
 2. **Run** `node kit/drift.mjs`. Each line is `impact rule file:line message`; the last line gives the counts.
 
    | Rule | Finds | Fix |

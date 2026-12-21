@@ -17,11 +17,13 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
-   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" kit/
+   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" "$P/assets/engine.mjs" kit/
+   E=godot; mkdir -p kit/engines/$E   # the brief's engine:
+   cp "$P/assets/engines/$E/engine.mjs" "$P/assets/engines/$E/drift.mjs" kit/engines/$E/
    cat "$P/assets/kit.base.css" "$P/assets/game.css" > kit/kit.css
    cp "$P/assets/icons.base.svg" kit/icons.svg
    ```
-   `kit-render.mjs` next to `build.mjs` tells the build this is a game kit: there is no `src/kit.html`.
+   `kit-render.mjs` next to `build.mjs` tells the build this is a game kit: there is no `src/kit.html`. `kit/engines/<engine>/` is the engine adapter the kit page, capture, the drift audit and verify call.
 2. **Write the Godot kit from the brief:** `node "$P/assets/kit-gen.mjs" kit`. It writes, under `game_dir`/`engine_kit_dir` (default `ui/kit/`):
    - `theme.tres` and `tokens.gd`, always, from the same brief values (palette, sizes, tiers, `brand.font`, `brand.panel`), so the two never drift. Never edit them by hand: change the brief and run kit-gen again.
    - `parts/*.gd` and `capture.gd`, always (the plugin's, like `build.mjs`).

@@ -7,9 +7,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { gameAssets, gameExample } from "./plugin-paths.mjs";
+import { gameAssets, gameExample, godotEngine } from "./plugin-paths.mjs";
 
-const gen = await import(pathToFileURL(join(gameAssets, "kit-gen.mjs")).href);
+const gen = await import(pathToFileURL(join(godotEngine, "gen.mjs")).href);
+const G = await import(pathToFileURL(join(godotEngine, "engine.mjs")).href);
 const V = await import(pathToFileURL(join(gameAssets, "validate.mjs")).href);
 
 function example() {
@@ -118,7 +119,7 @@ test("panel frames come from the artist's 9-slice unless the brief says panel: f
   assert.match(art, /\[sub_resource type="StyleBoxTexture" id="panel"\][^[]*texture_margin_left = 6\.0/);
 });
 
-test("godot --import of the example game finishes with no errors", { skip: !V.hasGodot() && "godot is not on PATH" }, () => {
+test("godot --import of the example game finishes with no errors", { skip: !G.hasGodot() && "godot is not on PATH" }, () => {
   const { dir } = example();
   try {
     const r = spawnSync("godot", ["--headless", "--path", join(dir, "game"), "--import"], { encoding: "utf8", timeout: 120000 });

@@ -8,8 +8,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { root, WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
 
-const V = await import(pathToFileURL(join(root, "core/assets/validate.mjs")).href);
-const SCAN = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/godot-scan.mjs")).href);
+const V = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/validate.mjs")).href); // the game plugin's copy: it carries the engine adapters a game brief names
+const SCAN = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/engines/godot/scan.mjs")).href);
 const example = V.frontmatter(join(root, "examples/game-inventory/kit/kit.brief.md"));
 
 test("the example game brief validates", () => {

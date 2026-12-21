@@ -7,9 +7,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { gameExample, root } from "./plugin-paths.mjs";
+import { gameExample, godotEngine, root } from "./plugin-paths.mjs";
 
 const V = await import(pathToFileURL(join(root, "core/assets/validate.mjs")).href);
+const G = await import(pathToFileURL(join(godotEngine, "engine.mjs")).href);
 
 function gameRepo() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-verify-"));
@@ -23,17 +24,20 @@ function gameRepo() {
 const row = (kit, id) => readFileSync(join(kit, "stories/checks.md"), "utf8").split("\n").find((l) => l.startsWith(`| ${id} |`));
 
 test("a .gd test in Evidence is a Godot test; Node test evidence reads as before", () => {
-  assert.deepEqual(V.parseEvidence("tests/inventory_test.gd › stacks merge up to 20"), [{ label: "tests/inventory_test.gd › stacks merge up to 20", kind: "test", runner: "godot", file: "tests/inventory_test.gd", name: "stacks merge up to 20" }]);
+  const gd = V.parseEvidence("tests/inventory_test.gd › stacks merge up to 20");
+  assert.deepEqual(gd, [{ label: "tests/inventory_test.gd › stacks merge up to 20", kind: "test", file: "tests/inventory_test.gd", name: "stacks merge up to 20" }]);
+  assert.ok(G.runner.matches(gd[0]), "the Godot adapter's runner takes .gd tests");
+  assert.ok(!G.runner.matches(V.parseEvidence("tests/rules.test.mjs › a rule")[0]), "and leaves Node tests alone");
   assert.deepEqual(V.parseEvidence("tests/rules.test.mjs › a rule"), [{ label: "tests/rules.test.mjs › a rule", kind: "test", file: "tests/rules.test.mjs", name: "a rule" }]);
 });
 
 test("the command comes from the brief's template, one argument per word, the test name kept whole", () => {
   const kit = join(gameExample, "kit");
   const e = V.parseEvidence("tests/inventory_test.gd › stacks merge up to 20")[0];
-  const cmd = V.godotCommand(kit, e);
+  const cmd = G.godotCommand(kit, e);
   assert.equal(cmd.bin, "godot");
   assert.deepEqual(cmd.args, ["--headless", "--path", join(gameExample, "game"), "-s", "res://tests/run.gd", "--", "--file=tests/inventory_test.gd", "--name=stacks merge up to 20"]);
-  const plain = V.godotCommand(kit, e, { game_dir: "../game" });
+  const plain = G.godotCommand(kit, e, { game_dir: "../game" });
   assert.deepEqual(plain.args, ["--headless", "--path", join(gameExample, "game"), "-s", "res://ui/kit/test_runner.gd", "--", "--file=tests/inventory_test.gd", "--name=stacks merge up to 20"], "no template and no GUT: Kitflow-game's runner, which picks the one test");
 });
 
@@ -50,13 +54,13 @@ test("evidence names a GDScript test by its function: 'stacks merge up to 20' is
   }
 });
 
-test("verify records pass and fail from the test's exit code, and the storybook shows a failure red", { skip: !V.hasGodot() && "godot is not installed" }, () => {
+test("verify records pass and fail from the test's exit code, and the storybook shows a failure red", { skip: !G.hasGodot() && "godot is not installed" }, () => {
   const dir = gameRepo();
   try {
     const kit = join(dir, "kit");
     const fake = (bin, args) => ({ status: args.some((a) => a === "--name=dropping is refused during combat") ? 1 : 0, stdout: "FAIL tests/inventory_test.gd › dropping is refused during combat" });
     const lines = [];
-    const r = V.verifyGodot(kit, "inventory-rules", { run: fake, log: (l) => lines.push(l) });
+    const r = V.verifyTests(kit, "inventory-rules", G.runner, { run: fake, log: (l) => lines.push(l) });
     assert.equal(r.ran, 10);
     assert.match(row(kit, "G1.2"), /\| pass \d{4}-\d{2}-\d{2} @[0-9a-f]+ by agent \|$/);
     assert.match(row(kit, "G1.9"), /\| fail \d{4}-\d{2}-\d{2} @[0-9a-f]+ by agent \|$/);
@@ -79,7 +83,7 @@ test("without Godot, verify prints one line, records nothing, and the checks sta
     const states = () => [...V.readProofs(kit).proofs.values()].map((p) => p.state);
     const was = states();
     const lines = [];
-    const r = V.verifyGodot(kit, "inventory-rules", { log: (l) => lines.push(l) });
+    const r = V.verifyTests(kit, "inventory-rules", G.runner, { log: (l) => lines.push(l) });
     assert.equal(r.missing, true);
     assert.deepEqual(lines, ["no-such-godot-here not found; run kitflow:verify on a machine with Godot. 10 check(s) stay as they are."]);
     assert.equal(readFileSync(join(kit, "stories/checks.md"), "utf8"), before);
@@ -90,11 +94,11 @@ test("without Godot, verify prints one line, records nothing, and the checks sta
   }
 });
 
-test("with Godot installed, verify runs the real tests headless and proves every check", { skip: !V.hasGodot() && "godot is not on PATH" }, () => {
+test("with Godot installed, verify runs the real tests headless and proves every check", { skip: !G.hasGodot() && "godot is not on PATH" }, () => {
   const dir = gameRepo();
   try {
     const kit = join(dir, "kit");
-    const run = spawnSync(process.execPath, [join(kit, "validate.mjs"), "--verify-godot", "inventory-rules"], { encoding: "utf8", timeout: 600000 });
+    const run = spawnSync(process.execPath, [join(kit, "validate.mjs"), "--verify", "inventory-rules"], { encoding: "utf8", timeout: 600000 });
     assert.equal(run.status, 0, run.stdout + run.stderr);
     assert.match(run.stdout, /10 of 10 passed/);
     assert.ok([...V.readProofs(kit).proofs.entries()].filter(([id]) => id.startsWith("G1.")).every(([, p]) => p.state === "proven"));

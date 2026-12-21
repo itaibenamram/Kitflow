@@ -15,9 +15,13 @@ export const PLUGINS = ["kitflow", "kitflow-game"];
 export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"];
 const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
-const GAME_KITS = ["examples/game-inventory/kit"];
+const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }];
 // The game plugin's own kit scripts, which a game kit carries next to the core ones.
-export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs"];
+export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs", "engine.mjs"];
+// And its engine's adapter, in kit/engines/<engine>/: every .mjs but the generator and the repo scan, which only
+// run from the plugin.
+const engines = join(root, "plugins/kitflow-game/assets/engines");
+export const engineKitFiles = (engine) => readdirSync(join(engines, engine)).filter((n) => n.endsWith(".mjs") && !["gen.mjs", "scan.mjs"].includes(n)).sort();
 export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/assets/kit.base.css")), readFileSync(join(root, "plugins/kitflow-game/assets/game.css"))]);
 
 function files(dir) {
@@ -30,12 +34,15 @@ export function copies() {
     for (const f of files(join(root, "core", part))) out.push([f, join(root, "plugins", p, part, relative(join(root, "core", part), f))]);
   }
   for (const k of KITS) for (const f of KIT_SCRIPTS) out.push([join(root, "core/assets", f), join(root, k, f)]);
-  for (const k of GAME_KITS) for (const f of GAME_KIT_SCRIPTS) out.push([join(root, "plugins/kitflow-game/assets", f), join(root, k, f)]);
+  for (const { dir, engine } of GAME_KITS) {
+    for (const f of GAME_KIT_SCRIPTS) out.push([join(root, "plugins/kitflow-game/assets", f), join(root, dir, f)]);
+    for (const f of engineKitFiles(engine)) out.push([join(engines, engine, f), join(root, dir, "engines", engine, f)]);
+  }
   return out;
 }
 
 export function stale() {
-  const css = GAME_KITS.map((k) => join(root, k, "kit.css")).filter((to) => !existsSync(to) || !gameKitCss().equals(readFileSync(to)));
+  const css = GAME_KITS.map((k) => join(root, k.dir, "kit.css")).filter((to) => !existsSync(to) || !gameKitCss().equals(readFileSync(to)));
   return [...copies().filter(([from, to]) => !existsSync(to) || !readFileSync(from).equals(readFileSync(to))).map(([, to]) => to), ...css].map((to) => relative(root, to));
 }
 
@@ -46,6 +53,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(bad.length ? 1 : 0);
   }
   for (const [from, to] of copies()) { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to); }
-  for (const k of GAME_KITS) writeFileSync(join(root, k, "kit.css"), gameKitCss());
+  for (const k of GAME_KITS) writeFileSync(join(root, k.dir, "kit.css"), gameKitCss());
   console.log(`synced ${copies().length} file(s) from core/`);
 }
