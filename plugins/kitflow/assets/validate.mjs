@@ -260,6 +260,62 @@ export function readTracker(kitDir) {
 // Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
 // a proof state and the build prints one summary line; under require, a story whose checks are all done or whose
 // PR has merged also fails the build while any check is not proven. off is the storybook as it was before.
+// STYLE.md, the rulebook: numbered hard rules (S1, S2, …) that every story follows, each citing the comment it came
+// from. Rules sit as "- **S7. Title.** text *(source)*" bullets under ## group headings; "## Retired" keeps
+// overturned rules with their number; "## Keeping this file short" is prose. kit.brief.md's style: points at it,
+// relative to the kit folder (Sunup: style: ../STYLE.md); missing means kit/STYLE.md.
+export const STYLE_MAX_LINES = 150;
+export const stylePath = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) => join(kitDir, String(brief.style || "STYLE.md"));
+
+export function parseStyle(source = "") {
+  const lines = source.split(/\r?\n/);
+  const rules = [];
+  const retired = [];
+  let group = null;
+  let item = null;
+  const close = () => {
+    if (!item) return;
+    const body = item.text.join(" ").replace(/\s+/g, " ").trim();
+    const head = body.match(/^\*\*S(\d+)([.,:])\s*([\s\S]*?)\*\*\s*([\s\S]*)$/);
+    if (head) {
+      const [, n, mark, title, rest] = head;
+      const sources = [...body.matchAll(/\*\(([^)]*(?:\([^)]*\)[^)]*)*)\)\*/g)].map((m) => m[1].trim());
+      const entry = { id: `S${n}`, n: Number(n), title: title.replace(/[.:]\s*$/, "").trim(), text: rest.replace(/^[:.]\s*/, "").trim(), sources, group, line: item.line };
+      if (group?.toLowerCase() === "retired") retired.push(entry);
+      else if (mark === ".") rules.push(entry);
+    }
+    item = null;
+  };
+  lines.forEach((l, i) => {
+    const h = l.match(/^##\s+(.+?)\s*$/);
+    if (h) { close(); group = h[1]; return; }
+    if (/^- /.test(l)) { close(); if (group && !/keeping this file short/i.test(group)) item = { line: i + 1, text: [l.slice(2)] }; return; }
+    if (item && /^\s+\S/.test(l)) { item.text.push(l.trim()); return; }
+    close();
+  });
+  close();
+  return { rules, retired, lines: lines.length - (lines.at(-1) === "" ? 1 : 0) };
+}
+
+export function readStyle(kitDir) {
+  const file = stylePath(kitDir);
+  return existsSync(file) ? { file, ...parseStyle(readFileSync(file, "utf8")) } : null;
+}
+
+// What keeps a rulebook usable: one rule per number, a source on every rule, numbers never dropped (an overturned
+// rule moves to ## Retired with what replaced it), and short enough to read in full before every story.
+export function styleProblems({ rules, retired, lines }) {
+  const out = [];
+  const ids = rules.map((r) => r.id);
+  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) out.push(`${id} is used twice; one idea per number, so merge them or give the newer one the next free number`);
+  for (const r of rules) if (!r.sources.length) out.push(`${r.id} cites no source; end it with *(who, when, where: "their words")*`);
+  const known = new Set([...rules, ...retired].map((r) => r.n));
+  const top = Math.max(0, ...known);
+  for (let n = 1; n <= top; n++) if (!known.has(n)) out.push(`S${n} is missing; numbers are never reused, so keep an overturned rule under ## Retired with what replaced it`);
+  if (lines > STYLE_MAX_LINES) out.push(`${lines} lines, over ${STYLE_MAX_LINES}; merge or retire rules before adding one`);
+  return out;
+}
+
 export const PROOF_LEVELS = ["off", "show", "require"];
 export const PROOF_STATES = ["proven", "unproven", "failed"];
 
@@ -673,6 +729,11 @@ export function validate(kitDir) {
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
+  const style = readStyle(kitDir);
+  const styleFile = relative(kitDir, stylePath(kitDir, kitBrief)).replaceAll("\\", "/");
+  if (style) for (const m of styleProblems(style)) warn(styleFile, m);
+  else if (kitBrief.style) err("kit.brief.md", `style: ${kitBrief.style} not found`);
+  else notes.push(`style: no ${styleFile} yet; kit-build starts it from the brief's house rules.`);
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 

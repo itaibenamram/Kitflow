@@ -24,6 +24,7 @@ Works in Cursor, Claude Code and Codex.
 ```
 kit/
   kit.brief.md         the approved answers every later step reads
+  STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs
   src/kit.html         kit source        → kit/kit.html
@@ -39,6 +40,8 @@ kit/
 ```
 
 Open `kit/index.html` for the story of the app: one calm shell with one bar and one theme switch. Home opens with four numbers (stories, checks done, open questions, what waits on you), then what needs you and what is being built, then filters (status, epic, preset) and one folding chapter per epic from `stories/epics.md`, with stories that have no epic under "Not yet placed". Each story is one line with its status as a colored strip, its facts, and its created and changed dates from git. A story that is only a brief so far (`stories/<slug>.brief.md`, no screens drawn yet) is there from the start: in its epic's chapter, under what needs you while it waits for approval, marked "brief, no screens yet", and it opens to the brief itself. Once its flow page is drawn, it opens to that. The sidebar folds to a rail with `[`; `/` or ⌘K searches story names, check IDs and decisions from anywhere, and Enter on a check opens its story at the step that cites it. The kit and every story open inside the shell at full height, without their own bar, and follow the storybook's theme; opened alone they keep it. Checks and decisions are grouped by the story they belong to, and a decision marked "superseded by D-n" is struck through. Stories are called by name everywhere, and a link a page writes as "Flow 7" is drawn with that story's name. On a phone the sidebar is a drawer and tables become stacked rows. The top bar ends with the Kitflow mark and the version the storybook was built with ("Kitflow 0.12.0", at the foot of the drawer on a phone), and the mark is the browser tab's icon; the title stays your product's, so a repo that hasn't taken newer assets is easy to spot; it is plain text and never checks for updates. No server needed.
+
+**STYLE.md, the rulebook.** Kit-build starts `kit/STYLE.md` from the brief's house rules; after that, each UI comment the owner makes that holds beyond one story becomes a numbered rule there (S1, S2, …), grouped as Words, Layout, Look, and Phone and feedback, and ending with its source: *(who, when, where: "their words")*. A choice about one story stays a `D-` decision. Rules are sharpened before new ones are added, an overturned rule moves to `## Retired` with what replaced it, numbers are never reused, and the file stays under 150 lines; the build warns when it doesn't. `style: ../STYLE.md` in the kit brief keeps it somewhere else, relative to the kit folder.
 
 Two optional brief fields feed it: `short:` (a short name for tight columns) and `created:` (YYYY-MM-DD, when git can't tell, as in a shallow clone). In `checks.md` and `decisions.md`, write a bar inside a cell as `\|`; a row with too many cells is a build warning that names its ID.
 
@@ -59,7 +62,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 | `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
-| `core/references/` | Tool names per harness, and the approval gate every interview ends with |
+| `core/references/` | Tool names per harness, the approval gate every interview ends with, and the `STYLE.md` template |
 | `core/hooks/rebuild.mjs` | Rebuilds the kit after an edit in `kit/src/` |
 | `plugins/kitflow/skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
 | `plugins/kitflow/skills/kit-build` | Copies `assets/`, sets tokens, writes the kit page, builds, review |

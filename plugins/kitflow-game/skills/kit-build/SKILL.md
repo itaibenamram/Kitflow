@@ -34,12 +34,13 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
    - No `Color(...)`, `Color.RED`, `theme_override_*` or `add_theme_*_override` in `kit.tscn` or `kit.gd`. A look the theme doesn't have yet is a new type variation in kit-gen's theme, from a brief value.
 4. **Import:** `godot --headless --path <game> --import`. It must finish with no `ERROR` lines.
 5. **Capture:** `node kit/capture.mjs`. Godot's headless mode draws nothing, so it needs a renderer: on a desktop it opens a window for a moment; on a server or in CI it runs itself under `xvfb-run` when `DISPLAY` is unset. It prints one line per frame, e.g. `2400x1080: 16 parts, 0 problems`. Fix every problem (touch size, safe area, scale) in the scene or the brief and capture again.
-6. **Build:** `node kit/build.mjs` until it prints `valid`. Kit scene errors name the file and line.
-7. **If `include.drift_audit` is true**, use **kitflow-game:kit-drift-audit** now, so the review sees the finished kit with its Drift section.
-8. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
-9. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
+6. **Start the rulebook** if the kit has none (the build notes `no STYLE.md yet`). Copy `../../references/style-template.md` to `kit/STYLE.md` and turn each house rule from the brief into one numbered rule under the group it fits (Words, Layout, Look, Phone and feedback), citing `*(kit interview, <date>)*`. Empty groups stay as headings. The brief keeps its house rules as the interview's record; from now on the owner's UI comments become rules in `STYLE.md`, not in the brief. `style: <path>` in the brief points elsewhere, relative to the kit folder (`style: ../STYLE.md` for a file at the repo root).
+7. **Build:** `node kit/build.mjs` until it prints `valid`. Kit scene errors name the file and line.
+8. **If `include.drift_audit` is true**, use **kitflow-game:kit-drift-audit** now, so the review sees the finished kit with its Drift section.
+9. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
+10. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
 
-**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 9. Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
+**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 10 (step 6 only if there is no `STYLE.md` yet). Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
 
 ## Quick reference
 
