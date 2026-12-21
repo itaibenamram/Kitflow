@@ -115,7 +115,7 @@ For a web app the same file with `kind: persona` holds who they are, what they'r
 
 ## The context scout
 
-A new agent, `context-scout`, shipped with Kitflow in `core/agents/` and copied into each plugin by `sync-core.mjs`, next to the existing fresh-eyes reviewers (and to the design-rule agent the other thread is planning).
+A new agent, `context-scout`, shipped with Kitflow in `core/agents/` and copied into each plugin by `sync-core.mjs`, next to `core/agents/designer.md` from the approved design-rules plan (PR 27), using the same sync step. Whichever lands second reuses the folder; neither adds its own.
 
 - **When:** automatically at step 1 of every story interview (web and game); when an idea is placed; and on request (`/map check`) to sweep the whole map.
 - **What it reads:** `kit/map/map.md` first (small, one line per node), then only the briefs and cards that look related. It is handed the new request and nothing of the interviewer's reasoning, so it isn't anchored on the interviewer's guess.
@@ -192,7 +192,7 @@ Each has a proposed answer; approving the plan approves these.
 - **Should the scout run on every `/story`, or only when asked?** Proposed: every time. It reads one small file first, and a missed connection is the pain this plan is for.
 - **Web default:** cards off for web apps unless asked? Proposed: yes, like the tracker.
 - **Pull requests:** one per step? Proposed: yes, as for three.js.
-- **The design-rules plan (PR 27):** it puts the Designer agent in `core/agents/` too. Proposed: the scout lands next to it with the same sync step, whichever PR comes first adds the folder.
+
 
 ## Later
 
