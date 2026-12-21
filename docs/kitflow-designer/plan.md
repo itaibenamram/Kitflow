@@ -1,6 +1,6 @@
 # Kitflow Designer and STYLE.md plan
 
-Status: **for approval**. No code until Itai approves.
+Approved by Itai on 2026-12-21, with the recommended answer to every open question (see "Decided" at the end).
 
 ## Goal
 
@@ -113,7 +113,7 @@ How it lands in files, with no new database:
 
 | Thing | File | Shape |
 |---|---|---|
-| Rule, rule source | `kit/STYLE.md` | `- **S7. Title.** Rule text. *(Itai, Dec 2, flow 13 #116: "not intuitive")*` under `## Words` / `## Layout` / `## Look` / `## Phone and feedback`; retired rules under `## Retired` |
+| Rule, rule source | `kit/STYLE.md` (or `style:`) | `- **S7. Title.** Rule text. *(Itai, Dec 2, flow 13 #116: "not intuitive")*` under `## Words` / `## Layout` / `## Look` / `## Phone and feedback`; retired rules under `## Retired` |
 | Style version | git | the last commit of `STYLE.md` |
 | Review, finding, deviation | the story brief | `## Design review`: `| v | date | STYLE sha | fixed | deviations | for owner |` |
 | Decision | `kit/stories/decisions.md` | unchanged: `D-n` is one story, `S-n` is every story |
@@ -122,20 +122,20 @@ How it lands in files, with no new database:
 
 | Piece | Where | What |
 |---|---|---|
-| `STYLE.md` | `kit/STYLE.md`, or the path in `style:` in `kit.brief.md` (Sunup: `style: STYLE.md`, so nothing moves) | The rulebook, with its "Keeping this file short" section |
-| Seeding | kit-build | A new kit starts `STYLE.md` from the brief's house rules (S1…Sn, source "kit interview"). The brief's house rules then say "see STYLE.md". Existing kits get it on the next kit update |
+| `STYLE.md` | `kit/STYLE.md`, or the path in `style:` in `kit.brief.md`, relative to the kit folder (Sunup: `style: ../STYLE.md`, so nothing moves) | The rulebook, with its "Keeping this file short" section |
+| Seeding | kit-build | A new kit starts `STYLE.md` from `references/style-template.md` and the brief's house rules (S1…Sn, source "kit interview"). The brief keeps its house rules as the interview's record (the kit reviewer still checks them); new rules go only to `STYLE.md`. Existing kits get it on the next kit update, and until then the build prints one note |
 | Designer agent | `core/agents/designer.md`, copied into both plugins | Review and learn modes, as above |
 | Screenshots | `core/assets/shots.mjs` (web); game kits use `capture.mjs` | One PNG per step and frame, 1x, into `kit/.shots/<slug>/` (git-ignored). Playwright optional: says how to install it and exits 0 |
-| Build checks | `core/assets/build.mjs` | `STYLE.md` format: numbers unique and never reused, each active rule has a source in italics, retired rules keep their number, 150-line warning. A brief's `## Design review` names a STYLE sha that exists. Warnings, not errors, in this version |
+| Build checks | `core/assets/validate.mjs` | `STYLE.md` format: numbers unique and never reused, each active rule has a source in italics, retired rules keep their number, 150-line warning. A brief's `## Design review` names a STYLE sha that exists. Warnings, not errors, in this version |
 | Storybook | `core/assets/storybook.mjs` | A **Style** page next to Decisions: rules by group, each with its source and the stories that deviated from it. Drawn first as a Kitflow story in this repo's `kit/` (dogfood) |
 | Skills | story-build, story-revise (core), kit-build | Read STYLE.md first; the self-check; the Designer step; the **rule** sort |
 
 ## Code hygiene
 
-- **Files added:** `core/agents/designer.md`, `core/assets/shots.mjs`, `tests/style.test.mjs`, `tests/designer.test.mjs`, `examples/relay/STYLE.md` (a worked example with a retired rule), `kit/STYLE.md` (Kitflow's own, seeded from its kit's house rules and the look decisions D-1…D-23 that are really rules), `kit/stories/style-page.brief.md`.
-- **Files changed:** `scripts/sync-core.mjs` (copy `core/agents/` into each plugin; plugin-only agents such as the reviewers are left alone), `core/assets/build.mjs` and `validate.mjs` (STYLE.md parser and checks), `core/assets/storybook.mjs` (Style page), `core/skills/story-revise/SKILL.md`, both plugins' `story-build` and `kit-build` SKILL.md, `README.md` (the loop in one paragraph).
+- **Files added:** `core/agents/designer.md`, `core/assets/shots.mjs`, `tests/style.test.mjs`, `tests/designer.test.mjs`, `core/references/style-template.md`, `examples/relay/STYLE.md` (a worked example with a retired rule), `examples/game-inventory/kit/STYLE.md`, `kit/STYLE.md` (Kitflow's own, seeded from its kit's house rules and the look decisions D-1…D-23 that are really rules), `kit/stories/style-page.brief.md`.
+- **Files changed:** `scripts/sync-core.mjs` (copy `core/agents/` into each plugin; plugin-only agents such as the reviewers are left alone), `core/assets/validate.mjs` (STYLE.md parser and checks), `core/assets/storybook.mjs` (Style page), `core/skills/story-revise/SKILL.md`, both plugins' `story-build` and `kit-build` SKILL.md, `README.md` (the loop in one paragraph).
 - **Files removed:** none in Kitflow. In Sunup's one sync PR at the end: `.claude/agents/designer.md` and the Designer section of `kit/CLAUDE.md` (the plugin's `kitflow:designer` replaces them); `kit.brief.md` gets `style: STYLE.md`. Sunup keeps its money-story advisor step and `npm run shots:kit` is no longer needed.
-- **One parser.** `STYLE.md` is read by one function in `build.mjs` (`parseStyle`) that build, validate and storybook import; no second regex anywhere.
+- **One parser.** `STYLE.md` is read by one function in `validate.mjs` (`parseStyle`, with `readStyle` and `styleProblems`) that build, validate and storybook import; no second regex anywhere.
 - **No engine names in the Designer.** It runs `node kit/shots.mjs`; the game plugin's copy of that name wraps `capture.mjs`, so one agent file serves both plugins.
 - **No schema change**; everything is markdown in `kit/` and git history.
 - **Tests:** parser (groups, numbers, sources, retired), each build warning with a fixture, sync-core `--check` covers `agents/`, storybook Style page renders the example's rules (smoke test, Playwright-skipped as today), shots.mjs exits 0 without Playwright.
@@ -143,15 +143,19 @@ How it lands in files, with no new database:
 
 ## Build order
 
+Versions are the next free one on main when each PR merges (the three.js work may take 0.21 to 0.23 first).
+
 1. **Rulebook** (0.21.0): `STYLE.md` format, `parseStyle`, build warnings, `style:` key, kit-build seeding, Kitflow's own `kit/STYLE.md`, the relay example.
 2. **Designer** (0.22.0): `core/agents/designer.md`, `shots.mjs`, the self-check and Designer step in story-build and story-revise, the **rule** sort, `## Design review` in the brief.
 3. **Style page** (0.23.0): story brief first (dogfood), then the storybook page.
 4. **Sunup sync**: one Personal-finance PR at the end, as agreed.
 
-## Open questions
+## Decided (Itai, 2026-12-21: "Approved")
 
-1. **Where STYLE.md lives.** Recommended: `kit/STYLE.md` by default, `style:` to point elsewhere, because Kitflow owns `kit/` and Sunup keeps its root file with one line. Alternative: always the repo root, like README.
-2. **Designer on by default?** Recommended: on, `designer: off` to skip, because it saves the owner the polish review on every story. Alternative: off by default like the tracker, for simple users.
-3. **A rule's PR.** Recommended: its own small PR, as in Sunup, so every other thread gets the rule as soon as it merges. Alternative: commit it on the story's PR, fewer PRs but the rule waits for the story.
-4. **Hard means hard?** In this plan a broken rule is a Designer finding and the build only checks the file's format. A later step could let a rule carry a machine check (`avoid: "sleeve", "remainder"` for word rules) that fails the build. Worth it now, or after the first three PRs?
-5. **Sunup's one gate** (a brief needs only the Designer, the owner approves only the drawn story). Make it a Kitflow option (`gate: drawn`), or keep it a Sunup rule?
+The recommended answer to each question:
+
+1. `STYLE.md` lives in `kit/STYLE.md` by default; `style:` points elsewhere.
+2. The Designer is on by default; `designer: off` skips it.
+3. Each new rule gets its own small PR.
+4. A broken rule is a Designer finding for now; machine checks that fail the build (`avoid:` words) come later.
+5. Sunup's one gate (the owner approves only the drawn story) stays a Sunup rule.
