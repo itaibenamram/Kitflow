@@ -12,10 +12,10 @@
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="28">
 <meta name="kit:issues" content="32">
-<meta name="kit:screens" content="5">
-<meta name="kit:checks" content="5">
+<meta name="kit:screens" content="4">
+<meta name="kit:checks" content="6">
 <meta name="kit:open" content="1">
-<title>Brief · See the whole product as one map of stories and cards</title>
+<title>Brief · See the whole product as one map of stories</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -449,22 +449,23 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 </svg>
 
 <div class="kit-bar">
-  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">brief · v1 · story 8</span>
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">brief · v1 · story 6</span>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>See the whole product as one map of stories and cards</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip warn">for approval · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">epic #28</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/32" target="_blank" rel="noopener">#32</a></span></div>
+  <div class="flow-head"><h1>See the whole product as one map of stories</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip warn">for approval · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">epic #28</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/32" target="_blank" rel="noopener">#32</a></span></div>
   <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset ux · for product owner · stores data: no.</p>
 <h2 class="sec-hd">Story</h2>
-<p class="story">As a product owner, I open one page and see every story and card and how they connect, so I know where a new idea lands before I ask for it. In a game I read it as a timeline: chapters left to right, stories in order, and each character's growth on the story where it happens.</p>
+<p class="story">As a product owner, I open one page and see every story of the product, grouped by epic and in the order they were made, so I know where a new idea lands before I ask for it. I pick a story and see what it builds on and what was built on top of it. On my phone the same map is a timeline I scroll and tap.</p>
 <h2 class="sec-hd">Screens</h2>
 <p>Starts from: Storybook › sidebar › Map</p>
-<ol><li><b>Graph.</b> Every story and card as a node, shaped by kind and edged by status; links drawn by type, conflicts in the warning tone. Default for web. (K8.1)</li><li><b>Timeline.</b> Epics as columns in order, stories inside them by number, cards in lanes below with a dot on each story where they grow. Default for games. (K8.2)</li><li><b>Focus.</b> Clicking a node dims everything but it and its neighbours and shows its name, one-liner and an Open button. (K8.3)</li><li><b>Filters and search.</b> Kind, status and epic filters; <span class="mono">/</span> finds cards and stories and focuses the one you pick. (K8.4)</li><li><b>Phone.</b> The map becomes a list of nodes, each with its links as a line under it. (K8.5)</li></ol>
+<ol><li><b>The whole product.</b> One lane per epic, its stories as small cards in number order, each with its status on the left edge and &quot;built on by 10&quot; when others lean on it. No lines yet: with every link drawn, a real product is a tangle. (K6.1)</li><li><b>Pick a story.</b> Its links are drawn, what it builds on in ink and what was built on it in the accent; every unrelated story fades. A small panel gives its name, status, the two counts and &quot;Open story&quot;. Esc or a click on empty space goes back. (K6.2, K6.3)</li><li><b>Find and filter.</b> Status and epic filters fade what doesn't match; <span class="mono">/</span> finds a story by name and picks it. (K6.4)</li><li><b>On the phone.</b> A vertical timeline: epics as chips on top, that epic's stories down one line in order, each with &quot;builds on 2 · built on by 10&quot;. Tap one and it opens in place with its links as rows; tap a row to jump to that story, in another epic too. Nothing scrolls sideways. (K6.5, K6.6)</li></ol>
+<p>Every step has a desktop frame and a phone frame.</p>
 <h2 class="sec-hd">Left out</h2>
-<ul><li>Dragging nodes and saving positions.</li><li>Editing a card or a link from the map.</li></ul>
+<ul><li>Characters, places and growth on the map: they arrive with the cards (story 8), as lanes under the epics.</li><li>Dragging cards and saving positions.</li><li>Editing a story or a link from the map.</li></ul>
 <h2 class="sec-hd">Open</h2>
-<ul><li>Draw only stories when <span class="mono">map:</span> is off? Proposed: yes, the graph of stories alone is still worth a page.</li></ul>
+<ul><li>Should the map also be the storybook's first page? Proposed: not yet; it is one click in the sidebar until you have used it for a while.</li></ul>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
