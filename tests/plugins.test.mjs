@@ -53,7 +53,7 @@ test("in a Godot project the game skills win: game descriptions name Godot, web 
     assert.match(desc("kitflow-game", s), /Godot/);
     assert.match(desc("kitflow-game", s), /project\.godot/);
     assert.match(desc("kitflow-game", s), new RegExp(`instead of kitflow:${s}`));
-    assert.match(desc("kitflow", s), /Not for Godot games/);
+    assert.match(desc("kitflow", s), /Not for games \(project\.godot, a three\.js game/);
   }
   const cmd = readFileSync(join(root, "plugins/kitflow-game/commands/kit.md"), "utf8");
   assert.match(cmd, /kitflow-game:kit-interview/);
