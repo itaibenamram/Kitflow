@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { readDesignReviews } from "../core/assets/validate.mjs";
+import { coversPhone, readDesignReviews, screensOf } from "../core/assets/validate.mjs";
 import { frameName, shoot } from "../core/assets/shots.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
 
@@ -41,12 +41,16 @@ test("both plugins carry the Designer, and the story skills start it", () => {
   }
   assert.match(core, /^name: designer$/m);
   assert.match(core, /## Review mode[\s\S]*## Learn mode/);
+  assert.match(core, /real and whole\?[\s\S]*redraw: <n>/, "partial screens go back to the writer");
 });
 
 test("readDesignReviews reads one row per review, with none as empty", () => {
   const r = readDesignReviews(join(root, "examples/relay"), "hand-off");
   assert.equal(r.length, 1);
-  assert.deepEqual({ version: r[0].version, style: r[0].style, fixed: r[0].fixed }, { version: 1, style: "fbdb371", fixed: "" });
+  assert.deepEqual({ version: r[0].version, style: r[0].style }, { version: 1, style: "fbdb371" });
+  assert.equal(r[0].screens, screensOf(readFileSync(join(root, "examples/relay/src/flow-hand-off.html"), "utf8")));
+  assert.match(r[0].fixed, /remove icon/);
+  assert.equal(readDesignReviews(join(root, "examples/relay"), "local-api")[0].deviations, "");
   assert.match(r[0].forOwner, /Cancel and Not now/);
 });
 
@@ -78,12 +82,37 @@ test("a design review names a real STYLE.md commit and no future version", () =>
   const dir = relayCopy();
   try {
     const brief = join(dir, "stories/hand-off.brief.md");
-    edit(brief, "| 1 | 2026-12-21 | fbdb371 |", "| 1 | 2026-12-21 | today |");
-    writeFileSync(brief, `${readFileSync(brief, "utf8")}| 3 | 2026-12-21 | none | none | none | none |\n`);
+    edit(brief, /\| 1 \| (\S+) \| fbdb371 \|/, "| 1 | $1 | today |");
+    writeFileSync(brief, `${readFileSync(brief, "utf8")}| 3 | 2026-12-21 | none | none | none | none | none |\n`);
     const r = run(dir);
     assert.match(r.out, /design review v1: STYLE "today" is not a commit/);
     assert.match(r.out, /design review v3 is newer than the story \(v1\)/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("redrawing a screen makes its design review out of date; a change outside the steps doesn't", () => {
+  const dir = relayCopy();
+  try {
+    const page = join(dir, "src/flow-hand-off.html");
+    edit(page, "<p class=\"lede", "\n<p class=\"lede");
+    edit(page, "Approve this flow, or mark changes on it.", "Approve this flow, or mark changes on it. ");
+    assert.doesNotMatch(run(dir).out, /design review/);
+    edit(page, /<div class="hcard">[\s\S]*?<\/ul>/, "<div class=\"hcard\">");
+    const r = run(dir);
+    assert.ok(r.ok, r.out);
+    assert.match(r.out, /warn {2}stories\/hand-off\.brief\.md: v1's screens changed after its design review/);
+    edit(join(dir, "stories/hand-off.brief.md"), /\| 1 \| (\S+) \| (\w+) \| \w+ \|/, "| 1 | $1 | $2 |");
+    assert.match(run(dir).out, /screens changed after its design review/, "a row without its screens counts for none");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("screensOf reads the steps only, and coversPhone reads the kit's platform and frames", () => {
+  const page = (a, b) => `<h1>${a}</h1><section class="step" data-from="x"><p>${b}</p></section>`;
+  assert.equal(screensOf(page("a", "b c")), screensOf(page("z", "b\n  c")));
+  assert.notEqual(screensOf(page("a", "b")), screensOf(page("a", "c")));
+  assert.match(screensOf(""), /^[0-9a-f]{8}$/);
+  for (const b of [{ platform: "mobile-first" }, { platform: "responsive" }, { platform: "pc+phone", engine: "godot" }, { platform: "saas-console", frames: ["1280x800", "390x844"] }]) assert.ok(coversPhone(b), JSON.stringify(b));
+  for (const b of [{}, { platform: "desktop-app", frames: ["1280x800"] }, { platform: "pc", engine: "godot", frames: ["480x270"] }]) assert.ok(!coversPhone(b), JSON.stringify(b));
 });
 
 test("shots.mjs names frames by platform and skips cleanly without Playwright", async () => {
@@ -93,6 +122,7 @@ test("shots.mjs names frames by platform and skips cleanly without Playwright", 
   assert.equal(frameName("shot-frame", 2), "3");
   const r = await shoot(join(root, "examples/relay"), "hand-off", { playwright: null });
   assert.match(r.skipped, /Playwright is not installed/);
+  assert.match(r.screens, /^[0-9a-f]{8}$/, "the fingerprint needs no browser");
   await assert.rejects(shoot(join(root, "examples/relay"), "no-such-story", { playwright: null }), /not found/);
 });
 
@@ -101,9 +131,24 @@ test("shots.mjs saves one PNG per step and frame, git-ignored", { skip: !playwri
   try {
     assert.ok(run(dir, "build.mjs").ok);
     const r = await shoot(dir, "hand-off", { playwright });
-    assert.deepEqual(readdirSync(join(dir, ".shots/hand-off")).sort(), ["step-1-desktop.png", "step-2-desktop.png", "step-3-desktop.png", "step-4-desktop.png"]);
-    assert.equal(r.files.length, 4);
+    assert.deepEqual(readdirSync(join(dir, ".shots/hand-off")).sort(), ["page-phone.png", "step-1-desktop.png", "step-2-desktop.png", "step-3-desktop.png", "step-4-desktop.png"]);
+    assert.equal(r.files.length, 5);
+    assert.deepEqual([r.noFrame, r.noPhone], [[5], []], "step 5 has no frame; a desktop app needs no phone");
     assert.equal(readFileSync(join(dir, ".shots/.gitignore"), "utf8"), "*\n");
     assert.ok(existsSync(r.files[0]));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("shots.mjs shows what a frame cuts off, and names steps with no phone frame", { skip: !playwright && "playwright is not installed" }, async () => {
+  const dir = relayCopy();
+  try {
+    edit(join(dir, "kit.brief.md"), /^platform: .*$/m, "platform: responsive");
+    edit(join(dir, "src/flow-hand-off.html"), 'style="height:520px"', 'style="height:200px"');
+    assert.ok(run(dir, "build.mjs").ok);
+    const r = await shoot(dir, "hand-off", { playwright });
+    const files = readdirSync(join(dir, ".shots/hand-off"));
+    assert.ok(files.includes("step-1-desktop-full.png"), files.join());
+    assert.ok(!files.includes("step-3-desktop-full.png"), files.join());
+    assert.deepEqual(r.noPhone, [1, 2, 3, 4]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

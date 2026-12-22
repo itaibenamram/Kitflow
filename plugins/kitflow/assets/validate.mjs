@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Kitflow guardrails. Checks every kit/src/*.html against the kit contract.
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
@@ -241,7 +242,8 @@ export function readHistory(kitDir, slug) {
 }
 
 // A brief's "## Design review" table: one row per Designer review, newest last.
-//   | v | date | STYLE | fixed | deviations | for owner |
+//   | v | date | STYLE | screens | fixed | deviations | for owner |
+// A row without the screens cell reads as a review of no known screens, so it never counts for today's.
 export function readDesignReviews(kitDir, slug) {
   const file = join(kitDir, "stories", `${slug}.brief.md`);
   if (!existsSync(file)) return [];
@@ -251,7 +253,21 @@ export function readDesignReviews(kitDir, slug) {
     .split("\n")
     .map(cells)
     .filter((c) => c.length >= 8 && /^v?\d+$/i.test(c[1]))
-    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], fixed: none(c[4]), deviations: none(c[5]), forOwner: none(c[6]) }));
+    .map((c) => (c.length >= 9 ? c : [...c.slice(0, 4), "", ...c.slice(4)]))
+    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], screens: none(c[4]), fixed: none(c[5]), deviations: none(c[6]), forOwner: none(c[7]) }));
+}
+
+// A short fingerprint of a flow page's steps (screens, captions, checks), whitespace aside. A design review names the
+// one it looked at, so redrawing a screen makes the review out of date. shots.mjs prints it with the screenshots.
+export function screensOf(html) {
+  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0].replace(/\s+/g, " "));
+  return createHash("sha256").update(steps.join("\n")).digest("hex").slice(0, 8);
+}
+
+// Whether the kit's screens run on a phone, so a story draws them there too: a phone platform, or a frame under 500 wide.
+export function coversPhone(brief = {}) {
+  if (/phone|mobile|responsive/i.test(String(brief?.platform ?? ""))) return true;
+  return brief?.engine === undefined && [brief?.frames ?? []].flat().some((f) => Number(String(f).match(/^(\d+)\s*[x×]/)?.[1] ?? Infinity) < 500);
 }
 
 // designer: on | off in kit.brief.md (missing means on). On, every story the owner is asked to approve has been
@@ -825,8 +841,11 @@ export function validate(kitDir) {
           if (!/^(none|[0-9a-f]{4,40})$/i.test(r.style)) warn(b, `design review v${r.version}: STYLE "${r.style}" is not a commit; write STYLE.md's short sha, or none when it isn't committed yet`);
           else if (style && /^[0-9a-f]+$/i.test(r.style) && !styleFacts.shallow && styleFacts.top && !shortSha(kitDir, r.style)) warn(b, `design review v${r.version}: STYLE commit ${r.style} doesn't resolve here`);
         }
-        if (designer === "on" && style && flow.status === "for approval" && !reviews.some((r) => r.version === version))
-          warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
+        if (designer === "on" && style && flow.status === "for approval") {
+          const mine = reviews.filter((r) => r.version === version);
+          if (!mine.length) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
+          else if (mine.at(-1).screens !== screensOf(raw)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
+        }
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {

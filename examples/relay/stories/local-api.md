@@ -26,7 +26,7 @@ Starts from: Settings › API keys
    - [ ] `L6.2` key expiry defaults to 30 days, at most 90
 3. **See it once.** The full key shows once, with Copy. Relay keeps only its hash.
    - [ ] `L6.3` the secret is shown once; only its hash is stored
-4. **The owner's switch.** The workspace owner sees every key, revokes any one with a short reason the key's owner sees, and can switch the API off; scripts then get 403 api_off.
+4. **The owner's switch.** The workspace owner sees every key. Revoke asks for a short reason, which the key's owner sees. The owner can also switch the API off; scripts then get 403 api_off.
    - [ ] `L6.5` the workspace owner revokes any key with a reason
    - [ ] `L6.6` one switch turns the API off (403 api_off)
 

@@ -54,9 +54,10 @@ Gets one comment, who wrote it, when and where. Reads `STYLE.md` in full, finds 
 Gets a story slug (and PR, when there is one). Cheap by design: reads only `STYLE.md`, the story's steps and captions, the `#changed`, `#decided`, `#open` parts and the brief's words table; stops at ten findings.
 
 1. `node kit/shots.mjs <slug>` screenshots each step's phone and desktop frame at 1x (Godot and three.js kits: the game plugin's `capture.mjs`).
-2. Judges each frame: `STYLE.md` first, then design lenses if installed (`frontend-design`, `make-interfaces-feel-better`), then "pixel perfect on the phone, intuitive without explanation".
-3. Fixes looks and words in `kit/src/`, rebuilds, re-shoots. Never adds, drops or reorders steps, checks or decisions; those go to the owner as questions.
-4. Records the review in the brief's `## Design review` section and, with the tracker on, as one PR comment edited in place (`<!-- kitflow-designer -->`).
+2. Checks that every step is a real, whole screen (nothing empty, faked, floating alone or missing its phone frame). If one isn't, it stops and returns `redraw:` with the steps; the writer redraws and a fresh Designer looks again.
+3. Judges each frame: `STYLE.md` first, then design lenses if installed (`frontend-design`, `make-interfaces-feel-better`), then "pixel perfect on the phone, intuitive without explanation".
+4. Fixes looks and words in `kit/src/`, rebuilds, re-shoots. Never adds, drops or reorders steps, checks or decisions; those go to the owner as questions.
+5. Records the review in the brief's `## Design review` section and, with the tracker on, as one PR comment edited in place (`<!-- kitflow-designer -->`).
 
 ### The writing agent's self-check
 
@@ -115,7 +116,7 @@ How it lands in files, with no new database:
 |---|---|---|
 | Rule, rule source | `kit/STYLE.md` (or `style:`) | `- **S7. Title.** Rule text. *(Itai, Dec 2, flow 13 #116: "not intuitive")*` under `## Words` / `## Layout` / `## Look` / `## Phone and feedback`; retired rules under `## Retired` |
 | Style version | git | the last commit of `STYLE.md` |
-| Review, finding, deviation | the story brief | `## Design review`: `| v | date | STYLE sha | fixed | deviations | for owner |` |
+| Review, finding, deviation | the story brief | `## Design review`: `| v | date | STYLE sha | screens | fixed | deviations | for owner |` (`screens`: a fingerprint of the steps it looked at, so a redrawn screen asks for a new review) |
 | Decision | `kit/stories/decisions.md` | unchanged: `D-n` is one story, `S-n` is every story |
 
 ## Pieces
