@@ -12,6 +12,7 @@ kit/
   validate.mjs        copied from the plugin, don't edit
   storybook.mjs       copied from the plugin, don't edit
   erd.mjs             copied from the plugin, don't edit (draws data model diagrams)
+  screens.mjs         copied from the plugin, don't edit (puts full screens together)
   src/kit.html        the kit page source (you write this)
   src/flow-*.html     stories (story-build writes these)
   stories/            briefs, checks.md, decisions.md, markdown twins

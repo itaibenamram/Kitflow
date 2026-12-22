@@ -27,7 +27,7 @@ Starts from: planning room › the planner's handoff card
 4. **Planning hears once, quietly.** When billing delivers, the planning room gets one line with the merge request. That line wakes nobody, so the planner doesn't spend a turn reading it. The handoff card turns to "delivered".
    - [ ] `L4.7` the delivery links back to the handoff
    - [ ] `L4.8` the planning room gets one quiet line that wakes nobody
-5. **How it's proved.** One test run drives every screen above with a fake harness, and one paid run proves it on a real goal. Under D-7, a check is built only when a test named for it passes.
+5. **How it's proved.** One test run drives every screen above with a fake harness, and one paid run proves it on a real goal. Under D-7, a check is built only when a test named for it passes. No screen here: the two test runs that prove the screens above
    - [ ] `L4.9` test run of the whole handoff with a fake harness
    - [ ] `L4.10` real run: a planning task list becomes a merge request
 

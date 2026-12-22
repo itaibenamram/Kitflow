@@ -26,9 +26,10 @@ kit/
   kit.brief.md         the approved answers every later step reads
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
-  build.mjs  validate.mjs  storybook.mjs  erd.mjs
+  build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
+  src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
   src/screen-*.html    standalone screens → kit/screen-*.html
   stories/<slug>.brief.md   story brief (in the storybook from the start)
   stories/<slug>.md         markdown twin (generated)
@@ -49,6 +50,8 @@ Two optional brief fields feed it: `short:` (a short name for tight columns) and
 
 Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. URLs in prose and code samples are allowed. Standalone mockups with `<meta name="kit:type" content="screen">` appear under **Screens** in the storybook. The build also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
 
+**Full screens, written once.** A story shows the whole screen in every step, and an agent writes only what changed. The app's screens live in `kit/src/screens/<name>.v<N>.html`, for desktop and phone; a step says `<kit-screen use="room@1">` and fills the places that differ, and markup used twice is a named `<kit-piece>`. The build puts the full pages together, so they stay plain HTML. It fails on a step with no screen, a frame that isn't one of the app's screens, and a class the kit doesn't have, unless the step gives a reason, which the owner reads in the caption. An approved story keeps the screen version it was approved with; when a story ships, the agent brings the screens up to date for the next one. The storybook lists every screen with the stories drawn with it. Stories approved before this are counted in one line until their next version.
+
 **Proof that checks were verified.** Each check in `kit/stories/checks.md` can name its Evidence (a test as `tests/x.test.mjs › its name`, a screenshot path, or `PR #84`) and carry a Verified cell (`pass 2026-12-01 @a1b2c3d by agent`) that **kitflow:verify** writes after running the evidence, on request only. A check is proven when its evidence exists, it passed, and its commit resolves; a check marked done without that reads as grey *unproven*, and a failed one is the only red. The storybook gives each check a proof chip that opens to its evidence, each story one sentence ("4 of 6 proven · 1 unproven · 1 failed"), and Needs you one line for every story that is built but not proven. Set `proof:` in `kit/kit.brief.md`: `show` (the default) shows all this and prints one summary line; `require` also fails the build when a story's PR has merged or its checks are all done while any check isn't proven (stories built before you turned it on only warn). A story built across several PRs stays `in development` until its last part ships: until then only the checks already delivered must be proven, meaning those marked done whose `PR #N` evidence, if any, has merged; the rest are still to build and the build names them without failing. `shipped` holds every check to proof. `off` is the storybook without proof. Old four-column `checks.md` files still build.
 
 Proof reads git, so it needs the history. A CI job that builds the kit under `proof:` must check out with `fetch-depth: 0` (`actions/checkout` fetches only the last commit by default). In a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven. After a squash merge, record proof against the merged commit on main with `node kit/validate.mjs --record <ID> pass "<evidence>" --sha <commit>`.
@@ -61,7 +64,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, and the `STYLE.md` template |
@@ -141,7 +144,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` and `screens.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

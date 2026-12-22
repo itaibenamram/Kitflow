@@ -4,7 +4,7 @@
 //   <kit>/.shots/<slug>/step-<n>-<frame>.png   (frame: phone, desktop, a game frame's data-platform, or its number in the step)
 // A frame that cuts off its content gets a second, taller shot, step-<n>-<frame>-full.png, so nothing hides below the
 // edge. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
-// show: steps with no frame, steps with no phone frame when the kit covers phones, and the fingerprint of the screens
+// show: steps with no frame and steps with no phone frame when the kit covers phones (unless the step says why), and the fingerprint of the screens
 // (validate.mjs screensOf) that a design review records.
 // The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright; without it, says how to
 // install it and exits 0, so nothing that calls it breaks.
@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { expandScreens, readScreens } from "./screens.mjs";
 import { coversPhone, frontmatter, screensOf } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
@@ -54,7 +55,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
-  const screens = screensOf(readFileSync(existsSync(src) ? src : page, "utf8"));
+  const screens = screensOf(expandScreens(readFileSync(existsSync(src) ? src : page, "utf8"), readScreens(kitDir)).html);
   if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright && npx playwright install chromium", files: [], screens };
   const phoneKit = coversPhone(frontmatter(join(kitDir, "kit.brief.md")) ?? {});
   const out = join(kitDir, ".shots", slug);
@@ -74,7 +75,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
     for (const [s, step] of steps.entries()) {
       const frames = await step.$$(FRAMES);
       const seen = {};
-      if (!frames.length) { noFrame.push(s + 1); continue; }
+      if (!frames.length) { if (!await step.getAttribute("data-no-screen")) noFrame.push(s + 1); continue; }
       for (const [f, frame] of frames.entries()) {
         let name = frameName(await frame.getAttribute("class"), f, await frame.getAttribute("data-platform"));
         seen[name] = (seen[name] ?? 0) + 1;
@@ -89,7 +90,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
           files.push(full);
         }
       }
-      if (phoneKit && !seen.phone) noPhone.push(s + 1);
+      if (phoneKit && !seen.phone && !await step.getAttribute("data-only")) noPhone.push(s + 1);
     }
     // A new tab, so the page starts at its top (a reload keeps the scroll).
     const small = await browser.newPage({ viewport: PHONE, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
