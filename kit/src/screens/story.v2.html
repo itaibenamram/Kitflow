@@ -1,0 +1,62 @@
+<title>A story in the storybook</title>
+<template data-frame="desktop">
+  <div class="frame desktop" style="height:800px"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+      <kit-slot name="screens"><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div></kit-slot>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <kit-slot name="plan-row"><a class="srow s-acc"><span class="t">See whether our money is on track</span></a></kit-slot>
+      <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
+      <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
+      <kit-slot name="this-story"><a class="srow s-acc on"><span class="t">Follow shares and funds we're watching</span></a></kit-slot>
+      <a class="srow s-ok"><span class="t">See what's free to invest this month</span></a>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><kit-slot name="title"><span class="shell-crumb">Investments module ›</span><h3>Follow shares and funds we're watching</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span></kit-slot><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <kit-slot name="facts"><div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span></div></kit-slot>
+      <div class="shell-body">
+        <kit-slot name="page">
+          <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="app">
+            <div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav on"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div>
+            <div class="main"><div class="top"><h3>Watchlist</h3><span class="grow"></span><span class="xs mute">Prices Dec 1 · 17:05</span></div>
+              <div class="body"><div class="row"><b>5 you're watching</b><span class="grow"></span><span class="ib" title="Add to watchlist"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+                <table class="tbl"><tr><th>Name</th><th>Price</th><th>Today</th><th>Fee or earnings</th></tr>
+                  <tr><td>Global index ETF</td><td class="tnum">$118.92</td><td class="tnum">+0.4%</td><td>Fee 0.07% a year</td></tr>
+                  <tr><td>Example Co</td><td class="tnum">$48.12</td><td class="tnum">+0.7%</td><td>Earnings Feb 4</td></tr>
+                  <tr><td>TA-125 index fund</td><td class="tnum">₪58.24</td><td class="tnum">+0.2%</td><td>Fee 0.60% a year</td></tr>
+                  <tr><td>World equity fund</td><td class="tnum">₪136.80</td><td class="tnum">−0.3%</td><td>Fee 1.20% a year</td></tr>
+                  <tr><td>Cedar Bank shares</td><td class="tnum">₪31.42</td><td class="tnum">−1.1%</td><td>Earnings Feb 25</td></tr></table></div></div>
+          </div><kit-slot name="sunup-over"></kit-slot></div>
+          <kit-slot name="caption"><div class="cap"><span class="num">1</span><div><h3>Follow what we watch, with where each price comes from</h3><p>Each symbol shows its price, the day's change, and a fund's fee or a share's next earnings date.</p></div></div></kit-slot>
+        </kit-slot>
+      </div>
+    </div>
+  </div></div>
+</template>
+<template data-frame="phone">
+  <div class="frame phone"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><kit-slot name="title"><b>Follow shares and funds we're watching</b><span class="strip acc"></span></kit-slot><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <kit-slot name="facts"><div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span></div></kit-slot>
+      <kit-slot name="page">
+        <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="pad col">
+          <div class="row"><b>Investments</b></div>
+          <div class="row"><b>5 you're watching</b><span class="grow"></span><span class="ib" title="Add to watchlist"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="list-row"><span>Global index ETF</span><span class="grow"></span><span class="tnum">$118.92</span></div>
+          <div class="list-row"><span>Example Co</span><span class="grow"></span><span class="tnum">$48.12</span></div>
+          <div class="list-row"><span>TA-125 index fund</span><span class="grow"></span><span class="tnum">₪58.24</span></div>
+          <div class="list-row"><span>World equity fund</span><span class="grow"></span><span class="tnum">₪136.80</span></div>
+          <div class="list-row"><span>Cedar Bank shares</span><span class="grow"></span><span class="tnum">₪31.42</span></div></div>
+          <kit-slot name="sunup-over"></kit-slot>
+          <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
+        <kit-slot name="caption"><div class="cap"><span class="num">1</span><div><h3>Follow what we watch, with where each price comes from</h3><p>Each symbol shows its price and the day's change.</p></div></div></kit-slot>
+      </kit-slot>
+    </div>
+  </div>
+</template>

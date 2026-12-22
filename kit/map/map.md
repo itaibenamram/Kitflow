@@ -1,0 +1,32 @@
+# Story map. Written by node kit/build.mjs: don't edit, change the briefs.
+# Stories: number · name (slug) · status · epic, then the story's first sentence
+
+1   Find any story by name in one calm storybook that scales (storybook-shell) · shipped · Storybook v2
+    As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name.
+2   Trust that every check was really verified (verified-checks) · shipped · Storybook v2
+    As a product owner, I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven.
+3   See which Kitflow version a storybook was built with (kitflow-version) · shipped · Storybook v2
+    As a product owner with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version.
+4   Recognise Kitflow by its logo in the storybook and on GitHub (kitflow-logo) · in development · Storybook v2
+    As a product owner with several storybooks open, I spot the Kitflow one by the K in its browser tab, and the version tag at the end of its top bar now starts with the same mark.
+5   See which stories each story builds on, and which build on it (connected-stories) · in development · Context map
+    As a product owner, I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on.
+6   See the whole product as one map of stories (map-page) · for approval · Context map
+    As a product owner, I open one page and see every story of the product, grouped by epic and in the order they were made, so I know where a new idea lands before I ask for it.
+7   Hear what a new story builds on before I approve it (context-scout) · for approval · Context map
+    As a product owner asking for a new story, I hear before I approve it which earlier stories it builds on, changes or contradicts, with a quoted line from each as the reason.
+8   Keep characters, places and ideas next to the stories that use them (cards-and-ideas) · for approval · Context map
+    As a game designer, I keep each character, place, faction and item on a card next to the stories: who they are, what they want, their stats (pointing at the code that holds each number), and how they grow from story to story.
+9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · shipped · Real screens, visual stories
+    As a product owner, I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it.
+
+# Links: from → type → to (cites): why
+cards-and-ideas → builds on → connected-stories
+cards-and-ideas → builds on → map-page
+connected-stories → builds on → storybook-shell
+context-scout → builds on → connected-stories
+kitflow-logo → builds on → kitflow-version
+kitflow-version → builds on → storybook-shell
+map-page → builds on → connected-stories
+reusable-screens → builds on → storybook-shell
+verified-checks → builds on → storybook-shell
