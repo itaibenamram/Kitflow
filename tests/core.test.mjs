@@ -20,6 +20,19 @@ test("the plugins' skills point at no file that moved to core/", () => {
   }
 });
 
+// An installed plugin holds only its own folder, so a path that leaves it is a dead link for every user.
+test("every file a skill or agent points at is inside its plugin", () => {
+  for (const p of ["kitflow", "kitflow-game"]) {
+    const plugin = join(root, "plugins", p);
+    const found = spawnSync("grep", ["-rnE", "examples/|\\.\\./\\.\\./", join(plugin, "skills"), "--include=*.md"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    assert.ok(found.length > 5, `${p}: found the pointers`);
+    for (const line of found) for (const [path] of line.replace(/^[^:]*:\d+:/, "").matchAll(/(?:\.\.\/)*(?:examples|agents|references)\/[\w./-]*[\w/]/g)) {
+      if (path.startsWith("examples/")) assert.fail(`${line}: write it as ../../${path}`);
+      if (path.startsWith("../")) assert.ok(existsSync(join(plugin, "skills/x", path)), `${line}: ${path} is not in plugins/${p}`);
+    }
+  }
+});
+
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-core-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });

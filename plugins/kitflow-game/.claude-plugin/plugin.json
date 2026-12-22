@@ -1,6 +1,6 @@
 {
   "name": "kitflow-game",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Kitflow for Godot and three.js games: interview a game into a kit that lives in the engine (a Godot Theme and kit scene, or theme.css and a kit page over a three.js canvas), then write mechanic and screen-flow stories with checks proven by the engine's tests (headless GDScript, or Node).",
   "author": { "name": "itaibe" },
   "license": "MIT",

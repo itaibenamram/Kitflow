@@ -2,6 +2,7 @@
 // the full screens together. Everything else (build, validate, storybook) only ever sees the finished page.
 //   kit/src/screens/<name>.v<N>.html   a base screen: <template data-frame="desktop">, <template data-frame="phone">,
 //                                      with <kit-slot name="…">what shows by default</kit-slot> where steps differ
+//                                      and data-region="…" on each part of the screen, so the devices can be compared
 //   <kit-screen use="room@1"><kit-fill slot="chat">…</kit-fill></kit-screen>     that screen in a step
 //   <kit-piece name="row">…</kit-piece>, then <kit-piece use="row"></kit-piece>   markup written once, placed again
 // kit- tags never reach the built page. Imported by build.mjs and validate.mjs; copied from the plugin, don't edit.
@@ -13,6 +14,8 @@ export const DEVICES = ["desktop", "phone"];
 const FRAME_HEIGHT = { desktop: 640, phone: 860 }; // kit.base.css
 const LAYOUT = { desktop: "side", phone: "tabbar" }; // kit-anatomy.md, Frames by platform
 const REASON = 8; // letters; "n/a" and "none" are not reasons
+const PAGE = ""; // the scope of what a story page writes itself; a base screen's is its id
+const REGION = /\sdata-region="([^"]*)"/gi; // names a part of a base screen; for the checks only, never in a built page
 const screensDir = (kitDir) => join(kitDir, "src", "screens");
 const lockFile = (kitDir) => join(screensDir(kitDir), "approved.json");
 
@@ -54,7 +57,7 @@ export function readScreens(kitDir) {
   for (const file of readdirSync(screensDir(kitDir)).filter((n) => n.endsWith(".html")).sort()) {
     const [, name, version] = file.match(/^([a-z0-9][a-z0-9-]*)\.v([1-9]\d*)\.html$/) ?? [];
     const source = readFileSync(join(screensDir(kitDir), file), "utf8").replace(/\r\n/g, "\n");
-    const frames = Object.fromEntries([...source.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/gi)].map((m) => [attrsOf(m[1])["data-frame"] ?? "", { html: m[2].trim(), bare: attrsOf(m[1])["data-bare"] }]));
+    const frames = Object.fromEntries([...source.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/gi)].map((m) => [attrsOf(m[1])["data-frame"] ?? "", { html: m[2].trim(), bare: attrsOf(m[1])["data-bare"], without: attrsOf(m[1])["data-without"] }]));
     const title = source.match(/<title>([\s\S]*?)<\/title>/i)?.[1].trim() || (name ?? file).replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     const id = name ? `${name}@${version}` : file;
     out.set(id, { id, name, version: Number(version), file, title, source, frames, sha: createHash("sha256").update(source).digest("hex").slice(0, 12) });
@@ -80,34 +83,48 @@ export function expandScreens(raw, screens) {
     return parsed.get(key);
   };
 
+  // Pieces by where they are written: the page, or one base screen. Two screens may each have their own "row".
   const pieces = new Map();
-  const collect = (tree, where) => walk(tree, (n) => {
-    if (n.tag !== "piece" || !n.attrs.name) return;
-    // The same piece in a screen's two frames is one piece; two different ones under one name are a mistake.
-    if (pieces.has(n.attrs.name) && pieces.get(n.attrs.name).where === where) errors.push(`piece "${n.attrs.name}" is written twice; write it once with name="${n.attrs.name}" and place it again with use="${n.attrs.name}"`);
-    else if (!pieces.has(n.attrs.name)) pieces.set(n.attrs.name, { node: n, where });
-  });
-  collect(page, "page");
+  const collect = (tree, scope) => {
+    if (!pieces.has(scope)) pieces.set(scope, new Map());
+    const mine = pieces.get(scope);
+    const here = new Set();
+    walk(tree, (n) => {
+      const name = n.tag === "piece" && n.attrs.name;
+      if (!name) return;
+      // The same piece in a screen's two frames is one piece; written twice in one frame, or on the page, is a mistake.
+      if (here.has(name)) errors.push(`piece "${name}" is written twice; write it once with name="${name}" and place it again with use="${name}"`);
+      here.add(name);
+      if (!mine.has(name)) mine.set(name, n);
+    });
+  };
+  collect(page, PAGE);
   walk(page, (n) => {
     const s = n.tag === "screen" && screens.get(n.attrs.use);
-    if (s) for (const d of DEVICES) if (s.frames[d]) collect(base(s, d), `${s.id} ${d}`);
+    if (s && !pieces.has(s.id)) for (const d of DEVICES) if (s.frames[d]) collect(base(s, d), s.id);
   });
+  // A piece used in a screen is that screen's own first, then the page's; on the page, the page's own first.
+  const findPiece = (name, scope) => {
+    for (const from of [scope, PAGE, ...pieces.keys()]) if (pieces.get(from)?.has(name)) return { node: pieces.get(from).get(name), scope: from };
+    return null;
+  };
 
   // fills: what the slots of the screen or piece being drawn hold. Null outside one: a slot shows its default.
-  const draw = (nodes, fills, stack) => nodes.map((n) => {
+  // scope: where the markup being drawn was written, PAGE or a base screen's id.
+  const draw = (nodes, fills, stack, scope) => nodes.map((n) => {
     if (!n.tag) return n;
     if (n.tag === "slot") {
       const fill = fills?.get(n.attrs.name);
-      return fill ?? draw(n.kids, fills, stack);
+      return fill ?? draw(n.kids, fills, stack, scope);
     }
-    if (n.tag === "piece") return drawPiece(n, fills, stack);
+    if (n.tag === "piece") return drawPiece(n, fills, stack, scope);
     if (n.tag === "screen") return drawScreen(n, fills, stack);
     errors.push(`<kit-fill slot="${n.attrs.slot ?? ""}"> sits outside a <kit-screen> or <kit-piece use="…">`);
     return "";
   }).join("");
 
   // The fills written directly inside a placed screen or piece, drawn in the scope they were written in.
-  const fillsOf = (n, slots, what, fills, stack) => {
+  const fillsOf = (n, slots, what, fills, stack, scope) => {
     const out = [];
     for (const k of n.kids) {
       if (!k.tag) { if (k.replace(/<!--[\s\S]*?-->/g, "").trim()) errors.push(`${what}: "${k.trim().slice(0, 40)}" is outside a <kit-fill>; say which slot it goes in`); continue; }
@@ -115,20 +132,31 @@ export function expandScreens(raw, screens) {
       if (k.attrs.frame && !DEVICES.includes(k.attrs.frame)) errors.push(`${what}: frame="${k.attrs.frame}" must be ${DEVICES.join(" or ")}`);
       const mine = slots.filter((s) => !k.attrs.frame || !s.device || s.device === k.attrs.frame);
       if (!mine.some((s) => s.name === k.attrs.slot)) errors.push(`${what} has no slot "${k.attrs.slot ?? ""}"${k.attrs.frame ? ` on ${k.attrs.frame}` : ""}; ${namesIn(mine.map((s) => s.name))}`);
-      out.push({ slot: k.attrs.slot, device: k.attrs.frame, html: draw(k.kids, fills, stack) });
+      out.push({ slot: k.attrs.slot, device: k.attrs.frame, html: draw(k.kids, fills, stack, scope) });
     }
     return out;
   };
-  const slotsIn = (tree, device) => { const out = []; walk(tree, (n) => { if (n.tag === "slot") out.push({ name: n.attrs.name, node: n, device }); }); return out; };
+  // The slots in a tree. With a screen's id as the scope, also those inside the pieces of its own that it places again.
+  const slotsIn = (tree, device, scope, seen = []) => {
+    const out = [];
+    walk(tree, (n) => {
+      if (n.tag === "slot") out.push({ name: n.attrs.name, node: n, device });
+      const again = scope && n.tag === "piece" && n.attrs.use && !seen.includes(n.attrs.use) && pieces.get(scope)?.get(n.attrs.use);
+      if (again) out.push(...slotsIn(again, device, scope, [...seen, n.attrs.use]));
+    });
+    return out;
+  };
 
-  const drawPiece = (n, fills, stack) => {
-    if (n.attrs.name) return draw(n.kids, fills, [...stack, n.attrs.name]);
+  const drawPiece = (n, fills, stack, scope) => {
+    if (n.attrs.name) return draw(n.kids, fills, [...stack, `${scope}/${n.attrs.name}`], scope);
     const name = n.attrs.use;
-    const piece = pieces.get(name)?.node;
-    if (!piece) { errors.push(`no piece "${name ?? ""}"; ${namesIn([...pieces.keys()])}`); return ""; }
-    if (stack.includes(name)) { errors.push(`piece "${name}" contains itself`); return ""; }
-    const own = fillsOf(n, slotsIn(piece), `piece "${name}"`, fills, stack);
-    return draw(piece.kids, new Map(own.map((f) => [f.slot, f.html])), [...stack, name]);
+    const piece = findPiece(name, scope);
+    if (!piece) { errors.push(`no piece "${name ?? ""}"; ${namesIn([...pieces.values()].flatMap((m) => [...m.keys()]))}`); return ""; }
+    if (stack.includes(`${piece.scope}/${name}`)) { errors.push(`piece "${name}" contains itself`); return ""; }
+    const own = fillsOf(n, slotsIn(piece.node), `piece "${name}"`, fills, stack, scope);
+    // A screen that places its own piece again still passes on what the step fills.
+    const outer = scope !== PAGE && piece.scope === scope ? [...(fills ?? [])] : [];
+    return draw(piece.node.kids, new Map([...outer, ...own.map((f) => [f.slot, f.html])]), [...stack, `${piece.scope}/${name}`], piece.scope);
   };
 
   const drawScreen = (n, fills, stack) => {
@@ -142,13 +170,13 @@ export function expandScreens(raw, screens) {
     const wanted = n.attrs.frame ? [n.attrs.frame] : DEVICES.filter((d) => screen.frames[d]);
     const devices = wanted.filter((d) => screen.frames[d]);
     if (!devices.length) errors.push(`${id} has no ${wanted.join(" or ")} frame`);
-    const own = fillsOf(n, devices.flatMap((d) => slotsIn(base(screen, d), d)), id, fills, stack);
+    const own = fillsOf(n, devices.flatMap((d) => slotsIn(base(screen, d), d, id)), id, fills, stack, PAGE);
     if (!uses.has(id)) uses.set(id, { ...screen, changed: false });
     if (own.length) uses.get(id).changed = true;
     return devices.map((d) => {
       const mine = new Map(own.filter((f) => !f.device || f.device === d).map((f) => [f.slot, f.html]));
-      for (const s of slotsIn(base(screen, d), d)) if (mine.has(s.name) && same(mine.get(s.name), draw(s.node.kids, null, stack))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
-      const html = draw(base(screen, d).kids, mine, stack);
+      for (const s of slotsIn(base(screen, d), d, id)) if (mine.has(s.name) && same(mine.get(s.name), draw(s.node.kids, null, stack, id))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
+      const html = draw(base(screen, d).kids, mine, stack, id).replace(REGION, "");
       return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare));
     }).join("\n");
   };
@@ -164,7 +192,7 @@ export function expandScreens(raw, screens) {
     return out.replace(/>$/, () => ` data-screen="${id}"${bare ? ` data-bare="${bare}"` : ""}>`);
   };
 
-  return { html: showReasons(draw(page.kids, null, [])), errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses };
+  return { html: showReasons(draw(page.kids, null, [], PAGE)), errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses };
 }
 
 const STEP = /(<section\b[^>]*\bclass="[^"]*\bstep\b[^"]*"[^>]*>)([\s\S]*?)(<\/section>)/gi;
@@ -276,6 +304,80 @@ export function baseProblems(screens, { known, brief = {} }) {
     }
   }
   return out;
+}
+
+// Every element with one of these classes, whole, taken out of a piece of markup.
+function without(html, names) {
+  let out = html;
+  for (let from = 0; ;) {
+    const open = /<([a-z][\w-]*)\b(?:"[^"]*"|[^">])*>/gi;
+    open.lastIndex = from;
+    let m;
+    while ((m = open.exec(out)) && !classesOf(m[0]).some((c) => names.includes(c)));
+    if (!m) return out;
+    const tag = new RegExp(`<(/?)${m[1]}\\b(?:"[^"]*"|[^">])*>`, "gi");
+    tag.lastIndex = m.index;
+    let depth = 0;
+    let end = out.length;
+    for (let t; (t = tag.exec(out)); ) { depth += t[1] ? -1 : 1; if (!depth) { end = tag.lastIndex; break; } }
+    out = out.slice(0, m.index) + out.slice(end);
+    from = m.index;
+  }
+}
+const textOf = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, "").length;
+
+// What makes a base screen look thinner than the app: warnings, for a version no approved story has locked yet.
+// Whether its regions are all the app has is for the story reviewer, who reads the app's code.
+export function thinBases(screens, { brief = {}, lock = {} } = {}) {
+  const layout = { ...LAYOUT, ...(brief.app_layout ?? {}) };
+  const out = [];
+  for (const s of screens.values()) {
+    if (!s.name || s.id in lock) continue;
+    const say = (m) => out.push({ file: `src/screens/${s.file}`, message: m });
+    const drawn = Object.entries(s.frames).filter(([d]) => DEVICES.includes(d));
+    const regions = new Map(drawn.map(([d, f]) => [d, new Set([...f.html.matchAll(REGION)].map((m) => m[1].trim().toLowerCase()))]));
+    for (const [d, f] of drawn) {
+      if (reasoned(f.bare)) continue;
+      // A kit's own app_layout can name the element that holds the whole page. With every slot inside it, it isn't navigation.
+      const rest = without(f.html, [layout[d]]);
+      const wraps = layout[d] !== LAYOUT[d] && /<kit-slot\b/i.test(f.html) && !/<kit-slot\b/i.test(rest);
+      const own = without(wraps ? f.html : rest, ["status", "titlebar"]);
+      if (letters(textOf(own)) < 20 && [...own.matchAll(/<(?!\/|kit-|!)/g)].length < 12) say(`${d}: shows almost nothing besides its navigation; draw what the app's screen holds, as each slot's default`);
+      else if (!regions.get(d).size) say(`${d}: names no regions; put data-region="…" on each part the app's screen has (header, list, footer, …), read from its code, so a missing one shows`);
+      const [, gone = "", why = ""] = (f.without ?? "").match(/^([^:]*):([\s\S]*)$/) ?? [];
+      const leftOut = reasoned(why) ? gone.split(",").map((r) => r.trim().toLowerCase()) : [];
+      const missing = regions.get(d).size ? [...new Set([...regions.values()].flatMap((r) => [...r]))].filter((r) => !regions.get(d).has(r) && !leftOut.includes(r)) : [];
+      if (missing.length) say(`${d}: has no ${missing.map((r) => `"${r}"`).join(", ")}, which its other device draws; draw it, or say why on the template: data-without="${missing.join(", ")}: …"`);
+    }
+  }
+  return out;
+}
+
+const PLACEHOLDER = /\b(?:(?:goes|go|comes) here|lorem ipsum|same as (?:before|above|step \d+|the (?:last|previous|first) (?:step|screen|one)|the (?:step|screen) (?:before|above))|(?:sheet|dialog|screen|list|content|image|chart) (?:tbd|todo))\b/i;
+const EXCUSE = /\b(?:same as|unchanged|nothing changed|not drawn|(?:step|screen|frame) (?:before|above)|(?:previous|last) (?:step|screen|frame)|for brevity)\b/i;
+
+// Steps that pass every rule and still show nothing real: warnings while a story waits for approval, since a story may
+// have a good reason and only a reader can tell. html is the finished page.
+export function thinSteps(html, screens) {
+  const out = [];
+  const seen = new Map();
+  [...html.matchAll(STEP)].forEach(([, open, body], i) => {
+    const say = (m) => out.push(`step ${i + 1}: ${m}`);
+    const s = stepFacts(open, body);
+    for (const why of new Set([s.noScreen, s.why, ...s.frames.filter((f) => !f.screen).map((f) => f.bare)])) if (why && EXCUSE.test(why)) say(`"${why}" is not a reason to leave a screen out; draw the screen`);
+    for (const f of s.frames) {
+      const words = textOf(f.html).match(PLACEHOLDER)?.[0];
+      if (words) say(`the ${f.device} frame says "${words}" where the screen should be; draw what the person sees`);
+    }
+    if (!s.frames.length) return;
+    const key = s.frames.map((f) => f.html).join("\n").replace(/\s+/g, " ");
+    const plain = i > 0 && s.frames.every((f) => f.screen && screens.has(f.screen) && same(f.html, expandScreens(`<kit-screen use="${f.screen}" frame="${f.device}"></kit-screen>`, screens).html));
+    if (seen.has(key)) say(`shows exactly what step ${seen.get(key)} shows; draw what is different, or merge the two`);
+    else if (plain) say(`shows ${s.frames[0].screen} as it always is, with nothing of this step on it; fill in what the step changes`);
+    if (!seen.has(key)) seen.set(key, i + 1);
+  });
+  return [...new Set(out)];
 }
 
 // A screen version that an approved story uses never changes: the build notes its fingerprint in

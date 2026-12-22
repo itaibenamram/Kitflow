@@ -23,7 +23,8 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    - One main button per screen. An action repeated on every row of a list (water, retry, open) is an `.ib` or a plain `.btn`, never `.btn.primary` or `.btn.strong`.
    - Every color is `light-dark(<light>, <dark>)`, so one set of tokens covers both themes.
    - Existing repo: take the values from its tokens file.
-   - `mobile-first`: `--fs` at least 16px, `--h-control` and `--tap` at least 44px, `--switch-h` 28px. The base controls read these tokens, so don't resize base classes. If a base class still doesn't fit, override it under Product components with a one-line reason.
+   - `responsive`: the desktop sizes go in `--h-control`; inside a phone frame every control takes `--h-phone` (44px). Don't lower it.
+   - `mobile-first`: `--fs` at least 16px, `--h-control`, `--h-phone` and `--tap` at least 44px, `--switch-h` 28px. The base controls read these tokens, so don't resize base classes. If a base class still doesn't fit, override it under Product components with a one-line reason.
    - A contrast fix after the brief is approved (a slightly darker or lighter shade of the same color) needs no new approval. Record it as a `D-n` in `stories/decisions.md` and name it in the hand-over. Any other change to an approved value goes back to the user.
 3. **Add the product's parts** under `/* ===== Product components ===== */`: one block per `building_blocks` noun, using tokens only. Add any icons you need as `<symbol id="i-…">` in `kit/icons.svg`.
 4. **Write `kit/src/kit.html`** using [kit-anatomy.md](kit-anatomy.md): the page skeleton, sections in its order, and only the sections the brief's `include` turns on.

@@ -8,7 +8,7 @@ import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
-import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems } from "./screens.mjs";
+import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems, thinBases, thinSteps } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
 // approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
@@ -791,7 +791,7 @@ export function validate(kitDir) {
   const styleFile = relative(kitDir, stylePath(kitDir, kitBrief)).replaceAll("\\", "/");
   if (style) for (const m of styleProblems(style)) warn(styleFile, m);
   else if (kitBrief.style) err("kit.brief.md", `style: ${kitBrief.style} not found`);
-  else notes.push(`style: no ${styleFile} yet; kit-build starts it from the brief's house rules.`);
+  else notes.push(`style: no ${styleFile} yet; kit-build, or the next story, starts it from the brief's house rules.`);
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
@@ -799,6 +799,7 @@ export function validate(kitDir) {
   const screens = readScreens(kitDir);
   const known = cssClasses(existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "");
   for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
+  for (const p of thinBases(screens, { brief: kitBrief, lock: readApproved(kitDir) })) warn(p.file, p.message);
   for (const s of screens.values()) {
     if (hasOutsideLink(s.source)) err(`src/screens/${s.file}`, "outside link found; pages must be self-contained");
     for (const c of lintColors(s.source)) err(`src/screens/${s.file}`, `raw color (${c}); use a token`);
@@ -883,6 +884,7 @@ export function validate(kitDir) {
         const partial = screenProblems(raw, { known, platform: kitBrief.platform, phone: coversPhone(kitBrief) });
         if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
+        if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
         for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(flow.status === "shipped" ? `stories/${slug}.brief.md` : f, m);
       }
 

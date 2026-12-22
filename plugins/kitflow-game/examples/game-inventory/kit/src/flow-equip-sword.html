@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="screen-flow">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="bag">
+<title>Flow · Equip a better sword from the bag</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Lantern Keep</b></a><span class="chip line">kit v1.0 · flow 2 · screen flow</span>
+  <nav><a href="#screens">Steps</a><a href="#code-hygiene">Code hygiene</a><a href="#open">Open</a></nav>
+  <span class="grow"></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Equip a better sword from the bag</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 2</span><span class="chip warn">for approval</span></div>
+  <p class="story">As a player, I open the bag, see that the oak greatsword hits harder than the sword I wear, and equip it in one move, so the old sword is still there if I change my mind.</p>
+
+  <h2 class="sec-hd" id="screens">Steps</h2>
+  <div class="steps">
+    <section class="step" data-from="World › open the bag">
+      <div class="plat">
+        <div class="shot-frame" data-platform="pc" data-input="press I"><span class="pk">PC · <b>press I</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"></div></div>
+        <div class="shot-frame" data-platform="phone" data-input="tap the bag button"><span class="pk">Phone · <b>tap the bag button</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"></div></div>
+      </div>
+      <div class="cap"><span class="num">1</span><div>
+        <h3>Open the bag</h3>
+        <p>The bag and the hero's equipment open together, so what is worn is always in view while choosing. The world pauses behind them; the picture leaves it out, because the kit has no capture of it yet.</p>
+        <div class="checks"><span class="check" data-check="G2.1">G2.1 the bag opens with the equipment beside it</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="plat">
+        <div class="shot-frame" data-platform="pc" data-input="hover the oak greatsword"><span class="pk">PC · <b>hover the oak greatsword</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="item-tooltip"></div></div>
+        <div class="shot-frame" data-platform="phone" data-input="tap the oak greatsword"><span class="pk">Phone · <b>tap the oak greatsword</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="item-tooltip"></div></div>
+      </div>
+      <div class="cap"><span class="num">2</span><div>
+        <h3>Look at the sword</h3>
+        <p>The tooltip gives the name in its tier colour, the tier in words, its damage, and the last line says how to equip on this input. One way per input: hover on PC, tap on phone.</p>
+        <div class="checks"><span class="check" data-check="G2.2">G2.2 hover on PC and tap on phone open the same tooltip</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="plat">
+        <div class="shot-frame" data-platform="pc" data-input="keep hovering: the compare line is already there"><span class="pk">PC · <b>keep hovering</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="item-tooltip"></div></div>
+        <div class="shot-frame" data-platform="phone" data-input="keep the tooltip open: the compare line is already there"><span class="pk">Phone · <b>keep the tooltip open</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="item-tooltip"></div></div>
+      </div>
+      <div class="cap"><span class="num">3</span><div>
+        <h3>Compare to what is worn</h3>
+        <p>The tooltip's green line, "+5 damage vs worn", compares against the iron sword in the main hand, and the main-hand slot is the one the sword would go to. No extra press is needed to compare.</p>
+        <div class="checks"><span class="check" data-check="G2.3">G2.3 the tooltip compares against the item worn in the same slot</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="plat">
+        <div class="shot-frame" data-platform="pc" data-input="right-click the oak greatsword"><span class="pk">PC · <b>right-click the oak greatsword</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="drag-and-drop"></div></div>
+        <div class="shot-frame" data-platform="phone" data-input="long-press the oak greatsword"><span class="pk">Phone · <b>long-press the oak greatsword</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="drag-and-drop"></div></div>
+      </div>
+      <div class="cap"><span class="num">4</span><div>
+        <h3>Equip</h3>
+        <p>The greatsword moves to the main hand. Dragging it onto the slot does the same on both inputs. The rules are the mechanic's: see G1.5 for the swap and G1.6 for the off hand a two-handed sword frees. The picture still shows the bag before the swap, and a gem stands in for the dragged sword (open question 2).</p>
+        <div class="checks"><span class="check" data-check="G2.4">G2.4 right-click on PC and long-press on phone equip; a drag onto the slot does too</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="plat">
+        <div class="shot-frame" data-platform="pc" data-input="press Esc or I to close"><span class="pk">PC · <b>press Esc or I to close</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"><img data-part="tooltip"></div></div>
+        <div class="shot-frame" data-platform="phone" data-input="tap the bag button to close"><span class="pk">Phone · <b>tap the bag button to close</b></span><div class="screen"><img data-part="bag-grid"><img data-part="equipment-slots"></div></div>
+      </div>
+      <div class="cap"><span class="num">5</span><div>
+        <h3>The old sword waits in the bag</h3>
+        <p>The iron sword sits in the slot the greatsword left, so equipping it again is the same one move. The input that opened the bag also closes it; on PC, Esc does too. The picture still shows both swords where they were before the swap (open question 2).</p>
+        <div class="checks"><span class="check" data-check="G2.5">G2.5 the old sword is in the bag slot the new one left, and the bag closes the way it opened</span></div>
+      </div></div>
+    </section>
+  </div>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What it proves</th><th>Today</th></tr>
+    <tr><td>G2.1, G2.5</td><td>The bag screen opens and closes on one input per platform, with the equipment beside it</td><td><span class="chip">not started</span></td></tr>
+    <tr><td>G2.2–G2.4</td><td>Inspect, compare and equip each have one way per input</td><td><span class="chip">not started</span></td></tr>
+  </table>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>The bag screen only draws kit parts and turns input into calls on the Inventory from the mechanic (flow 1); it decides no rule itself. Input goes through named actions in the input map, so PC and phone share one code path.</p>
+    <pre class="code">scenes/ui/bag_screen.tscn       NEW  bag grid + equipment slots + tooltip, theme from ui/kit/theme.tres
+scenes/ui/bag_screen.gd         NEW  open/close, inspect, equip: calls Inventory.equip()
+project.godot                   CHANGED  input actions bag_toggle, inspect, equip (keys, mouse, touch)
+tests/bag_screen_test.gd        NEW  scripted UI test per check, G2.1-G2.5</pre>
+    <p>Tests: <span class="mono">tests/bag_screen_test.gd</span> sends the input events headless and asserts what is open and where each item is; a screenshot of the built bag screen on each frame backs up G2.1 and G2.5.</p>
+  </section>
+
+  <section id="decided"><h2 class="sec-hd">Decided</h2><ol class="decided">
+    <li><b>D-3</b> Inspect is hover on PC and tap on phone; equip is right-click on PC and long-press on phone (house rule: one way per input).</li>
+  </ol></section>
+  <section id="open"><h2 class="sec-hd">Open for you</h2><ol class="open-q">
+    <li>The bag button on phone is a HUD part, and the HUD family is not in the kit yet. Proposed: add it with the HUD family; until then the step names it.</li>
+    <li>The kit has one picture of the bag, the hero wearing the iron sword, and its drag picture is a gem. So steps 4 and 5 still show the greatsword in the bag. Proposed: capture the bag and the main hand after the swap, and a sword being dragged, before the screen is built.</li>
+  </ol></section>
+</div>
+</body>
+</html>

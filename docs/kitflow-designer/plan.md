@@ -54,7 +54,7 @@ Gets one comment, who wrote it, when and where. Reads `STYLE.md` in full, finds 
 Gets a story slug (and PR, when there is one). Cheap by design: reads only `STYLE.md`, the story's steps and captions, the `#changed`, `#decided`, `#open` parts and the brief's words table; stops at ten findings.
 
 1. `node kit/shots.mjs <slug>` screenshots each step's phone and desktop frame at 1x (Godot and three.js kits: the game plugin's `capture.mjs`).
-2. Checks that every step is a real, whole screen (nothing empty, faked, floating alone or missing its phone frame). If one isn't, it stops and returns `redraw:` with the steps; the writer redraws and a fresh Designer looks again.
+2. Takes whole screens as settled. Since 0.27.0 the story reviewer alone checks that every step is a real, whole screen, with the same screenshots, before the Designer starts; the Designer runs once.
 3. Judges each frame: `STYLE.md` first, then design lenses if installed (`frontend-design`, `make-interfaces-feel-better`), then "pixel perfect on the phone, intuitive without explanation".
 4. Fixes looks and words in `kit/src/`, rebuilds, re-shoots. Never adds, drops or reorders steps, checks or decisions; those go to the owner as questions.
 5. Records the review in the brief's `## Design review` section and, with the tracker on, as one PR comment edited in place (`<!-- kitflow-designer -->`).

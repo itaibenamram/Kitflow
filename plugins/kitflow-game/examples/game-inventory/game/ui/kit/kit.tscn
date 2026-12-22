@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+; The kit scene: one node per UI part, grouped by family. Each part carries kit_part, kit_family and kit_rule
+; (the rule the storybook shows beside its screenshot, key phrase in **). No colours or theme overrides here:
+; every look comes from theme.tres, which the root node sets (a scene-root theme, not gui/theme/custom: a project
+; theme loads before the first import has seen its font, so a fresh clone's import would report errors).
+
+[ext_resource type="Theme" path="res://ui/kit/theme.tres" id="0_theme"]
+[ext_resource type="Script" path="res://ui/kit/kit.gd" id="1_kit"]
+[ext_resource type="Script" path="res://ui/kit/parts/item_slot.gd" id="2_slot"]
+[ext_resource type="Script" path="res://ui/kit/parts/bag_grid.gd" id="3_bag"]
+[ext_resource type="Script" path="res://ui/kit/parts/equipment_slots.gd" id="4_equip"]
+[ext_resource type="Script" path="res://ui/kit/parts/item_tooltip.gd" id="5_tip"]
+[ext_resource type="Script" path="res://ui/kit/parts/loot_label.gd" id="6_loot"]
+[ext_resource type="Script" path="res://ui/kit/parts/tier_row.gd" id="7_tiers"]
+[ext_resource type="Script" path="res://ui/kit/parts/message.gd" id="8_msg"]
+
+[node name="Kit" type="Control"]
+theme = ExtResource("0_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kit")
+
+[node name="Sheet" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"KitSheet"
+
+[node name="Families" type="VBoxContainer" parent="Sheet"]
+layout_mode = 2
+
+[node name="Base" type="VBoxContainer" parent="Sheet/Families"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Sheet/Families/Base"]
+layout_mode = 2
+theme_type_variation = &"LabelTitle"
+text = "Base"
+
+[node name="Parts" type="HFlowContainer" parent="Sheet/Families/Base"]
+layout_mode = 2
+
+[node name="Items" type="VBoxContainer" parent="Sheet/Families"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Sheet/Families/Items"]
+layout_mode = 2
+theme_type_variation = &"LabelTitle"
+text = "Items"
+
+[node name="Parts" type="HFlowContainer" parent="Sheet/Families/Items"]
+layout_mode = 2
+
+[node name="Inventory" type="VBoxContainer" parent="Sheet/Families"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Sheet/Families/Inventory"]
+layout_mode = 2
+theme_type_variation = &"LabelTitle"
+text = "Inventory"
+
+[node name="Parts" type="HFlowContainer" parent="Sheet/Families/Inventory"]
+layout_mode = 2
+
+[node name="PanelFrame" type="PanelContainer" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+metadata/kit_part = "panel-frame"
+metadata/kit_family = "base"
+metadata/kit_rule = "**Panels are flat**: the panel colour, a 1 px edge and 4 px padding, all from the theme, never a colour typed into a script."
+metadata/kit_new = false
+
+[node name="Label" type="Label" parent="Sheet/Families/Base/Parts/PanelFrame"]
+layout_mode = 2
+text = "Panel"
+
+[node name="Buttons" type="HBoxContainer" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+metadata/kit_part = "button"
+metadata/kit_family = "base"
+metadata/kit_rule = "**One primary button** per panel (Equip); the rest are plain. On phone every button is at least 44 pt."
+metadata/kit_new = false
+
+[node name="Equip" type="Button" parent="Sheet/Families/Base/Parts/Buttons" groups=["kit_tap"]]
+layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
+text = "Equip"
+
+[node name="Cancel" type="Button" parent="Sheet/Families/Base/Parts/Buttons" groups=["kit_tap"]]
+layout_mode = 2
+text = "Cancel"
+
+[node name="TypeScale" type="VBoxContainer" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+metadata/kit_part = "type-scale"
+metadata/kit_family = "base"
+metadata/kit_rule = "**Two sizes only**: 16 px titles and 8 px for everything else, in Silkscreen with no antialiasing."
+metadata/kit_new = false
+
+[node name="Title" type="Label" parent="Sheet/Families/Base/Parts/TypeScale"]
+layout_mode = 2
+theme_type_variation = &"LabelTitle"
+text = "Lantern Keep"
+
+[node name="Body" type="Label" parent="Sheet/Families/Base/Parts/TypeScale"]
+layout_mode = 2
+text = "Body text, 8 px"
+
+[node name="Muted" type="Label" parent="Sheet/Families/Base/Parts/TypeScale"]
+layout_mode = 2
+theme_type_variation = &"LabelMute"
+text = "Muted, for hints"
+
+[node name="EmptySlot" type="Control" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("2_slot")
+hint = "-"
+metadata/kit_part = "icon-slot"
+metadata/kit_family = "base"
+metadata/kit_rule = "**An empty slot** shows its frame and a dash; equipment slots also show their name beside it."
+metadata/kit_new = false
+
+[node name="Tiers" type="HBoxContainer" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("7_tiers")
+metadata/kit_part = "tier-row"
+metadata/kit_family = "base"
+metadata/kit_rule = "**Every tier has a colour and pips**, 1 for common up to 5 for legendary, so rarity never relies on colour alone."
+metadata/kit_new = false
+
+[node name="Tooltip" type="PanelContainer" parent="Sheet/Families/Base/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"TooltipPanel"
+metadata/kit_part = "tooltip"
+metadata/kit_family = "base"
+metadata/kit_rule = "**Tooltips** sit on the darker tooltip panel with an accent edge; Esc on PC or a tap outside on phone closes them."
+metadata/kit_new = false
+
+[node name="Label" type="Label" parent="Sheet/Families/Base/Parts/Tooltip"]
+layout_mode = 2
+text = "Esc closes"
+
+[node name="ItemIcon" type="Control" parent="Sheet/Families/Items/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("2_slot")
+metadata/kit_part = "item-icon"
+metadata/kit_family = "items"
+metadata/kit_rule = "**Icons are 16 px**, drawn x1 on PC and x2 on phone, centred in the slot with the tier pips top left."
+metadata/kit_new = false
+
+[node name="StackCount" type="Control" parent="Sheet/Families/Items/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("2_slot")
+metadata/kit_part = "stack-count"
+metadata/kit_family = "items"
+metadata/kit_rule = "**Stack counts** sit bottom right with an outline, only from 2 up; a full stack reads 20."
+metadata/kit_new = false
+
+[node name="ItemTooltip" type="PanelContainer" parent="Sheet/Families/Items/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"TooltipPanel"
+script = ExtResource("5_tip")
+metadata/kit_part = "item-tooltip"
+metadata/kit_family = "items"
+metadata/kit_rule = "**An item tooltip** gives the name in its tier colour, the tier in words, stats, the difference to what is worn, and the one way to equip: right-click on PC, long-press on phone."
+metadata/kit_new = false
+
+[node name="Loot" type="HBoxContainer" parent="Sheet/Families/Items/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("6_loot")
+metadata/kit_part = "loot-on-ground"
+metadata/kit_family = "items"
+metadata/kit_rule = "**Loot on the ground** shows its slot and its name in tier colour; walking over it picks it up."
+metadata/kit_new = false
+
+[node name="Bag" type="PanelContainer" parent="Sheet/Families/Inventory/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("3_bag")
+metadata/kit_part = "bag-grid"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**The bag** is 6 x 4 slots with how full it is in the header: 24 px slots on PC, 58 px on phone."
+metadata/kit_new = false
+
+[node name="Equipment" type="PanelContainer" parent="Sheet/Families/Inventory/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("4_equip")
+metadata/kit_part = "equipment-slots"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**Equipment** lists head, body, boots, back, main hand and off hand in that order, each with its name."
+metadata/kit_new = false
+
+[node name="Drag" type="HBoxContainer" parent="Sheet/Families/Inventory/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+metadata/kit_part = "drag-and-drop"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**Dragging** dims the carried item and lights the slot under it in the accent; the same gesture with a mouse or a finger."
+metadata/kit_new = false
+
+[node name="From" type="Control" parent="Sheet/Families/Inventory/Parts/Drag"]
+layout_mode = 2
+script = ExtResource("2_slot")
+
+[node name="Arrow" type="Label" parent="Sheet/Families/Inventory/Parts/Drag"]
+layout_mode = 2
+text = ">"
+vertical_alignment = 1
+
+[node name="To" type="Control" parent="Sheet/Families/Inventory/Parts/Drag"]
+layout_mode = 2
+script = ExtResource("2_slot")
+
+[node name="Sort" type="Button" parent="Sheet/Families/Inventory/Parts" groups=["kit_tap"]]
+layout_mode = 2
+size_flags_vertical = 0
+text = "Sort"
+metadata/kit_part = "sort-button"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**Sort** is one button under the bag: equipment first, then higher tiers, stacks merged."
+metadata/kit_new = false
+
+[node name="BagFull" type="PanelContainer" parent="Sheet/Families/Inventory/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"Toast"
+script = ExtResource("8_msg")
+metadata/kit_part = "bag-full"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**Bag full** is a toast that says how many were left behind; nothing is ever lost."
+metadata/kit_new = false
+
+[node name="DropConfirm" type="PanelContainer" parent="Sheet/Families/Inventory/Parts"]
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("8_msg")
+metadata/kit_part = "drop-confirm"
+metadata/kit_family = "inventory"
+metadata/kit_rule = "**Dropping asks first**, with Keep as the safe first choice; during a fight Drop is greyed."
+metadata/kit_new = false

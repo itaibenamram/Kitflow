@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="mechanic">
+<meta name="kit:status" content="approved">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="bag">
+<title>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Lantern Keep</b></a><span class="chip line">kit v1.0 · flow 1 · mechanic</span>
+  <nav><a href="#values">Values</a><a href="#states">States</a><a href="#screens">What the player sees</a><a href="#edges">Edge cases</a><a href="#code-hygiene">Code hygiene</a></nav>
+  <span class="grow"></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 1</span><span class="chip ok">approved</span></div>
+  <p class="story">The bag is a fixed grid where one item stacks to a fixed size per slot, equipping always swaps with what is worn, and nothing is ever lost or half-added when there is no room.</p>
+
+  <section class="module" id="values">
+    <h2 class="sec-hd">Values</h2>
+    <p>Every number the rule uses, and where the game keeps it. Tune the game file; this table names the constant, so the story never needs editing for a balance change.</p>
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Value</th><th>Unit</th><th>Lives in</th></tr></thead>
+      <tbody>
+        <tr><td>bag_columns</td><td class="num">6</td><td>slots</td><td class="mono">src/rules/inventory.js:BAG_COLUMNS</td></tr>
+        <tr><td>bag_rows</td><td class="num">4</td><td>slots</td><td class="mono">src/rules/inventory.js:BAG_ROWS</td></tr>
+        <tr><td>bag_size</td><td class="num">24 (6 × 4)</td><td>slots</td><td class="mono">src/rules/inventory.js:BAG_SIZE</td></tr>
+        <tr><td>stack_max</td><td class="num">20</td><td>items per slot</td><td class="mono">src/rules/inventory.js:STACK_MAX</td></tr>
+        <tr><td>slots</td><td>head, body, boots, back, main_hand, off_hand</td><td>equipment slots</td><td class="mono">src/rules/inventory.js:SLOTS</td></tr>
+        <tr><td>two_handed_blocks</td><td>off_hand</td><td>slot</td><td class="mono">src/rules/inventory.js:TWO_HANDED_BLOCKS</td></tr>
+        <tr><td>tiers</td><td>common, uncommon, rare, epic, legendary</td><td>rarity, lowest first</td><td class="mono">src/rules/inventory.js:TIERS</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="module" id="states">
+    <h2 class="sec-hd">States</h2>
+    <p>An item is always in exactly one place. The bag as a whole is either open for more or full.</p>
+    <table class="tbl">
+      <thead><tr><th>State</th><th>What moves it on</th><th>To</th></tr></thead>
+      <tbody>
+        <tr><td>On the ground</td><td>the hero walks over it and there is room</td><td>In the bag</td></tr>
+        <tr><td>In the bag</td><td>equip (its slot takes it; what was worn comes back to the same bag slot)</td><td>Worn</td></tr>
+        <tr><td>In the bag</td><td>drop, outside a fight</td><td>On the ground</td></tr>
+        <tr><td>Worn</td><td>take off, when the bag has a free slot</td><td>In the bag</td></tr>
+        <tr><td>Bag has room</td><td>an add fills the last free slot</td><td>Bag full</td></tr>
+        <tr><td>Bag full</td><td>drop, equip a stack of one, or sort merges stacks</td><td>Bag has room</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <h2 class="sec-hd" id="screens">What the player sees and feels</h2>
+  <div class="steps">
+    <section class="step" data-from="World › walk over loot">
+      <div class="surface pad"><p>The <b>bag grid</b> part, 6 × 4 <b>item slots</b>. A picked-up potion lands on the stack that already has potions; its <b>stack count</b> ticks up to 20, then a new slot starts.</p></div>
+      <div class="cap"><span class="num">1</span><div>
+        <h3>Pick up loot</h3>
+        <p>Walking over loot puts it in the bag at once: stacks of the same item fill first, then the first free slot. The player never chooses a slot to pick something up.</p>
+        <div class="checks"><span class="check" data-check="T1.1">T1.1 the bag holds 6 × 4 slots</span><span class="check" data-check="T1.2">T1.2 stacks hold up to 20</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>The loot stays on the ground with a <b>full bag</b> toast: "Bag full: 3 red potions left behind". Two that fit topped up the stack.</p></div>
+      <div class="cap"><span class="num">2</span><div>
+        <h3>The bag is full</h3>
+        <p>What fits goes in; the rest stays on the ground, and the toast says how many. An item is never half-added or deleted.</p>
+        <div class="checks"><span class="check" data-check="T1.4">T1.4 a full bag refuses what doesn't fit and says how many</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>Dragging one <b>item slot</b> onto another: same potion merges (the target fills to 20, the rest stays behind); a sword onto a potion swaps the two.</p></div>
+      <div class="cap"><span class="num">3</span><div>
+        <h3>Move and merge stacks</h3>
+        <p>PC drags with the mouse; phone drags with a finger. One gesture, two outcomes, decided by what is underneath.</p>
+        <div class="checks"><span class="check" data-check="T1.3">T1.3 same item merges up to 20, anything else swaps</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>The <b>equipment slots</b> on the hero card light up the sword's slot. Equipping puts the old sword in the bag slot the new one came from, so the bag never reshuffles.</p></div>
+      <div class="cap"><span class="num">4</span><div>
+        <h3>Equip from the bag</h3>
+        <p>The worn item and the bag item trade places. The player can compare and swap back in one move.</p>
+        <div class="checks"><span class="check" data-check="T1.5">T1.5 the worn item comes back to the same bag slot</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>Equipping the oak greatsword empties the off hand: the buckler drops into a free bag slot. With no free slot the greatsword is refused and the <b>item tooltip</b> says "Make room for your buckler".</p></div>
+      <div class="cap"><span class="num">5</span><div>
+        <h3>A two-handed weapon</h3>
+        <p>Two hands means the off hand comes off. If that would leave the buckler nowhere to go, nothing happens and the player is told why (D-2).</p>
+        <div class="checks"><span class="check" data-check="T1.6">T1.6 two-handed takes off the off hand</span><span class="check" data-check="T1.7">T1.7 refused when the off hand has nowhere to go</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>Taking the leather cap off with a full bag: the cap stays on and the <b>full bag</b> toast shows.</p></div>
+      <div class="cap"><span class="num">6</span><div>
+        <h3>Take gear off</h3>
+        <p>Unequipping needs a free bag slot. Gear is never dropped on the ground to make it fit.</p>
+        <div class="checks"><span class="check" data-check="T1.8">T1.8 taking gear off into a full bag is refused</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>During a fight the bag still opens, but the <b>drop and destroy confirm</b> part greys its Drop button (D-1).</p></div>
+      <div class="cap"><span class="num">7</span><div>
+        <h3>Drop during a fight</h3>
+        <p>Dropping is refused while the hero is fighting, so a mis-tap can't throw away the lantern gem mid-combat.</p>
+        <div class="checks"><span class="check" data-check="T1.9">T1.9 dropping is refused during a fight</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="surface pad"><p>The <b>sort</b> button: equipment first in slot order, then epic before common, stacks of the same item merged, no gaps.</p></div>
+      <div class="cap"><span class="num">8</span><div>
+        <h3>Sort</h3>
+        <p>One press tidies the bag and can free slots by merging split stacks.</p>
+        <div class="checks"><span class="check" data-check="T1.10">T1.10 sort puts equipment first, then higher tiers, and merges stacks</span></div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edge cases</h2>
+    <table class="tbl">
+      <thead><tr><th>Edge case</th><th>What happens</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td>Full bag</td><td>What fits goes in, the rest stays on the ground, the toast says how many</td><td>T1.4</td></tr>
+        <tr><td>Stack overflow</td><td>A stack stops at stack_max; the rest starts a new slot</td><td>T1.2, T1.3</td></tr>
+        <tr><td>Equipping into an occupied slot</td><td>The worn item takes the bag slot the new one left</td><td>T1.5</td></tr>
+        <tr><td>Two-handed weapon vs off hand</td><td>The off hand goes to the bag; refused if the bag has no room for it</td><td>T1.6, T1.7</td></tr>
+        <tr><td>Taking gear off into a full bag</td><td>Refused; the gear stays on</td><td>T1.8</td></tr>
+        <tr><td>Dropping during combat</td><td>Refused; Drop is greyed</td><td>T1.9</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What it proves</th><th>Today</th></tr>
+    <tr><td>T1.1–T1.2</td><td>The grid size and the stack size come from the rules file</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>T1.3–T1.4</td><td>Moving, merging and a full bag never lose an item</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>T1.5–T1.8</td><td>Equipping swaps in place; two-handed and take-off respect the bag</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>T1.9–T1.10</td><td>No drops in a fight; sort merges and orders</td><td><span class="chip ok">done</span></td></tr>
+  </table>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>The logic is plain JavaScript modules: no DOM, no three.js, nothing drawn. The UI reads an Inventory; it never decides a rule. Every number is a constant in the rules file, named in the Values table.</p>
+    <pre class="code">src/rules/inventory.js          NEW  the numbers: bag size, stack size, slots, tiers
+src/inventory/inventory.js      NEW  add, move, equip, unequip, drop, sort
+src/items/catalog.js            NEW  every item, and the sample bag the kit page shows
+tests/inventory.test.js         NEW  one node:test per check, T1.1-T1.10</pre>
+    <p>Tests: <span class="mono">node --test tests/*.test.js</span> in the game folder runs every test; kitflow:verify runs one per check.</p>
+  </section>
+
+  <section id="decided"><h2 class="sec-hd">Decided</h2><ol class="decided">
+    <li><b>D-1</b> Dropping is refused during a fight; the bag stays open but Drop is greyed.</li>
+    <li><b>D-2</b> A two-handed weapon that would leave the off hand nowhere to go is refused, never dropped on the ground.</li>
+  </ol></section>
+  <section id="open"><h2 class="sec-hd">Open for you</h2><ol class="open-q">
+    <li>Approved.</li>
+  </ol></section>
+</div>
+</body>
+</html>

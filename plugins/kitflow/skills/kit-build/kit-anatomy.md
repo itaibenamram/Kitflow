@@ -102,4 +102,4 @@ A caption tells the next person what a screen **must or must not do**. Write one
 
 ## Tokens
 
-Every token lives in the `:root` block of `kit.css`. Brand tokens: `--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`. Selection and focus: `--sel`, `--selb` (default: the accent). Size: `--fs`, `--r`, `--h-control`, `--h-icon`. The phone frame's inner screen is 390×844. Every color is `light-dark(<light>, <dark>)`. Product components go below `/* ===== Product components ===== */` and use only tokens. A raw color in a page fails the build.
+Every token lives in the `:root` block of `kit.css`. Brand tokens: `--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`. Selection and focus: `--sel`, `--selb` (default: the accent). Size: `--fs`, `--r`, `--h-control`, `--h-phone` (controls inside a phone frame), `--h-icon`. The phone frame's inner screen is 390×844. Every color is `light-dark(<light>, <dark>)`. Product components go below `/* ===== Product components ===== */` and use only tokens. A raw color in a page fails the build.

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Screenshots of one story's screens, for a reviewer who looks at them (the Designer). Opens the built
+// Screenshots of one story's screens, for a reviewer who looks at them (the story reviewer, the Designer). Opens the built
 // kit/flow-<slug>.html in headless Chromium and saves each step's frames as PNGs at 1x:
 //   <kit>/.shots/<slug>/step-<n>-<frame>.png   (frame: phone, desktop, a game frame's data-platform, or its number in the step)
 // A frame that cuts off its content gets a second, taller shot, step-<n>-<frame>-full.png, so nothing hides below the
-// edge. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
+// edge, and the command names it with how much is hidden. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
 // show: steps with no frame and steps with no phone frame when the kit covers phones (unless the step says why), and the fingerprint of the screens
 // (validate.mjs screensOf) that a design review records.
 // The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright; without it, says how to
@@ -23,17 +23,18 @@ export const PHONE = { width: 390, height: 844 };
 const FRAMES = ".frame, .shot-frame";
 const PAGE_SHOT_HEIGHT = 2400;
 
-// Makes a frame taller until nothing inside it is cut off, and says whether it had to. Runs in the page.
+// Makes a frame taller until nothing inside it is cut off, and says how many pixels it hid. Runs in the page.
 function uncrop(frame) {
   const cut = () => Math.max(0, ...[frame, ...frame.querySelectorAll("*")]
     .filter((e) => e.clientHeight && /hidden|auto|scroll|clip/.test(getComputedStyle(e).overflowY))
     .map((e) => e.scrollHeight - e.clientHeight));
-  let grew = false;
+  let hidden = 0;
   for (let i = 0; i < 4 && cut() > 4; i++) {
-    frame.style.height = `${frame.offsetHeight + cut()}px`;
-    grew = true;
+    const more = cut();
+    frame.style.height = `${frame.offsetHeight + more}px`;
+    hidden += more;
   }
-  return grew;
+  return hidden;
 }
 
 export function frameName(className = "", index = 0, platform = "") {
@@ -66,6 +67,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
   const files = [];
   const noFrame = [];
   const noPhone = [];
+  const cutOff = [];
   let sideways = 0;
   try {
     const tab = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
@@ -84,7 +86,9 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
         await frame.scrollIntoViewIfNeeded();
         await frame.screenshot({ path: file, animations: "disabled" });
         files.push(file);
-        if (await frame.evaluate(uncrop)) {
+        const hidden = await frame.evaluate(uncrop);
+        if (hidden) {
+          cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
           const full = file.replace(/(-dark)?\.png$/, "-full$1.png");
           await frame.screenshot({ path: full, animations: "disabled" });
           files.push(full);
@@ -104,7 +108,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
   } finally {
     await browser.close();
   }
-  return { files, screens, noFrame, noPhone, sideways };
+  return { files, screens, noFrame, noPhone, cutOff, sideways };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -118,6 +122,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`shots: ${r.files.length} file(s) of ${slug}`);
       if (r.noFrame.length) console.log(`no screen drawn: step ${r.noFrame.join(", ")}`);
       if (r.noPhone.length) console.log(`no phone frame, and the kit covers phones: step ${r.noPhone.join(", ")}`);
+      if (r.cutOff.length) console.log(`content cut off below the frame: ${r.cutOff.join(", ")}; if the step needs it, bring it inside the frame (a toast, a dialog) or make room with height-desktop or height-phone on <kit-screen> (a long list)`);
       if (r.sideways) console.log(`the story page is ${r.sideways}px wide in a ${PHONE.width}px phone window, so it scrolls sideways`);
     }
     console.log(`screens: ${r.screens}`);
