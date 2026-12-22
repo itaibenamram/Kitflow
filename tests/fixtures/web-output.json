@@ -1,14 +1,14 @@
 {
   "relay": {
-    "flow-hand-off.html": "b9d510ee1a6fa63508c7e6a6da90ef579e07e13db9177f68c2db576e78dcc737",
-    "flow-local-api.html": "01b11eb9b558eb854f463ec51ac4211d3cb5f639d91b7e49ce2c5db8397f5281",
-    "index.html": "f41c40ef6eed0c6ce7549fcf71ea22d03bc9517cdcbafdf080a14ae8dc95ca4f",
-    "kit.html": "1b5fd669ef949c72718c25ac0a237fa2bcb8ed07529e7637b3cf73490da06a9c",
+    "flow-hand-off.html": "55056002a30783f2e582065bd8a716b031d6c5ca011b87c20f96f2e565a072e4",
+    "flow-local-api.html": "b298b363211f076f99bfb6d7989f0d05301e575999069a5a0484b8ddf0868ca1",
+    "index.html": "e17720eb826a6fb083920948ec3ca7809482a19986ac8fc5ebcbc8cb2e37ace8",
+    "kit.html": "1587194af97eea8ae0714a8349182e91ccc4264c7a2a21502310cc3727c77424",
     "stories/checks.md": "a93a6655f5224d51547c2522a387647f2bc6b6ef05ba8bc798d9cf15f539f90b",
     "stories/decisions.md": "4fc223bb928a344f1ff9c671536c6909c011c67777c20a48fcd152edcf639a8d",
     "stories/epics.md": "868210bb014d4d39c026a9a85364a4f7e2a29279fe2737deb03e2591abc1b50d",
     "stories/hand-off.md": "c560ddc8d0278eb7bade486e61ebe8eefd7f654245866daaae12ebac5c1964e6",
-    "stories/local-api.md": "2d57970b2a6a3276ec2169e6894b2380fd9c2ab76f170528f8c5266478db97d5"
+    "stories/local-api.md": "2afb42bf96b52f5ee37f99daf23f69d60e6f27198d22d8c4bcd0fcb245bab630"
   },
   "kitflow": {
     "flow-kitflow-logo.html": "6f5607ee2f53c4f06e31ecc11ccb30272ab3155f2925dbd41beb92ba885f612b",
