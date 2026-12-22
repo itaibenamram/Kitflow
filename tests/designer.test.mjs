@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { expandScreens, readScreens } from "../core/assets/screens.mjs";
 import { coversPhone, readDesignReviews, screensOf } from "../core/assets/validate.mjs";
 import { frameName, shoot } from "../core/assets/shots.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
@@ -48,7 +49,7 @@ test("readDesignReviews reads one row per review, with none as empty", () => {
   const r = readDesignReviews(join(root, "examples/relay"), "hand-off");
   assert.equal(r.length, 1);
   assert.deepEqual({ version: r[0].version, style: r[0].style }, { version: 1, style: "fbdb371" });
-  assert.equal(r[0].screens, screensOf(readFileSync(join(root, "examples/relay/src/flow-hand-off.html"), "utf8")));
+  assert.equal(r[0].screens, screensOf(expandScreens(readFileSync(join(root, "examples/relay/src/flow-hand-off.html"), "utf8"), readScreens(join(root, "examples/relay"))).html));
   assert.match(r[0].fixed, /remove icon/);
   assert.equal(readDesignReviews(join(root, "examples/relay"), "local-api")[0].deviations, "");
   assert.match(r[0].forOwner, /Cancel and Not now/);
@@ -106,6 +107,17 @@ test("redrawing a screen makes its design review out of date; a change outside t
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("changing a shared base screen makes the design review of each story drawn with it out of date (K9.7)", () => {
+  const dir = relayCopy();
+  try {
+    assert.doesNotMatch(run(dir).out, /design review/);
+    edit(join(dir, "src/screens/room.v1.html"), "Members", "People");
+    const { out } = run(dir);
+    assert.match(out, /hand-off\.brief\.md: v1's screens changed after its design review/);
+    assert.doesNotMatch(out, /local-api\.brief\.md: v1's screens changed/, "a story that doesn't use the screen keeps its review");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("screensOf reads the steps only, and coversPhone reads the kit's platform and frames", () => {
   const page = (a, b) => `<h1>${a}</h1><section class="step" data-from="x"><p>${b}</p></section>`;
   assert.equal(screensOf(page("a", "b c")), screensOf(page("z", "b\n  c")));
@@ -133,7 +145,7 @@ test("shots.mjs saves one PNG per step and frame, git-ignored", { skip: !playwri
     const r = await shoot(dir, "hand-off", { playwright });
     assert.deepEqual(readdirSync(join(dir, ".shots/hand-off")).sort(), ["page-phone.png", "step-1-desktop.png", "step-2-desktop.png", "step-3-desktop.png", "step-4-desktop.png"]);
     assert.equal(r.files.length, 5);
-    assert.deepEqual([r.noFrame, r.noPhone], [[5], []], "step 5 has no frame; a desktop app needs no phone");
+    assert.deepEqual([r.noFrame, r.noPhone], [[], []], "step 5 says why it has no frame; a desktop app needs no phone");
     assert.equal(readFileSync(join(dir, ".shots/.gitignore"), "utf8"), "*\n");
     assert.ok(existsSync(r.files[0]));
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -142,9 +154,10 @@ test("shots.mjs saves one PNG per step and frame, git-ignored", { skip: !playwri
 test("shots.mjs shows what a frame cuts off, and names steps with no phone frame", { skip: !playwright && "playwright is not installed" }, async () => {
   const dir = relayCopy();
   try {
-    edit(join(dir, "kit.brief.md"), /^platform: .*$/m, "platform: responsive");
-    edit(join(dir, "src/flow-hand-off.html"), 'style="height:520px"', 'style="height:200px"');
+    edit(join(dir, "src/flow-hand-off.html"), ' height-desktop="520"', "");
+    edit(join(dir, "src/screens/room.v1.html"), 'style="height:400px"', 'style="height:200px"');
     assert.ok(run(dir, "build.mjs").ok);
+    edit(join(dir, "kit.brief.md"), /^platform: .*$/m, "platform: responsive");
     const r = await shoot(dir, "hand-off", { playwright });
     const files = readdirSync(join(dir, ".shots/hand-off"));
     assert.ok(files.includes("step-1-desktop-full.png"), files.join());

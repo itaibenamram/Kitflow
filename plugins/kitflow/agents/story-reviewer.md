@@ -12,6 +12,7 @@ You review a user story you did not write. You get the kit folder and the story 
 3. Check, and write a finding for each miss:
    - **Matches the approved brief.** Same steps in the same order, same checks, same open questions. Nothing silently added or dropped.
    - **Kit parts only.** Every element inside a `.frame` uses classes from `kit.css`. Inline layout (position, size, gap) is fine. Inline styling that changes the look (color, border, radius, font) to fake a part the kit doesn't have is a finding. A missing part belongs in the kit first.
+   - **The whole screen.** Each frame shows what a person would really see: the app around a dialog, a list with its real rows, not one card in an empty page. The build checks that a step uses a base screen; you check that `src/screens/` and the fills aren't thin. A reason (`data-no-screen`, `data-bare`, `data-only`) that is really an excuse is a `[must]`.
    - **One screen, one idea.** Each step shows one moment. Its caption says what the person sees or does in plain words and names the decision on that screen.
    - **Checks are visible.** Each `data-check` belongs to a step whose screen shows it happening. A check with nothing on screen to point at is a finding.
    - **Checks are testable.** Each `data-check` reads as something a tester can say yes or no to ("Private rooms warn before export"), not a task ("Implement warning").

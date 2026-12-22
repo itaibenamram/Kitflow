@@ -5,6 +5,7 @@ alwaysApply: false
 ---
 
 - Draw screens only with classes from `kit/kit.css`. If a part is missing, add it to the kit first (a "Product components" rule in `kit.css` plus a captioned figure in `kit/src/kit.html`), then use it.
+- Every step shows a full app screen: `<kit-screen use="<name>@<version>">` from `kit/src/screens/`, with only the changes in `<kit-fill>`. Never edit a screen version that an approved story uses; write the next version.
 - No colors written straight into `style="..."` or a page `<style>`. Use tokens.
 - No outside links, fonts or scripts. Every page must open offline.
 - Edit `kit/src/`, never the built pages or `stories/<slug>.md`. Run `node kit/build.mjs` after each edit.
