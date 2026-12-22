@@ -13,13 +13,23 @@ When the README or design notes already describe the game, open with your summar
 
 ## Round 2: Screens
 
-Engine is Godot in v1: state it, never ask. Base size, scaling and orientation come from `project.godot` when it has them; say them in one line ("From the repo: 960×540, whole-number scaling, landscape") and drop those questions.
+The engine comes from the scan: state it, never ask. Base size, scaling and orientation come from `project.godot` (Godot) or the renderer setup (three.js) when the repo has them; say them in one line ("From the repo: 960×540, whole-number scaling, landscape") and drop those questions.
 
 | Question | Options (recommend from evidence) | Brief key |
 |---|---|---|
 | Where does it run? | PC and phone (Recommended) · PC only · Phone only · PC now, console later | `platform`: `pc+phone` · `pc` · `phone` · `console-later` |
 | What base size and scale? | 960×540, whole numbers: ×2 on 1080p (Recommended) · 640×360, whole numbers: ×3 on 1080p · Keep the repo's size, fractional scaling | `base`, `scale` |
 | Draw the UI at base size or at screen size? | Base size: chunky, matches the sprites (Recommended for pixel art) · Screen size: sharp text, smaller pixels | `ui_scale`: `base` · `native` |
+
+**three.js: ask this table instead** (still one message, three questions), skipping what the scan settled:
+
+| Question | Options (recommend from evidence) | Brief key |
+|---|---|---|
+| Where does it run? | PC and phone (Recommended) · PC only · Phone only · PC now, console later | `platform` |
+| What base size, and how is the world drawn? | Pixel: 960×540 scaled by whole numbers, pixelated (Recommended for pixel art) · Pixel: 640×360, ×3 on 1080p · Smooth: full device resolution, antialiased | `base`, `scale`, `render`: `pixel` · `smooth` |
+| Where is the UI drawn? | HTML and CSS over the canvas (Recommended: sharp text, real buttons, easy to test) · Inside the 3D scene · Both: HTML panels, plus items in the world | `ui_layer`: `dom` · `canvas` · `both` |
+
+`ui_scale` follows: `base` with `render: pixel` (the UI is as chunky as the world), `native` with `smooth`; state it. Kitflow-game v1 builds kit parts as HTML over the canvas; with `canvas` or `both`, only world-space items (loot rings, damage numbers) are drawn in the scene. Say so when the user picks one. React Three Fiber counts as three.js with React UI over the canvas.
 
 Frames follow the platforms: PC 1920×1080, phone landscape 2400×1080 (20:9). State them for the user to correct; don't ask. Orientation is landscape unless `project.godot` says otherwise.
 
@@ -65,7 +75,8 @@ Recommend only the families the first story needs; HUD and Touch wait until the 
 
 ## Derived without asking
 
-- `engine: godot`, `engine_version` from `project.godot`'s `config/features`.
+- `engine` from the scan's first line. `engine_version` from `project.godot`'s `config/features` (Godot) or three's version in `package.json` (three.js, e.g. `"0.187"`).
+- three.js: `render: pixel` when the scan found `antialias: false` or a pixelated canvas; `base` from the renderer's `setSize`.
 - `frames` from the platforms; `orientation` from `project.godot`.
 - `stories.check_prefix`: the first letter of the game, in capitals. `stories.approver`: "the game owner".
 - `engine_kit_dir: ui/kit` unless the repo keeps UI elsewhere.

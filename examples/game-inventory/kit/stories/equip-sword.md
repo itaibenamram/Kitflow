@@ -15,7 +15,7 @@ As a player, I open the bag, see that the oak greatsword hits harder than the sw
 
 Starts from: World › open the bag
 
-1. **Open the bag.** The bag and the hero's equipment open together, so what is worn is always in view while choosing. The world pauses behind them.
+1. **Open the bag.** The bag and the hero's equipment open together, so what is worn is always in view while choosing. The world pauses behind them; the picture leaves it out, because the kit has no capture of it yet.
    PC: press I / Phone: tap the bag button
    - [ ] `G2.1` the bag opens with the equipment beside it
 2. **Look at the sword.** The tooltip gives the name in its tier colour, the tier in words, its damage, and the last line says how to equip on this input. One way per input: hover on PC, tap on phone.
@@ -24,10 +24,10 @@ Starts from: World › open the bag
 3. **Compare to what is worn.** The tooltip's green line, "+5 damage vs worn", compares against the iron sword in the main hand, and the main-hand slot is the one the sword would go to. No extra press is needed to compare.
    PC: keep hovering: the compare line is already there / Phone: keep the tooltip open: the compare line is already there
    - [ ] `G2.3` the tooltip compares against the item worn in the same slot
-4. **Equip.** The greatsword moves to the main hand. Dragging it onto the slot does the same on both inputs. The rules are the mechanic's: see G1.5 for the swap and G1.6 for the off hand a two-handed sword frees.
+4. **Equip.** The greatsword moves to the main hand. Dragging it onto the slot does the same on both inputs. The rules are the mechanic's: see G1.5 for the swap and G1.6 for the off hand a two-handed sword frees. The picture still shows the bag before the swap, and a gem stands in for the dragged sword (open question 2).
    PC: right-click the oak greatsword / Phone: long-press the oak greatsword
    - [ ] `G2.4` right-click on PC and long-press on phone equip; a drag onto the slot does too
-5. **The old sword waits in the bag.** The iron sword sits in the slot the greatsword left, so equipping it again is the same one move. Closing is the same input that opened the bag.
+5. **The old sword waits in the bag.** The iron sword sits in the slot the greatsword left, so equipping it again is the same one move. The input that opened the bag also closes it; on PC, Esc does too. The picture still shows both swords where they were before the swap (open question 2).
    PC: press Esc or I to close / Phone: tap the bag button to close
    - [ ] `G2.5` the old sword is in the bag slot the new one left, and the bag closes the way it opened
 
@@ -57,3 +57,4 @@ tests/bag_screen_test.gd        NEW  scripted UI test per check, G2.1-G2.5
 ## Open questions
 
 1. The bag button on phone is a HUD part, and the HUD family is not in the kit yet. Proposed: add it with the HUD family; until then the step names it.
+2. The kit has one picture of the bag, the hero wearing the iron sword, and its drag picture is a gem. So steps 4 and 5 still show the greatsword in the bag. Proposed: capture the bag and the main hand after the swap, and a sword being dragged, before the screen is built.

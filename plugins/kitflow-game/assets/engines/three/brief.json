@@ -1,0 +1,12 @@
+{
+  "about": "Brief keys only a three.js game has. core validate.mjs reads this file (it can't import an engine's code).",
+  "required": ["ui_layer", "render"],
+  "values": {
+    "ui_layer": ["dom", "canvas", "both"],
+    "render": ["pixel", "smooth"]
+  },
+  "warnings": {
+    "ui_layer=canvas": "ui_layer: canvas: Kitflow-game v1 draws parts as HTML over the canvas; in the canvas it covers only world-space items (loot rings, damage numbers)",
+    "ui_layer=both": "ui_layer: both: kit parts are HTML over the canvas; only world-space items (loot rings, damage numbers) are drawn in the canvas"
+  }
+}

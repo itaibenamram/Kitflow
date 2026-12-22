@@ -99,9 +99,12 @@ test("the game question bank: six rounds, at most 3 questions each, 2-4 options 
   assert.ok(/^1: Game \(open\)/.test(rounds[0]));
   assert.ok((rounds[0].match(/^\d\. /gm) ?? []).length <= 3);
   for (const r of rounds.slice(1)) {
-    const rows = r.split("\n").filter((l) => /^\| /.test(l) && !/^\| Question/.test(l) && !/^\|---/.test(l));
+    // A round may hold one table per engine (three.js asks its own Screens table instead); each is one message.
+    const tables = r.split(/\n(?=\| Question)/).slice(1).map((t) => t.split("\n").filter((l) => /^\| /.test(l) && !/^\| Question/.test(l) && !/^\|---/.test(l)));
     const name = r.split("\n")[0];
-    assert.ok(rows.length >= 1 && rows.length <= 3, `round ${name}: ${rows.length} questions`);
+    for (const t of tables) assert.ok(t.length >= 1 && t.length <= 3, `round ${name}: ${t.length} questions`);
+    const rows = tables.flat();
+    assert.ok(rows.length >= 1, `round ${name}: no questions`);
     for (const row of rows) {
       const [q, options] = row.split("|").slice(1, 3).map((c) => c.trim());
       const opts = options.split(" · ");

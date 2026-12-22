@@ -1,6 +1,6 @@
 ---
 name: story-build
-description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
+description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
 ---
 
 # Story build
@@ -16,9 +16,12 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - [story-anatomy.md](story-anatomy.md), the page contract.
    - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `flow-local-api.html` (blueprint).
    - `kit/src/kit.html`, to see the parts and their captions.
+   - `kit/STYLE.md` (or the brief's `style:` path), in full: the owner's hard rules for every screen. Draw by them from the start; where a screen is better going against one, keep it and say `deviation: S<n>, because …`.
 2. **Register the checks.** Add each check from the brief to `kit/stories/checks.md` with status `not started`. Create the file if it is missing.
 3. **Write the page.** One `<section class="step">` per screen in the brief.
    - **Frames as the kit draws them.** Use the frame class for the brief's platform and never override its width. You may set a height to crop a tall screen.
+   - **Whole screens.** Every frame shows the screen as the person would see it: its navigation, header and content, with a sheet or dialog drawn over the screen it opens on. Never an empty frame, a placeholder box, "same as before" or a part floating alone. When the story changes a screen the code already has, open that screen's file first and draw every region it has.
+   - **Phone too.** When the kit covers phones (`platform: mobile-first` or `responsive`, or a phone size in `frames`), every step that draws a screen has a phone frame; on `responsive`, next to the desktop one.
    - **Kit parts only.** A kit part is any class in `kit/kit.css`. If a screen needs something `kit.css` has no class for, add it to the kit first: a rule under "Product components" in `kit.css`, and a captioned figure in `kit/src/kit.html`. Then use it, and mark the kit change as **kitflow:kit-build** update mode says: version 1.0 → 1.1, and a `new` tag on the figure.
    - **Where it starts.** Step 1 gets `data-from` with the brief's "Starts from".
    - **Code hygiene** (blueprint and delta): a `code-hygiene` module with the files the flow adds, changes and removes, the migration, and the tests (see story-anatomy.md). Write it from the brief's Code hygiene list and the repo's code rules; don't leave it for the developer.
@@ -29,9 +32,11 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - `kit:status` is `for approval`, `kit:version` is `1`.
 4. **Build.** If `kit/storybook.mjs` or `kit/erd.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
+   **Design review** (unless `designer: off` in `kit/kit.brief.md`): start a fresh Designer with the prompt in `../../agents/designer.md`: "Review mode. Kit `kit/`, plugin root `<the plugin root, two folders above this skill>`, story `<slug>`, PR #<n> if there is one." It fixes looks and words on its own, records the review in the brief's `## Design review`, and returns what it could not decide. If it returns `redraw:`, draw those screens in full, rebuild and start another fresh Designer; it records nothing until every screen is whole. After two rounds, hand over with the steps still failing named first. A Designer never runs in the same context as the writer: its value is fresh eyes and `STYLE.md` alone.
 6. **Hand over.** Give the user:
    - the page `kit/flow-<slug>.html` and the twin `kit/stories/<slug>.md`; the story is also in the storybook, `kit/index.html#flow-<slug>`;
    - the open questions, repeated;
+   - the `STYLE.md` rules the screens lean on (a few S-numbers), each `deviation: S<n>, because …`, and the Designer's "for owner" questions, if any;
    - **"Approve, or tell me what to change."**
 
    Feedback goes to **kitflow:story-revise**.

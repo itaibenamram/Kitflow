@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Kitflow guardrails. Checks every kit/src/*.html against the kit contract.
 // Usage: node kit/validate.mjs        (exit 1 when there are errors)
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
@@ -240,6 +241,43 @@ export function readHistory(kitDir, slug) {
     .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], status: c[3], why: c[4], issues: issueList(c[5]?.replace(/[—–-]/g, "") ?? "") }));
 }
 
+// A brief's "## Design review" table: one row per Designer review, newest last.
+//   | v | date | STYLE | screens | fixed | deviations | for owner |
+// A row without the screens cell reads as a review of no known screens, so it never counts for today's.
+export function readDesignReviews(kitDir, slug) {
+  const file = join(kitDir, "stories", `${slug}.brief.md`);
+  if (!existsSync(file)) return [];
+  const body = readFileSync(file, "utf8").split(/^## Design review[^\n]*$/m)[1]?.split(/^## /m)[0] ?? "";
+  const none = (c = "") => (/^(none|—|-|)$/i.test(c.trim()) ? "" : c.trim());
+  return body
+    .split("\n")
+    .map(cells)
+    .filter((c) => c.length >= 8 && /^v?\d+$/i.test(c[1]))
+    .map((c) => (c.length >= 9 ? c : [...c.slice(0, 4), "", ...c.slice(4)]))
+    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], screens: none(c[4]), fixed: none(c[5]), deviations: none(c[6]), forOwner: none(c[7]) }));
+}
+
+// A short fingerprint of a flow page's steps (screens, captions, checks), whitespace aside. A design review names the
+// one it looked at, so redrawing a screen makes the review out of date. shots.mjs prints it with the screenshots.
+export function screensOf(html) {
+  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0].replace(/\s+/g, " "));
+  return createHash("sha256").update(steps.join("\n")).digest("hex").slice(0, 8);
+}
+
+// Whether the kit's screens run on a phone, so a story draws them there too: a phone platform, or a frame under 500 wide.
+export function coversPhone(brief = {}) {
+  if (/phone|mobile|responsive/i.test(String(brief?.platform ?? ""))) return true;
+  return brief?.engine === undefined && [brief?.frames ?? []].flat().some((f) => Number(String(f).match(/^(\d+)\s*[x×]/)?.[1] ?? Infinity) < 500);
+}
+
+// designer: on | off in kit.brief.md (missing means on). On, every story the owner is asked to approve has been
+// through the Designer first.
+export const DESIGNER_LEVELS = ["on", "off"];
+export function readDesigner(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.designer;
+  return v === undefined || v === "" ? "on" : String(v);
+}
+
 export const historyFile = (slug, version) => `history/flow-${slug}.v${version}.html`;
 
 // Issue trackers. A kit turns one on in kit.brief.md: tracker: { kind: github, repo: owner/name }
@@ -260,6 +298,62 @@ export function readTracker(kitDir) {
 // Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
 // a proof state and the build prints one summary line; under require, a story whose checks are all done or whose
 // PR has merged also fails the build while any check is not proven. off is the storybook as it was before.
+// STYLE.md, the rulebook: numbered hard rules (S1, S2, …) that every story follows, each citing the comment it came
+// from. Rules sit as "- **S7. Title.** text *(source)*" bullets under ## group headings; "## Retired" keeps
+// overturned rules with their number; "## Keeping this file short" is prose. kit.brief.md's style: points at it,
+// relative to the kit folder (Sunup: style: ../STYLE.md); missing means kit/STYLE.md.
+export const STYLE_MAX_LINES = 150;
+export const stylePath = (kitDir, brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {}) => join(kitDir, String(brief.style || "STYLE.md"));
+
+export function parseStyle(source = "") {
+  const lines = source.split(/\r?\n/);
+  const rules = [];
+  const retired = [];
+  let group = null;
+  let item = null;
+  const close = () => {
+    if (!item) return;
+    const body = item.text.join(" ").replace(/\s+/g, " ").trim();
+    const head = body.match(/^\*\*S(\d+)([.,:])\s*([\s\S]*?)\*\*\s*([\s\S]*)$/);
+    if (head) {
+      const [, n, mark, title, rest] = head;
+      const sources = [...body.matchAll(/\*\(([^)]*(?:\([^)]*\)[^)]*)*)\)\*/g)].map((m) => m[1].trim());
+      const entry = { id: `S${n}`, n: Number(n), title: title.replace(/[.:]\s*$/, "").trim(), text: rest.replace(/^[:.]\s*/, "").trim(), sources, group, line: item.line };
+      if (group?.toLowerCase() === "retired") retired.push(entry);
+      else if (mark === ".") rules.push(entry);
+    }
+    item = null;
+  };
+  lines.forEach((l, i) => {
+    const h = l.match(/^##\s+(.+?)\s*$/);
+    if (h) { close(); group = h[1]; return; }
+    if (/^- /.test(l)) { close(); if (group && !/keeping this file short/i.test(group)) item = { line: i + 1, text: [l.slice(2)] }; return; }
+    if (item && /^\s+\S/.test(l)) { item.text.push(l.trim()); return; }
+    close();
+  });
+  close();
+  return { rules, retired, lines: lines.length - (lines.at(-1) === "" ? 1 : 0) };
+}
+
+export function readStyle(kitDir) {
+  const file = stylePath(kitDir);
+  return existsSync(file) ? { file, ...parseStyle(readFileSync(file, "utf8")) } : null;
+}
+
+// What keeps a rulebook usable: one rule per number, a source on every rule, numbers never dropped (an overturned
+// rule moves to ## Retired with what replaced it), and short enough to read in full before every story.
+export function styleProblems({ rules, retired, lines }) {
+  const out = [];
+  const ids = rules.map((r) => r.id);
+  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) out.push(`${id} is used twice; one idea per number, so merge them or give the newer one the next free number`);
+  for (const r of rules) if (!r.sources.length) out.push(`${r.id} cites no source; end it with *(who, when, where: "their words")*`);
+  const known = new Set([...rules, ...retired].map((r) => r.n));
+  const top = Math.max(0, ...known);
+  for (let n = 1; n <= top; n++) if (!known.has(n)) out.push(`S${n} is missing; numbers are never reused, so keep an overturned rule under ## Retired with what replaced it`);
+  if (lines > STYLE_MAX_LINES) out.push(`${lines} lines, over ${STYLE_MAX_LINES}; merge or retire rules before adding one`);
+  return out;
+}
+
 export const PROOF_LEVELS = ["off", "show", "require"];
 export const PROOF_STATES = ["proven", "unproven", "failed"];
 
@@ -579,6 +673,13 @@ export function knownEngines() {
   return existsSync(dir) ? readdirSync(dir).filter((n) => existsSync(join(dir, n, "engine.mjs"))).sort() : [];
 }
 
+// An engine's own brief rules (engines/<engine>/brief.json next to this file), or none.
+export function engineBrief(engine) {
+  if (!knownEngines().includes(String(engine ?? ""))) return {};
+  const f = join(dirname(fileURLToPath(import.meta.url)), "engines", String(engine), "brief.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
+}
+
 export function gameBriefProblems(b = {}) {
   const errors = [];
   const warnings = [];
@@ -586,6 +687,12 @@ export function gameBriefProblems(b = {}) {
   const one = (key, allowed) => { if (b[key] !== undefined && !allowed.includes(String(b[key]))) errors.push(`${key}: "${b[key]}" must be one of: ${allowed.join(", ")}`); };
   for (const k of GAME.required) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}:`);
   one("engine", knownEngines());
+  // Keys only one engine has, from engines/<engine>/brief.json: { required: [...], values: { key: [...] },
+  // warnings: { "key=value": "..." } }. JSON, so this file reads it without importing engine code.
+  const own = engineBrief(b.engine);
+  for (const k of own.required ?? []) if (b[k] === undefined || b[k] === "") errors.push(`game brief needs ${k}: (engine: ${b.engine})`);
+  for (const [k, allowed] of Object.entries(own.values ?? {})) one(k, allowed);
+  for (const [kv, w] of Object.entries(own.warnings ?? {})) { const [k, v] = kv.split("="); if (String(b[k]) === v) warnings.push(w); }
   one("platform", GAME.platforms);
   one("scale", GAME.scales);
   one("ui_scale", GAME.ui_scales);
@@ -673,6 +780,14 @@ export function validate(kitDir) {
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
+  const designer = readDesigner(kitDir);
+  const styleFacts = { top: spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: kitDir }).status === 0, shallow: spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: kitDir, encoding: "utf8" }).stdout?.trim() === "true" };
+  if (!DESIGNER_LEVELS.includes(designer)) err("kit.brief.md", `designer: "${designer}" must be on or off (missing means on)`);
+  const style = readStyle(kitDir);
+  const styleFile = relative(kitDir, stylePath(kitDir, kitBrief)).replaceAll("\\", "/");
+  if (style) for (const m of styleProblems(style)) warn(styleFile, m);
+  else if (kitBrief.style) err("kit.brief.md", `style: ${kitBrief.style} not found`);
+  else notes.push(`style: no ${styleFile} yet; kit-build starts it from the brief's house rules.`);
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
@@ -731,6 +846,19 @@ export function validate(kitDir) {
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+        // The Designer reviews a drawn story before its owner does. A review names the STYLE.md commit it judged
+        // against, so a rule added later is easy to tell from one the review missed.
+        const reviews = readDesignReviews(kitDir, slug);
+        for (const r of reviews) {
+          if (r.version > version) warn(b, `design review v${r.version} is newer than the story (v${version})`);
+          if (!/^(none|[0-9a-f]{4,40})$/i.test(r.style)) warn(b, `design review v${r.version}: STYLE "${r.style}" is not a commit; write STYLE.md's short sha, or none when it isn't committed yet`);
+          else if (style && /^[0-9a-f]+$/i.test(r.style) && !styleFacts.shallow && styleFacts.top && !shortSha(kitDir, r.style)) warn(b, `design review v${r.version}: STYLE commit ${r.style} doesn't resolve here`);
+        }
+        if (designer === "on" && style && flow.status === "for approval") {
+          const mine = reviews.filter((r) => r.version === version);
+          if (!mine.length) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
+          else if (mine.at(-1).screens !== screensOf(raw)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
+        }
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {
