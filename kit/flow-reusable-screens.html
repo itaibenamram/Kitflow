@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="in development">
+<meta name="kit:status" content="shipped">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="35">
 <meta name="kit:issues" content="36">
@@ -402,6 +402,24 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
 </style>
+<style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
+html .page{padding-inline:16px}
+html .page :where(:not(.frame,.frame *,svg,svg *)){min-width:0}
+html .kit-bar{flex-wrap:wrap;padding-inline:16px}
+html .page :where(.step,.step-frames,.steps:not(.row)){grid-template-columns:minmax(0,1fr)}
+html .page :where(.step,.step-frames)>:not(.frame,.frame *){max-width:100%}
+html .page .module .grid2{grid-template-columns:minmax(0,1fr)}
+html .page :where(h1,h2,h3,p,li,td,th,.check,.chip,.mono):not(.frame *,pre *){overflow-wrap:break-word;white-space:normal}
+html .page table:not(.frame *){display:block;overflow-x:auto}
+html .page :where(.erd-wrap,.diagram,.steps.row):not(.frame *){overflow-x:auto}
+html .page :where(.check,.chip):not(.frame *){height:auto;min-height:20px}
+html .page .steps.row .step{max-width:100%}
+html .steps .kit-pan{display:block;max-width:100%;overflow-x:auto}
+html .steps .kit-pan>.frame.desktop{width:1100px;max-width:none;zoom:.7}
+html .step>.frame.phone{order:-1}}
+@media (max-width:437px){html .page .frame.phone{zoom:.88}}
+@media (max-width:389px){html .page .frame.phone{zoom:.8}}
+@media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
 <body>
@@ -453,7 +471,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Draw a story from the app's full screens, and write only what changed</h1><span class="grow"></span><span class="chip">kit v1.3 · flow 9</span><span class="chip acc">in development · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">epic #35</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/36" target="_blank" rel="noopener">#36</a></span></div>
+  <div class="flow-head"><h1>Flow · Draw a story from the app's full screens, and write only what changed</h1><span class="grow"></span><span class="chip">kit v1.3 · flow 9</span><span class="chip ok">shipped · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">epic #35</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/36" target="_blank" rel="noopener">#36</a></span></div>
   <p class="story"><b>As a product owner,</b> I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it. <b>As a coding agent,</b> I name the screen the step happens on and write only what is different, so the honest screen is also the shortest one to write. A step that shows no screen, or only part of one, says why, or the build fails. Changing a screen later must never change a story that was already approved.</p>
   <ul class="roles"><li><b>Product owner</b> sees whole screens, reads any reason in the caption, and finds the app's screens in one place.</li><li><b>Coding agent</b> writes fills and pieces, and is stopped by the build when a screen is missing or partial.</li></ul>
   <p class="lede xs mute">Drawn with this feature: these screens are one base screen, <span class="mono">story.v1.html</span>, plus what each step changes. The screens inside are Sunup's Watchlist story, the first real story rewritten this way: its built page came out identical, and the code for its ten screens went from 64.6 to 10.5 thousand characters, plus 10.8 thousand once for the Watchlist screen itself.</p>
@@ -950,6 +968,7 @@ const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURICompone
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
 addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
