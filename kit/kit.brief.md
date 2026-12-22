@@ -14,6 +14,7 @@ stories: { check_prefix: K, decision_prefix: D-, status: [not started, partly, d
 kit_dir: kit
 tracker: { kind: github, repo: itaibenamram/kitflow }
 proof: require               # off | show (default) | require
+app_layout: { desktop: shell-side, phone: phone-body }   # what a full screen of the storybook holds
 ---
 
 ## Product

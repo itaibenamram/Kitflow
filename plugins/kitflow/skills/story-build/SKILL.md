@@ -15,10 +15,12 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - The story brief.
    - [story-anatomy.md](story-anatomy.md), the page contract.
    - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `flow-local-api.html` (blueprint).
-   - `kit/src/kit.html`, to see the parts and their captions.
+   - `kit/src/kit.html`, to see the parts and their captions, and `kit/src/screens/`, the app's full screens this story starts from.
 2. **Register the checks.** Add each check from the brief to `kit/stories/checks.md` with status `not started`. Create the file if it is missing.
 3. **Write the page.** One `<section class="step">` per screen in the brief.
-   - **Frames as the kit draws them.** Use the frame class for the brief's platform and never override its width. You may set a height to crop a tall screen.
+   - **Start from a full screen.** `<kit-screen use="room@1">` draws one of the app's screens from `kit/src/screens/` on every device; write only what this step changes, in `<kit-fill slot="…">` (see story-anatomy.md, Full screens). If the screen isn't there yet, draw it first as `kit/src/screens/<name>.v1.html`: the whole app as it is today (look at the running app or its code), not the part you need. Then the step.
+   - **Never a loose part.** A dialog, card or list drawn without the app around it fails the build, and so does a step with no screen or a class the kit doesn't have. When a step is right to break this (a lock screen, an API call), give the reason on it; the owner reads it in the caption.
+   - **Write markup once.** A list, chart or form that shows again, in another step or on the other device, is a `<kit-piece name="…">` the first time and `<kit-piece use="…">` after that.
    - **Kit parts only.** A kit part is any class in `kit/kit.css`. If a screen needs something `kit.css` has no class for, add it to the kit first: a rule under "Product components" in `kit.css`, and a captioned figure in `kit/src/kit.html`. Then use it, and mark the kit change as **kitflow:kit-build** update mode says: version 1.0 → 1.1, and a `new` tag on the figure.
    - **Where it starts.** Step 1 gets `data-from` with the brief's "Starts from".
    - **Code hygiene** (blueprint and delta): a `code-hygiene` module with the files the flow adds, changes and removes, the migration, and the tests (see story-anatomy.md). Write it from the brief's Code hygiene list and the repo's code rules; don't leave it for the developer.
@@ -27,7 +29,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - **Real, consistent content.** The same room, names and numbers on every screen.
    - Brief **Open** items go in `#open`, with the proposed answer when there is one. **Assumed** items go in the step caption where they show.
    - `kit:status` is `for approval`, `kit:version` is `1`.
-4. **Build.** If `kit/storybook.mjs` or `kit/erd.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs` and `erd.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
+4. **Build.** If `kit/storybook.mjs`, `kit/erd.mjs` or `kit/screens.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` and `screens.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
 6. **Hand over.** Give the user:
    - the page `kit/flow-<slug>.html` and the twin `kit/stories/<slug>.md`; the story is also in the storybook, `kit/index.html#flow-<slug>`;
@@ -43,6 +45,7 @@ The agent that implements an approved story moves it along, on the page and in t
 - Starting the code: `in development`, with `prs: [<number>]` in the brief.
 - **Name the evidence as you build each check** (unless the kit has `proof: off`). In `checks.md`, the Evidence cell says what proves it: a test (`tests/x.test.mjs › the test's name`), a screenshot (`shots/H11.3-phone.png`), the preferred proof for anything on screen, or `PR #84`. Several are joined by ` · `. Then run **kitflow:verify** for the story, which runs them and writes the Verified cell. "done" with no evidence reads as unproven, and under `proof: require` the build fails once the PR merges.
 - **A story built across several PRs.** Keep it `in development` and add each PR to `prs` as it opens; mark `shipped` only with the last part. While it is in development the gate holds only checks marked done (a check whose Evidence names a `PR #N` that hasn't merged waits for it); checks left `not started` or `partly` are still to build. Never move a story back to `approved` to get past the gate: that hides what already shipped.
+- **Bring the app's screens up to date when it ships.** For each base screen the story changed, write the screen as it is now in the next version (`room.v2.html`), and say so in the brief: `screens_after: { room: 2 }`, or `{ room: same }` when only the story's example content differed. The next story starts from it.
 - When the last PR merges: `shipped`, with every PR in `prs`, and each check's status in `checks.md` brought up to date and proven.
 - If the code has to differ from the story, stop and reopen the story (**kitflow:story-revise**, step 3a) before shipping something the story doesn't say.
 
@@ -51,8 +54,9 @@ The agent that implements an approved story moves it along, on the page and in t
 | Brief says | Page has |
 |---|---|
 | `preset: blueprint` | `.ops` strip and `section.module`s before the screens |
-| `platform: mobile-first` | `<div class="steps row">` with `.frame.phone` |
-| `platform: saas-console` | width toggle + `.frame.desktop` |
+| any platform | `<kit-screen use="<name>@<version>">` in every step |
+| `platform: mobile-first` | `<div class="steps row">`, phone frames |
+| `platform: saas-console` | width toggle, desktop frames |
 | 2+ roles | `<ul class="roles">` |
 | `stores_data: yes` | `section.module#data-model` with `<pre class="model">` (built into an `.erd` diagram), a `*` on the key thing |
 | `preset: blueprint` or `delta` | `section.module#code-hygiene`: files, migration, tests |
@@ -61,6 +65,8 @@ The agent that implements an approved story moves it along, on the page and in t
 ## Common mistakes
 
 - **Drifting from the approved brief:** adding screens or checks while drawing. A new screen or check goes back to the user as a question before you draw it. A new assumption or open question found while drawing goes on the page marked "(added while drawing)", into the brief, and into the hand-over.
+- **Drawing the part and not the screen,** because the rest "didn't change". The base screen draws the rest for you.
+- **A thin base screen.** `kit/src/screens/` holds the app as a person sees it, with real content. Every later story inherits what you leave out.
 - **One-off styling** inside a frame to fake a missing part. Add the part to the kit.
 - **No Code hygiene, or one with no files or tests.** The build fails; the developer needs it more than any screen.
 - **A data model as text.** Indented lists or a schema under "Data model" fail the build. Write things and links in `<pre class="model">`.

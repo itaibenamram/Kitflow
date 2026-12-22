@@ -17,7 +17,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`. The build checks th
    - **Mechanic:** the rule in `<p class="story">`, then the Values, States, steps, Edge cases, Checks (`table.needs`) and Code hygiene, in that order. Every Values row's Lives in is `path:CONSTANT` from the game folder; the build opens the file and looks for the constant. A step shows what the player sees with kit part names in a `.surface.pad`; it draws nothing new.
    - **Screen flow:** each step shows the PC frame and the phone frame side by side from kit screenshots, and names the input on each (see story-anatomy.md).
    - `kit:status` is `for approval`, `kit:version` is `1`. Step 1 gets `data-from`.
-4. **Build.** Keep `kit/*.mjs` at the plugin's version (copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` and `kit-render.mjs` from the plugin's `assets/` when `KITFLOW_VERSION` in `kit/storybook.mjs` is older). Run `node kit/build.mjs` until it says `valid`. Never edit the twin.
+4. **Build.** Keep `kit/*.mjs` at the plugin's version (copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs` and `kit-render.mjs` from the plugin's `assets/` when `KITFLOW_VERSION` in `kit/storybook.mjs` is older). Run `node kit/build.mjs` until it says `valid`. Never edit the twin.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
 6. **Hand over** the page, the twin, the storybook link (`kit/index.html#flow-<slug>`), the open questions, and **"Approve, or tell me what to change."** Feedback goes to **kitflow-game:story-revise**.
 

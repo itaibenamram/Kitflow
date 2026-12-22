@@ -15,7 +15,8 @@ depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 35
 issues: [36]
-status: for approval
+prs: [37]
+status: in development
 version: 1
 ---
 
@@ -54,8 +55,9 @@ Starts from: Storybook › Sunup's Watchlist story
 ## Modules
 
 - **Key decisions:** the build expands everything, so the page people open is plain HTML with no new script. One mechanism for full screens and for reuse. Versions are pinned, never "latest".
-- **Contract:** a base screen is `kit/src/screens/<name>.v<N>.html` with one `<template data-frame="phone">` and one `<template data-frame="desktop">`; places that change carry `data-slot="<name>"`. A step writes `<kit-screen use="investments@2"><kit-fill slot="over" frame="desktop">…</kit-fill></kit-screen>`. A piece is `data-piece="<name>"` on first use, then `<kit-piece use="<name>"></kit-piece>`. A reason is `data-no-screen="<why>"` on a step, `data-bare="<why>"` on a frame, and `data-only="phone: <why>"` when a device is left out.
+- **Contract:** a base screen is `kit/src/screens/<name>.v<N>.html` with one `<template data-frame="phone">` and one `<template data-frame="desktop">`; a place that changes is `<kit-slot name="…">`, with what shows by default inside it. A step writes `<kit-screen use="investments@2"><kit-fill slot="over" frame="desktop">…</kit-fill></kit-screen>`. A piece is `<kit-piece name="…">…</kit-piece>` on first use, then `<kit-piece use="…"></kit-piece>`. A reason is `data-no-screen="<why>"` on a step, `data-bare="<why>"` on a frame, and `data-only="phone: <why>"` on a step when a device is left out. *(Changed while building: slots and pieces are tags, not attributes, so they leave no element behind and can sit between table rows.)*
 - **Full screen, for the build:** a base screen's frame holds the kit's app layout, named once in `kit.brief.md`: `app_layout: { desktop: side, phone: tabbar }`.
+- **Added while building:** `src/screens/approved.json`, written by the build, holds the fingerprint of each screen version a settled story uses, so an edit to one fails. `height-desktop` and `height-phone` on a step may make a frame taller, never crop it.
 - **Edge cases:** a slot or piece that doesn't exist (error, lists the names there are), a fill that changes nothing (warning), a piece that contains itself (error), a lock screen or sign-in (`data-bare`), an API-only step (`data-no-screen`), a kit with no base screens yet (the agent draws the first one before the story), a game kit (unchanged; its screen flows are already built from engine shots).
 
 ## Left out
@@ -67,10 +69,10 @@ Starts from: Storybook › Sunup's Watchlist story
 
 ## Assumed
 
-- An agent writes close to what the trial did automatically. The trial only counted exact repeats; the Watchlist rewrite is the real test.
+- Agents will use pieces and fills well once the instructions teach them. The Watchlist rewrite shows what is possible: the same built page, with 64.6 thousand characters of screen code down to 10.5, plus 10.8 once for the Watchlist screen.
 
-## Open
+## Decided
 
-- Should an approved story keep the screen it was approved with? Proposed: yes, pinned to its version.
-- Should a missing full screen fail the build from the first release, or only warn? Proposed: fail for stories not yet approved, one summary line for older ones.
-- When a step shows only the phone or only the desktop, must it say why? Proposed: yes, in a few words; 70 of the 165 Sunup steps that show a screen show one device today.
+- **D-24** An approved story keeps the version of each screen it was approved with; a changed screen is a new version. *(Itai, 2026-12-22, with the brief)*
+- **D-25** A missing or partial screen fails the build for stories not yet approved; older ones get one summary line. *(Itai, 2026-12-22, with the brief)*
+- **D-26** When a kit draws both devices, a step that shows only one says why. *(Itai, 2026-12-22, with the brief)*

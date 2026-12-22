@@ -1,0 +1,198 @@
+// Full, reusable screens (K9): a step names a base screen and writes only what changed; the build puts the full
+// screen together and refuses a step that doesn't show one.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
+
+const { baseProblems, expandScreens, readScreens, screenProblems } = await import(join(webAssets, "screens.mjs"));
+
+function relayCopy(t) {
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-screens-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
+  return dir;
+}
+const read = (dir, file) => readFileSync(join(dir, file), "utf8");
+function edit(dir, file, from, to) {
+  const before = read(dir, file);
+  const after = before.replace(from, to);
+  assert.notEqual(after, before, `${file}: nothing matched ${from}`);
+  writeFileSync(join(dir, file), after);
+}
+function build(dir) {
+  const run = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
+  return { ok: run.status === 0, out: run.stdout + run.stderr };
+}
+function setStatus(dir, slug, status, more = "") {
+  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}${more}`);
+}
+// Screens written for one test: { "home.v1": { desktop: "<div class=…>", phone: … } }.
+const screensOf = (map) => new Map(Object.entries(map).map(([file, frames]) => {
+  const [name, version] = file.split(".v");
+  return [`${name}@${version}`, { id: `${name}@${version}`, name, version: Number(version), file: `${file}.html`, title: name, source: Object.values(frames).join(""), sha: "x", frames: Object.fromEntries(Object.entries(frames).map(([d, html]) => [d, { html }])) }];
+}));
+const HOME = screensOf({ "home.v1": {
+  desktop: '<div class="frame desktop"><div class="side"></div><kit-slot name="list"><p>one</p></kit-slot><kit-slot name="over"></kit-slot></div>',
+  phone: '<div class="frame phone"><kit-slot name="list"><p>one</p></kit-slot><div class="tabbar"></div></div>',
+} });
+const step = (body, attrs = "") => `<section class="step"${attrs}>${body}<div class="cap"><span class="num">1</span><div><h3>T</h3><p>What happens.</p><div class="checks"></div></div></div></section>`;
+
+test("the built page holds the full screen as plain HTML, the same as one written by hand (K9.1)", (t) => {
+  const { html, errors } = expandScreens(step('<kit-screen use="home@1"><kit-fill slot="list"><p>two</p></kit-fill></kit-screen>'), HOME);
+  assert.deepEqual(errors, []);
+  assert.equal(html, step('<div class="frame desktop" data-screen="home@1"><div class="side"></div><p>two</p></div>\n<div class="frame phone" data-screen="home@1"><p>two</p><div class="tabbar"></div></div>'));
+  const dir = relayCopy(t);
+  assert.ok(build(dir).ok);
+  const page = read(dir, "flow-hand-off.html");
+  assert.doesNotMatch(page, /<\/?kit-|<template/);
+  assert.equal(page.match(/class="app three"/g).length, 4, "every screen is the whole app, also behind the dialog");
+  assert.doesNotMatch(read(dir, "stories/hand-off.md"), /kit-(?:screen|fill|piece)/);
+});
+
+test("a page that uses none of this passes through byte for byte (K9.1)", () => {
+  const page = step('<div class="frame desktop"><!-- <kit-screen use="x"> --> a < b</div>').replace("<!-- <kit-screen use=\"x\"> -->", "");
+  assert.equal(expandScreens(page, HOME).html, page);
+});
+
+test("a fill goes to the devices it names, and a slot left alone shows its default (K9.2)", () => {
+  const { html, errors } = expandScreens('<kit-screen use="home@1"><kit-fill slot="list" frame="phone"><p>two</p></kit-fill><kit-fill slot="over"><b>sheet</b></kit-fill></kit-screen>', HOME);
+  assert.deepEqual(errors, []);
+  const [desktop, phone] = html.split("\n");
+  assert.match(desktop, /<p>one<\/p><b>sheet<\/b>/);
+  assert.match(phone, /<p>two<\/p>/);
+  assert.doesNotMatch(phone, /sheet/);
+  assert.doesNotMatch(expandScreens('<kit-screen use="home@1" frame="phone"></kit-screen>', HOME).html, /frame desktop/);
+});
+
+test("a wrong name says what there is, and a fill that changes nothing is a warning (K9.2)", () => {
+  const errors = (html) => expandScreens(html, HOME).errors.join("\n");
+  assert.match(errors('<kit-screen use="home@1"><kit-fill slot="lst">x</kit-fill></kit-screen>'), /home@1 has no slot "lst"; there is list, over/);
+  assert.match(errors('<kit-screen use="hom@1"></kit-screen>'), /no screen "hom@1" in src\/screens\/; there is home@1/);
+  assert.match(errors('<kit-screen use="home"></kit-screen>'), /say which version, use="home@1"/);
+  assert.match(errors('<kit-screen use="home@1">loose</kit-screen>'), /"loose" is outside a <kit-fill>/);
+  assert.match(errors('<kit-screen use="home@1"><kit-fill slot="list">x</kit-screen>'), /<\/kit-screen> closes nothing/);
+  assert.match(errors('<kit-screen use="home@1" height-desktop="300"></kit-screen>'), /would crop the screen; give a whole number of at least 640/);
+  assert.match(expandScreens('<kit-screen use="home@1" height-desktop="900"></kit-screen>', HOME).html, /style="height:900px"/);
+  assert.match(expandScreens('<kit-screen use="home@1"><kit-fill slot="list"> <p>one</p> </kit-fill></kit-screen>', HOME).warnings.join(), /what the screen already shows/);
+});
+
+test("a piece is written once and placed again, with its own slots (K9.3)", () => {
+  const once = '<kit-piece name="row"><li><kit-slot name="who">Dana</kit-slot></li></kit-piece>';
+  const { html, errors } = expandScreens(`<ul>${once}<kit-piece use="row"></kit-piece><kit-piece use="row"><kit-fill slot="who">Sam</kit-fill></kit-piece></ul>`, HOME);
+  assert.deepEqual(errors, []);
+  assert.equal(html, "<ul><li>Dana</li><li>Dana</li><li>Sam</li></ul>");
+  const across = expandScreens(`<kit-screen use="home@1" frame="desktop"><kit-fill slot="list">${once}</kit-fill></kit-screen><kit-screen use="home@1" frame="phone"><kit-fill slot="list"><kit-piece use="row"></kit-piece></kit-fill></kit-screen>`, HOME);
+  assert.equal(across.html.match(/<li>Dana<\/li>/g).length, 2, "the phone reuses what the desktop wrote");
+  assert.match(expandScreens(`${once}${once}`, HOME).errors.join(), /piece "row" is written twice/);
+  assert.match(expandScreens('<kit-piece name="a"><kit-piece use="a"></kit-piece></kit-piece>', HOME).errors.join(), /piece "a" contains itself/);
+  assert.match(expandScreens('<kit-piece use="b"></kit-piece>', HOME).errors.join(), /no piece "b"/);
+});
+
+test("the three ways to cheat each fail the build, naming the step and the fix (K9.4)", (t) => {
+  const SCREEN = /<kit-screen use="room@1">[\s\S]*?<\/kit-screen>/;
+  for (const [cheat, to, says] of [
+    ["a frame with one label", '<div class="frame window desktop"><span class="chip">Export</span></div>', /flow-hand-off\.html: step 1: the desktop frame is not one of the app's full screens; draw it with <kit-screen use="…">/],
+    ["no screen at all", "", /flow-hand-off\.html: step 1: shows no screen; draw one with <kit-screen use="…">/],
+    ["a made-up class", '<kit-screen use="room@1"><kit-fill slot="messages"><div class="made-up">x</div></kit-fill></kit-screen>', /flow-hand-off\.html: step 1: class "made-up" is not in kit\.css/],
+  ]) {
+    const dir = relayCopy(t);
+    edit(dir, "src/flow-hand-off.html", SCREEN, to);
+    const { ok, out } = build(dir);
+    assert.equal(ok, false, `${cheat} must fail`);
+    assert.match(out, says);
+  }
+});
+
+test("a phone and desktop kit needs both frames in a step (K9.4)", () => {
+  const known = new Set(["frame", "desktop", "phone", "side", "tabbar"]);
+  const says = (html, platform = "responsive") => screenProblems(expandScreens(html, HOME).html, { known, platform }).join("\n");
+  assert.equal(says(step('<kit-screen use="home@1"></kit-screen>')), "");
+  assert.match(says(step('<kit-screen use="home@1" frame="phone"></kit-screen>')), /step 1: no desktop frame; .*data-only="phone: …"/);
+  assert.equal(says(step('<kit-screen use="home@1" frame="phone"></kit-screen>'), "mobile-first"), "");
+  assert.equal(says(step('<kit-screen use="home@1" frame="phone"></kit-screen>', ' data-only="phone: the share sheet is phone only"')), "");
+});
+
+test("a reason lets a step break the rule, and the owner reads it in the caption (K9.5)", (t) => {
+  const dir = relayCopy(t);
+  assert.ok(build(dir).ok);
+  assert.match(read(dir, "flow-hand-off.html"), /<p class="xs mute kit-reason">No screen here: the two test runs that prove the screens above<\/p>/);
+  assert.match(read(dir, "stories/hand-off.md"), /No screen here: the two test runs/);
+  edit(dir, "src/flow-hand-off.html", 'data-no-screen="the two test runs that prove the screens above"', 'data-no-screen="n/a"');
+  assert.match(build(dir).out, /step 5: shows no screen/);
+  const bare = expandScreens(`${step('<div class="frame phone" data-bare="the lock screen, outside the app"></div>')}<kit-piece name="x"></kit-piece>`, HOME).html;
+  assert.match(bare, /Not a full app screen: the lock screen, outside the app/);
+  assert.deepEqual(screenProblems(bare, { known: new Set(["frame", "phone"]), platform: "mobile-first" }), []);
+});
+
+test("a base screen without the app around it is refused, unless it says why (K9.4, K9.5)", () => {
+  const known = new Set(["frame", "desktop", "side", "shell-side"]);
+  const says = (html, brief) => baseProblems(screensOf({ "card.v1": { desktop: html } }), { known, brief }).map((p) => p.message).join("\n");
+  assert.match(says('<div class="frame desktop"></div>'), /has no "side", so it is a part of the app and not the whole screen/);
+  assert.equal(says('<div class="frame desktop"><nav class="side"></nav></div>'), "");
+  assert.equal(says('<div class="frame desktop"><nav class="shell-side"></nav></div>', { app_layout: { desktop: "shell-side" } }), "");
+  assert.match(says('<div class="frame desktop"><nav class="side nope"></nav></div>'), /class "nope" is not in kit\.css/);
+});
+
+test("the storybook lists each of the app's screens with its version and its stories (K9.6)", (t) => {
+  const dir = relayCopy(t);
+  assert.ok(build(dir).ok);
+  const page = read(dir, "screen-room.html");
+  assert.match(page, /<h1>Room<\/h1>[\s\S]*v1/);
+  assert.match(page, /class="app three"/);
+  assert.match(page, /<a href="flow-hand-off\.html">Hand off from planning to a worker room<\/a><\/td><td>v1<\/td><td>for approval/);
+  assert.match(read(dir, "index.html"), /href="#screen-room"[^>]*><span class="t">Room<\/span><span class="n">v1<\/span>/);
+});
+
+test("an approved story keeps its screen, and one still for approval hears of a newer version (K9.7)", (t) => {
+  const dir = relayCopy(t);
+  setStatus(dir, "hand-off", "approved");
+  assert.ok(build(dir).ok);
+  assert.ok(existsSync(join(dir, "src/screens/approved.json")));
+  const before = read(dir, "flow-hand-off.html");
+  writeFileSync(join(dir, "src/screens/room.v2.html"), read(dir, "src/screens/room.v1.html").replace("Members", "People"));
+  let run = build(dir);
+  assert.ok(run.ok, run.out);
+  assert.equal(read(dir, "flow-hand-off.html"), before, "a new version leaves the approved page as it was");
+  assert.doesNotMatch(run.out, /is newer/);
+  setStatus(dir, "hand-off", "for approval");
+  assert.match(build(dir).out, /WARN.*flow-hand-off\.html: uses room@1, and room@2 is newer/i);
+  edit(dir, "src/screens/room.v1.html", "Members", "Crew");
+  run = build(dir);
+  assert.equal(run.ok, false);
+  assert.match(run.out, /room\.v1\.html: changed after a story drawn with it was approved; undo the edit and write the change as room\.v3\.html/);
+});
+
+test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
+  const dir = relayCopy(t);
+  setStatus(dir, "hand-off", "shipped");
+  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nprs: [9]");
+  assert.match(build(dir).out, /shipped with changes to room@1; update the base \(room\.v2\.html\).*screens_after: \{ room: 2 \}/);
+  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nscreens_after: { room: 2 }");
+  assert.match(build(dir).out, /screens_after says room: 2, but src\/screens\/room\.v2\.html doesn't exist/);
+  cpSync(join(dir, "src/screens/room.v1.html"), join(dir, "src/screens/room.v2.html"));
+  assert.doesNotMatch(build(dir).out, /screens_after|shipped with changes/);
+  edit(dir, "stories/hand-off.brief.md", "{ room: 2 }", "{ room: same }");
+  assert.doesNotMatch(build(dir).out, /screens_after|shipped with changes/);
+});
+
+test("stories approved before this rule are one line, not one warning each (K9.4)", (t) => {
+  const dir = relayCopy(t);
+  edit(dir, "src/flow-hand-off.html", /<kit-screen use="room@1">[\s\S]*?<\/kit-screen>/, '<kit-piece name="ask"></kit-piece><kit-piece name="card"></kit-piece><div class="frame window desktop"></div>');
+  setStatus(dir, "hand-off", "approved");
+  const { ok, out } = build(dir);
+  assert.ok(ok, out);
+  assert.match(out, /screens: 1 story was approved before every step had to show a full screen: hand-off\./);
+  assert.match(out, /valid · 0 warning/);
+});
+
+test("reading screens: the file name carries the name and the version", (t) => {
+  const s = readScreens(relayCopy(t));
+  assert.deepEqual([...s.keys()], ["room@1", "settings@1"]);
+  assert.equal(s.get("room@1").title, "Room");
+});

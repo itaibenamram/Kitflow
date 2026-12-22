@@ -388,14 +388,14 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <div class="steps">
 
     <section class="step" data-from="planning room › the planner's handoff card">
-      <div class="frame window desktop" style="height:520px">
-        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
-        <div class="app three" style="height:calc(100% - 36px)">
-          <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></nav>
-          <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
-            <div class="body">
-              <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div>
-              <div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div>
+      <div class="frame window desktop" style="height:520px" data-screen="room@1">
+  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
+  <div class="app three" style="height:calc(100% - 36px)">
+    <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></nav>
+    <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
+      <div class="body">
+          <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div>
+          <div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div>
                 <div class="hcard">
                   <div class="row xs mute"><svg class="i sm"><use href="#i-external"/></svg>Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip warn">not sent</span></div>
                   <div class="g">Export invoices to CSV from the invoices page.</div>
@@ -404,11 +404,12 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
                   <div class="row"><span class="btn primary">Send to billing</span><span class="btn">Edit</span><span class="btn ghost">Not now</span></div>
                 </div>
               </div></div>
-            </div>
-          </div>
-          <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></aside>
-        </div>
+        
       </div>
+    </div>
+    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></aside>
+  </div>
+</div>
       <div class="cap"><span class="num">1</span><div>
         <h3>The handoff card</h3>
         <p>The planner turns the plan into one card: the target room, the goal, its checks, and links to the messages and docs it came from. Nothing reaches billing yet. The card waits for you, with the accent border.</p>
@@ -417,8 +418,24 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
     </section>
 
     <section class="step">
-      <div class="frame window desktop" style="height:460px">
-        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
+      <div class="frame window desktop" style="height:520px" data-screen="room@1">
+  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
+  <div class="app three" style="height:calc(100% - 36px)">
+    <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></nav>
+    <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
+      <div class="body"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div><div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div>
+                <div class="hcard">
+                  <div class="row xs mute"><svg class="i sm"><use href="#i-external"/></svg>Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip warn">not sent</span></div>
+                  <div class="g">Export invoices to CSV from the invoices page.</div>
+                  <ul><li>The 6 visible columns, in page order</li><li>Large exports stream; no file built in memory</li><li>A test exports 10,000 rows</li></ul>
+                  <div class="row"><span class="chip line">your column choice, 14:51</span><span class="chip line">docs/billing/export.md</span></div>
+                  <div class="row"><span class="btn primary">Send to billing</span><span class="btn">Edit</span><span class="btn ghost">Not now</span></div>
+                </div>
+              </div></div>
+      </div>
+    </div>
+    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></aside>
+  </div>
         <div class="scrim" style="top:36px">
           <div class="sheet" style="width:460px">
             <div class="hd">Edit handoff<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div>
@@ -430,7 +447,8 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
             <div class="ft"><span class="btn ghost">Not now</span><span class="grow"></span><span class="btn">Cancel</span><span class="btn primary">Send to billing</span></div>
           </div>
         </div>
-      </div>
+        
+</div>
       <div class="cap"><span class="num">2</span><div>
         <h3>Edit before anything moves</h3>
         <p>Edit changes the goal, the checks or the room. A room on another repo is greyed out, with the reason. "Not now" closes the card and nothing is sent.</p>
@@ -439,19 +457,18 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
     </section>
 
     <section class="step">
-      <div class="frame window desktop" style="height:440px">
-        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>billing</b></span></div>
-        <div class="app three" style="height:calc(100% - 36px)">
-          <nav class="side"><div class="sbar-h">Rooms</div><div class="sr"># planning</div><div class="sr"># export</div><div class="sr on"># billing<span class="live">1 working</span></div></nav>
-          <div class="main"><div class="top"><h3>billing</h3><span class="chip acc">WI-14 building</span></div>
-            <div class="body">
-              <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="origin">from planning · sent by you</span><span class="t">15:05</span></div><div class="lead">Export invoices to CSV from the invoices page.</div><div class="body">3 checks · 2 links</div></div></div>
+      <div class="frame window desktop" style="height:520px" data-screen="room@1">
+  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>billing</b></span></div>
+  <div class="app three" style="height:calc(100% - 36px)">
+    <nav class="side"><div class="sbar-h">Rooms</div><div class="sr"># planning</div><div class="sr"># export</div><div class="sr on"># billing<span class="live">1 working</span></div></nav>
+    <div class="main"><div class="top"><h3>billing</h3><span class="chip acc">WI-14 building</span></div>
+      <div class="body"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="origin">from planning · sent by you</span><span class="t">15:05</span></div><div class="lead">Export invoices to CSV from the invoices page.</div><div class="body">3 checks · 2 links</div></div></div>
               <div class="msg"><span class="av c3 run">C</span><div><div class="who"><b>Cy</b><span class="mute">implementer</span><span class="t">15:06</span></div><div class="lead">Opened WI-14 with the 3 checks; starting on the streaming writer.</div><div class="turn"><span>brief: the goal, 3 checks, 2 links · no planning messages</span><span>$0.08</span></div></div></div>
-            </div>
-          </div>
-          <aside class="panel"><div class="wi"><div class="hd"><span class="id">WI-14</span><span class="title">Export invoices to CSV</span></div><div class="foot"><span class="origin">from planning</span><span>0 of 3 checks</span></div></div></aside>
-        </div>
       </div>
+    </div>
+    <aside class="panel"><div class="wi"><div class="hd"><span class="id">WI-14</span><span class="title">Export invoices to CSV</span></div><div class="foot"><span class="origin">from planning</span><span>0 of 3 checks</span></div></div></aside>
+  </div>
+</div>
       <div class="cap"><span class="num">3</span><div>
         <h3>It lands in billing as your post</h3>
         <p>On send, the goal arrives in billing as your post, marked with the room it came from, and wakes billing the usual way. The implementer's brief holds the goal and its links, never the planning room's messages. The work item records where it came from.</p>
@@ -460,18 +477,19 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
     </section>
 
     <section class="step">
-      <div class="frame window desktop" style="height:400px">
-        <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
-        <div class="app" style="height:calc(100% - 36px)">
-          <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning<span class="n">1</span></div><div class="sr"># billing</div></nav>
-          <div class="main"><div class="top"><h3>planning</h3></div>
-            <div class="body">
+      <div class="frame window desktop" style="height:520px" data-screen="room@1">
+  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
+  <div class="app three" style="height:calc(100% - 36px)">
+    <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning<span class="n">1</span></div><div class="sr"># export</div><div class="sr"># billing</div></nav>
+    <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
+      <div class="body"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div>
               <div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div><div class="hcard sent"><div class="row xs mute">Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip ok">delivered</span></div><div class="g">Export invoices to CSV from the invoices page.</div><div class="xs mute">Sent 15:05 by you · WI-14 in billing</div></div></div></div>
               <div class="note"><svg class="i sm" style="color:var(--ok)"><use href="#i-check"/></svg>billing delivered WI-14 · <span class="mention">MR !42</span> · wakes nobody</div>
-            </div>
-          </div>
-        </div>
       </div>
+    </div>
+    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></aside>
+  </div>
+</div>
       <div class="cap"><span class="num">4</span><div>
         <h3>Planning hears once, quietly</h3>
         <p>When billing delivers, the planning room gets one line with the merge request. That line wakes nobody, so the planner doesn't spend a turn reading it. The handoff card turns to "delivered".</p>
@@ -479,13 +497,13 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       </div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-no-screen="the two test runs that prove the screens above">
       <div class="surface pad" style="max-width:860px">
         <table class="tbl"><tr><th>Run</th><th>What it shows</th></tr><tr><td class="mono">L4.9 test run</td><td>The whole handoff with a scripted fake harness: card, edit, send, item, delivery, the quiet line</td></tr><tr><td class="mono">L4.10 real run</td><td>A task list written in a planning room becomes a merge request in a worker room, nothing copied by hand</td></tr></table>
       </div>
       <div class="cap"><span class="num">5</span><div>
         <h3>How it's proved</h3>
-        <p>One test run drives every screen above with a fake harness, and one paid run proves it on a real goal. Under D-7, a check is built only when a test named for it passes.</p>
+        <p>One test run drives every screen above with a fake harness, and one paid run proves it on a real goal. Under D-7, a check is built only when a test named for it passes.</p><p class="xs mute kit-reason">No screen here: the two test runs that prove the screens above</p>
         <div class="checks"><span class="check" data-check="L4.9">L4.9 test run · not started</span><span class="check" data-check="L4.10">L4.10 real run · not started</span></div>
       </div></div>
     </section>

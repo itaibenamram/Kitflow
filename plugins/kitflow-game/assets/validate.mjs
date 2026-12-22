@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
+import { approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
 // approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
@@ -737,9 +738,21 @@ export function validate(kitDir) {
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
+  // The app's full screens, which stories are drawn from.
+  const screens = readScreens(kitDir);
+  const known = cssClasses(existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "");
+  for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
+  for (const s of screens.values()) {
+    if (hasOutsideLink(s.source)) err(`src/screens/${s.file}`, "outside link found; pages must be self-contained");
+    for (const c of lintColors(s.source)) err(`src/screens/${s.file}`, `raw color (${c}); use a token`);
+  }
+  const drawnBefore = [];
+
   for (const name of pages) {
-    const raw = readFileSync(join(srcDir, name), "utf8");
     const f = `src/${name}`;
+    const { html: raw, errors: screenErrors, warnings: screenWarnings, uses } = expandScreens(readFileSync(join(srcDir, name), "utf8"), screens);
+    for (const m of screenErrors) err(f, m);
+    for (const m of screenWarnings) warn(f, m);
     const type = meta(raw, "type");
     for (const marker of ["/*KIT_CSS*/", "<!--KIT_ICONS-->"]) if (!raw.includes(marker)) err(f, `missing marker ${marker}`);
     if (!["kit", "flow", "screen"].includes(type)) err(f, 'needs <meta name="kit:type" content="kit|flow|screen">');
@@ -792,6 +805,14 @@ export function validate(kitDir) {
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+      }
+
+      // Full, real screens. A story approved before this rule is counted in one line below; its next version must pass.
+      if (!game) {
+        const partial = screenProblems(raw, { known, platform: kitBrief.platform });
+        if (settled && partial.length) drawnBefore.push(slug);
+        else for (const m of partial) err(f, m);
+        for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(f, m);
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {
@@ -904,6 +925,7 @@ export function validate(kitDir) {
     if (builtNotProven.length && level === "show")
       notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.map((b) => `${b.slug}${b.prs.length ? ` (PR ${b.prs.map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.`);
   }
+  if (drawnBefore.length) notes.push(`screens: ${drawnBefore.length === 1 ? "1 story was" : `${drawnBefore.length} stories were`} approved before every step had to show a full screen: ${drawnBefore.join(", ")}. The next version of each must.`);
   return { errors, warnings, notes };
 }
 

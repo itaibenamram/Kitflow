@@ -15,9 +15,9 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/kit.base.css" kit/kit.css && cp "$P/assets/icons.base.svg" kit/icons.svg
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" kit/
    ```
-   In update mode, keep `kit.css` and `icons.svg`, and copy only the four `.mjs` files again: nobody edits them, and `build.mjs` needs `storybook.mjs` and `erd.mjs`. The storybook's shell brings its own styles, so an older `kit.css` needs no change.
+   In update mode, keep `kit.css` and `icons.svg`, and copy only the five `.mjs` files again: nobody edits them, and `build.mjs` needs all of them. The storybook's shell brings its own styles, so an older `kit.css` needs no change.
 2. **Set the tokens** in the `:root` block of `kit/kit.css` from the brief. Always set the brand tokens (`--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`); with no gradient in the brief, `--brand: var(--acc)`; change neutrals, status colors, type sizes, radii and heights when the design idea calls for it. Every token change stays inside `:root`.
    - `--sel` colors selection and focus (switches, selected tabs, the tab bar, focus rings). It defaults to the accent. When `accent_means` is narrower than "your selection", set `--sel: var(--ink)` and `--selb: var(--sunk)`, keep `.btn.primary` for the action the accent means, and use `.btn.strong` (ink) for other main buttons.
    - One main button per screen. An action repeated on every row of a list (water, retry, open) is an `.ib` or a plain `.btn`, never `.btn.primary` or `.btn.strong`.
@@ -28,7 +28,8 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 3. **Add the product's parts** under `/* ===== Product components ===== */`: one block per `building_blocks` noun, using tokens only. Add any icons you need as `<symbol id="i-…">` in `kit/icons.svg`.
 4. **Write `kit/src/kit.html`** using [kit-anatomy.md](kit-anatomy.md): the page skeleton, sections in its order, and only the sections the brief's `include` turns on.
    - Each part is a `<figure>`: a live demo built from kit classes with real product content, then a `<figcaption>` that states the **rule**.
-   - The `frames` section shows the frame once, with one real screen inside, so stories can copy it. That is the only full screen in the kit.
+   - The `frames` section shows the frame once, with one real screen inside, so stories can copy it. That is the only full screen in the kit page.
+   - Then draw that same screen as the first base screen, `kit/src/screens/<name>.v1.html` (story-build's story-anatomy.md, Full screens). With an existing app, add one for each main screen as it is today: every story starts from them. If the kit's app layout isn't `.side` and `.tabbar`, name its classes in the brief: `app_layout: { desktop: rail, phone: bottom-nav }`.
 5. **Start the rulebook** if the kit has none (the build notes `no STYLE.md yet`). Copy `../../references/style-template.md` to `kit/STYLE.md` and turn each house rule from the brief into one numbered rule under the group it fits (Words, Layout, Look, Phone and feedback), citing `*(kit interview, <date>)*`. Empty groups stay as headings. The brief keeps its house rules as the interview's record; from now on the owner's UI comments become rules in `STYLE.md`, not in the brief. `style: <path>` in the brief points elsewhere, relative to the kit folder (`style: ../STYLE.md` for a file at the repo root).
 6. **Build:** run `node kit/build.mjs`. Fix every error, and rerun until it prints `valid`.
 7. **If `include.drift_audit` is true**, use **kitflow:kit-drift-audit** now, so the review sees the finished kit.
@@ -51,6 +52,6 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 - **One big hand-written file with its own CSS.** Stories can't share it, and copies drift. Use `kit.css` + `src/` + `build.mjs`.
 - **Captions that describe** ("Home screen. Shows who's home…"). State what a screen must or must not do, with the key phrase bold.
 - **A separate "rules" section** away from the parts. Each rule lives in the caption of the part it governs. Rules about whole screens (words, layout, what goes where) live in `STYLE.md`.
-- **Full example screens in the kit.** Those are stories. The kit shows parts, plus one frame.
+- **Full example screens in the kit page.** The app's screens go in `src/screens/`, where stories start from them. The kit page shows parts, plus one frame.
 - **Dark mode as duplicate screens**, or a `prefers-color-scheme` override block. Use `light-dark()` tokens.
 - **Adding `<script>`, web fonts or "copy HTML" toggles.** The build adds the only script the kit needs.

@@ -16,7 +16,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 1. **Copy the scripts** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" kit/
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" kit/
    cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" "$P/assets/engine.mjs" kit/
    E=godot; mkdir -p kit/engines/$E   # the brief's engine:
    cp "$P/assets/engines/$E/engine.mjs" "$P/assets/engines/$E/drift.mjs" kit/engines/$E/
