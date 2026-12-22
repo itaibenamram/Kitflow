@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-life-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -29,7 +29,7 @@ const run = (dir, ...args) => spawnSync(process.execPath, [join(dir, ...args.sli
 const out = (r) => r.stdout + r.stderr;
 
 function setStatus(dir, slug, status) {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}`);
 }
 

@@ -14,6 +14,7 @@ kit/
   erd.mjs             copied from the plugin, don't edit (draws data model diagrams)
   screens.mjs         copied from the plugin, don't edit (puts full screens together)
   map.mjs             copied from the plugin, don't edit (links between stories, map/map.md)
+  story-page.mjs      copied from the plugin, don't edit (the order of a story page, its strip, its status words)
   src/kit.html        the kit page source (you write this)
   src/flow-*.html     stories (story-build writes these)
   stories/            briefs, checks.md, decisions.md, markdown twins

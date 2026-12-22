@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-ch-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -27,7 +27,7 @@ function edit(dir, file, from, to) {
 }
 
 function setStatus(dir, slug, status) {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}`);
 }
 
@@ -92,11 +92,14 @@ test("each story carries its facts: checks done, open questions, issues, PRs and
   const p = join(dir, "stories/local-api.brief.md");
   writeFileSync(p, `${readFileSync(p, "utf8").trimEnd()}\n\n## History\n\n| Version | Date | Status | Why it changed | Issues |\n|---|---|---|---|---|\n| v1 | 2026-11-20 | approved | Keys limited to some rooms | 21 |\n`);
   edit(dir, "stories/checks.md", /\| L6\.1 \|([^|]*)\| not started \|/, "| L6.1 |$1| done |");
-  const s = data(build(dir)).stories.find((x) => x.slug === "local-api");
+  const html = build(dir);
+  const s = data(html).stories.find((x) => x.slug === "local-api");
   assert.equal(s.checksDone, 1);
   assert.equal(s.checkCount, 5);
   assert.equal(s.open, 1);
-  assert.deepEqual(s.issueLinks, [{ n: "21", url: "https://github.com/relay-app/relay/issues/21" }, { n: "22", url: "https://github.com/relay-app/relay/issues/22" }]);
+  const head = readFileSync(join(dir, "flow-local-api.html"), "utf8").match(/<header class="sp-head">[\s\S]*?<\/header>/)[0];
+  assert.match(head, /Issues <a href="https:\/\/github\.com\/relay-app\/relay\/issues\/21"[^>]*>#21<\/a>, <a href="https:\/\/github\.com\/relay-app\/relay\/issues\/22"[^>]*>#22<\/a>/);
+  assert.match(head, /Past versions <a href="history\/flow-local-api\.v1\.html" target="_blank" title="approved · Keys limited to some rooms">v1<\/a>/);
   assert.deepEqual(s.history, [{ version: 1, status: "approved", why: "Keys limited to some rooms", file: "history/flow-local-api.v1.html" }]);
   rmSync(dir, { recursive: true });
 });
@@ -125,8 +128,12 @@ test("on a 375px phone the storybook fits, the stories sit behind a menu, and a 
       assert.equal(await page.isVisible("nav.sb-side"), true, "menu opens the sidebar");
       await page.click('nav.sb-side a[data-route="flow-local-api"]');
       assert.equal(await page.isVisible("nav.sb-side"), false, "choosing a story closes the menu");
-      await page.waitForSelector("#sb-facts:not([hidden])");
-      assert.match(await page.textContent("#sb-facts"), /0 of 5 proven · 5 not started[\s\S]*Issues #21, #22/);
+      const story = page.frameLocator("#sb-frame");
+      await story.locator(".sp-proof").waitFor();
+      assert.match(await story.locator(".sp-proof").textContent(), /0 of 5 proven · 5 not started/);
+      assert.equal(await story.getByText("Issues #21, #22").isVisible(), false, "the rest of the facts wait behind one button");
+      await story.locator(".sp-more").click();
+      assert.equal(await story.getByText("Issues #21, #22").isVisible(), true);
       await page.close();
     }
   } finally {

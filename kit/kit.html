@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.4">
-<title>Kitflow design kit · v1.4</title>
+<meta name="kit:version" content="1.5">
+<title>Kitflow design kit · v1.5</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -414,6 +414,49 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -477,14 +520,14 @@ html .step>.frame.phone{order:-1}}
 </svg>
 
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.4 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.5 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#shell">Shell</a><a class="chip line" href="#sidebar">Sidebar</a><a class="chip line" href="#search">Search</a><a class="chip line" href="#home">Home</a><a class="chip line" href="#registries">Checks and decisions</a><a class="chip line" href="#proof">Proof</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error</a><a class="chip line" href="#frames">Frames</a><a class="chip line" href="#drift">Drift</a></nav>
-  <h1>Kitflow design kit · v1.4</h1>
+  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#shell">Shell</a><a class="chip line" href="#sidebar">Sidebar</a><a class="chip line" href="#search">Search</a><a class="chip line" href="#home">Home</a><a class="chip line" href="#story-page">Story page</a><a class="chip line" href="#registries">Checks and decisions</a><a class="chip line" href="#proof">Proof</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error</a><a class="chip line" href="#frames">Frames</a><a class="chip line" href="#drift">Drift</a></nav>
+  <h1>Kitflow design kit · v1.5</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -558,11 +601,11 @@ html .step>.frame.phone{order:-1}}
           </div>
         </div>
       </div>
-      <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>, whether or not a facts line is showing. <span class="new">new</span>Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
+      <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>. Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
     </figure>
     <figure class="surface pad full">
       <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
-      <figcaption><span class="new">new</span>The <b>facts line</b> under the bar ends with the story's connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
+      <figcaption>The <b>facts line</b> of a story ends with its connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
     </figure>
   </div>
 
@@ -664,6 +707,26 @@ html .step>.frame.phone{order:-1}}
         <div class="need"><span class="strip warn"></span><span class="nm">Read the dashboard at a glance</span><span class="why">built in PR #84, 3 checks not verified</span><span class="grow"></span><span class="btn">Open</span></div>
       </div>
       <figcaption><b>Needs you comes first on home</b>, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="story-page">Story page</h2>
+  <div class="spec">
+    <figure class="surface pad full">
+      <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
+      <figcaption><span class="new">new</span>The <b>top of a story</b>: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.</figcaption>
+    </figure>
+    <figure class="surface pad full">
+      <div class="shots"><a class="shot on"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">1 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="words">No screen: the call an agent makes, nothing on screen</div></div><div class="nm"><span class="n">4</span>The agent reads the list</div><div class="ck">1 check</div></a></div>
+      <figcaption><span class="new">new</span>The <b>screen strip</b>: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. <b>The last one is cut</b>, so it reads as a row that moves sideways. A step with no screen says why.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div>
+      <figcaption><span class="new">new</span>The <b>step bar</b> stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="crows"><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>8 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div>
+      <figcaption><span class="new">new</span>A <b>closed row</b> for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.</figcaption>
     </figure>
   </div>
 
@@ -796,7 +859,7 @@ const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document
 let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
-const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
@@ -809,7 +872,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>
 </body>
 </html>

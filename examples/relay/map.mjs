@@ -213,10 +213,10 @@ export function connectionsHtml(conn, { names, checkStory = new Map() }) {
     if (!list.length) return;
     const items = list.map((l, i) => {
       const cites = l.cites
-        .map((id) => (DECISION_ID.test(id) ? `<a class="sb-cite" href="#decisions" data-dec="${esc(id)}">${esc(id)}</a>` : checkStory.get(id) ? `<a class="sb-cite" href="#flow-${esc(checkStory.get(id))}" data-jump="${esc(id)}">${esc(id)}</a>` : `<span class="sb-cite">${esc(id)}</span>`))
+        .map((id) => (DECISION_ID.test(id) ? `<a class="sb-cite" href="index.html#decisions-${esc(id)}">${esc(id)}</a>` : checkStory.get(id) ? `<a class="sb-cite" href="flow-${esc(checkStory.get(id))}.html#check-${esc(id)}">${esc(id)}</a>` : `<span class="sb-cite">${esc(id)}</span>`))
         .join("");
       const fold = i >= FOLD.wide ? " sb-x5" : i >= FOLD.phone ? " sb-x3" : "";
-      return `<span class="sb-cn${fold}"><a href="#flow-${esc(l.slug)}"${l.why ? ` title="${esc(l.why)}"` : ""}>${esc(names.get(l.slug) ?? l.slug)}</a>${cites}</span>`;
+      return `<span class="sb-cn${fold}"><a href="flow-${esc(l.slug)}.html"${l.why ? ` title="${esc(l.why)}"` : ""}>${esc(names.get(l.slug) ?? l.slug)}</a>${cites}</span>`;
     });
     const more = (n, cls) => (n > 0 ? `<button type="button" class="sb-morebtn ${cls}">${n} more</button>` : "");
     groups.push(`<span class="sb-conn${warn ? " warn" : ""}"><b>${label}</b>${items.join("")}${more(list.length - FOLD.wide, "sb-m5")}${more(list.length - FOLD.phone, "sb-m3")}</span>`);

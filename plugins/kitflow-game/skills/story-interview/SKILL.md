@@ -44,7 +44,7 @@ pairs_with: equip-sword      # optional: the other half (screen flow ↔ mechani
 depends_on: [flow-inventory-rules (G1.3)]   # the stories this one builds on; a check or decision it leans on in brackets
 epic: bag                    # tracker on: the epic's issue number; off: a short name from stories/epics.md
 stores_data: no
-status: for approval         # always the same as kit:status on the page
+status: for approval         # only here; the build writes it on the page
 version: 1
 ---
 ## The rule              (mechanic: one sentence)        ## Story (screen flow: "As a player, I …")

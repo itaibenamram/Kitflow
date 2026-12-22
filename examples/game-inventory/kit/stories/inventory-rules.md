@@ -91,10 +91,10 @@ tests/inventory_test.gd         NEW  one test per check, G1.1-G1.10
 
 | Check | What it proves | Today |
 | --- | --- | --- |
-| G1.1–G1.2 | The grid size and the stack size come from the rules file | done |
-| G1.3–G1.4 | Moving, merging and a full bag never lose an item | done |
-| G1.5–G1.8 | Equipping swaps in place; two-handed and take-off respect the bag | done |
-| G1.9–G1.10 | No drops in a fight; sort merges and orders | done |
+| G1.1–G1.2 | The grid size and the stack size come from the rules file | proven |
+| G1.3–G1.4 | Moving, merging and a full bag never lose an item | proven |
+| G1.5–G1.8 | Equipping swaps in place; two-handed and take-off respect the bag | proven |
+| G1.9–G1.10 | No drops in a fight; sort merges and orders | proven |
 
 ## Decided
 

@@ -200,9 +200,9 @@ REMOVED  the story-build line that let a step crop a tall screen
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K9.1–K9.5 | Full screens, fills, pieces, the three errors and the reasons | done in 0.24.0 |
-| K9.6–K9.8 | The Screens pages, versions that stay, and the update when a story ships | done in 0.24.0 |
-| K1.4 | The storybook's sidebar, which the Screens list sits in (story 1) | done in 0.7.0 |
+| K9.1–K9.5 | Full screens, fills, pieces, the three errors and the reasons | proven · 0.24.0 |
+| K9.6–K9.8 | The Screens pages, versions that stay, and the update when a story ships | proven · 0.24.0 |
+| K1.4 | The storybook's sidebar, which the Screens list sits in (story 1) | proven · 0.7.0 |
 
 ## Decided
 

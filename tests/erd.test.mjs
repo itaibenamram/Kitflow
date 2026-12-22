@@ -12,7 +12,7 @@ const FLOW = "src/flow-local-api.html";
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-erd-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -97,7 +97,7 @@ test("model markup quoted in kit.css is left alone; only the page's own model bl
   assert.equal(build(dir).status, 0);
   const page = readFileSync(join(dir, "flow-local-api.html"), "utf8");
   assert.match(page, /written in <pre class="model"> \*\//);
-  assert.match(page, /<section class="module" id="data-model">\s*<h2 class="sec-hd">Data model<\/h2>\s*<div class="erd-wrap"><svg class="erd"/);
+  assert.match(page, /<summary><b>Data model<\/b>[\s\S]*?<section class="module" id="data-model">\s*<div class="erd-wrap"><svg class="erd"/);
   rmSync(dir, { recursive: true });
 });
 

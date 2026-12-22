@@ -263,8 +263,13 @@ export function readDesignReviews(kitDir, slug) {
 // one it looked at, so redrawing a screen makes the review out of date. html is the finished page (screens.mjs
 // expandScreens), so a change in a shared base screen counts too; which version drew it does not. shots.mjs prints it
 // with the screenshots.
-export function screensOf(html) {
-  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0].replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " "));
+// A check counts as "not started" here whatever word follows it: the build writes that word, and a check's progress
+// doesn't change the screen that was reviewed. words: true reads them as written, as reviews before 0.28 did.
+export function screensOf(html, { words = false } = {}) {
+  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => {
+    const step = m[0].replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
+    return words ? step : step.replace(/(<span\b[^>]*\bdata-check="[^"]*"[^>]*>(?:(?!<\/?span\b)[\s\S])*?)(?: · (?:not started|partly|done|proven|unproven|failed))? ?(?=<\/span>)/g, "$1 · not started");
+  });
   return createHash("sha256").update(steps.join("\n")).digest("hex").slice(0, 8);
 }
 
@@ -829,11 +834,15 @@ export function validate(kitDir) {
     if (type === "flow") {
       const flow = parseFlow(raw);
       const slug = basename(name, ".html").replace(/^flow-/, "");
+      // The brief holds the status and version; the build writes them on the page. A page may still name them.
+      const brief = readBrief(kitDir, slug);
+      flow.status ??= brief?.status;
+      flow.version ??= brief?.version;
       if (!STATUSES.includes(flow.status)) err(f, `kit:status must be one of: ${STATUSES.join(", ")}`);
       const presets = game ? GAME_PRESETS : PRESETS;
       if (!presets.includes(flow.preset)) err(f, `kit:preset must be one of: ${presets.join(", ")}${GAME_PRESETS.includes(flow.preset) ? " (mechanic and screen-flow are game presets; this kit's brief has no engine:)" : ""}`);
       const version = Number(flow.version);
-      if (!Number.isInteger(version) || version < 1) err(f, "kit:version must be a whole number (1, 2, …)");
+      if ((flow.version !== undefined || !brief) && (!Number.isInteger(version) || version < 1)) err(f, "kit:version must be a whole number (1, 2, …)");
       if (flow.preset === "mechanic") { if (!flow.story) err(f, 'a mechanic opens with the rule in one sentence (<p class="story">)'); }
       else if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
       if (flow.steps.length < 3 || flow.steps.length > 9) err(f, `${flow.steps.length} steps; a story has 3–9`);
@@ -852,14 +861,13 @@ export function validate(kitDir) {
       }
 
       // Story rules added in 0.3.0. An approved flow written before them gets a warning; its next version must pass.
-      const brief = readBrief(kitDir, slug);
       const settled = SETTLED.includes(flow.status);
       const rule = settled ? warn : err;
       const later = settled ? " (fix it in the next version)" : "";
       if (!brief) warn(f, `no story brief at stories/${slug}.brief.md`);
       else {
         const b = `stories/${slug}.brief.md`;
-        if (brief.version === undefined) err(b, `needs version: ${flow.version ?? "N"} to match the page`);
+        if (brief.version === undefined) err(b, `needs version: ${flow.version ?? 1}${flow.version === undefined ? "" : " to match the page"}`);
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
@@ -874,7 +882,7 @@ export function validate(kitDir) {
         if (designer === "on" && style && flow.status === "for approval") {
           const mine = reviews.filter((r) => r.version === version);
           if (!mine.length) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
-          else if (mine.at(-1).screens !== screensOf(raw)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
+          else if (![screensOf(raw), screensOf(raw, { words: true })].includes(mine.at(-1).screens)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
         }
       }
 
