@@ -28,4 +28,6 @@
 | D-24 | An approved story keeps the version of each screen it was approved with; a changed screen is a new version | 2026-12-22 | flow-reusable-screens |
 | D-25 | A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass | 2026-12-22 | flow-reusable-screens |
 | D-26 | When a kit draws both devices, a step that shows only one says why, in the caption | 2026-12-22 | flow-reusable-screens |
+| D-27 | The Designer's open questions for the owner show as one line each in Needs you on the home page, and leave once a newer review of that story is recorded | 2026-12-22 | flow-style-page |
+| D-28 | A rule's row on the Style page shows its full text, on desktop and phone alike | 2026-12-22 | flow-style-page |
 | D-29 | A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point | 2026-12-22 | flow-connected-stories |

@@ -118,6 +118,10 @@ test("a thin base screen is named before a story is approved with it (K9.4)", ()
   const desktop = `<div class="frame desktop"><nav class="side"><div>Today</div><div>Plants and rooms and settings</div></nav>${rows}<p data-region="Done today">Aloe</p></div>`;
   const phone = (body) => `<div class="frame phone">${body}<div class="tabbar">Today</div></div>`;
   assert.match(says({ desktop: '<div class="frame desktop"><nav class="side"><div>Today</div><div>Plants and rooms and settings</div></nav><kit-slot name="list"></kit-slot></div>' }), /desktop: shows almost nothing besides its navigation/);
+  const body = (page) => ({ phone: `<div class="frame phone"><div class="phone-body" data-region="page">${page}</div></div>` });
+  const own = { brief: { app_layout: { phone: "phone-body" } } };
+  assert.equal(says(body('<kit-slot name="page">Twenty stories, two of them waiting on you</kit-slot>'), {}, own), "", "a kit's app_layout may hold the whole page");
+  assert.match(says(body('<kit-slot name="page"></kit-slot>'), {}, own), /phone: shows almost nothing/);
   assert.match(says({ desktop: `<div class="frame desktop"><nav class="side"></nav>${rows.replace(/ data-region="list"/, "")}</div>` }), /desktop: names no regions/);
   assert.match(says({ desktop, phone: phone(rows) }), /^phone: has no "done today", which its other device draws/);
   assert.equal(says({ desktop, phone: phone(`${rows}<p data-region="done today">Aloe</p>`) }), "");

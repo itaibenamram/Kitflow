@@ -339,7 +339,10 @@ export function thinBases(screens, { brief = {}, lock = {} } = {}) {
     const regions = new Map(drawn.map(([d, f]) => [d, new Set([...f.html.matchAll(REGION)].map((m) => m[1].trim().toLowerCase()))]));
     for (const [d, f] of drawn) {
       if (reasoned(f.bare)) continue;
-      const own = without(f.html, [layout[d], "status", "titlebar"]);
+      // A kit's own app_layout can name the element that holds the whole page. With every slot inside it, it isn't navigation.
+      const rest = without(f.html, [layout[d]]);
+      const wraps = layout[d] !== LAYOUT[d] && /<kit-slot\b/i.test(f.html) && !/<kit-slot\b/i.test(rest);
+      const own = without(wraps ? f.html : rest, ["status", "titlebar"]);
       if (letters(textOf(own)) < 20 && [...own.matchAll(/<(?!\/|kit-|!)/g)].length < 12) say(`${d}: shows almost nothing besides its navigation; draw what the app's screen holds, as each slot's default`);
       else if (!regions.get(d).size) say(`${d}: names no regions; put data-region="…" on each part the app's screen has (header, list, footer, …), read from its code, so a missing one shows`);
       const [, gone = "", why = ""] = (f.without ?? "").match(/^([^:]*):([\s\S]*)$/) ?? [];
