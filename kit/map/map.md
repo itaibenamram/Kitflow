@@ -19,6 +19,8 @@
     As a game designer, I keep each character, place, faction and item on a card next to the stories: who they are, what they want, their stats (pointing at the code that holds each number), and how they grow from story to story.
 9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · shipped · Real screens, visual stories
     As a product owner, I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it.
+10  Read the rules my comments made, and where each story bent them (style-page) · for approval · Designer and rulebook
+    As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · in development · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
 
@@ -31,6 +33,8 @@ kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
 reusable-screens → builds on → storybook-shell
+style-page → builds on → storybook-shell
+style-page → builds on → verified-checks
 verified-checks → builds on → storybook-shell
 visual-story-page → builds on → storybook-shell
 visual-story-page → builds on → verified-checks
