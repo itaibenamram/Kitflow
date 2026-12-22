@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
 
-const { baseProblems, expandScreens, readScreens, screenProblems } = await import(join(webAssets, "screens.mjs"));
+const { baseProblems, expandScreens, readScreens, screenProblems, thinBases, thinSteps } = await import(join(webAssets, "screens.mjs"));
 const { parseFlow } = await import(join(webAssets, "validate.mjs"));
 
 function relayCopy(t) {
@@ -94,6 +94,52 @@ test("a piece is written once and placed again, with its own slots (K9.3)", () =
   assert.match(expandScreens(`${once}${once}`, HOME).errors.join(), /piece "row" is written twice/);
   assert.match(expandScreens('<kit-piece name="a"><kit-piece use="a"></kit-piece></kit-piece>', HOME).errors.join(), /piece "a" contains itself/);
   assert.match(expandScreens('<kit-piece use="b"></kit-piece>', HOME).errors.join(), /no piece "b"/);
+});
+
+test("a piece written in a base screen draws in every step that uses the screen, on both devices (K9.3)", () => {
+  const bag = screensOf({
+    "home.v1": { desktop: '<div class="frame desktop"><kit-piece name="list"><ul><kit-slot name="rows"><li>one</li></kit-slot></ul></kit-piece></div>', phone: '<div class="frame phone"><kit-piece use="list"></kit-piece></div>' },
+    "plant.v1": { desktop: '<div class="frame desktop"><kit-piece name="list"><ol><li>history</li></ol></kit-piece></div>' },
+  });
+  const { html, errors } = expandScreens(`${step('<kit-screen use="home@1"></kit-screen>')}${step('<kit-screen use="home@1"><kit-fill slot="rows"><li>two</li></kit-fill></kit-screen>')}${step('<kit-screen use="plant@1"></kit-screen>')}`, bag);
+  assert.deepEqual(errors, []);
+  assert.equal(html.match(/<ul><li>one<\/li><\/ul>/g).length, 2);
+  assert.equal(html.match(/<ul><li>two<\/li><\/ul>/g).length, 2, "a step's fill reaches the phone's copy too");
+  assert.equal(html.match(/<ol><li>history/g).length, 1, "another screen's piece of the same name is its own");
+  const twice = screensOf({ "home.v1": { desktop: '<div class="frame desktop"><kit-piece name="a">x</kit-piece><kit-piece name="a">y</kit-piece></div>' } });
+  assert.match(expandScreens('<kit-screen use="home@1"></kit-screen>', twice).errors.join(), /piece "a" is written twice/);
+  const loop = screensOf({ "home.v1": { desktop: '<div class="frame desktop"><kit-piece use="x"></kit-piece></div>' } });
+  assert.match(expandScreens('<kit-piece name="x"><kit-screen use="home@1"></kit-screen></kit-piece>', loop).errors.join(), /contains itself/);
+});
+
+test("a thin base screen is named before a story is approved with it (K9.4)", () => {
+  const rows = "<p data-region=\"list\">Monty the monstera, living room</p>";
+  const says = (frames, more = {}, opts) => { const s = screensOf({ "home.v1": frames }); for (const [d, v] of Object.entries(more)) s.get("home@1").frames[d].without = v; return thinBases(s, opts).map((p) => p.message).join("\n"); };
+  const desktop = `<div class="frame desktop"><nav class="side"><div>Today</div><div>Plants and rooms and settings</div></nav>${rows}<p data-region="Done today">Aloe</p></div>`;
+  const phone = (body) => `<div class="frame phone">${body}<div class="tabbar">Today</div></div>`;
+  assert.match(says({ desktop: '<div class="frame desktop"><nav class="side"><div>Today</div><div>Plants and rooms and settings</div></nav><kit-slot name="list"></kit-slot></div>' }), /desktop: shows almost nothing besides its navigation/);
+  assert.match(says({ desktop: `<div class="frame desktop"><nav class="side"></nav>${rows.replace(/ data-region="list"/, "")}</div>` }), /desktop: names no regions/);
+  assert.match(says({ desktop, phone: phone(rows) }), /^phone: has no "done today", which its other device draws/);
+  assert.equal(says({ desktop, phone: phone(`${rows}<p data-region="done today">Aloe</p>`) }), "");
+  assert.equal(says({ desktop, phone: phone(rows) }, { phone: "done today: the phone shows it on its own tab" }), "");
+  assert.equal(says({ desktop, phone: phone(rows) }, {}, { lock: { "home@1": "x" } }), "", "a locked version can't change, so it isn't nagged about");
+  assert.doesNotMatch(expandScreens('<kit-screen use="home@1"></kit-screen>', screensOf({ "home.v1": { desktop } })).html, /data-region/);
+});
+
+test("steps that pass the rules and show nothing real are named (K9.4)", (t) => {
+  const says = (...steps) => { const { html } = expandScreens(steps.join(""), HOME); return thinSteps(html, HOME).join("\n"); };
+  const use = (fill = "") => `<kit-screen use="home@1">${fill}</kit-screen>`;
+  const sheet = (body) => use(`<kit-fill slot="list">${body}</kit-fill>`);
+  assert.match(says(step(sheet("<p>sheet goes here</p>"))), /step 1: the desktop frame says "goes here"/);
+  assert.match(says(step(use()), step(sheet("<p>two</p>")), step(use())), /^step 3: shows exactly what step 1 shows/);
+  assert.match(says(step(sheet("<p>two</p>")), step(use())), /^step 2: shows home@1 as it always is/);
+  assert.match(says(step('<div class="frame phone" data-bare="same as the step before"><p>a card</p></div>')), /step 1: "same as the step before" is not a reason/);
+  assert.equal(says(step(use()), step(sheet("<p>two</p>")), step("", ' data-no-screen="the two test runs that prove the screens above"')), "");
+  const dir = relayCopy(t);
+  edit(dir, "src/flow-hand-off.html", '<kit-screen use="room@1"', '<kit-screen use="room@1"><kit-fill slot="over">goes here</kit-fill></kit-screen><kit-screen use="room@1"');
+  assert.match(build(dir).out, /warn .*flow-hand-off\.html: step 1: the desktop frame says "goes here"/i);
+  setStatus(dir, "hand-off", "approved");
+  assert.doesNotMatch(build(dir).out, /goes here/, "an approved story is not judged again");
 });
 
 test("the three ways to cheat each fail the build, naming the step and the fix (K9.4)", (t) => {
