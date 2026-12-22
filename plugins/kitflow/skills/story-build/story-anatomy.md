@@ -97,6 +97,7 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 |---|---|
 | `<kit-screen use="room@1"></kit-screen>` | the screen as it is, on every device it has |
 | `<kit-fill slot="over">…</kit-fill>` | replaces that slot, on every device that has it |
+| `<kit-fill slot="list" add="after">…</kit-fill>` | keeps what the slot shows and adds this after it (`add="before"`: ahead of it) |
 | `<kit-fill slot="over" frame="phone">…</kit-fill>` | on the phone only |
 | `<kit-screen use="room@1" frame="phone">` | the phone frame only (a wrapper of your own around each frame, for example) |
 | `<kit-piece name="card">…</kit-piece>` | draws it here, and names it |
@@ -105,7 +106,7 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 - **A slot is a place, not a wrapper.** It leaves no element behind, so it can hold table rows or sit between flex items. Put one wherever stories differ: the open dialog, the list, the selected nav item.
 - **Name the parts.** `data-region="…"` goes on each part the app's screen has (header, list, "done today", footer), the same names on every device. The build compares the devices and warns about a part one of them lacks; when the app really leaves it out there, say so on the template: `<template data-frame="phone" data-without="members: the phone opens them from the header">`. The names never reach the built page.
 - **Pieces work here too.** Write a list once with `<kit-piece name="…">` in the desktop frame and place it in the phone frame with `<kit-piece use="…">`; a slot inside it is filled by the step on both.
-- **The version is part of the name.** Never edit a version an approved story uses: write the next one. The build keeps `src/screens/approved.json` to hold you to it (commit it, don't edit it), and tells a story still for approval when a newer version exists.
+- **The version is part of the name.** Never change how a version looks once an approved story uses it: write the next one. One edit is fine in place: a new `<kit-slot>`, empty or around what is already there, since the screen still looks the same. Don't copy a screen to a new version only to get a slot. The build keeps `src/screens/approved.json` to hold you to it (commit it, don't edit it), and tells a story still for approval when a newer version exists.
 - **The whole app, not a part.** A base screen's frame holds the kit's app layout: `.side` on desktop, `.tabbar` on a phone, or what `app_layout: { desktop: …, phone: … }` in `kit.brief.md` names. A screen outside the app (sign-in) says so: `<template data-frame="phone" data-bare="sign-in, before the app">`.
 
 **Reasons.** Three attributes let a step break the rule, and each one is printed in the caption for the owner to judge. Write why, not "n/a":
@@ -140,7 +141,7 @@ Pick the other modules from the brief: `decisions` (key-decision strip), `archit
 
 ## Registries
 
-- `kit/stories/checks.md`: `| ID | Check | Status | Flow |`. Add one row per new check, status `not started`. A check cited by a page but missing here fails the build.
+- `kit/stories/checks.md`: `| ID | Check | Status | Flow |`. The build adds a row, `not started`, for each check a step shows and the brief names. A check on a page that the brief doesn't name, and has no row, fails the build: a mistyped ID or a check nobody approved.
 - `kit/stories/decisions.md`: `| ID | Decision | Date | From |`. Add a row when a question is decided.
 
 Create both files with a `# Checks` or `# Decisions` heading and that table header if they don't exist.

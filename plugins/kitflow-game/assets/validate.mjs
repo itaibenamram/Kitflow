@@ -8,7 +8,7 @@ import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
-import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems, thinBases, thinSteps } from "./screens.mjs";
+import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
 // approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
@@ -245,6 +245,7 @@ export function readHistory(kitDir, slug) {
 
 // A brief's "## Design review" table: one row per Designer review, newest last.
 //   | v | date | STYLE | screens | fixed | deviations | for owner |
+// screens is what shots.mjs printed (reviewedAs below); reviews before 0.29 hold only its first word.
 // A row without the screens cell reads as a review of no known screens, so it never counts for today's.
 export function readDesignReviews(kitDir, slug) {
   const file = join(kitDir, "stories", `${slug}.brief.md`);
@@ -265,12 +266,56 @@ export function readDesignReviews(kitDir, slug) {
 // with the screenshots.
 // A check counts as "not started" here whatever word follows it: the build writes that word, and a check's progress
 // doesn't change the screen that was reviewed. words: true reads them as written, as reviews before 0.28 did.
+const stepsIn = (html) => [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0]);
+const shortHash = (s, n) => createHash("sha256").update(s).digest("hex").slice(0, n);
 export function screensOf(html, { words = false } = {}) {
-  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => {
-    const step = m[0].replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
+  const steps = stepsIn(html).map((s) => {
+    const step = s.replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
     return words ? step : step.replace(/(<span\b[^>]*\bdata-check="[^"]*"[^>]*>(?:(?!<\/?span\b)[\s\S])*?)(?: · (?:not started|partly|done|proven|unproven|failed))? ?(?=<\/span>)/g, "$1 · not started");
   });
-  return createHash("sha256").update(steps.join("\n")).digest("hex").slice(0, 8);
+  return shortHash(steps.join("\n"), 8);
+}
+
+// What a design review writes in its screens cell, printed by shots.mjs: the fingerprint of all the steps, then each
+// step as <its title>:<everything else on it>, then each base screen as <name>@<version>=<its look>. That is enough to
+// say later which steps changed, so only those are looked at again. A step's number is left out: moving a step isn't
+// a change to it.
+//   9f3e01c7 1a2b:3c4d 5e6f:7081 room@1=92ab
+function stepPrints(html) {
+  return stepsIn(html).map((step) => {
+    const at = Math.max(captionAt(step), 0);
+    const h3 = /<h3[^>]*>([\s\S]*?)<\/h3>/i;
+    const cap = step.slice(at);
+    const title = text((cap.match(h3) || [])[1]);
+    const rest = step.slice(0, at) + cap.replace(h3, "").replace(/(<span[^>]*class="num"[^>]*>)[\s\S]*?(?=<\/span>)/i, "$1");
+    return { print: `${shortHash(title, 4)}:${screensOf(rest).slice(0, 4)}`, screens: [...new Set([...step.matchAll(/ data-screen="([^"]*)"/g)].map((m) => m[1]))] };
+  });
+}
+const basePrints = (uses) => new Map([...uses.values()].map((s) => [s.id, `${s.id}=${screenLook(s).slice(0, 4)}`]));
+export const reviewedAs = (html, uses = new Map()) => [screensOf(html), ...stepPrints(html).map((s) => s.print), ...[...basePrints(uses).values()].sort()].join(" ");
+
+// What changed on a story's screens since a review: same (nothing), known (the review named its steps), changed (step
+// numbers), and fresh: those of them no reviewer has seen, because the step is new or it is drawn on a base screen that
+// is new or looks different now. The writer checks a changed step; a fresh step needs a fresh reviewer.
+export function sinceReview(html, uses, cell = "") {
+  const [all, ...prints] = cell.split(/\s+/);
+  const known = prints.some((p) => /^[0-9a-f]{4}:[0-9a-f]{4}$/i.test(p));
+  if (all === screensOf(html) || (!known && all === screensOf(html, { words: true }))) return { same: true, known, changed: [], fresh: [], screens: [] };
+  if (!known) return { same: false, known, changed: [], fresh: [], screens: [] };
+  const titles = new Set(prints.map((p) => p.split(":")[0]));
+  const bodies = new Set(prints.map((p) => p.split(":")[1]));
+  const bases = basePrints(uses);
+  const unseen = new Set([...bases].filter(([, p]) => !prints.includes(p)).map(([id]) => id));
+  const changed = [];
+  const fresh = [];
+  stepPrints(html).forEach(({ print, screens }, i) => {
+    const onNew = screens.some((id) => unseen.has(id));
+    if (prints.includes(print) && !onNew) return;
+    changed.push(i + 1);
+    const [title, body] = print.split(":");
+    if (onNew || (!titles.has(title) && !bodies.has(body))) fresh.push(i + 1);
+  });
+  return { same: false, known, changed, fresh, screens: [...unseen] };
 }
 
 // Whether the kit's screens run on a phone, so a story draws them there too: a phone platform, or a frame under 500 wide.
@@ -497,6 +542,14 @@ export function storyGate({ slug, status, prs, ids, checks, proofs, facts }) {
   const before = Boolean(facts.requireSince) && when < Date.parse(facts.requireSince);
   const reason = merged.length ? `PR ${merged.map((n) => `#${n}`).join(", ")} merged` : shipped ? "shipped" : "all checks done";
   return { built, notProven: built && open.length > 0, open, toBuild, waitsOn, merged, reason, before, partly };
+}
+
+// The status a story shows. A story whose pull requests have all merged, with every check delivered, has shipped: nobody
+// needs a pull request of its own to say so. The brief keeps "in development" until someone next edits it.
+export function liveStatus({ status, prs, ids, checks, facts }) {
+  if (status !== "in development" || !prs.length || !ids.length || facts.shallow) return status;
+  const { merged, partly } = storyGate({ status, prs, ids, checks, proofs: new Map(), facts });
+  return merged.length === prs.length && !partly ? "shipped" : status;
 }
 
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
@@ -784,6 +837,7 @@ export function validate(kitDir) {
   const level = readProof(kitDir);
   if (!PROOF_LEVELS.includes(level)) err("kit.brief.md", `proof: "${level}" must be one of: ${PROOF_LEVELS.join(", ")} (missing means show)`);
   const proof = PROOF_LEVELS.includes(level) && level !== "off" ? readProofs(kitDir, { level }) : null;
+  const facts = proof?.facts ?? gitFacts(kitDir);
   const builtNotProven = [];
   const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
@@ -879,10 +933,23 @@ export function validate(kitDir) {
           if (!/^(none|[0-9a-f]{4,40})$/i.test(r.style)) warn(b, `design review v${r.version}: STYLE "${r.style}" is not a commit; write STYLE.md's short sha, or none when it isn't committed yet`);
           else if (style && /^[0-9a-f]+$/i.test(r.style) && !styleFacts.shallow && styleFacts.top && !shortSha(kitDir, r.style)) warn(b, `design review v${r.version}: STYLE commit ${r.style} doesn't resolve here`);
         }
-        if (designer === "on" && style && flow.status === "for approval") {
-          const mine = reviews.filter((r) => r.version === version);
-          if (!mine.length) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
-          else if (![screensOf(raw), screensOf(raw, { words: true })].includes(mine.at(-1).screens)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
+        // Fresh reviewers look at the first drawing, at a screen nobody reviewed, and once more before the code. What
+        // changes in between is the writer's to check, so a story revised many times isn't reviewed in full each time.
+        flow.status = liveStatus({ status: flow.status, prs: issueList(brief.prs), ids: [...new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)))], checks, facts });
+        if (designer === "on" && style && ["for approval", "approved", "in development"].includes(flow.status)) {
+          const last = reviews.at(-1);
+          const now = last && sinceReview(raw, uses, last.screens);
+          const waiting = flow.status === "for approval";
+          const steps = (list) => `step${list.length === 1 ? "" : "s"} ${list.join(", ")}`;
+          if (now?.known ? now.same : !waiting) { /* reviewed as it is, or settled before reviews named their steps */ }
+          else if (!last || (!now.known && last.version !== version)) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
+          else if (!now.known) { if (!now.same) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`); }
+          else if (waiting && now.fresh.length) warn(b, `${steps(now.fresh)} ${now.fresh.length === 1 ? "is" : "are"} new since the design review${now.screens.length ? ` (${now.screens.join(", ")} is new or looks different)` : ""}; have a fresh story reviewer and Designer look at ${now.fresh.length === 1 ? "it" : "them"} before the owner does`);
+          else if (now.changed.length) {
+            const what = `${steps(now.changed)} changed since the last design review`;
+            if (flow.status === "in development") warn(b, `${what}; have a fresh story reviewer and Designer look at ${now.changed.length === 1 ? "it" : "them"} before the code is written`);
+            else notes.push(`${b}: ${what}. ${waiting ? "The writer checks those; fresh reviewers look once more before the code." : "Fresh reviewers look at them before the code starts."}`);
+          }
         }
       }
 
@@ -893,7 +960,10 @@ export function validate(kitDir) {
         if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
         if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
-        for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(flow.status === "shipped" ? `stories/${slug}.brief.md` : f, m);
+        // The base screens are brought up to date in the pull request that ships the code, so ask once every check is done.
+        const ids = flow.steps.flatMap((s) => s.checks.map((c) => c.id));
+        const shipping = flow.status === "shipped" || (flow.status === "in development" && ids.length > 0 && ids.every((id) => checks.get(id)?.status === "done"));
+        for (const m of screenDebts(uses, screens, { status: flow.status, settled, shipping, after: brief?.screens_after })) warn(shipping ? `stories/${slug}.brief.md` : f, m);
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {

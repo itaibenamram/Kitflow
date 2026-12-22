@@ -4,6 +4,7 @@
 //                                      with <kit-slot name="…">what shows by default</kit-slot> where steps differ
 //                                      and data-region="…" on each part of the screen, so the devices can be compared
 //   <kit-screen use="room@1"><kit-fill slot="chat">…</kit-fill></kit-screen>     that screen in a step
+//   <kit-fill slot="chat" add="after">…</kit-fill>     keeps what the slot shows and adds to it (or add="before")
 //   <kit-piece name="row">…</kit-piece>, then <kit-piece use="row"></kit-piece>   markup written once, placed again
 // kit- tags never reach the built page. Imported by build.mjs and validate.mjs; copied from the plugin, don't edit.
 import { createHash } from "node:crypto";
@@ -13,6 +14,7 @@ import { join } from "node:path";
 export const DEVICES = ["desktop", "phone"];
 const FRAME_HEIGHT = { desktop: 640, phone: 860 }; // kit.base.css
 const LAYOUT = { desktop: "side", phone: "tabbar" }; // kit-anatomy.md, Frames by platform
+const ADD = ["before", "after"];
 const REASON = 8; // letters; "n/a" and "none" are not reasons
 const PAGE = ""; // the scope of what a story page writes itself; a base screen's is its id
 const REGION = /\sdata-region="([^"]*)"/gi; // names a part of a base screen; for the checks only, never in a built page
@@ -109,13 +111,14 @@ export function expandScreens(raw, screens) {
     return null;
   };
 
-  // fills: what the slots of the screen or piece being drawn hold. Null outside one: a slot shows its default.
+  // fills: what the slots of the screen or piece being drawn hold: { html } in place of the default, { before, after }
+  // around it. Null outside one: a slot shows its default.
   // scope: where the markup being drawn was written, PAGE or a base screen's id.
   const draw = (nodes, fills, stack, scope) => nodes.map((n) => {
     if (!n.tag) return n;
     if (n.tag === "slot") {
       const fill = fills?.get(n.attrs.name);
-      return fill ?? draw(n.kids, fills, stack, scope);
+      return `${fill?.before ?? ""}${fill?.html ?? draw(n.kids, fills, stack, scope)}${fill?.after ?? ""}`;
     }
     if (n.tag === "piece") return drawPiece(n, fills, stack, scope);
     if (n.tag === "screen") return drawScreen(n, fills, stack);
@@ -132,7 +135,17 @@ export function expandScreens(raw, screens) {
       if (k.attrs.frame && !DEVICES.includes(k.attrs.frame)) errors.push(`${what}: frame="${k.attrs.frame}" must be ${DEVICES.join(" or ")}`);
       const mine = slots.filter((s) => !k.attrs.frame || !s.device || s.device === k.attrs.frame);
       if (!mine.some((s) => s.name === k.attrs.slot)) errors.push(`${what} has no slot "${k.attrs.slot ?? ""}"${k.attrs.frame ? ` on ${k.attrs.frame}` : ""}; ${namesIn(mine.map((s) => s.name))}`);
-      out.push({ slot: k.attrs.slot, device: k.attrs.frame, html: draw(k.kids, fills, stack, scope) });
+      if (k.attrs.add !== undefined && !ADD.includes(k.attrs.add)) errors.push(`${what}: add="${k.attrs.add}" must be ${ADD.join(" or ")}; without it the fill replaces what the slot shows`);
+      out.push({ slot: k.attrs.slot, device: k.attrs.frame, as: ADD.includes(k.attrs.add) ? k.attrs.add : "html", html: draw(k.kids, fills, stack, scope) });
+    }
+    return out;
+  };
+  // Several fills of one slot, by slot: a later replacement wins, and additions stack up in the order they are written.
+  const bySlot = (list) => {
+    const out = new Map();
+    for (const f of list) {
+      const now = out.get(f.slot) ?? {};
+      out.set(f.slot, { ...now, [f.as]: f.as === "html" ? f.html : (now[f.as] ?? "") + f.html });
     }
     return out;
   };
@@ -156,7 +169,7 @@ export function expandScreens(raw, screens) {
     const own = fillsOf(n, slotsIn(piece.node), `piece "${name}"`, fills, stack, scope);
     // A screen that places its own piece again still passes on what the step fills.
     const outer = scope !== PAGE && piece.scope === scope ? [...(fills ?? [])] : [];
-    return draw(piece.node.kids, new Map([...outer, ...own.map((f) => [f.slot, f.html])]), [...stack, `${piece.scope}/${name}`], piece.scope);
+    return draw(piece.node.kids, new Map([...outer, ...bySlot(own)]), [...stack, `${piece.scope}/${name}`], piece.scope);
   };
 
   const drawScreen = (n, fills, stack) => {
@@ -174,8 +187,8 @@ export function expandScreens(raw, screens) {
     if (!uses.has(id)) uses.set(id, { ...screen, changed: false });
     if (own.length) uses.get(id).changed = true;
     return devices.map((d) => {
-      const mine = new Map(own.filter((f) => !f.device || f.device === d).map((f) => [f.slot, f.html]));
-      for (const s of slotsIn(base(screen, d), d, id)) if (mine.has(s.name) && same(mine.get(s.name), draw(s.node.kids, null, stack, id))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
+      const mine = bySlot(own.filter((f) => !f.device || f.device === d));
+      for (const s of slotsIn(base(screen, d), d, id)) if (mine.get(s.name)?.html !== undefined && same(mine.get(s.name).html, draw(s.node.kids, null, stack, id))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
       const html = draw(base(screen, d).kids, mine, stack, id).replace(REGION, "");
       return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare));
     }).join("\n");
@@ -380,37 +393,57 @@ export function thinSteps(html, screens) {
   return [...new Set(out)];
 }
 
-// A screen version that an approved story uses never changes: the build notes its fingerprint in
-// src/screens/approved.json the first time, and a later edit to that file is an error.
+// What a screen version looks like, for the lock below: how it draws as it is, and with a mark in each of its slots in
+// turn, which pins what every slot holds and where it sits. Two sources that draw the same have the same look.
+const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
+function lookOf(screen) {
+  const alone = new Map([[screen.id, screen]]);
+  const drawn = (fill = "") => digest(expandScreens(`<kit-screen use="${screen.id}">${fill}</kit-screen>`, alone).html.replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, " "));
+  const names = new Set([...screen.source.matchAll(/<kit-slot\b[^>]*\bname="([^"]+)"/gi)].map((m) => m[1]));
+  return { look: drawn(), slots: Object.fromEntries([...names].sort().map((n) => [n, drawn(`<kit-fill slot="${n}">\u0001</kit-fill>`)])) };
+}
+
+export const screenLook = (screen) => lookOf(screen).look;
+
+// A screen version that an approved story uses never looks different: the build notes its look in
+// src/screens/approved.json the first time, and an edit that shows is an error. A new slot that leaves the screen
+// looking the same is fine, so the next story can put something there without copying the screen to a new version.
+// Older entries hold the file's fingerprint; they take the look once the file still matches.
+const holds = (screen, was) => {
+  if (typeof was === "string") return screen.sha === was;
+  const now = lookOf(screen);
+  return now.look === was.look && Object.entries(was.slots ?? {}).every(([n, h]) => now.slots[n] === h);
+};
+
 export function readApproved(kitDir) {
   return existsSync(lockFile(kitDir)) ? JSON.parse(readFileSync(lockFile(kitDir), "utf8")) : {};
 }
 
 export function noteApproved(kitDir, used) {
   const lock = readApproved(kitDir);
-  const fresh = used.filter((s) => !(s.id in lock));
-  if (!fresh.length) return;
-  const all = { ...lock, ...Object.fromEntries(fresh.map((s) => [s.id, s.sha])) };
-  writeFileSync(lockFile(kitDir), `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`);
+  const all = { ...lock };
+  for (const s of used) if (!(s.id in lock) || holds(s, lock[s.id])) all[s.id] = lookOf(s);
+  const next = `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`;
+  if (Object.keys(all).length && JSON.stringify(all) !== JSON.stringify(lock)) writeFileSync(lockFile(kitDir), next);
 }
 
 export const approvedProblems = (screens, lock) =>
-  Object.entries(lock).flatMap(([id, sha]) => {
+  Object.entries(lock).flatMap(([id, was]) => {
     const s = screens.get(id);
     if (!s) return [{ file: "src/screens/approved.json", message: `${id} is gone, but an approved story was drawn with it; bring the file back` }];
-    return s.sha === sha ? [] : [{ file: `src/screens/${s.file}`, message: `changed after a story drawn with it was approved; undo the edit and write the change as ${s.name}.v${latest(screens, s.name).version + 1}.html` }];
+    return holds(s, was) ? [] : [{ file: `src/screens/${s.file}`, message: `changed after a story drawn with it was approved; undo the edit and write the change as ${s.name}.v${latest(screens, s.name).version + 1}.html (only a new slot around what is there, or an empty one, may be added in place)` }];
   });
 
-// What a story still owes its base screens. Before approval: is there a newer version? Once shipped: what is each
+// What a story still owes its base screens. Before approval: is there a newer version? Once it ships: what is each
 // screen it changed now, as screens_after: { room: 2 } in the brief ("same" when the base needs no change)?
-export function screenDebts(uses, screens, { status, settled, after = {} }) {
+export function screenDebts(uses, screens, { status, settled, shipping = status === "shipped", after = {} }) {
   const out = [];
   for (const u of uses.values()) {
     const newest = latest(screens, u.name);
     if (!settled && newest.version > u.version) out.push(`uses ${u.id}, and ${newest.id} is newer; move to it, or keep it on purpose`);
-    if (status !== "shipped" || !u.changed) continue;
+    if (!shipping || !u.changed) continue;
     const now = String(after[u.name] ?? "");
-    if (!now) out.push(`shipped with changes to ${u.id}; update the base (${u.name}.v${newest.version + 1}.html) so the next story starts from the app as it is, and say so in the brief: screens_after: { ${u.name}: ${newest.version + 1} }, or { ${u.name}: same }`);
+    if (!now) out.push(`${status === "shipped" ? "shipped" : "about to ship"} with changes to ${u.id}; update the base (${u.name}.v${newest.version + 1}.html) so the next story starts from the app as it is, and say so in the brief: screens_after: { ${u.name}: ${newest.version + 1} }, or { ${u.name}: same }`);
     else if (now !== "same" && !screens.has(`${u.name}@${now}`)) out.push(`screens_after says ${u.name}: ${now}, but src/screens/${u.name}.v${now}.html doesn't exist`);
   }
   return out;

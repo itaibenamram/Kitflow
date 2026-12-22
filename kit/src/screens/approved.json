@@ -1,5 +1,39 @@
 {
-  "story@1": "29c3a6891b9e",
-  "story@2": "4ae874ffd297",
-  "story@3": "508aee2a191e"
+  "story@1": {
+    "look": "bb18077e80df",
+    "slots": {
+      "caption": "a8bead439e95",
+      "page": "04b235c19a2f",
+      "screens": "a9a747228088",
+      "sunup-over": "dbc479052bfc",
+      "this-story": "8475b59841b3",
+      "title": "611f3f547450"
+    }
+  },
+  "story@2": {
+    "look": "75efd909b2dc",
+    "slots": {
+      "caption": "1d2781714d87",
+      "facts": "1d73c01d7ad6",
+      "page": "fe145beff410",
+      "plan-row": "fd53712bee60",
+      "screens": "265469df5490",
+      "sunup-over": "bf96996ee733",
+      "this-story": "a58852142839",
+      "title": "978fe1b701c2"
+    }
+  },
+  "story@3": {
+    "look": "85a4d8b0649a",
+    "slots": {
+      "below": "78723624fa05",
+      "page": "9e63083533c7",
+      "say": "f5f77d750aa8",
+      "screens": "057f77418544",
+      "strip": "a75111437283",
+      "this-story": "2dc0d81838bd",
+      "title": "64a19bd3d24d",
+      "top": "d65a16d89873"
+    }
+  }
 }

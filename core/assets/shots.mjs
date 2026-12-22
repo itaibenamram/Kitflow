@@ -2,20 +2,23 @@
 // Screenshots of one story's screens, for a reviewer who looks at them (the story reviewer, the Designer). Opens the built
 // kit/flow-<slug>.html in headless Chromium and saves each step's frames as PNGs at 1x:
 //   <kit>/.shots/<slug>/step-<n>-<frame>.png   (frame: phone, desktop, a game frame's data-platform, or its number in the step)
-// A frame that cuts off its content gets a second, taller shot, step-<n>-<frame>-full.png, so nothing hides below the
-// edge, and the command names it with how much is hidden. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
+// One picture per frame. A frame that cuts off its content is shot at its full height instead, as
+// step-<n>-<frame>-full.png, with a dashed line where the frame really ends, and the command names it with how much is
+// hidden. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
 // show: steps with no frame and steps with no phone frame when the kit covers phones (unless the step says why), and the fingerprint of the screens
-// (validate.mjs screensOf) that a design review records.
+// (validate.mjs reviewedAs) that a design review records.
 // The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright; without it, says how to
 // install it and exits 0, so nothing that calls it breaks.
-//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--dark]
+//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]
+// --steps takes pictures of those steps only; --changed, of the steps that changed since the story's last design review
+// (every step when no review named its steps).
 // KITFLOW_CHROME=<path> launches that Chromium instead of Playwright's own (a cloud image with its browser elsewhere).
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expandScreens, readScreens } from "./screens.mjs";
-import { coversPhone, frontmatter, screensOf } from "./validate.mjs";
+import { coversPhone, frontmatter, readDesignReviews, reviewedAs, sinceReview } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
 export const VIEWPORT = { width: 1600, height: 1000 };
@@ -28,11 +31,18 @@ function uncrop(frame) {
   const cut = () => Math.max(0, ...[frame, ...frame.querySelectorAll("*")]
     .filter((e) => e.clientHeight && /hidden|auto|scroll|clip/.test(getComputedStyle(e).overflowY))
     .map((e) => e.scrollHeight - e.clientHeight));
+  const edge = frame.offsetHeight;
   let hidden = 0;
   for (let i = 0; i < 4 && cut() > 4; i++) {
     const more = cut();
     frame.style.height = `${frame.offsetHeight + more}px`;
     hidden += more;
+  }
+  if (hidden) {
+    const line = document.createElement("div");
+    line.style.cssText = `position:absolute;left:0;right:0;top:${edge}px;border-top:2px dashed #e0218a;z-index:99999;pointer-events:none`;
+    if (getComputedStyle(frame).position === "static") frame.style.position = "relative";
+    frame.append(line);
   }
   return hidden;
 }
@@ -52,12 +62,16 @@ function loadPlaywright(kitDir) {
   return null;
 }
 
-export async function shoot(kitDir, slug, { dark = false, playwright = loadPlaywright(kitDir) } = {}) {
+export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, playwright = loadPlaywright(kitDir) } = {}) {
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
-  const screens = screensOf(expandScreens(readFileSync(existsSync(src) ? src : page, "utf8"), readScreens(kitDir)).html);
-  if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright && npx playwright install chromium", files: [], screens };
+  const { html, uses } = expandScreens(readFileSync(existsSync(src) ? src : page, "utf8"), readScreens(kitDir));
+  const screens = reviewedAs(html, uses);
+  const since = changed ? sinceReview(html, uses, readDesignReviews(kitDir, slug).at(-1)?.screens) : null;
+  if (since?.same || since?.known) only = since.changed;
+  if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright && npx playwright install chromium", files: [], screens, since };
+  if (only && !only.length) return { files: [], screens, since, noFrame: [], noPhone: [], cutOff: [], sideways: 0 };
   const phoneKit = coversPhone(frontmatter(join(kitDir, "kit.brief.md")) ?? {});
   const out = join(kitDir, ".shots", slug);
   rmSync(out, { recursive: true, force: true });
@@ -75,6 +89,7 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
     const steps = await tab.$$("section.step");
     for (const [s, step] of steps.entries()) {
+      if (only && !only.includes(s + 1)) continue;
       const frames = await step.$$(FRAMES);
       const seen = {};
       if (!frames.length) { if (!await step.getAttribute("data-no-screen")) noFrame.push(s + 1); continue; }
@@ -82,17 +97,12 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
         let name = frameName(await frame.getAttribute("class"), f, await frame.getAttribute("data-platform"));
         seen[name] = (seen[name] ?? 0) + 1;
         if (seen[name] > 1) name += `-${seen[name]}`;
-        const file = join(out, `step-${s + 1}-${name}${dark ? "-dark" : ""}.png`);
         await frame.scrollIntoViewIfNeeded();
+        const hidden = await frame.evaluate(uncrop);
+        if (hidden) cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
+        const file = join(out, `step-${s + 1}-${name}${hidden ? "-full" : ""}${dark ? "-dark" : ""}.png`);
         await frame.screenshot({ path: file, animations: "disabled" });
         files.push(file);
-        const hidden = await frame.evaluate(uncrop);
-        if (hidden) {
-          cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
-          const full = file.replace(/(-dark)?\.png$/, "-full$1.png");
-          await frame.screenshot({ path: full, animations: "disabled" });
-          files.push(full);
-        }
       }
       if (phoneKit && !seen.phone && !await step.getAttribute("data-only")) noPhone.push(s + 1);
     }
@@ -108,14 +118,21 @@ export async function shoot(kitDir, slug, { dark = false, playwright = loadPlayw
   } finally {
     await browser.close();
   }
-  return { files, screens, noFrame, noPhone, cutOff, sideways };
+  return { files, screens, since, noFrame, noPhone, cutOff, sideways };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [kitDir, slug] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-  if (!kitDir || !slug) { console.error("usage: node shots.mjs <kit dir> <slug> [--dark]"); process.exit(1); }
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--steps");
+  const only = at < 0 ? null : args.splice(at, 2)[1]?.split(",").map(Number) ?? [NaN];
+  const [kitDir, slug] = args.filter((a) => !a.startsWith("--"));
+  if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]"); process.exit(1); }
   try {
-    const r = await shoot(kitDir, slug, { dark: process.argv.includes("--dark") });
+    const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), only });
+    if (r.since) console.log(
+      r.since.same ? "changed: nothing since the last design review"
+      : !r.since.known ? "changed: no design review names its steps yet, so this is every step"
+      : `changed since the last design review: ${r.since.changed.length ? `step ${r.since.changed.join(", ")}` : "no step's screen; a step was dropped or moved"}${r.since.fresh.length ? `\nnew, so a fresh reviewer looks before the owner: step ${r.since.fresh.join(", ")}${r.since.screens.length ? ` (${r.since.screens.join(", ")})` : ""}` : ""}`);
     if (r.skipped) console.log(`shots: skipped. ${r.skipped}`);
     else {
       for (const f of r.files) console.log(f);
