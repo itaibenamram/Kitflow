@@ -1,6 +1,6 @@
 ---
 name: kit-interview
-description: Use when the user wants a UI kit, design kit, design system page, style guide or mockup kit and the project has no kit/kit.brief.md yet, or when they type /kit in a project without a kit. Also use when an existing kit brief is missing answers (platform, accent meaning, skeletons, motion). Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
+description: Use when the user wants a UI kit, design kit, design system page, style guide or mockup kit and the project has no kit/kit.brief.md yet, or when they type /kit in a project without a kit. Also use when an existing kit brief is missing answers (platform, accent meaning, skeletons, motion). Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
 ---
 
 # Kit interview

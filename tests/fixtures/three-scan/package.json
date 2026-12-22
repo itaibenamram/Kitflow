@@ -1,0 +1,7 @@
+{
+  "name": "lantern-keep-three",
+  "private": true,
+  "type": "module",
+  "dependencies": { "three": "^0.187.0" },
+  "devDependencies": { "vite": "^7.0.0", "typescript": "^5.9.0" }
+}
