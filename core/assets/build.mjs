@@ -10,6 +10,7 @@ import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, r
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
+import { writeMap } from "./map.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "kit.css"), "utf8");
@@ -150,8 +151,11 @@ noteApproved(here, approvedScreens);
 
 markPastVersions();
 
-writeFileSync(join(here, "index.html"), renderStorybook(storyIndex(here, built, { dates: gitDates() }), { css, icons, runtime: RUNTIME }));
+const index = storyIndex(here, built, { dates: gitDates() });
+writeFileSync(join(here, "index.html"), renderStorybook(index, { css, icons, runtime: RUNTIME }));
 console.log("built index.html");
+// kit/map/map.md: every story and every link, the one file an agent reads instead of every brief.
+if (index.stories.length && writeMap(here, index.stories.map((s) => ({ num: s.num, slug: s.slug, title: s.title, status: s.status, epicTitle: s.epicTitle })), index.links)) console.log("built map/map.md");
 
 const result = validate(here);
 result.errors.unshift(...fail);

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PLUGINS = ["kitflow", "kitflow-game"];
 // The build scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin.
-export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs"];
+export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"];
 const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
 const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }];

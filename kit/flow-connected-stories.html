@@ -643,7 +643,7 @@ depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
 <span class="warn">warn</span>  stories/sunup-logo.brief.md: depends_on cites H4.12, which is not a check
 
 2 error(s), 2 warning(s)</pre>
-<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story with no links and no epic is a warning.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
 </section>
 <section class="step" data-no-screen="a file only agents read">
 <pre class="code"># Story map. Written by node kit/build.mjs: don't edit, change the briefs.
@@ -697,8 +697,9 @@ Needs you        one line per open conflict, on the story it starts from</pre>
 <table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
 <tr><td>A name in brackets that isn't an ID, <span class="mono">(Reader role)</span></td><td>Kept as the why</td></tr>
 <tr><td>A story that names itself</td><td>Error</td></tr>
-<tr><td>A link to a brief with no screens yet, or one still for approval</td><td>Fine, planning ahead is the point (D-27)</td></tr>
-<tr><td>A story in Relay or an old kit that names a story never written</td><td>Warning, in depends_on only</td></tr>
+<tr><td>A link to a brief with no screens yet, or one still for approval</td><td>Fine, planning ahead is the point (D-29)</td></tr>
+<tr><td>A story in an old kit that names a story never written</td><td>Warning, in depends_on only</td></tr>
+<tr><td>A story with no brief or page here that the checks or decisions name (Relay's Open a room)</td><td>Known; no warning, and not drawn as a link</td></tr>
 <tr><td>The same story named twice</td><td>Shown once; the cites are joined</td></tr>
 <tr><td>A brief with no <span class="mono">## Connects to</span></td><td>Nothing changes</td></tr>
 </table>
@@ -737,7 +738,7 @@ kit/src/screens/story.v2.html          the story screen with its facts line</pre
 <section id="decided">
 <h2 class="sec-hd">Decided</h2>
 <ol class="decided">
-<li><b>D-27</b> A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.</li>
+<li><b>D-29</b> A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.</li>
 </ol>
 </section>
 </div>

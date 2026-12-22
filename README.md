@@ -26,7 +26,7 @@ kit/
   kit.brief.md         the approved answers every later step reads
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
-  build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs
+  build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
@@ -37,6 +37,7 @@ kit/
   stories/decisions.md      D-numbers for answered questions
   stories/epics.md          the storybook's chapters: each epic's number (or a short name), title and what it's for
   history/flow-*.vN.html    past versions, each marked as past, linked from the brief's ## History
+  map/map.md           every story and every link between them, for agents (generated)
   index.html           storybook: every story, the approval queue, checks and decisions
 ```
 
@@ -56,6 +57,8 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 
 Proof reads git, so it needs the history. A CI job that builds the kit under `proof:` must check out with `fetch-depth: 0` (`actions/checkout` fetches only the last commit by default). In a shallow clone the build says so in one line and doesn't judge proof by git, instead of calling checks unproven. After a squash merge, record proof against the merged commit on main with `node kit/validate.mjs --record <ID> pass "<evidence>" --sha <commit>`.
 
+**Connected stories.** A brief's `depends_on` names the stories it builds on, with any check or decision it leans on in brackets: `depends_on: [flow-household-members (H8.6, D-53)]`. Other links go in a `## Connects to` list in the brief: `- changes flow-x: why`, `- relates flow-x`, or `- conflicts flow-x: why`. Each story's facts line shows them both ways, every story by name: "Builds on" and "Built on by", "Changes" and "Changed by", "Relates to", and "Conflicts with" in the warning tone. Past five names the rest fold behind "N more" (three on a phone). A conflict is one line under Needs you until a decision is cited on it (`conflicts flow-x (D-12)`). The build checks every link: under `## Connects to` a story, check or decision that doesn't exist, or an unknown type, is an error; in `depends_on` it is a warning, because older briefs name stories never written down. It also writes `kit/map/map.md`, every story in two lines and every link in one, which an agent reads instead of opening every brief.
+
 **Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
 
 ## Inside the repo
@@ -64,7 +67,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback becomes version N+1, with changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, and the `STYLE.md` template |
@@ -141,7 +144,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` and `screens.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs` and `map.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

@@ -4,6 +4,7 @@
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { connections, connectionsHtml, openConflict, readLinks } from "./map.mjs";
 import { frontmatter, issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readEpics, readHistory, readProof, readProofs, readTracker, registryProblems, storyGate, text } from "./validate.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,7 +72,6 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
         epicTitle: epic && epics.has(epic) ? epics.get(epic).title : null,
         epicUrl: epic && issueUrl && /^\d+$/.test(epic) ? issueUrl(epic) : null,
         issues: issueList(f.issues),
-        depends: issueList(brief.depends_on),
         created: DAY.test(String(brief.created ?? "")) ? String(brief.created) : DAY.test(git.created ?? "") ? git.created : null,
         changed: DAY.test(git.changed ?? "") ? git.changed : null,
         widths: [...new Set([...raw.matchAll(/data-width-set="([^"]+)"/g)].map((m) => m[1]))],
@@ -111,7 +111,18 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
   const unplaced = stories.filter((s) => !s.epic || !epics.has(s.epic)).map((s) => s.file);
   for (const s of stories) s.issueLinks = s.issues.map((n) => ({ n, url: issueUrl ? issueUrl(n) : null }));
 
-  return { kit, stories, screens, checks, decisions, chapters, unplaced, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+  // Connections: each story's links both ways, written once in the brief they start from (map.mjs).
+  const { links } = readLinks(kitDir);
+  const conn = connections(links, new Set(stories.map((s) => s.slug)));
+  const names = new Map(stories.map((s) => [s.slug, s.short || s.title]));
+  const checkStory = new Map(checks.filter((c) => c.file).map((c) => [c.id, c.file.replace(/^flow-|\.html$/g, "")]));
+  for (const s of stories) {
+    const c = conn.get(s.slug);
+    s.conn = connectionsHtml(c, { names, checkStory });
+    s.conflicts = c.out.filter(openConflict).map((l) => ({ slug: l.slug, name: names.get(l.slug), why: l.why }));
+  }
+
+  return { kit, stories, screens, checks, decisions, chapters, unplaced, links, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
 }
 
 // A story's proof: its counts and one sentence, and whether it is built but not proven.
@@ -208,6 +219,14 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 #sb-pager .dis { opacity: .35; pointer-events: none; }
 .sb-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; flex: none; padding: 7px 18px; border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
 .sb-facts a { color: var(--acc); }
+.sb-conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.sb-conn > b { font-weight: 500; color: var(--ink2); }
+.sb-cn { display: inline-flex; align-items: center; gap: 4px; }
+.sb-cite { font-family: var(--mono); font-size: 11px; }
+.sb-facts .sb-cite { color: var(--mute); }
+.sb-conn.warn > b, .sb-facts .sb-conn.warn a { color: var(--warn); }
+.sb-morebtn { border: 0; background: none; padding: 0; font: inherit; color: var(--mute); text-decoration: underline dotted; cursor: pointer; }
+.sb-conn:not(.open) .sb-x5, .sb-conn .sb-m3, .sb-conn.open .sb-morebtn { display: none; }
 .sb-body { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 40px; }
 .sb-body.framed { padding: 0; overflow: hidden; }
 .sb-body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; max-width: 1180px; }
@@ -326,6 +345,9 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-top { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
   .sb-top h3 { flex: 1; }
   .sb-facts { padding: 7px 14px; }
+  .sb-conn:not(.open) .sb-x3, .sb-conn .sb-m5 { display: none; }
+  .sb-conn:not(.open) .sb-m3 { display: inline; }
+  .sb-cn a, .sb-morebtn { display: inline-flex; align-items: center; min-height: 36px; }
   .sb-body { padding: 14px 12px 32px; }
   .sb-kpis { grid-template-columns: 1fr 1fr; }
   .sb-need .sb-why, .sb-purpose { display: none; }
@@ -436,12 +458,11 @@ function fill(s){
   if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
   if(s.epic)bits.push('<span>Epic '+link(s.epicUrl,s.epicTitle||('#'+s.epic),true)+'</span>');
   if(s.issueLinks&&s.issueLinks.length)bits.push('<span>'+(s.issueLinks.length===1?'Issue ':'Issues ')+s.issueLinks.map(i=>link(i.url,'#'+i.n,true)).join(', ')+'</span>');
-  const deps=(s.depends||[]).map(d=>D.stories.find(x=>x.slug===d)).filter(Boolean);
-  if(deps.length)bits.push('<span>Depends on '+deps.map(d=>link('#flow-'+d.slug,d.title)).join(', ')+'</span>');
   if(s.prs&&s.prs.length)bits.push('<span>Built in '+s.prs.map(n=>'PR #'+esc(n)).join(', ')+'</span>');
   if(s.history&&s.history.length)bits.push('<span>Past versions '+s.history.map(h=>'<a href="'+esc(h.file)+'" target="_blank" title="'+esc(h.status+(h.why?' · '+h.why:''))+'">v'+esc(h.version)+'</a>').join(' ')+'</span>');
-  facts.innerHTML=bits.join('');facts.hidden=false;
+  if(s.conn)bits.push(s.conn);facts.innerHTML=bits.join('');facts.hidden=false;
 }
+facts.addEventListener('click',e=>{const m=e.target.closest('.sb-morebtn');if(m){m.closest('.sb-conn').classList.add('open');return}const a=e.target.closest('a[data-jump],a[data-dec]');if(!a)return;if(a.dataset.jump)jump=a.dataset.jump;if(a.dataset.dec)decJump=a.dataset.dec;if(location.hash===a.getAttribute('href')){e.preventDefault();show()}});
 function pager(a,s,dir){if(s){a.href='#flow-'+s.slug;a.title=dir+': '+s.title;a.setAttribute('aria-label',dir+': '+s.title);a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.title=dir;a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
 function widths(s){
   const w=$('sb-width'),list=s&&s.widths?s.widths:[];
@@ -661,7 +682,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     : "";
   const kitNeeds = kit?.needs ?? [];
   const kitNeed = (why) => `<a class="sb-need" href="#kit"><span class="sb-strip bad"></span><span class="sb-nm">${esc(kit.title)}</span><span class="sb-why">${esc(why)}</span><span class="btn">Open</span></a>`;
-  const needCount = waiting.length + (roll ? 1 : 0) + kitNeeds.length;
+  // An open conflict between two stories is one line on the story it starts from, until a decision is cited on it.
+  const conflicts = stories.flatMap((s) => (s.conflicts ?? []).map((c) => need(s, `conflicts with ${c.name}${c.why ? `: ${c.why}` : ""}`)));
+  const needCount = waiting.length + (roll ? 1 : 0) + kitNeeds.length + conflicts.length;
   const openQs = stories.reduce((n, s) => n + s.open, 0);
   const kpi = (k, v, small = "", cls = "") => `<div class="sb-kpi${cls ? ` ${cls}` : ""}"><span class="k">${k}</span><span class="v">${v}${small ? ` <small>${small}</small>` : ""}</span></div>`;
   const values = (k, label) => {
@@ -679,7 +702,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const home = stories.length
     ? [
         `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
-        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
+        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${conflicts.join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : ""].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened, no two stories conflict${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
         building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
         dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
         ...groups.map(chapter),

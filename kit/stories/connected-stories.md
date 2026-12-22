@@ -38,7 +38,7 @@ Starts from: Storybook › Investments module › Follow shares and funds we're 
    - relates flow-outside-the-goal: employer shares never get a bucket
    ```
 
-4. **The build holds links to account.** A wrong story, check, decision or type under ## Connects to fails the build and names the line. In depends_on the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like (Reader role), is kept as the why. A story with no links and no epic is a warning. No screen here: the build's answer in the terminal, which the agent reads
+4. **The build holds links to account.** A wrong story, check, decision or type under ## Connects to fails the build and names the line. In depends_on the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like (Reader role), is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit. No screen here: the build's answer in the terminal, which the agent reads
    - [ ] `K5.6` a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line
 5. **One file for agents.** The build writes kit/map/map.md: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first. No screen here: a file only agents read
    - [ ] `K5.7` the build writes kit/map/map.md with every story and every link, marked as generated
@@ -110,8 +110,9 @@ Needs you        one line per open conflict, on the story it starts from
 | --- | --- |
 | A name in brackets that isn't an ID, (Reader role) | Kept as the why |
 | A story that names itself | Error |
-| A link to a brief with no screens yet, or one still for approval | Fine, planning ahead is the point (D-27) |
-| A story in Relay or an old kit that names a story never written | Warning, in depends_on only |
+| A link to a brief with no screens yet, or one still for approval | Fine, planning ahead is the point (D-29) |
+| A story in an old kit that names a story never written | Warning, in depends_on only |
+| A story with no brief or page here that the checks or decisions name (Relay's Open a room) | Known; no warning, and not drawn as a link |
 | The same story named twice | Shown once; the cites are joined |
 | A brief with no ## Connects to | Nothing changes |
 
@@ -150,4 +151,4 @@ kit/src/screens/story.v2.html          the story screen with its facts line
 
 ## Decided
 
-- D-27 A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.
+- D-29 A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.

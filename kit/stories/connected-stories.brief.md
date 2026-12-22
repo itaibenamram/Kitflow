@@ -30,7 +30,7 @@ Starts from: Storybook › Investments module › Follow shares and funds we're 
 1. **Builds on.** Under the story's facts: "Builds on See whether our money matches the plan", each name a link to that story. On a phone the names wrap and each is tall enough to tap. (K5.1)
 2. **Built on by.** The older story lists the ten stories that build on it, computed from their briefs, never written twice. A link Sunup writes as `flow-x (H8.6, D-53)` shows the cited IDs after the name, each opening its check or decision. (K5.2, K5.3)
 3. **Other links in a brief.** `depends_on` stays the one way to say "builds on", written as it is today. A brief can add a `## Connects to` list for the rest: `changes`, `relates` or `conflicts`, the story, and a short why. An open `conflicts` link is one line under Needs you until a decision settles it. (K5.4, K5.5)
-4. **The build holds links to account.** In `## Connects to`, a story, check or decision that doesn't exist, or an unknown type, is a build error that names the brief and the line. In `depends_on` it is a warning, because older briefs name stories that were never written down (this repo's Relay example does). A story with no links and no epic is a warning. (K5.6)
+4. **The build holds links to account.** In `## Connects to`, a story, check or decision that doesn't exist, or an unknown type, is a build error that names the brief and the line. In `depends_on` it is a warning, because older briefs name stories that were never written down; a story the checks or decisions registries name counts as known. (K5.6)
 5. **map.md for agents.** The build writes `kit/map/map.md`: one line per story (number, name, status, one line of its story) and one line per link with its why. It says at the top that it is generated. (K5.7)
 
 ## Data model
@@ -59,7 +59,12 @@ Starts from: Storybook › Investments module › Follow shares and funds we're 
 
 ## Decided
 
-- D-27 A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.
+- D-29 A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.
+
+## Changed while building
+
+- Dropped the "no links and no epic" warning: with the tracker on an epic is required anyway, and with it off the build promises that flows need no epic (tracker tests). It could only ever contradict that.
+- A story the checks or decisions registries name is known even without a brief or page here, so Relay's `flow-open-room (L1.13)` doesn't warn.
 
 ## Changed while drawing
 
