@@ -59,7 +59,7 @@ proof: show                       # off | show (default) | require
 ## Story conventions
 ```
 
-Write colours as names in the frontmatter (`lantern gold`), not `#hex`: the brief's parser reads ` #` as a comment. A full example is `../../../../examples/game-inventory/kit/kit.brief.md` in the Kitflow repo.
+Write colours as names in the frontmatter (`lantern gold`), not `#hex`: the brief's parser reads ` #` as a comment. A full example is `../../examples/game-inventory/kit/kit.brief.md`.
 
 ## What the build checks in the brief
 

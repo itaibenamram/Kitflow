@@ -44,7 +44,7 @@ const rowOf = (html, id) => (html.match(new RegExp(`<tr[^>]*>(?:(?!</tr>)[\\s\\S
 // A flow's status changes on its page and its brief together, or the build fails.
 function setStatus(dir, file, status) {
   const p = join(dir, "src", file);
-  writeFileSync(p, readFileSync(p, "utf8").replace(/<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`));
+  writeFileSync(p, readFileSync(p, "utf8").replace(/(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`));
   const b = join(dir, "stories", `${file.replace(/^flow-/, "").replace(/\.html$/, "")}.brief.md`);
   writeFileSync(b, readFileSync(b, "utf8").replace(/^status: .*$/m, `status: ${status}`));
 }

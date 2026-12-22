@@ -29,7 +29,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
    - **Screen flow:** use one slot for the input on phone that has no obvious answer (long-press or tap to inspect, drag or tap-tap to move), recommended from the brief's house rules.
    - Settle without asking, and say in the brief: where the player starts (`Starts from`), `rules_source`, `stores_data: no` unless the feature saves (a save file is data).
 4. **Write the story brief** in the shape below. Every guess goes in **Open** with a proposed answer, or in **Assumed**. Keep checks to 1–2 per step; each is a sentence a headless test (mechanic) or a screenshot or UI test (screen flow) can prove.
-5. **Gate.** Play the brief back: the rule in one sentence, the values and where they live, numbered steps with checks, edge cases, open questions. End with **"Approve, or tell me what to change."** On approval set `status: approved` and use **kitflow-game:story-build**.
+5. **Gate.** Play the brief back: the rule in one sentence, the values and where they live, numbered steps with checks, edge cases, open questions. End with **"Approve, or tell me what to change."** On approval set `status: approved` and use **kitflow-game:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the drawn story.
 
 ## Story brief shape
 
@@ -62,7 +62,7 @@ Starts from: <screen> › <what the player does>
 ## History
 ```
 
-Example: `examples/game-inventory/kit/stories/inventory-rules.brief.md` in the Kitflow repo.
+Example: `../../examples/game-inventory/kit/stories/inventory-rules.brief.md`.
 
 ## Common mistakes
 

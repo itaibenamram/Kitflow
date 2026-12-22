@@ -8,7 +8,7 @@ import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
-import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems } from "./screens.mjs";
+import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems, thinBases, thinSteps } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
 // approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
@@ -263,8 +263,13 @@ export function readDesignReviews(kitDir, slug) {
 // one it looked at, so redrawing a screen makes the review out of date. html is the finished page (screens.mjs
 // expandScreens), so a change in a shared base screen counts too; which version drew it does not. shots.mjs prints it
 // with the screenshots.
-export function screensOf(html) {
-  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0].replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " "));
+// A check counts as "not started" here whatever word follows it: the build writes that word, and a check's progress
+// doesn't change the screen that was reviewed. words: true reads them as written, as reviews before 0.28 did.
+export function screensOf(html, { words = false } = {}) {
+  const steps = [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi)].map((m) => {
+    const step = m[0].replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
+    return words ? step : step.replace(/(<span\b[^>]*\bdata-check="[^"]*"[^>]*>(?:(?!<\/?span\b)[\s\S])*?)(?: · (?:not started|partly|done|proven|unproven|failed))? ?(?=<\/span>)/g, "$1 · not started");
+  });
   return createHash("sha256").update(steps.join("\n")).digest("hex").slice(0, 8);
 }
 
@@ -791,7 +796,7 @@ export function validate(kitDir) {
   const styleFile = relative(kitDir, stylePath(kitDir, kitBrief)).replaceAll("\\", "/");
   if (style) for (const m of styleProblems(style)) warn(styleFile, m);
   else if (kitBrief.style) err("kit.brief.md", `style: ${kitBrief.style} not found`);
-  else notes.push(`style: no ${styleFile} yet; kit-build starts it from the brief's house rules.`);
+  else notes.push(`style: no ${styleFile} yet; kit-build, or the next story, starts it from the brief's house rules.`);
   const pages = readdirSync(srcDir).filter((n) => n.endsWith(".html")).sort();
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
@@ -799,6 +804,7 @@ export function validate(kitDir) {
   const screens = readScreens(kitDir);
   const known = cssClasses(existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "");
   for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
+  for (const p of thinBases(screens, { brief: kitBrief, lock: readApproved(kitDir) })) warn(p.file, p.message);
   for (const s of screens.values()) {
     if (hasOutsideLink(s.source)) err(`src/screens/${s.file}`, "outside link found; pages must be self-contained");
     for (const c of lintColors(s.source)) err(`src/screens/${s.file}`, `raw color (${c}); use a token`);
@@ -836,7 +842,7 @@ export function validate(kitDir) {
       const presets = game ? GAME_PRESETS : PRESETS;
       if (!presets.includes(flow.preset)) err(f, `kit:preset must be one of: ${presets.join(", ")}${GAME_PRESETS.includes(flow.preset) ? " (mechanic and screen-flow are game presets; this kit's brief has no engine:)" : ""}`);
       const version = Number(flow.version);
-      if (!Number.isInteger(version) || version < 1) err(f, "kit:version must be a whole number (1, 2, …)");
+      if ((flow.version !== undefined || !brief) && (!Number.isInteger(version) || version < 1)) err(f, "kit:version must be a whole number (1, 2, …)");
       if (flow.preset === "mechanic") { if (!flow.story) err(f, 'a mechanic opens with the rule in one sentence (<p class="story">)'); }
       else if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
       if (flow.steps.length < 3 || flow.steps.length > 9) err(f, `${flow.steps.length} steps; a story has 3–9`);
@@ -861,7 +867,7 @@ export function validate(kitDir) {
       if (!brief) warn(f, `no story brief at stories/${slug}.brief.md`);
       else {
         const b = `stories/${slug}.brief.md`;
-        if (brief.version === undefined) err(b, `needs version: ${flow.version ?? "N"} to match the page`);
+        if (brief.version === undefined) err(b, `needs version: ${flow.version ?? 1}${flow.version === undefined ? "" : " to match the page"}`);
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
@@ -876,7 +882,7 @@ export function validate(kitDir) {
         if (designer === "on" && style && flow.status === "for approval") {
           const mine = reviews.filter((r) => r.version === version);
           if (!mine.length) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
-          else if (mine.at(-1).screens !== screensOf(raw)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
+          else if (![screensOf(raw), screensOf(raw, { words: true })].includes(mine.at(-1).screens)) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`);
         }
       }
 
@@ -886,6 +892,7 @@ export function validate(kitDir) {
         const partial = screenProblems(raw, { known, platform: kitBrief.platform, phone: coversPhone(kitBrief) });
         if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
+        if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
         for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(flow.status === "shipped" ? `stories/${slug}.brief.md` : f, m);
       }
 

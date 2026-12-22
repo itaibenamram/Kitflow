@@ -47,7 +47,6 @@ const built = (t, change = () => {}, slug = "local-api") => {
 };
 const approve = (dir, slug, status = "approved") => {
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}${status === "approved" ? "" : "\nprs: [84]"}`);
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status"[^>]*>\n?/, "");
 };
 const at = (page, ...marks) => marks.map((m) => { const i = page.indexOf(m, page.indexOf("<body")); assert.ok(i > 0, `the page has ${m}`); return i; });
 
@@ -103,7 +102,6 @@ test("the parts for builders are closed rows that say what they hold, and nothin
 test("status words come from the brief and checks.md: page, needs table and markdown twin (K11.7)", (t) => {
   const { dir, page } = built(t, (d) => {
     approve(d, "local-api");
-    edit(d, "src/flow-local-api.html", /<meta name="kit:version"[^>]*>\n?/, "");
     edit(d, "stories/checks.md", /\| L6\.1 \|([^|]*)\| not started \|/, "| L6.1 |$1| partly |");
     edit(d, "src/flow-local-api.html", /(<table class="needs">[\s\S]*?<tr>[\s\S]*?<\/tr>)/, '$1\n<tr><td>L6.1</td><td>Key format</td><td><span class="chip ok">done</span></td></tr>');
   });
@@ -118,6 +116,7 @@ test("status words come from the brief and checks.md: page, needs table and mark
 
 test("a page that names another status than its brief still fails the build (K11.7)", (t) => {
   const dir = relayCopy(t);
+  edit(dir, "src/flow-local-api.html", "<title>", '<meta name="kit:status" content="for approval">\n<title>');
   edit(dir, "stories/local-api.brief.md", /^status: .*$/m, "status: approved");
   const r = build(dir);
   assert.equal(r.ok, false);

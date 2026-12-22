@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- The kit page: every UI part of the game, grouped by family, over a small three.js world. Each part carries
+     data-kit-part, data-kit-family, data-kit-rule (a rule, key phrase in **) and data-kit-new; kit.js fills it and
+     node kit/capture.mjs photographs it. Written once by kit-gen; the game owns it after that. No colours here:
+     every look comes from theme.css. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="kit.css">
+<script type="importmap">{ "imports": { "three": "/@kitflow/three/three.module.js" } }</script>
+</head>
+<body class="kit-ui">
+<canvas id="kit-world"></canvas>
+<main class="kit-sheet">
+  <section class="kit-family" data-family="base">
+    <h2 class="kit-title">Base</h2>
+    <div class="kit-parts">
+      <div data-kit-part="panel-frame" data-kit-family="base" data-kit-new="false" data-kit-rule="**Panels are flat**: the panel colour, a 1 px edge and 4 px padding, all from the theme, never a colour typed into a script."></div>
+      <div data-kit-part="button" data-kit-family="base" data-kit-new="false" data-kit-rule="**One primary button** per panel (Equip); the rest are plain. On phone every button is at least 44 pt."></div>
+      <div data-kit-part="type-scale" data-kit-family="base" data-kit-new="false" data-kit-rule="**Two sizes only**: 16 px titles and 8 px for everything else, in the kit's one font."></div>
+      <div data-kit-part="icon-slot" data-kit-family="base" data-kit-new="false" data-kit-rule="**An empty slot** shows its frame and a dash; equipment slots also show their name beside it."></div>
+      <div data-kit-part="tier-row" data-kit-family="base" data-kit-new="false" data-kit-rule="**Every tier has a colour and pips**, 1 for the lowest up, so rarity never relies on colour alone."></div>
+      <div data-kit-part="tooltip" data-kit-family="base" data-kit-new="false" data-kit-rule="**Tooltips** sit on the darker tooltip panel with an accent edge; Esc on PC or a tap outside on phone closes them."></div>
+    </div>
+  </section>
+  <section class="kit-family" data-family="items">
+    <h2 class="kit-title">Items</h2>
+    <div class="kit-parts">
+      <div data-kit-part="item-icon" data-kit-family="items" data-kit-new="false" data-kit-rule="**Icons are 16 px**, drawn x1 on PC and x2 on phone, centred in the slot with the tier pips top left."></div>
+      <div data-kit-part="stack-count" data-kit-family="items" data-kit-new="false" data-kit-rule="**Stack counts** sit bottom right with an outline, only from 2 up."></div>
+      <div data-kit-part="item-tooltip" data-kit-family="items" data-kit-new="false" data-kit-rule="**An item tooltip** gives the name in its tier colour, the tier in words, stats, the difference to what is worn, and the one way to equip: right-click on PC, long-press on phone."></div>
+      <div data-kit-part="loot-on-ground" data-kit-family="items" data-kit-new="false" data-kit-rule="**Loot on the ground** shows its slot and its name in tier colour; walking over it picks it up."></div>
+    </div>
+  </section>
+  <section class="kit-family" data-family="inventory">
+    <h2 class="kit-title">Inventory</h2>
+    <div class="kit-parts">
+      <div data-kit-part="bag-grid" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**The bag** is a grid of slots with how full it is in the header: slot size on PC, touch size on phone."></div>
+      <div data-kit-part="equipment-slots" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**Equipment** lists the hero's slots in the game's order, each with its name."></div>
+      <div data-kit-part="drag-and-drop" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**Dragging** dims the carried item and lights the slot under it in the accent; the same gesture with a mouse or a finger."></div>
+      <div data-kit-part="sort-button" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**Sort** is one button under the bag: equipment first, then higher tiers, stacks merged."></div>
+      <div data-kit-part="bag-full" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**Bag full** is a toast that says how many were left behind; nothing is ever lost."></div>
+      <div data-kit-part="drop-confirm" data-kit-family="inventory" data-kit-new="false" data-kit-rule="**Dropping asks first**, with Keep as the safe first choice; during a fight Drop is greyed."></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="kit.js"></script>
+</body>
+</html>

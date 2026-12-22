@@ -1,0 +1,13 @@
+<title>Settings</title>
+<template data-frame="desktop">
+<div class="frame window desktop" style="height:360px">
+  <div class="titlebar" data-region="title bar"><span class="lights"><i></i><i></i><i></i></span><span class="sm"><kit-slot name="title">Settings</kit-slot></span></div>
+  <div class="app" style="height:calc(100% - 36px)">
+    <nav class="side" data-region="settings menu"><kit-slot name="nav"><div class="nav">Account</div><div class="nav">Harnesses</div><div class="nav on"><svg class="i sm"><use href="#i-key"/></svg>API keys</div></kit-slot></nav>
+    <div class="main"><div class="top" data-region="page header"><kit-slot name="top"><h3>API keys</h3><span class="mute sm">1 of 5 keys · read only</span><span class="grow"></span><span class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New key</span></kit-slot></div>
+      <div class="body" data-region="keys"><kit-slot name="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></kit-slot></div>
+    </div>
+  </div>
+  <kit-slot name="over"></kit-slot>
+</div>
+</template>

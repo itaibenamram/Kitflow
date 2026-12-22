@@ -69,8 +69,8 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 ```
 
 - **Where it starts.** Step 1 carries `data-from="<screen> › <control>"`: the screen the person is on and what they press to get here. The build fails without it, and the markdown twin opens the screens with "Starts from: …". Every screen below a tab also shows where Back goes ("‹ Settings") in the frame itself.
-- **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`.
-- **Frame size comes from the kit.** Use the frame class unchanged and never set its width. A frame shows the screen's full height: `height-desktop="900"` or `height-phone="1100"` on `<kit-screen>` makes room for a long dialog, and a number smaller than the base is refused as a crop.
+- **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`; `responsive` uses `.frame.desktop` and `.frame.phone` in every step.
+- **Frame size comes from the kit.** Use the frame class unchanged and never set its width. A frame shows the screen's full height: `height-desktop="900"` or `height-phone="1100"` on `<kit-screen>` makes room for a long dialog or list (`shots.mjs` names each frame that cuts its content off), and a number smaller than the base is refused as a crop.
 - **Width toggle** (desktop and console frames): in the `.kit-bar`, next to the theme switch, put one button per width in the brief's `frames`, plus Full: `<span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1920">1920</button><button data-width-set="full" aria-pressed="true">Full</button></span>`. Don't set `data-width` in the HTML: the page opens at Full, and the build's script draws the frames at exactly the chosen width; wider than the page scrolls sideways.
 - **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no, with no status after it: the build adds that.
 - **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), say so on the step, `data-no-screen="the API call an agent makes"`, and use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
@@ -86,7 +86,7 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 <template data-frame="desktop">
   <div class="frame window desktop" style="height:520px">
     …the whole app, with real content…
-    <kit-slot name="messages"> …what shows when a step changes nothing here… </kit-slot>
+    <div data-region="messages"><kit-slot name="messages"> …what shows when a step changes nothing here… </kit-slot></div>
     <kit-slot name="over"></kit-slot>   <!-- dialogs, drawers, toasts -->
   </div>
 </template>
@@ -103,6 +103,8 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 | `<kit-piece use="card"></kit-piece>` | draws it again, in any step or device of this story. A piece may hold `<kit-slot>`s, filled the same way |
 
 - **A slot is a place, not a wrapper.** It leaves no element behind, so it can hold table rows or sit between flex items. Put one wherever stories differ: the open dialog, the list, the selected nav item.
+- **Name the parts.** `data-region="…"` goes on each part the app's screen has (header, list, "done today", footer), the same names on every device. The build compares the devices and warns about a part one of them lacks; when the app really leaves it out there, say so on the template: `<template data-frame="phone" data-without="members: the phone opens them from the header">`. The names never reach the built page.
+- **Pieces work here too.** Write a list once with `<kit-piece name="…">` in the desktop frame and place it in the phone frame with `<kit-piece use="…">`; a slot inside it is filled by the step on both.
 - **The version is part of the name.** Never edit a version an approved story uses: write the next one. The build keeps `src/screens/approved.json` to hold you to it (commit it, don't edit it), and tells a story still for approval when a newer version exists.
 - **The whole app, not a part.** A base screen's frame holds the kit's app layout: `.side` on desktop, `.tabbar` on a phone, or what `app_layout: { desktop: …, phone: … }` in `kit.brief.md` names. A screen outside the app (sign-in) says so: `<template data-frame="phone" data-bare="sign-in, before the app">`.
 

@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
-<meta name="kit:preset" content="screen-flow">
 <meta name="kit:status" content="for approval">
 <meta name="kit:version" content="1">
+<meta name="kit:preset" content="screen-flow">
 <meta name="kit:epic" content="bag">
 <title>Flow · Equip a better sword from the bag</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
@@ -53,6 +53,7 @@
   --h-icon: 26px;
   --tap: 0px;          /* min tap size for small controls; mobile-first sets 44px */
   --switch-h: 18px;    /* mobile-first sets 28px */
+  --h-phone: 44px;     /* controls and tap size inside a phone frame, whatever the desktop uses */
   --sh: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18);
 }
 
@@ -224,6 +225,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .steps[data-width] { overflow-x: auto; }
 .steps[data-width] .frame.desktop { width: var(--frame-w, 100%); max-width: none; flex: none; }  /* width toggle: exact px (scrolls sideways when wider than the page) or "full" */
 .frame.phone { width: 406px; height: 860px; border-radius: 34px; border-width: 8px; border-color: var(--ink); }  /* 390x844 inside */
+.frame.phone { --h-control: var(--h-phone); --tap: var(--h-phone); --switch-h: 28px; }
 .frame.phone .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
 .frame.window .titlebar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
 .frame.window .lights { display: flex; gap: 6px; }

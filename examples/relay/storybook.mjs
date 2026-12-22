@@ -11,7 +11,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.27.0";
+export const KITFLOW_VERSION = "0.28.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -56,6 +56,8 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
       const steps = f.steps.map((s) => ({ num: s.num, title: s.title, checks: [...new Set(s.checks.map((c) => c.id))] }));
       const ids = [...new Set(steps.flatMap((s) => s.checks))];
       const brief = readBrief(kitDir, slug) ?? {};
+      f.status ??= brief.status;
+      f.version ??= brief.version;
       const git = dates(slug) ?? {};
       const epic = issueList(f.epic)[0] ?? null;
       const story = {

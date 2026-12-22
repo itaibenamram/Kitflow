@@ -38,7 +38,7 @@ Checks are numbered `<prefix><flow>.<n>` (`G1.4`) and each reads as a sentence a
 
 ## Screen flow: sections in order
 
-The worked example is `examples/game-inventory/kit/src/flow-equip-sword.html`.
+The worked example is `../../examples/game-inventory/kit/src/flow-equip-sword.html`.
 
 | # | Part | Markup | The build checks |
 |---|---|---|---|

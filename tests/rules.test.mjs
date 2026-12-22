@@ -26,7 +26,7 @@ function edit(dir, file, from, to) {
 }
 
 function setStatus(dir, slug, status) {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}`);
 }
 
@@ -120,6 +120,8 @@ test("relative stylesheets and scripts with a src still fail validation", (t) =>
 
 test("a brief whose version or status differs from its page fails the build", () => {
   const dir = relayCopy();
+  edit(dir, "src/flow-hand-off.html", "<title>", '<meta name="kit:version" content="1">\n<title>');
+  edit(dir, "src/flow-local-api.html", "<title>", '<meta name="kit:status" content="for approval">\n<title>');
   edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 2");
   edit(dir, "stories/local-api.brief.md", /^status: .*$/m, "status: approved");
   const { ok, out } = validate(dir);

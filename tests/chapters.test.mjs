@@ -27,7 +27,7 @@ function edit(dir, file, from, to) {
 }
 
 function setStatus(dir, slug, status) {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}`);
 }
 

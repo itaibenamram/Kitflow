@@ -6,8 +6,6 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
-<meta name="kit:version" content="1">
 <meta name="kit:epic" content="5">
 <meta name="kit:issues" content="21, 22">
 <title>Flow · Read room status from scripts with a personal API key</title>
@@ -96,14 +94,14 @@ GET /v1/me                    the key's owner and expiry
   <div class="steps" data-width="desktop">
     <section class="step" data-from="Settings › API keys">
       <kit-screen use="settings@1" height-desktop="420"></kit-screen>
-      <div class="cap"><span class="num">1</span><div><h3>Your keys</h3><p>Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.</p><div class="checks"><span class="check" data-check="L6.1">L6.1 list shows label, prefix, expiry, last use · not started</span></div></div></div>
+      <div class="cap"><span class="num">1</span><div><h3>Your keys</h3><p>Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.</p><div class="checks"><span class="check" data-check="L6.1">L6.1 list shows label, prefix, expiry, last use</span></div></div></div>
     </section>
 
     <section class="step">
       <kit-screen use="settings@1" height-desktop="400">
         <kit-fill slot="over"><div class="scrim" style="top:36px"><div class="sheet" style="width:440px"><div class="hd">New API key<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="field"><label>Label</label><div class="input focus">Cost dashboard</div></div><div class="field"><label>Expires</label><div><span class="seg"><span>7 days</span><span class="on">30 days</span><span>90 days</span></span></div></div><div class="sm mute">This key can only read: rooms, work items and spend.</div></div><div class="ft"><span class="btn">Cancel</span><span class="btn primary">Create key</span></div></div></div></kit-fill>
       </kit-screen>
-      <div class="cap"><span class="num">2</span><div><h3>Make a key</h3><p>A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.</p><div class="checks"><span class="check" data-check="L6.2">L6.2 expiry defaults to 30 days, at most 90 · not started</span></div></div></div>
+      <div class="cap"><span class="num">2</span><div><h3>Make a key</h3><p>A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.</p><div class="checks"><span class="check" data-check="L6.2">L6.2 expiry defaults to 30 days, at most 90</span></div></div></div>
     </section>
 
     <section class="step">
@@ -112,7 +110,7 @@ GET /v1/me                    the key's owner and expiry
         <kit-fill slot="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Cost dashboard</td><td class="mono">rl_pat_7Hq…</td><td>in 30 days</td><td>never</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></kit-fill>
         <kit-fill slot="over"><div class="scrim" style="top:36px"><div class="sheet" style="width:480px"><div class="hd">Copy your key now</div><div class="bd"><div class="input"><span class="mono">rl_pat_7Hq2x_9fKs0dLq2VbTzR81nWcY4mEa</span><span class="grow"></span><span class="ib" title="Copy"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="alert warn sm"><svg class="i"><use href="#i-warn"/></svg>You won't see it again. If you lose it, make a new one.</div></div><div class="ft"><span class="btn primary">Done</span></div></div></div></kit-fill>
       </kit-screen>
-      <div class="cap"><span class="num">3</span><div><h3>See it once</h3><p>The full key shows once, with Copy. Relay keeps only its hash.</p><div class="checks"><span class="check" data-check="L6.3">L6.3 the secret is shown once; only the hash is stored · not started</span></div></div></div>
+      <div class="cap"><span class="num">3</span><div><h3>See it once</h3><p>The full key shows once, with Copy. Relay keeps only its hash.</p><div class="checks"><span class="check" data-check="L6.3">L6.3 the secret is shown once; only the hash is stored</span></div></div></div>
     </section>
 
     <section class="step">
@@ -129,7 +127,7 @@ GET /v1/me                    the key's owner and expiry
         <kit-fill slot="body"><kit-piece use="body-4"></kit-piece></kit-fill>
         <kit-fill slot="over"><div class="scrim" style="top:36px"><div class="sheet" style="width:440px"><div class="hd">Revoke Sam's CI status key?<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="field"><label>Reason</label><div class="input focus">CI now reads the status from GitLab</div><span class="hint">Sam sees this. Scripts using the key stop at once.</span></div></div><div class="ft"><span class="btn">Cancel</span><span class="btn primary">Revoke key</span></div></div></div></kit-fill>
       </kit-screen>
-      <div class="cap"><span class="num">4</span><div><h3>The owner's switch</h3><p>The workspace owner sees every key. Revoke asks for a short reason, which the key's owner sees. The owner can also switch the API off; scripts then get <span class="mono">403 api_off</span>.</p><div class="checks"><span class="check" data-check="L6.5">L6.5 owner revokes any key, with a reason · not started</span><span class="check" data-check="L6.6">L6.6 one switch turns the API off · not started</span></div></div></div>
+      <div class="cap"><span class="num">4</span><div><h3>The owner's switch</h3><p>The workspace owner sees every key. Revoke asks for a short reason, which the key's owner sees. The owner can also switch the API off; scripts then get <span class="mono">403 api_off</span>.</p><div class="checks"><span class="check" data-check="L6.5">L6.5 owner revokes any key, with a reason</span><span class="check" data-check="L6.6">L6.6 one switch turns the API off</span></div></div></div>
     </section>
   </div>
 

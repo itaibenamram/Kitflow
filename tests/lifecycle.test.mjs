@@ -29,7 +29,7 @@ const run = (dir, ...args) => spawnSync(process.execPath, [join(dir, ...args.sli
 const out = (r) => r.stdout + r.stderr;
 
 function setStatus(dir, slug, status) {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}`);
 }
 

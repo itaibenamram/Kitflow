@@ -111,7 +111,7 @@ kit/src/screens/story.v3.html          the story screen with its new page
 
 ## What changed
 
-| Was (0.26.0) | Now (0.27.0) | Why |
+| Was (0.27.0) | Now (0.28.0) | Why |
 | --- | --- | --- |
 | A story opens on its roles, key decisions and modules; the first screen is 3.5 screens down on a desktop and 5.3 on a phone | Every screen is in a strip on the first view (steps 1, 5) | Itai, 2026-12-22: "The story structure itself can be more visualized, provide more benefits for the user"; "should be also mobile friendly" |
 | Open questions close the page, after the tables | "For you", right under the strip (step 2) | What waits for the owner should not need a search |

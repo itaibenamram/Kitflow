@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
-<meta name="kit:preset" content="mechanic">
 <meta name="kit:status" content="approved">
 <meta name="kit:version" content="1">
+<meta name="kit:preset" content="mechanic">
 <meta name="kit:epic" content="bag">
 <title>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
@@ -53,6 +53,7 @@
   --h-icon: 26px;
   --tap: 0px;          /* min tap size for small controls; mobile-first sets 44px */
   --switch-h: 18px;    /* mobile-first sets 28px */
+  --h-phone: 44px;     /* controls and tap size inside a phone frame, whatever the desktop uses */
   --sh: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18);
 }
 
@@ -224,6 +225,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .steps[data-width] { overflow-x: auto; }
 .steps[data-width] .frame.desktop { width: var(--frame-w, 100%); max-width: none; flex: none; }  /* width toggle: exact px (scrolls sideways when wider than the page) or "full" */
 .frame.phone { width: 406px; height: 860px; border-radius: 34px; border-width: 8px; border-color: var(--ink); }  /* 390x844 inside */
+.frame.phone { --h-control: var(--h-phone); --tap: var(--h-phone); --switch-h: 28px; }
 .frame.phone .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
 .frame.window .titlebar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
 .frame.window .lights { display: flex; gap: 6px; }
@@ -369,7 +371,7 @@ html .step>.frame.phone{order:-1}}
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#values">Values</a><a class="chip line" href="#states">States</a><a class="chip line" href="#screens">What the player sees</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code hygiene</a></nav>
-  <div class="flow-head"><h1>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 1</span><span class="chip ok">approved</span><span class="row kit-issues"><span class="chip line">epic bag</span></span></div>
+  <div class="flow-head"><h1>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 1</span><span class="row kit-issues"><span class="chip line">epic bag</span></span></div>
   <p class="story">The bag is a fixed grid where one item stacks to a fixed size per slot, equipping always swaps with what is worn, and nothing is ever lost or half-added when there is no room.</p>
 
   <section class="module" id="values">

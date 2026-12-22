@@ -42,7 +42,12 @@ test("both plugins carry the Designer, and the story skills start it", () => {
   }
   assert.match(core, /^name: designer$/m);
   assert.match(core, /## Review mode[\s\S]*## Learn mode/);
-  assert.match(core, /real and whole\?[\s\S]*redraw: <n>/, "partial screens go back to the writer");
+  assert.doesNotMatch(core, /redraw:/, "whether a screen is whole is the story reviewer's job alone");
+  for (const p of ["kitflow", "kitflow-game"]) {
+    const reviewer = readFileSync(join(root, "plugins", p, "agents/story-reviewer.md"), "utf8");
+    assert.match(reviewer, /shots\.mjs[\s\S]*whole screen/i, `${p}: the story reviewer looks at the screens`);
+    assert.match(readFileSync(join(root, "plugins", p, "skills/story-build/SKILL.md"), "utf8"), /First the story reviewer[\s\S]*Then the Designer/);
+  }
 });
 
 test("readDesignReviews reads one row per review, with none as empty", () => {
@@ -122,6 +127,9 @@ test("screensOf reads the steps only, and coversPhone reads the kit's platform a
   const page = (a, b) => `<h1>${a}</h1><section class="step" data-from="x"><p>${b}</p></section>`;
   assert.equal(screensOf(page("a", "b c")), screensOf(page("z", "b\n  c")));
   assert.notEqual(screensOf(page("a", "b")), screensOf(page("a", "c")));
+  const check = (word) => page("a", `<span class="check" data-check="L1.1">L1.1 it works${word}</span>`);
+  assert.equal(screensOf(check(" · done")), screensOf(check("")), "a check's progress is not a new screen");
+  assert.equal(screensOf(check(" · not started"), { words: true }), screensOf(check("")), "a review from before 0.28 still counts");
   assert.match(screensOf(""), /^[0-9a-f]{8}$/);
   for (const b of [{ platform: "mobile-first" }, { platform: "responsive" }, { platform: "pc+phone", engine: "godot" }, { platform: "saas-console", frames: ["1280x800", "390x844"] }]) assert.ok(coversPhone(b), JSON.stringify(b));
   for (const b of [{}, { platform: "desktop-app", frames: ["1280x800"] }, { platform: "pc", engine: "godot", frames: ["480x270"] }]) assert.ok(!coversPhone(b), JSON.stringify(b));
@@ -163,5 +171,7 @@ test("shots.mjs shows what a frame cuts off, and names steps with no phone frame
     assert.ok(files.includes("step-1-desktop-full.png"), files.join());
     assert.ok(!files.includes("step-3-desktop-full.png"), files.join());
     assert.deepEqual(r.noPhone, [1, 2, 3, 4]);
+    assert.match(r.cutOff[0], /^step 1 desktop \(\d+px\)$/, "says which frame hides content, and how much");
+    assert.ok(!r.cutOff.some((c) => c.startsWith("step 3 ")), r.cutOff.join());
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
