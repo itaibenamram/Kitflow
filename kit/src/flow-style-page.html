@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="delta">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="39">
+<meta name="kit:issues" content="38">
+<title>Flow · Read the rules my comments made, and where each story bent them</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.3 · flow 10</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Read the rules my comments made, and where each story bent them</h1><span class="grow"></span><span class="chip">kit v1.3 · flow 10</span><span class="chip warn">for approval · v1</span></div>
+  <p class="story"><b>As a product owner,</b> I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them. I see which stories bent a rule and why, and when the Designer has a question only I can answer, it waits for me under Needs you, so I never have to dig through PR comments to find it.</p>
+  <p class="lede xs mute">A delta on the storybook (<span class="mono">assets/storybook.mjs</span>): a Style page drawn from the kit's <span class="mono">STYLE.md</span> and the Designer's reviews in each brief. Drawn with Sunup's storybook, whose rulebook has 29 rules and 4 retired ones, at 1280×800 and 390×844.</p>
+
+<section class="module" id="data-model">
+<h2 class="sec-hd">Data model</h2>
+<pre class="model">
+*Rule | S-number · group · title · text | 1,0
+Source | who · when · where · their words | 0,0
+Retired rule | what replaced it | 2,0
+Design review | story version · STYLE commit · screens | 1,2
+Deviation | rule · step · reason | 1,1
+Question for you | step · question | 0,2
+Story | name · version · status | 1,3
+Rule -> Source : cites
+Retired rule -> Rule : replaced by
+Story -> Design review : newest
+Design review -> Deviation : lists
+Deviation -> Rule : bends
+Design review -> Question for you : asks
+</pre>
+<table class="tbl">
+<tr><th>Thing</th><th>Where it lives</th><th>Rule</th></tr>
+<tr><td>Rule, source, retired rule</td><td><span class="mono">STYLE.md</span></td><td>Read with <span class="mono">parseStyle</span>; nothing on the page edits it</td></tr>
+<tr><td>Design review, deviation, question for you</td><td>The brief's <span class="mono">## Design review</span> table</td><td>Only each story's newest review counts</td></tr>
+</table>
+<p class="xs mute">In code: <span class="mono">parseStyle</span> rules and retired, <span class="mono">readDesignReviews</span> rows, <span class="mono">readDeviations</span> items.</p>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Built on top of PR 37 (full, reusable screens). Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. The page is drawn at build time from <span class="mono">STYLE.md</span> and the briefs; nothing new is written to disk. One parser per file: <span class="mono">parseStyle</span> for the rulebook, <span class="mono">readDesignReviews</span> for reviews, and a new <span class="mono">readDeviations</span> that splits a review's cells on " · " and reads the S-number each item starts with. No schema change; no migration.</p>
+<pre class="code">core/assets/validate.mjs        readDeviations(cell): [{ rule: "S16", step, text }]
+core/assets/build.mjs           passes the parsed rulebook and each story's newest review to storyIndex
+core/assets/storybook.mjs       #style view and its sidebar entry; the question on a story's Needs you line;
+                                search entries for rules; the design review chip row and panel in one
+                                function, reviewRow(review), so it can move into story-page.mjs (PR 44)
+plugins/*/assets, kit/, examples/*  synced copies (scripts/sync-core.mjs)
+NEW  kit/src/screens/storybook.v1.html   the storybook shell this page is drawn with
+README.md                       the Style page in one paragraph</pre>
+<p>Tests: <span class="mono">tests/storybook.test.mjs</span> builds the relay example and checks the Style page and review rows in the built index (K10.1 to K10.5, K10.8, K10.9: rules by group with linked sources, deviations counted from each story's newest review, retired rules folded, the question on the Needs you line and its exit, the chip row and "review out of date"); <span class="mono">tests/smoke.test.mjs</span> checks K10.6 and K10.7 in a browser at 1280×800 and 390×844, skipped without Playwright; <span class="mono">tests/style.test.mjs</span> covers <span class="mono">readDeviations</span>.</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul>
+<li>Editing a rule from the storybook. Rules change only through the Designer's learn mode, in a PR.</li>
+<li>Answering the Designer's question in the storybook. The answer goes where the owner gives feedback today and becomes a decision or a rule.</li>
+<li>A rule's history across commits. Retired rules and the source line cover it for now.</li>
+<li>Kits without a <span class="mono">STYLE.md</span>: no Style entry at all, not an empty page.</li>
+</ul>
+</section>
+
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+
+<section class="step" data-from="Storybook › sidebar › Decisions" data-only="desktop: the same page on a phone is step 5">
+<kit-screen use="storybook@1" frame="desktop">
+  <kit-fill slot="nav">
+    <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+    <a class="srow link on"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+  </kit-fill>
+  <kit-fill slot="title"><h3>Style</h3><span class="xs mute">29 rules from your comments · 4 retired · STYLE.md @a1b2c3d</span></kit-fill>
+  <kit-fill slot="page">
+    <kit-piece name="style-filters"><div class="filters"><span class="input" style="flex:1"><svg class="i sm"><use href="#i-search"/></svg>Filter rules</span><span class="grow"></span><span class="xs mute">Sort</span><span class="seg"><button aria-pressed="true">By group</button><button>Most bent</button></span></div></kit-piece>
+    <div class="fold">
+      <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Words<span class="meta">7 rules</span></div>
+      <div class="dec"><span class="id">S1</span><span class="hl">Everyday words, no finance jargon</span><span class="dt"></span><span class="why">Bucket, not sleeve. Goal and share, not target. Limit, not cap. Investments, not holdings.</span><span class="by">Itai, Nov 30: "naming convention is critical" · <a>Share the household with people and agents</a></span></div>
+      <div class="dec"><span class="id">S4</span><span class="hl">A title names a real thing</span><span class="dt"><span class="chip">bent in 1 story</span></span><span class="why">The goal, the month, the account. A status sentence is never a headline. A column fits every row: "Since bought", never one case's date.</span><span class="by">Itai, Dec 2: "why nov 23? be generic" · <a>Know what each investment really holds and costs</a></span></div>
+    </div>
+    <div class="fold">
+      <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Layout<span class="meta">11 rules</span></div>
+      <div class="dec"><span class="id">S10</span><span class="hl">Say it once</span><span class="dt"></span><span class="why">A fact shows in one place: a status not in the rail, the header and the page; what a sheet's header says not again as a row below.</span><span class="by">Itai, Dec 3: "a repeat shown at the header" · <a>See what you spent at the same place before</a></span></div>
+    </div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Look<span class="meta">7 rules</span></div></div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Phone and feedback<span class="meta">4 rules</span></div></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">1</span><div><h3>Style sits under Decisions, and lists every rule your comments made</h3><p>The head says what the page is in one line: how many rules, how many retired, and the <span class="mono">STYLE.md</span> commit they come from. Rules follow in the file's own groups, each group folding. A rule is one row: its S-number as a small mono tag, its title in bold, its full text, and your words with the date under it. A story the source names is a link by that story's name.</p><div class="checks"><span class="check" data-check="K10.1">K10.1 the Style page lists every active rule in its STYLE.md group, with its S-number, title and full text · not started</span><span class="check" data-check="K10.2">K10.2 each rule shows its source under it, and a story the source names links to that story by name · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="desktop: the same rows on a phone are step 5">
+<kit-screen use="storybook@1" frame="desktop">
+  <kit-fill slot="nav">
+    <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+    <a class="srow link on"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+  </kit-fill>
+  <kit-fill slot="title"><h3>Style</h3><span class="xs mute">29 rules from your comments · 4 retired · STYLE.md @a1b2c3d</span></kit-fill>
+  <kit-fill slot="page">
+    <kit-piece use="style-filters"></kit-piece>
+    <div class="fold">
+      <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Layout<span class="meta">11 rules</span></div>
+      <div class="dec"><span class="id">S15</span><span class="hl">Opening an item never changes the page</span><span class="dt"><span class="chip">bent in 2 stories</span></span><span class="why">Its record slides over the page, which stays as it was, dimmed, with the item's row marked. Desktop: a side drawer. Phone: a capped bottom sheet.</span><span class="by">Itai, Dec 2: "a side drawer?" · <a>Know what each investment really holds and costs</a></span>
+        <span class="by"><a>Sort new movements like an inbox</a> · v2 · the bulk sheet opens full height, because it holds 40 rows at once</span>
+        <span class="by"><a>Connect the phone with one button</a> · v1 · the consent screen is a whole page, because nothing sits behind it yet</span></div>
+      <div class="dec"><span class="id">S16</span><span class="hl">App sizes, nothing loud, never dead</span><span class="dt"></span><span class="why">No oversized headings, figures or buttons; a group's one hero amount is its only big number.</span><span class="by">Itai, Dec 8: "dead... not alive" · <a>Plan each buy, and record what we bought</a></span></div>
+    </div>
+    <div class="fold">
+      <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Retired<span class="meta">4 rules</span></div>
+      <div class="dec old"><span class="id">S6</span><span class="hl">Gaps in shekels only</span><span class="dt">to Dec 4</span><span class="why">"₪12,300 over, never points" (D-38).</span><span class="by">rewritten as S30: gaps in points, shekels second</span></div>
+      <div class="dec old"><span class="id">S29</span><span class="hl">Tab icons</span><span class="dt">to Dec 8</span><span class="why">Each view switch tab carries an icon before its label.</span><span class="by">merged into S16</span></div>
+    </div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">2</span><div><h3>A rule a story bent says so, and why</h3><p>"bent in 2 stories" ends the rule's row and opens one line per deviation: the story by name, its version, and the Designer's reason. Only each story's newest review counts, so a deviation a later version fixed is gone. Retired rules sit last, folded until opened (open here), struck through, each naming what replaced it.</p><div class="checks"><span class="check" data-check="K10.3">K10.3 a rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason · not started</span><span class="check" data-check="K10.9">K10.9 retired rules sit folded at the end, struck through, each with what replaced it · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="desktop: Needs you on a phone is the same list, already in the storybook">
+<kit-screen use="storybook@1" frame="desktop">
+  <kit-fill slot="needs">
+    <div class="need"><span class="strip warn"></span><span class="nm">Sort new movements like an inbox</span><span class="why">waits for your approval · v2</span><span class="grow"></span><span class="btn">Open</span></div>
+    <div class="need"><span class="strip warn"></span><span class="nm">Connect the phone with one button</span><span class="why">waits for your approval · v1 · Designer asks: Cancel and Not now both close the sheet. Keep both?</span><span class="grow"></span><span class="btn">Open</span></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">3</span><div><h3>The Designer's question waits for you under Needs you</h3><p>A story's line in Needs you adds the Designer's open question from its newest design review, in plain words; Open goes to the story. A story still waits once, so "Waiting on you" stays a count of stories. Once a newer review of that story is recorded, the question is gone from the line.</p><div class="checks"><span class="check" data-check="K10.4">K10.4 each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="desktop: step 5 shows a story page on a phone">
+<kit-screen use="storybook@1" frame="desktop">
+  <kit-fill slot="stories">
+    <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
+    <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
+    <a class="srow s-warn"><span class="t">Sort new movements like an inbox</span></a>
+    <a class="srow s-warn on"><span class="t">Connect the phone with one button</span></a>
+  </kit-fill>
+  <kit-fill slot="nav">
+    <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+  </kit-fill>
+  <kit-fill slot="title"><span class="shell-crumb">Everyday app ›</span><h3>Connect the phone with one button</h3><span class="strip warn"></span><span class="xs mute">for approval · v1</span></kit-fill>
+  <kit-fill slot="page">
+    <kit-piece name="review-chips"><div class="row wrap"><span class="chip">Designer</span><span class="chip">3 fixed</span><span class="chip">2 deviations</span><span class="chip warn">1 for you</span><span class="chip line mono">STYLE @a1b2c3d</span></div></kit-piece>
+    <div class="surface pad col">
+      <b>Fixed</b>
+      <div class="xs"><span class="mono faint">S1</span> step 1: "sync token" is now "phone link"</div>
+      <div class="xs"><span class="mono faint">S13</span> step 2: device name and last seen share one line</div>
+      <div class="xs"><span class="mono faint">S16</span> step 3: the 40px button is 36px</div>
+      <b>Deviations</b>
+      <div class="xs"><span class="mono faint">S15</span> step 2: the consent screen is a whole page, because nothing sits behind it yet</div>
+      <div class="xs"><span class="mono faint">S27</span> step 3: the done screen keeps the app's header, so you can go back</div>
+      <b>For you</b>
+      <div class="xs">Step 2: Cancel and Not now both close the sheet. Keep both?</div>
+    </div>
+    <p class="story"><b>As a household member,</b> I connect my phone to Sunup with one button, see who it connects to and what yes allows, and can take it back from Settings.</p>
+    <h2 class="sec-hd">Screens</h2>
+    <div class="cap"><span class="num">1</span><div><h3>Connect from Settings, in one tap</h3><p>Settings › Devices lists the phones already connected; Connect a phone is the one button at the end of the list.</p></div></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">4</span><div><h3>Each story says what the Designer found</h3><p>Under the story's title, before the story itself, one chip row: Designer, how many it fixed, how many deviations, how many questions for you, and the <span class="mono">STYLE.md</span> commit it judged against. The row opens a panel with the three lists, shown open here; the story and its steps follow as today.</p><div class="checks"><span class="check" data-check="K10.5">K10.5 a story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="phone: step 4 shows a story page on desktop">
+<kit-screen use="storybook@1" frame="phone">
+  <kit-fill slot="title"><b>Sort new movements like an inbox</b><span class="strip warn"></span></kit-fill>
+  <kit-fill slot="page">
+    <div class="row wrap"><span class="chip">Designer</span><span class="chip line">review out of date</span></div>
+    <p class="story"><b>As a household member,</b> I sort each new movement with one swipe, yes or no, like a mail inbox, and pick many for one bulk answer.</p>
+    <h2 class="sec-hd">Screens</h2>
+    <div class="cap"><span class="num">1</span><div><h3>New movements wait in one list</h3><p>Home's "3 things need you" opens the list of movements to sort, newest first.</p></div></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">5</span><div><h3>A review older than the screens says so, quietly</h3><p>This story was redrawn after its last design review, so its row reads "Designer · review out of date" in grey, never as a warning, and opens nothing. The build already asks for a new review.</p><div class="checks"><span class="check" data-check="K10.8">K10.8 a story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="phone: steps 1 and 2 show the same page on desktop">
+<kit-screen use="storybook@1" frame="phone">
+  <kit-fill slot="title"><b>Style</b><span class="xs mute">29 rules</span></kit-fill>
+  <kit-fill slot="page">
+    <div class="filters"><span class="input" style="flex:1"><svg class="i sm"><use href="#i-search"/></svg>Filter rules</span><span class="seg"><button aria-pressed="true">By group</button><button>Most bent</button></span></div>
+    <div class="fold">
+      <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Words<span class="meta">7</span></div>
+      <div class="dec"><span class="id">S1</span><span class="hl">Everyday words, no finance jargon</span><span class="dt"></span><span class="why">Bucket, not sleeve. Goal and share, not target. Limit, not cap.</span><span class="by">Itai, Nov 30: "naming convention is critical"</span></div>
+      <div class="dec"><span class="id">S4</span><span class="hl">A title names a real thing</span><span class="dt"><span class="chip">bent in 1 story</span></span><span class="why">The goal, the month, the account. A status sentence is never a headline.</span><span class="by">Itai, Dec 2: "why nov 23? be generic"</span></div>
+    </div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Layout<span class="meta">11</span></div></div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Look<span class="meta">7</span></div></div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Phone and feedback<span class="meta">4</span></div></div>
+    <div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg>Retired<span class="meta">4</span></div></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">6</span><div><h3>On a phone, the same rules in one column</h3><p>The filter on top, every group folded but the first, the rule's text under its title. A bent rule's whole row is the tap target that opens its lines, so the small "bent in" chip never has to be hit on its own.</p><div class="checks"><span class="check" data-check="K10.6">K10.6 at 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines · not started</span></div></div></div>
+</section>
+
+<section class="step" data-only="desktop: search on a phone is the palette the storybook already has">
+<kit-screen use="storybook@1" frame="desktop">
+  <kit-fill slot="nav">
+    <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+    <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+  </kit-fill>
+  <kit-fill slot="over">
+    <div class="scrim" style="top:0;place-items:start center;padding-top:60px"><div class="palette"><div class="q"><svg class="i"><use href="#i-search"/></svg>drawer<span class="grow"></span><span class="kbd">esc</span></div><div class="grp"><div class="h">Rules</div><div class="hit hi"><span class="mono xs faint">S15</span><span class="t">Opening an item never changes the page · a side <mark>drawer</mark> from the end edge</span><span class="kbd">↵</span></div></div><div class="grp"><div class="h">Decisions</div><div class="hit"><span class="mono xs faint">D-64</span><span class="t">The investment record opens in a side <mark>drawer</mark></span><span class="xs mute">Know what each investment holds</span></div></div><div class="ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div></div>
+  </kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">7</span><div><h3>Search finds a rule from anywhere</h3><p>/ or ⌘K searches rules next to stories, checks and decisions, by S-number ("S15") or by words. Rules come first when a rule matches; Enter opens the Style page at that rule.</p><div class="checks"><span class="check" data-check="K10.7">K10.7 search finds a rule by its S-number or words and opens the Style page at that rule · not started</span></div></div></div>
+</section>
+</div>
+
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K10.1–K10.2</td><td>The Style page: rules by group, full text, sources linked by story name</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K10.3, K10.9</td><td>Bent rules, and retired rules folded at the end</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K10.4</td><td>The Designer's question on the story's Needs you line</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K10.5, K10.8</td><td>The review chip row on a story, and "review out of date"</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K10.6–K10.7</td><td>The phone page and search</td><td><span class="chip">not started</span></td></tr>
+</table>
+
+<section id="changed">
+<h2 class="sec-hd">Changed</h2>
+<table class="tbl">
+<tr><th>Was</th><th>Now</th><th>Why</th></tr>
+<tr><td>The rulebook lived only in <span class="mono">STYLE.md</span>, and the Designer's questions only in PR comments or the brief</td><td>A Style page in the storybook, the questions in Needs you, and a review chip on each story</td><td>Itai, Dec 20: "every UI comment I make on a story becomes a hard design rule"; plan step 3</td></tr>
+</table>
+</section>
+
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-27</b> The Designer's open questions for the owner show as one line each in Needs you on the home page, and leave once a newer review of that story is recorded.</li>
+<li><b>D-28</b> A rule's row on the Style page shows its full text, on desktop and phone alike.</li>
+</ol>
+</section>
+
+<section id="open">
+<h2 class="sec-hd">Open</h2>
+<ol class="open-q"><li>Approve this flow, or mark changes on it.</li></ol>
+</section>
+</div>
+</body>
+</html>
