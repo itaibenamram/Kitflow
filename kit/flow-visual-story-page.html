@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:status" content="in development">
+<meta name="kit:version" content="1">
+<meta name="kit:preset" content="delta">
+<meta name="kit:epic" content="35">
+<meta name="kit:issues" content="43">
+<title>Flow · Open a story on its screens, with what needs me first and the builder's parts folded</title>
+<style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
+   and appends the product's own components under "Product components" at the end. */
+
+/* ===== Tokens ===== */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f9, #0f1014);
+  --panel: light-dark(#ffffff, #17181d);
+  --sunk: light-dark(#f0f0f4, #1e1f26);
+  --line: light-dark(#e5e5ec, #2b2c35);
+  --line2: light-dark(#d5d5df, #383a46);
+  --ink: light-dark(#17171c, #ececf2);
+  --ink2: light-dark(#3c3c48, #c4c4d0);
+  --mute: light-dark(#6d6d7b, #8f8f9e);
+  --faint: light-dark(#a1a1ae, #5e5f6c);
+  --acc: light-dark(#5a57d6, #8d8aff);
+  --acc-ink: light-dark(#ffffff, #0f1014);
+  --accb: light-dark(#ededfd, #24234a);
+  --sel: var(--acc);   /* selection and focus; set to var(--ink) when the accent means something narrower */
+  --selb: var(--accb);
+  --ok: light-dark(#178a4c, #4cc98a);
+  --okb: light-dark(#e7f6ee, #12271c);
+  --warn: light-dark(#b0650a, #f0b35a);
+  --warnb: light-dark(#fdf2e2, #2b2210);
+  --bad: light-dark(#cc2f2f, #f27a7a);
+  --badb: light-dark(#fdecec, #2c1515);
+  --brand: var(--acc);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs: 13.5px;
+  --fs-sm: 12.5px;
+  --fs-xs: 11.5px;
+  --fs-h1: 26px;
+  --fs-title: 19px;
+  --r-sm: 5px;
+  --r: 8px;
+  --r-lg: 12px;
+  --h-control: 30px;
+  --h-icon: 26px;
+  --tap: 0px;          /* min tap size for small controls; mobile-first sets 44px */
+  --switch-h: 18px;    /* mobile-first sets 28px */
+  --sh: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18);
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: var(--acc); text-decoration: none; }
+.mono { font-family: var(--mono); font-size: .92em; }
+.tnum { font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); } .faint { color: var(--faint); }
+.sm { font-size: var(--fs-sm); } .xs { font-size: var(--fs-xs); }
+.row { display: flex; align-items: center; gap: 8px; }
+.col { display: grid; gap: 8px; }
+.grow { flex: 1; }
+.wrap { flex-wrap: wrap; }
+.sep { height: 1px; background: var(--line); margin: 10px 0; }
+
+/* ===== Page chrome (kit and flow pages) ===== */
+.kit-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.kit-bar nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.kit-bar nav a { color: var(--mute); padding: 4px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.kit-bar nav a:hover { background: var(--sunk); color: var(--ink); }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
+.page > h1, .flow-head h1 { font-size: var(--fs-h1); }
+.brand-bar { height: 3px; border-radius: 3px; background: var(--brand); max-width: 220px; margin: 10px 0 14px; }
+.lede { max-width: 820px; color: var(--ink2); }
+.page > h2, .sec-hd { font-size: var(--fs-title); margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.spec { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.spec > .full { grid-column: 1 / -1; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; color: var(--mute); font-size: var(--fs-sm); }
+figcaption b { color: var(--ink2); }
+.surface { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pad { padding: 14px 16px; }
+.src { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.new { display: inline-flex; height: 17px; align-items: center; padding: 0 6px; border-radius: 9px; font-size: 10.5px; background: var(--accb); color: var(--acc); vertical-align: middle; }
+
+/* ===== Foundations ===== */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sw { font-size: var(--fs-xs); color: var(--mute); }
+.sw i { display: block; height: 34px; border-radius: var(--r); border: 1px solid var(--line); margin-bottom: 4px; }
+.sw b { display: block; color: var(--ink); font-weight: 500; }
+.logo { display: block; height: 28px; width: auto; color: var(--ink); }
+.logo svg { height: 100%; width: auto; display: block; }
+.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i.sm { width: 13px; height: 13px; }
+.kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--mute); }
+
+/* ===== Controls ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--h-control); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn.strong { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.btn.ghost { background: none; border-color: transparent; color: var(--mute); }
+.btn.danger { color: var(--bad); }
+.btn.dis, .btn:disabled { opacity: .45; pointer-events: none; }
+.btn.block { width: 100%; }
+.ib { display: inline-grid; place-items: center; width: var(--h-icon); height: var(--h-icon); min-width: var(--tap); min-height: var(--tap); border-radius: var(--r-sm); color: var(--mute); cursor: pointer; }
+.ib:hover { background: var(--sunk); color: var(--ink); }
+.ib.bad:hover { color: var(--bad); }
+.ib.dis { opacity: .35; pointer-events: none; }
+.field { display: grid; gap: 5px; }
+.field > label, .field > .lbl { font-size: var(--fs-sm); color: var(--ink2); font-weight: 500; }
+.field .hint { font-size: var(--fs-xs); color: var(--mute); }
+.field .err { font-size: var(--fs-xs); color: var(--bad); }
+.input { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--ink); font: inherit; width: 100%; }
+.input.focus { border-color: var(--sel); box-shadow: 0 0 0 3px var(--selb); }
+.input.bad { border-color: var(--bad); }
+.input .ph { color: var(--faint); }
+textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+.check-box { width: 16px; height: 16px; border: 1.5px solid var(--line2); border-radius: 4px; display: inline-grid; place-items: center; }
+.check-box.on { background: var(--sel); border-color: var(--sel); color: var(--panel); }
+.switch { width: calc(var(--switch-h) * 5 / 3); height: var(--switch-h); border-radius: var(--switch-h); background: var(--line2); position: relative; display: inline-block; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(var(--switch-h) - 4px); height: calc(var(--switch-h) - 4px); border-radius: 50%; background: var(--panel); transition: left .15s; }
+.switch.on { background: var(--sel); }
+.switch.on::after { left: calc(var(--switch-h) * 2 / 3 + 2px); }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { min-height: var(--tap); padding: 8px 11px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tab.on { color: var(--ink); border-bottom-color: var(--sel); font-weight: 500; }
+.tab .n { font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--sunk); color: var(--mute); }
+.tab .n.hot { background: var(--accb); color: var(--acc); }
+.seg { display: inline-flex; background: var(--sunk); border-radius: var(--r); padding: 2px; }
+.seg > * { border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--mute); padding: 3px 10px; min-height: var(--tap); border-radius: var(--r-sm); cursor: pointer; }
+.seg > .on, .seg > [aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+
+/* ===== Status ===== */
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.chip.acc { background: var(--accb); color: var(--acc); }
+.chip.ok { background: var(--okb); color: var(--ok); }
+.chip.warn { background: var(--warnb); color: var(--warn); }
+.chip.bad { background: var(--badb); color: var(--bad); }
+.chip.line { background: none; border: 1px solid var(--line2); color: var(--mute); }
+button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.acc { background: var(--acc); }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--sunk); color: var(--ink2); }
+.alert.warn { background: var(--warnb); } .alert.bad { background: var(--badb); } .alert.ok { background: var(--okb); }
+.progress { height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--acc); border-radius: 2px; }
+
+/* ===== Data ===== */
+.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.tbl th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl .num, .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tr.hover td, .tbl tbody tr:hover td { background: var(--sunk); }
+.list-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); }
+.list-row:hover, .list-row.hover { background: var(--sunk); }
+.metric .k { font-size: var(--fs-xs); color: var(--mute); }
+.metric .v { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ===== Overlays and feedback ===== */
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh); max-width: 480px; overflow: hidden; }
+.sheet .hd { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.sheet .bd { padding: 14px; display: grid; gap: 12px; }
+.sheet .ft { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--sunk); }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .32); display: grid; place-items: center; padding: 16px; }
+.menu { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 4px; min-width: 180px; }
+.menu .mi { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 6px 8px; border-radius: var(--r-sm); color: var(--ink2); }
+.menu .mi:hover, .menu .mi.hi { background: var(--sunk); color: var(--ink); }
+.menu .mi .kbd { margin-left: auto; }
+.menu .mi.bad { color: var(--bad); }
+.menu .ms { height: 1px; background: var(--line); margin: 4px 0; }
+.toast { display: inline-flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); background: var(--ink); color: var(--bg); box-shadow: var(--sh); font-size: var(--fs-sm); }
+.toast .act { color: var(--accb); font-weight: 500; }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 28px 16px; color: var(--mute); }
+.empty b { color: var(--ink); font-size: 14px; }
+
+/* ===== Skeletons ===== */
+.sk { display: block; background: var(--sunk); border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--panel) 60%, transparent), transparent); transform: translateX(-100%); animation: sk 1.4s infinite; }
+.sk.l { height: 9px; } .sk.t { height: 12px; } .sk.o { border-radius: 50%; width: 24px; height: 24px; } .sk.b { height: 30px; border-radius: var(--r); }
+@keyframes sk { to { transform: translateX(100%); } }
+
+/* ===== Flow pages ===== */
+.flow-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.story { max-width: 860px; margin: 12px 0 6px; color: var(--ink2); font-size: 14px; }
+.story b { color: var(--ink); }
+.roles { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); max-width: 860px; display: grid; gap: 4px; }
+.steps { display: grid; gap: 34px; margin-top: 14px; }
+.steps.row { display: flex; gap: 22px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.step { display: grid; gap: 10px; }
+.steps.row .step { flex: none; width: max-content; max-width: 420px; }
+.cap { display: grid; grid-template-columns: 26px 1fr; gap: 10px; max-width: 860px; }
+.cap .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.cap h3 { font-size: 14px; margin-bottom: 3px; }
+.cap p { color: var(--ink2); }
+.checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.check { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); border: 1px solid var(--line2); color: var(--mute); white-space: nowrap; }
+.needs { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.needs th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.needs td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.needs tr:last-child td { border-bottom: 0; }
+.open-q { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: q; max-width: 860px; }
+.open-q li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink2); }
+.open-q li::before { counter-increment: q; content: counter(q); width: 20px; height: 20px; border-radius: 6px; background: var(--accb); color: var(--acc); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.decided { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 860px; }
+.decided li { padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: var(--r); color: var(--ink2); }
+.decided li b:first-child { color: var(--ink); margin-right: 6px; }
+
+/* Frames: screens are drawn 1:1 inside these */
+.frame { background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r-lg); overflow: hidden; position: relative; box-shadow: var(--sh); }
+.frame.desktop { width: 100%; height: 640px; }
+.steps[data-width] { overflow-x: auto; }
+.steps[data-width] .frame.desktop { width: var(--frame-w, 100%); max-width: none; flex: none; }  /* width toggle: exact px (scrolls sideways when wider than the page) or "full" */
+.frame.phone { width: 406px; height: 860px; border-radius: 34px; border-width: 8px; border-color: var(--ink); }  /* 390x844 inside */
+.frame.phone .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
+.frame.window .titlebar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.frame.window .lights { display: flex; gap: 6px; }
+.frame.window .lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
+.app { display: grid; grid-template-columns: 220px 1fr; height: 100%; }
+.app.three { grid-template-columns: 220px 1fr 300px; }
+.app > .side { background: var(--sunk); border-right: 1px solid var(--line); padding: 12px 8px; display: grid; align-content: start; gap: 2px; }
+.app > .side .nav { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--mute); }
+.app > .side .nav.on { background: var(--panel); color: var(--ink); font-weight: 500; }
+.app > .main { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.app > .main > .top { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.app > .main > .body { padding: 18px 20px; overflow: hidden; display: grid; align-content: start; gap: 14px; }
+.app > .panel { border-left: 1px solid var(--line); padding: 14px; overflow: hidden; }
+.phone-body { padding: 8px 16px; display: grid; align-content: start; gap: 12px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.tabbar > * { display: grid; justify-items: center; gap: 3px; }
+.tabbar .on { color: var(--sel); }
+
+/* Blueprint modules */
+.ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.ops-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+.ops-tile .k { font-size: var(--fs-xs); color: var(--mute); display: flex; align-items: center; gap: 6px; }
+.ops-tile .v { font-weight: 500; margin-top: 3px; }
+.module .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.code { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; background: var(--sunk); border-radius: var(--r); padding: 12px 14px; overflow: auto; color: var(--ink2); white-space: pre; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+.diagram svg { width: 100%; height: auto; }
+.diagram svg text { fill: var(--ink2); font: 12px var(--font); }
+.diagram svg .box { fill: var(--panel); stroke: var(--line2); }
+.diagram svg .box.acc { stroke: var(--acc); }
+/* Data model diagram (the build draws it from a model block): boxes are things, arrows read "A … B"; the accent marks the thing the screens are built on. Drawn at 1:1 so its text matches the page; scrolls sideways on a phone instead of shrinking. */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
+.diagram svg .ln { stroke: var(--mute); fill: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Product components ===== */
+/* Kitflow storybook v2. These parts are the reference the storybook (assets/storybook.mjs) is built to. */
+
+/* Shell: one top bar, one sidebar, the page. The sidebar is 240px open and a 56px rail folded. */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; }
+.shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
+.shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
+.shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
+.shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
+.shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shell-body { padding: 18px 20px; display: grid; gap: 16px; align-content: start; overflow: hidden; min-width: 0; }
+.shell-body.page-in { padding: 0; display: block; }
+.shell-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: var(--fs-sm); white-space: nowrap; }
+.shell-crumb b { color: var(--ink); font-weight: 600; }
+
+/* Facts line under the bar on a story page: quiet facts, then the story's connections, each story by name. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.facts a { color: var(--acc); }
+.facts .conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.facts .conn > b { font-weight: 500; color: var(--ink2); }
+.facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
+.frame.phone .facts { padding: 6px 16px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
+.facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
+
+/* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
+.side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
+.side-search .kbd { margin-left: auto; }
+.side-head { display: flex; align-items: center; gap: 6px; padding: 12px 8px 4px; font-size: var(--fs-xs); color: var(--mute); font-weight: 500; }
+.side-head .n { margin-left: auto; font-family: var(--mono); color: var(--faint); }
+.side-foot { margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-xs); color: var(--mute); }
+.side-foot span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Story row: one line, status as a 3px strip on the leading edge, never a badge. */
+.srow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 8px 4px 12px; border-radius: var(--r-sm); color: var(--ink2); font-size: var(--fs-sm); white-space: nowrap; min-width: 0; }
+.srow::before { content: ""; position: absolute; left: 2px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--line2); }
+.srow > .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.srow > .n { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.srow.link::before { content: none; }
+.srow:hover { background: var(--panel); color: var(--ink); }
+.srow.on { background: var(--selb); color: var(--sel); font-weight: 500; }
+.srow.s-ok::before { background: var(--ok); }
+.srow.s-warn::before { background: var(--warn); }
+.srow.s-acc::before { background: var(--acc); }
+.srow.s-bad::before { background: var(--bad); }
+.strip { display: inline-block; width: 3px; height: 12px; border-radius: 2px; background: var(--line2); flex: none; }
+.strip.ok { background: var(--ok); } .strip.warn { background: var(--warn); } .strip.acc { background: var(--acc); } .strip.bad { background: var(--bad); }
+
+/* Rail: the folded sidebar. A dot per story, the name in a tooltip. */
+.rail-btn { display: grid; place-items: center; width: 40px; height: 32px; border-radius: var(--r-sm); color: var(--mute); }
+.rail-btn.on { background: var(--selb); color: var(--sel); }
+.rail-dots { display: grid; justify-items: center; gap: 6px; padding: 8px 0; }
+.rail-dots .dot { width: 8px; height: 8px; }
+
+/* Search palette: one box over stories, checks and decisions. */
+.palette { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
+.palette .q { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.palette .grp { padding: 8px 8px 4px; }
+.palette .grp > .h { padding: 2px 8px 4px; font-size: var(--fs-xs); color: var(--mute); }
+.palette .hit { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); color: var(--ink2); min-width: 0; }
+.palette .hit > .xs.mute { flex: 0 1 auto; max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit.hi { background: var(--selb); color: var(--ink); }
+.palette .hit mark { background: none; color: var(--acc); font-weight: 600; }
+.palette .ft { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
+
+/* KPI row: four numbers on top of home. Amber only for what waits on you. */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.kpi .k { font-size: var(--fs-xs); color: var(--mute); }
+.kpi .v { font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: var(--fs-sm); color: var(--mute); font-weight: 400; letter-spacing: 0; }
+.kpi.warn .v { color: var(--warn); }
+
+/* Filter bar: chips that toggle, plus a sort. Active filters use the selection color. */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fchip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
+.fchip.on { background: var(--selb); border-color: color-mix(in srgb, var(--sel) 35%, transparent); color: var(--sel); }
+.fchip .n { font-family: var(--mono); color: var(--faint); }
+
+/* Folding group: an epic chapter, or a story's decisions. The count stays visible when folded. */
+.fold { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
+.fold > .fh { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--sunk); font-weight: 600; min-width: 0; }
+.fold > .fh .i { color: var(--mute); }
+.fold > .fh .meta { margin-left: auto; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.fold.shut > .fh { background: var(--panel); }
+.frame.phone .fold > .fh { padding: 11px 14px; }  /* 44px tap target */
+.fold.shut > :not(.fh) { display: none; }
+
+/* Story line on home: name first, facts in one quiet line, dates on the right. */
+.sline { display: grid; grid-template-columns: 3px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--line); }
+.sline > .strip { height: 100%; min-height: 30px; }
+.sline .nm { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sline .fx { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--fs-xs); color: var(--mute); }
+.sline .dt { text-align: right; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Registry tables (checks, decisions): fixed columns never wrap, the text column takes the rest. */
+.reg { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); }
+.reg th { text-align: left; font-weight: 500; font-size: var(--fs-xs); color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sunk); white-space: nowrap; }
+.reg td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.reg tr:last-child td { border-bottom: 0; }
+.reg .fit { width: 1%; white-space: nowrap; }
+.reg .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--mute); }
+.reg .story { color: var(--acc); }
+.reg .story .at { color: var(--mute); }
+
+/* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
+.dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .hl { font-weight: 600; color: var(--ink); }
+.dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
+.dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dec.old .hl { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line2); }
+.dec .by { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); }
+
+/* Check states: verified is the only green; claimed is amber; stale is amber dashed; failed is the one red. */
+.cst { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; border: 1px solid var(--line); background: var(--sunk); color: var(--ink2); }
+.cst.verified { background: var(--okb); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 28%, transparent); }
+.cst.claimed { background: var(--warnb); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 28%, transparent); }
+.cst.stale { background: transparent; color: var(--warn); border: 1px dashed color-mix(in srgb, var(--warn) 55%, transparent); }
+.cst.failed { background: var(--badb); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 28%, transparent); }
+.evid { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--acc); white-space: nowrap; }
+.evid.none { color: var(--faint); font-family: var(--font); }
+.vbar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--sunk); gap: 2px; }
+.vbar > i { display: block; height: 100%; }
+.vbar > .v { background: var(--ok); } .vbar > .c { background: var(--warn); }
+
+/* Needs-you line: what waits on the owner, with who and why. */
+.need { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); min-width: 0; }
+.need:first-child { border-top: 0; }
+.need .nm { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.need .why { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+
+/* Terminal sample: what an agent run prints. */
+.term { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--sunk); border: 1px solid var(--line); font: var(--fs-xs)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-x: auto; }
+.term b { color: var(--ink); font-weight: 600; }
+.term .ok { color: var(--ok); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
+
+/* Phone: the sidebar is a drawer; registry rows stack. */
+.drawer { position: absolute; inset: 32px auto 0 0; width: 300px; background: var(--sunk); border-right: 1px solid var(--line); box-shadow: var(--sh); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; z-index: 2; }
+.stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
+</style>
+<style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
+html .page{padding-inline:16px}
+html .page :where(:not(.frame,.frame *,svg,svg *)){min-width:0}
+html .kit-bar{flex-wrap:wrap;padding-inline:16px}
+html .page :where(.step,.step-frames,.steps:not(.row)){grid-template-columns:minmax(0,1fr)}
+html .page :where(.step,.step-frames)>:not(.frame,.frame *){max-width:100%}
+html .page .module .grid2{grid-template-columns:minmax(0,1fr)}
+html .page :where(h1,h2,h3,p,li,td,th,.check,.chip,.mono):not(.frame *,pre *){overflow-wrap:break-word;white-space:normal}
+html .page table:not(.frame *){display:block;overflow-x:auto}
+html .page :where(.erd-wrap,.diagram,.steps.row):not(.frame *){overflow-x:auto}
+html .page :where(.check,.chip):not(.frame *){height:auto;min-height:20px}
+html .page .steps.row .step{max-width:100%}
+html .steps .kit-pan{display:block;max-width:100%;overflow-x:auto}
+html .steps .kit-pan>.frame.desktop{width:1100px;max-width:none;zoom:.7}
+html .step>.frame.phone{order:-1}}
+@media (max-width:437px){html .page .frame.phone{zoom:.88}}
+@media (max-width:389px){html .page .frame.phone{zoom:.8}}
+@media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
+<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px -2px 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{min-width:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px 0 0;margin-right:4px;color:var(--ink);font-weight:600}.sp-bar .sp-up:hover{background:none}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a5 5 0 0 0-3-4.6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.7-6L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.7 6L3 16M8 16H3v5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+</svg>
+
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.5 · flow 11</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+<header class="sp-head">
+<h1>Open a story on its screens, with what needs me first and the builder's parts folded</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>8 of 8 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/43" target="_blank" rel="noopener">#43</a></span><span class="sp-x">Built in PR #44</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 3 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn"><a href="flow-reusable-screens.html">Reusable screens</a></span></span></div>
+</header>
+<p class="story"><b>As a product owner,</b> I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below. I can judge a story in a minute, and I open the technical parts only when I want them. <b>As a coding agent,</b> I write the story's content and never its status labels, so the page can't say "approved" about something that shipped.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>The screens first</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>What needs me, in one place</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>From a small screen to the full one</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>After the screens</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>The same page on a phone</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>The status is always the true one</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-7"><span class="sp-shot none">No screen: the build's answer in the terminal; the result is the page in step 1, for all 35 stories</span><span class="sp-t"><span class="sp-n">7</span><b>The stories I already have</b></span><span class="sp-c">1 of 1 check proven</span></a>
+</nav>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="The screens first">1</a><a href="#step-2" title="What needs me, in one place">2</a><a href="#step-3" title="From a small screen to the full one">3</a><a href="#step-4" title="After the screens">4</a><a href="#step-5" title="The same page on a phone">5</a><a href="#step-6" title="The status is always the true one">6</a><a href="#step-7" title="The stories I already have">7</a></nav>
+<div class="steps">
+<section id="step-1" class="step" data-from="Storybook › sidebar › The everyday Sunup app › See every spending category and compare months">
+<div class="frame desktop" style="height:800px" data-screen="story@3"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-lock"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>The everyday Sunup app<span class="n">20</span></div>
+      <a class="srow s-warn on"><span class="t">See every spending category and compare months</span></a>
+      <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok"><span class="t">Follow every shekel in and out</span></a><a class="srow s-ok"><span class="t">Sort a movement yourself, and share a link to it</span></a><a class="srow s-ok"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok"><span class="t">Manage categories, icons, and display names in Settings</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments module<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-menu"/></svg></span><span class="shell-crumb">The everyday Sunup app ›</span><h3>See every spending category and compare months</h3><span class="strip warn"></span><span class="xs mute">for approval</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-body">
+        
+          <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
+          <p class="say"><b>As a household member,</b> I open Spending and can see every category, not only the largest few. I can open one category and compare its months, see who was paid, and read the biggest changes first. A missing statement or a refund stays a gap or a signed amount, never a guessed total.</p>
+          <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Compare months</h3><span class="grow"></span><span class="seg"><button aria-pressed="true">Nov and Oct</button><button>Nov and average</button></span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Oct</th><th class="num">Change</th></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪1,420</td><td class="num">+₪440</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪240</td><td class="num">+₪270</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪1,100</td><td class="num">−₪180</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪520</td><td class="num">−₪140</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪80</td><td class="num">+₪130</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪190</td><td class="num">+₪90</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪610</td><td class="num">+₪30</td></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪2,800</td><td class="num">₪0</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">4</span>Sort categories by what changed</div><div class="ck">1 check</div></a></div>
+          <div class="col"><h3>For you</h3><ol class="open-q"><li>Approve this story, or mark changes on it.</li></ol></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      
+        <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span></div><div class="facts in"><span class="rest">Epic, past versions, 4 connected stories</span></div></div>
+        <p class="say"><b>As a household member,</b> I open Spending and can see every category, not only the largest few. I can open one category and compare its months, see who was paid, and read the biggest changes first. A missing statement or a refund stays a gap or a signed amount, never a guessed total.</p>
+        <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>Spending</b><span class="grow"></span><span class="chip line">Nov 2026</span></div><b>Top spending categories</b><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div><span class="btn block">All categories</span></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ All categories</b><span class="grow"></span><span class="btn">Compare</span></div><div class="list-row"><div><div>Housing</div><div class="xs mute tnum">26.1% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,800</b></div><div class="list-row"><div><div>Unidentified card payment</div><div class="xs mute tnum">22.3% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,400</b></div><div class="list-row"><div><div>Groceries</div><div class="xs mute tnum">17.3% · +₪440 vs Oct</div></div><span class="grow"></span><b class="tnum">₪1,860</b></div><div class="list-row"><div><div>Dining</div><div class="xs mute tnum">8.6% · −₪180 vs Oct</div></div><span class="grow"></span><b class="tnum">₪920</b></div><div class="list-row"><div><div>Utilities</div><div class="xs mute tnum">6.9% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪740</b></div><div class="list-row"><div><div>Subscriptions</div><div class="xs mute tnum">6.0% · +₪30 vs Oct</div></div><span class="grow"></span><b class="tnum">₪640</b></div><div class="list-row"><div><div>Health</div><div class="xs mute tnum">4.7% · +₪270 vs Oct</div></div><span class="grow"></span><b class="tnum">₪510</b></div><div class="list-row"><div><div>Transport</div><div class="xs mute tnum">3.5% · −₪140 vs Oct</div></div><span class="grow"></span><b class="tnum">₪380</b></div><div class="list-row"><div><div>Kids</div><div class="xs mute tnum">2.6% · +₪90 vs Oct</div></div><span class="grow"></span><b class="tnum">₪280</b></div><div class="list-row"><div><div>Uncategorized</div><div class="xs mute tnum">2.0% · +₪130 vs Oct</div></div><span class="grow"></span><b class="tnum">₪210</b></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ Groceries</b><span class="grow"></span><span class="xs mute">Nov 2026</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:63px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:50px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:80px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><b>Top merchants</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 checks</div></a></div>
+        <div class="col"><h3>For you</h3><ol class="open-q"><li>Approve this story, or mark changes on it.</li></ol></div>
+      
+    </div>
+  </div>
+<div class="cap"><span class="num">1</span><div><h3>The screens first</h3><p>The owner opens a story and reads its name, one line of facts, and the story in its own words. Right under it is every screen, small, in order, with its name and how many checks it has. On a phone the epic, the past versions and the connected stories wait behind one line, so the first pictures are on the first view there too. Before, the first screen of a Sunup story came three and a half screens down on a desktop, and five on a phone.</p><div class="checks"><span class="check" data-check="K11.1" data-proof="proven" title="proven">K11.1 a story opens on its name, one line of facts, its own sentence, and a strip with every screen; the first pictures are on the first view, on a desktop and on a phone · proven</span><span class="check" data-check="K11.2" data-proof="proven" title="proven">K11.2 each picture is the step's own screen, with its number, name and checks; without scripts the strip is a numbered list of links · proven</span></div></div></div>
+</section>
+<section id="step-2" class="step">
+<div class="frame desktop" style="height:800px" data-screen="story@3"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-lock"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>The everyday Sunup app<span class="n">20</span></div>
+      <a class="srow s-warn on"><span class="t">See every spending category and compare months</span></a>
+      <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok"><span class="t">Follow every shekel in and out</span></a><a class="srow s-ok"><span class="t">Sort a movement yourself, and share a link to it</span></a><a class="srow s-ok"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok"><span class="t">Manage categories, icons, and display names in Settings</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments module<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-menu"/></svg></span><span class="shell-crumb">The everyday Sunup app ›</span><h3>See every spending category and compare months</h3><span class="strip warn"></span><span class="xs mute">for approval</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-body">
+        
+          <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 1</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
+          <p class="say"><b>As a household member,</b> I open Spending and can see every category, not only the largest few. I can open one category and compare its months, see who was paid, and read the biggest changes first. A missing statement or a refund stays a gap or a signed amount, never a guessed total.</p>
+          <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Compare months</h3><span class="grow"></span><span class="seg"><button aria-pressed="true">Nov and Oct</button><button>Nov and average</button></span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Oct</th><th class="num">Change</th></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪1,420</td><td class="num">+₪440</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪240</td><td class="num">+₪270</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪1,100</td><td class="num">−₪180</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪520</td><td class="num">−₪140</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪80</td><td class="num">+₪130</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪190</td><td class="num">+₪90</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪610</td><td class="num">+₪30</td></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪2,800</td><td class="num">₪0</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">4</span>Sort categories by what changed</div><div class="ck">1 check</div></a></div>
+          <div class="col"><h3>For you</h3><ol class="open-q"><li>Approve this story, or mark changes on it.</li><li><div>A month with a statement but no charges in a category: ₪0, or a dash?<div class="mute">Proposed: ₪0. A dash is only for a month with no statement.</div></div></li></ol></div><div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a></div><div class="surface" style="height:470px;overflow:hidden;position:relative"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>Spending</b><span class="grow"></span><span class="chip line">Nov 2026</span></div><b>Top spending categories</b><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div><span class="btn block">All categories</span></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ All categories</b><span class="grow"></span><span class="btn">Compare</span></div><div class="list-row"><div><div>Housing</div><div class="xs mute tnum">26.1% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,800</b></div><div class="list-row"><div><div>Unidentified card payment</div><div class="xs mute tnum">22.3% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,400</b></div><div class="list-row"><div><div>Groceries</div><div class="xs mute tnum">17.3% · +₪440 vs Oct</div></div><span class="grow"></span><b class="tnum">₪1,860</b></div><div class="list-row"><div><div>Dining</div><div class="xs mute tnum">8.6% · −₪180 vs Oct</div></div><span class="grow"></span><b class="tnum">₪920</b></div><div class="list-row"><div><div>Utilities</div><div class="xs mute tnum">6.9% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪740</b></div><div class="list-row"><div><div>Subscriptions</div><div class="xs mute tnum">6.0% · +₪30 vs Oct</div></div><span class="grow"></span><b class="tnum">₪640</b></div><div class="list-row"><div><div>Health</div><div class="xs mute tnum">4.7% · +₪270 vs Oct</div></div><span class="grow"></span><b class="tnum">₪510</b></div><div class="list-row"><div><div>Transport</div><div class="xs mute tnum">3.5% · −₪140 vs Oct</div></div><span class="grow"></span><b class="tnum">₪380</b></div><div class="list-row"><div><div>Kids</div><div class="xs mute tnum">2.6% · +₪90 vs Oct</div></div><span class="grow"></span><b class="tnum">₪280</b></div><div class="list-row"><div><div>Uncategorized</div><div class="xs mute tnum">2.0% · +₪130 vs Oct</div></div><span class="grow"></span><b class="tnum">₪210</b></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ Groceries</b><span class="grow"></span><span class="xs mute">Nov 2026</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:63px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:50px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:80px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><b>Top merchants</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 checks</div></a></div><div class="col"><h3>For you</h3><ol class="open-q"><li>Approve this story, or mark changes on it.</li><li><div>A month with a statement but no charges in a category: ₪0, or a dash?<div class="mute">Proposed: ₪0. A dash is only for a month with no statement.</div></div></li></ol></div><div class="stepbar"><a>Screens</a><a class="on">1</a><a>2</a><a>3</a><a>4</a><a>5</a></div><div class="surface" style="height:500px;overflow:hidden;position:relative"><div class="pad col"><div class="row"><b>Spending</b><span class="grow"></span><span class="chip line">Nov 2026</span></div><b>Top spending categories</b><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div><span class="btn block">All categories</span></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
+    </div>
+  </div>
+<div class="cap"><span class="num">2</span><div><h3>What needs me, in one place</h3><p>"For you" comes right after the pictures: the approval while the story waits for one, then each open question with the proposed answer. This is version 1 of the same story, which asked what an empty month should show. When nothing waits, the box isn't there.</p><div class="checks"><span class="check" data-check="K11.3" data-proof="proven" title="proven">K11.3 "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits · proven</span></div></div></div>
+</section>
+<section id="step-3" class="step">
+<div class="frame desktop" style="height:800px" data-screen="story@3"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-lock"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>The everyday Sunup app<span class="n">20</span></div>
+      <a class="srow s-warn on"><span class="t">See every spending category and compare months</span></a>
+      <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok"><span class="t">Follow every shekel in and out</span></a><a class="srow s-ok"><span class="t">Sort a movement yourself, and share a link to it</span></a><a class="srow s-ok"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok"><span class="t">Manage categories, icons, and display names in Settings</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments module<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-menu"/></svg></span><span class="shell-crumb">The everyday Sunup app ›</span><h3>See every spending category and compare months</h3><span class="strip warn"></span><span class="xs mute">for approval</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-body">
+        <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div><div class="surface" style="height:470px;overflow:hidden;position:relative"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div><div class="cap"><span class="num">3</span><div><h3>One category across the window</h3><p>Groceries opens with its six months, who was paid, and the average of the five months that have a statement.</p><div class="checks"><span class="check">H2.4 the detail shows the window chart and its numbers · not started</span><span class="check">H2.5 the detail lists its top merchants and its transactions · not started</span></div></div></div>
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div><div class="surface" style="height:500px;overflow:hidden;position:relative"><div class="pad col"><div class="row"><b>‹ Groceries</b><span class="grow"></span><span class="xs mute">Nov 2026</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:63px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:50px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:80px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><b>Top merchants</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div><div class="cap"><span class="num">3</span><div><h3>One category across the window</h3><p>Groceries opens with its six months, who was paid, and the average of the five months that have a statement.</p><div class="checks"><span class="check">H2.4 the window chart · not started</span><span class="check">H2.5 its top merchants · not started</span></div></div></div>
+    </div>
+  </div>
+<div class="cap"><span class="num">3</span><div><h3>From a small screen to the full one</h3><p>Pressing the third picture goes to that step at full size, with its caption and checks as before. The bar with the numbers stays at the top while the steps are read and marks the one in view, so another screen, or the pictures again, is one press away.</p><div class="checks"><span class="check" data-check="K11.4" data-proof="proven" title="proven">K11.4 a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read · proven</span></div></div></div>
+</section>
+<section id="step-4" class="step">
+<div class="frame desktop" style="height:800px" data-screen="story@3"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-lock"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>The everyday Sunup app<span class="n">20</span></div>
+      <a class="srow s-warn on"><span class="t">See every spending category and compare months</span></a>
+      <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok"><span class="t">Follow every shekel in and out</span></a><a class="srow s-ok"><span class="t">Sort a movement yourself, and share a link to it</span></a><a class="srow s-ok"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok"><span class="t">Manage categories, icons, and display names in Settings</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments module<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-menu"/></svg></span><span class="shell-crumb">The everyday Sunup app ›</span><h3>See every spending category and compare months</h3><span class="strip warn"></span><span class="xs mute">for approval</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-body">
+        <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a><a>4</a><a class="on">5</a></div><div class="col"><h3>What changed</h3><table class="tbl"><tr><th>Was</th><th>Now</th></tr><tr><td>The unidentified card payment was left out of Money out</td><td>Its ₪2,400 counts, marked Not itemized</td></tr><tr><td>Compare showed four categories</td><td>Every category, the largest change first</td></tr></table></div><div class="col"><h3>Decided</h3><ol class="decided"><li><b>D-5</b>A month with a statement but no charges shows ₪0.</li></ol></div><div class="col"><h3>Left out</h3><ul style="margin:0;padding-left:18px"><li>Saving a category correction, or any write to the ledger</li><li>Replacing the grouped subscriptions list; the Subscriptions category only links to it</li></ul></div><div><h3 style="margin-bottom:8px">For builders</h3><div class="crows"><div class="crow"><b>Key decisions</b><span>3 choices</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Data and contract</b><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow open"><b>Edge cases</b><span>4 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow-in"><table class="tbl"><tr><th>Case</th><th>What the person sees</th></tr><tr><td>Refund</td><td>A minus amount, left out of the share</td></tr><tr><td>No statement</td><td>A dash, left out of the average</td></tr><tr><td>No charges</td><td>₪0, no charges</td></tr><tr><td>Foreign card with no shekel amount</td><td>A dash, never a guessed rate</td></tr></table></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>What this flow needs</b><span>5 rows</span><svg class="i sm"><use href="#i-down"/></svg></div></div></div>
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a><a>4</a><a class="on">5</a></div><div class="col"><h3>What changed</h3><table class="tbl"><tr><th>Was</th><th>Now</th></tr><tr><td>The unidentified card payment was left out of Money out</td><td>Its ₪2,400 counts, marked Not itemized</td></tr><tr><td>Compare showed four categories</td><td>Every category, the largest change first</td></tr></table></div><div class="col"><h3>Decided</h3><ol class="decided"><li><b>D-5</b>A month with a statement but no charges shows ₪0.</li></ol></div><div class="col"><h3>Left out</h3><ul style="margin:0;padding-left:18px"><li>Saving a category correction, or any write to the ledger</li><li>Replacing the grouped subscriptions list; the Subscriptions category only links to it</li></ul></div><div><h3 style="margin-bottom:8px">For builders</h3><div class="crows"><div class="crow"><b>Key decisions</b><span>3 choices</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Data and contract</b><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow open"><b>Edge cases</b><span>4 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow-in"><table class="tbl"><tr><th>Case</th><th>What the person sees</th></tr><tr><td>Refund</td><td>A minus amount, left out of the share</td></tr><tr><td>No statement</td><td>A dash, left out of the average</td></tr><tr><td>No charges</td><td>₪0, no charges</td></tr><tr><td>Foreign card with no shekel amount</td><td>A dash, never a guessed rate</td></tr></table></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>What this flow needs</b><span>5 rows</span><svg class="i sm"><use href="#i-down"/></svg></div></div></div>
+    </div>
+  </div>
+<div class="cap"><span class="num">4</span><div><h3>After the screens</h3><p>What changed, what was decided and what was left out stay open, because they matter for an approval. Everything only a builder needs is a closed row that says what it holds: 4 edge cases, 4 files. Here a search result pointed inside Edge cases, so that row is open. Printing opens them all.</p><div class="checks"><span class="check" data-check="K11.5" data-proof="proven" title="proven">K11.5 parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all · proven</span></div></div></div>
+</section>
+<section id="step-5" class="step" data-only="phone: the desktop page is step 1">
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      
+        <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span></div><div class="facts in"><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
+        
+        <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ Groceries</b><span class="grow"></span><span class="xs mute">Nov 2026</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:63px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:50px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:80px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><b>Top merchants</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ Compare months</b><span class="grow"></span></div><span class="seg"><button aria-pressed="true">Nov and Oct</button><button>Average</button></span><div class="list-row"><span>Groceries</span><span class="grow"></span><span class="tnum">+₪440</span></div><div class="list-row"><span>Health</span><span class="grow"></span><span class="tnum">+₪270</span></div><div class="list-row"><span>Dining</span><span class="grow"></span><span class="tnum">−₪180</span></div><div class="list-row"><span>Transport</span><span class="grow"></span><span class="tnum">−₪140</span></div><div class="list-row"><span>Uncategorized</span><span class="grow"></span><span class="tnum">+₪130</span></div><div class="list-row"><span>Kids</span><span class="grow"></span><span class="tnum">+₪90</span></div><div class="list-row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">+₪30</span></div><div class="list-row"><span>Housing</span><span class="grow"></span><span class="tnum">₪0</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">4</span>Sort categories by what changed</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ All categories</b><span class="grow"></span></div><div class="list-row"><div><div>Uncategorized</div><div class="xs mute">Needs review, counted in Money out</div></div><span class="grow"></span><b class="tnum">₪210</b></div><div class="list-row"><div><div>Refunds</div><div class="xs mute">Left out of the share</div></div><span class="grow"></span><b class="tnum">−₪80</b></div><div class="list-row"><div><div>Groceries in September</div><div class="xs mute">No card statement</div></div><span class="grow"></span><b class="tnum">—</b></div><div class="list-row"><div><div>Transport in June</div><div class="xs mute">A statement, and no charges</div></div><span class="grow"></span><b class="tnum">₪0</b></div><div class="list-row"><div><div>Unidentified card payment</div><div class="xs mute">Not itemized, counted in Money out</div></div><span class="grow"></span><b class="tnum">₪2,400</b></div><div class="list-row"><div><div>Housing</div><div class="xs mute">The rent, the same as October</div></div><span class="grow"></span><b class="tnum">₪2,800</b></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">5</span>The rows that are easy to get wrong</div><div class="ck">2 checks</div></a></div>
+        <div class="col"><h3>For you</h3><ol class="open-q"><li>Approve this story, or mark changes on it.</li></ol></div>
+      
+    </div>
+  </div>
+<div class="cap"><span class="num">5</span><div><h3>The same page on a phone</h3><p>The strip swiped to the third and fourth screens: it moves sideways on its own, and the page never does. The one line under the facts is pressed open here, and shows the epic, the past version and the connected stories, each name tall enough to press.</p><p class="xs mute kit-reason">Only on phone: the desktop page is step 1</p><div class="checks"><span class="check" data-check="K11.6" data-proof="proven" title="proven">K11.6 on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall · proven</span></div></div></div>
+</section>
+<section id="step-6" class="step">
+<div class="frame desktop" style="height:800px" data-screen="story@3"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-lock"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>The everyday Sunup app<span class="n">20</span></div>
+      <a class="srow s-ok on"><span class="t">See every spending category and compare months</span></a>
+      <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a><a class="srow s-ok"><span class="t">Follow every shekel in and out</span></a><a class="srow s-ok"><span class="t">Sort a movement yourself, and share a link to it</span></a><a class="srow s-ok"><span class="t">See a purchase the moment I pay with my phone</span></a><a class="srow s-ok"><span class="t">Manage categories, icons, and display names in Settings</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments module<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-menu"/></svg></span><span class="shell-crumb">The everyday Sunup app ›</span><h3>See every spending category and compare months</h3><span class="strip ok"></span><span class="xs mute">shipped</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-body">
+        
+          <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip ok"></span><b>Shipped</b>, version 2</span><span><span class="meter"><i style="width:100%"></i></span>8 of 8 proven</span><span>Epic <a>The everyday Sunup app</a></span><span>Built in PR #88</span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
+          <p class="say"><b>As a household member,</b> I open Spending and can see every category, not only the largest few. I can open one category and compare its months, see who was paid, and read the biggest changes first. A missing statement or a refund stays a gap or a signed amount, never a guessed total.</p>
+          <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 of 1 check proven</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Compare months</h3><span class="grow"></span><span class="seg"><button aria-pressed="true">Nov and Oct</button><button>Nov and average</button></span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Oct</th><th class="num">Change</th></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪1,420</td><td class="num">+₪440</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪240</td><td class="num">+₪270</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪1,100</td><td class="num">−₪180</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪520</td><td class="num">−₪140</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪80</td><td class="num">+₪130</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪190</td><td class="num">+₪90</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪610</td><td class="num">+₪30</td></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪2,800</td><td class="num">₪0</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">4</span>Sort categories by what changed</div><div class="ck">1 of 1 check proven</div></a></div>
+          <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a></div><div class="surface" style="height:470px;overflow:hidden;position:relative"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@3"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">See every spending category and compare months</b></div>
+      
+        <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip ok"></span><b>Shipped</b>, version 2</span><span><span class="meter"><i style="width:100%"></i></span>8 of 8 proven</span></div><div class="facts in"><span class="rest">Epic, pull request, past versions, 4 connected stories</span></div></div>
+        <p class="say"><b>As a household member,</b> I open Spending and can see every category, not only the largest few. I can open one category and compare its months, see who was paid, and read the biggest changes first. A missing statement or a refund stays a gap or a signed amount, never a guessed total.</p>
+        <div class="shots"><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>Spending</b><span class="grow"></span><span class="chip line">Nov 2026</span></div><b>Top spending categories</b><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div><span class="btn block">All categories</span></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 of 1 check proven</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ All categories</b><span class="grow"></span><span class="btn">Compare</span></div><div class="list-row"><div><div>Housing</div><div class="xs mute tnum">26.1% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,800</b></div><div class="list-row"><div><div>Unidentified card payment</div><div class="xs mute tnum">22.3% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪2,400</b></div><div class="list-row"><div><div>Groceries</div><div class="xs mute tnum">17.3% · +₪440 vs Oct</div></div><span class="grow"></span><b class="tnum">₪1,860</b></div><div class="list-row"><div><div>Dining</div><div class="xs mute tnum">8.6% · −₪180 vs Oct</div></div><span class="grow"></span><b class="tnum">₪920</b></div><div class="list-row"><div><div>Utilities</div><div class="xs mute tnum">6.9% · ₪0 vs Oct</div></div><span class="grow"></span><b class="tnum">₪740</b></div><div class="list-row"><div><div>Subscriptions</div><div class="xs mute tnum">6.0% · +₪30 vs Oct</div></div><span class="grow"></span><b class="tnum">₪640</b></div><div class="list-row"><div><div>Health</div><div class="xs mute tnum">4.7% · +₪270 vs Oct</div></div><span class="grow"></span><b class="tnum">₪510</b></div><div class="list-row"><div><div>Transport</div><div class="xs mute tnum">3.5% · −₪140 vs Oct</div></div><span class="grow"></span><b class="tnum">₪380</b></div><div class="list-row"><div><div>Kids</div><div class="xs mute tnum">2.6% · +₪90 vs Oct</div></div><span class="grow"></span><b class="tnum">₪280</b></div><div class="list-row"><div><div>Uncategorized</div><div class="xs mute tnum">2.0% · +₪130 vs Oct</div></div><span class="grow"></span><b class="tnum">₪210</b></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="mini"><div class="pad col"><div class="row"><b>‹ Groceries</b><span class="grow"></span><span class="xs mute">Nov 2026</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:63px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:50px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:61px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:80px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><b>Top merchants</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">2 of 2 checks proven</div></a></div>
+        <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a></div><div class="surface" style="height:500px;overflow:hidden;position:relative"><div class="pad col"><div class="row"><b>Spending</b><span class="grow"></span><span class="chip line">Nov 2026</span></div><b>Top spending categories</b><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div><span class="btn block">All categories</span></div><div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span class="on"><svg class="i"><use href="#i-list"/></svg>Spending</span><span><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
+      
+    </div>
+  </div>
+<pre class="code"># stories/spending-categories.brief.md      status: shipped, version: 2
+# stories/checks.md                         H2.1 to H2.8, done, each with its evidence
+# src/flow-spending-categories.html         no status and no check words; written ones are replaced</pre>
+<div class="cap"><span class="num">6</span><div><h3>The status is always the true one</h3><p>The same story once it is built. Nobody edited the page: the build read "shipped" from the brief and each check's state from the checks list, and wrote them in the header, under the pictures, in the captions, in the table of needs and in the markdown twin. "For you" is gone. On Sunup today 17 of 35 headers and 95 of 266 check labels say something that stopped being true.</p><div class="checks"><span class="check" data-check="K11.7" data-proof="proven" title="proven">K11.7 the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list · proven</span></div></div></div>
+</section>
+<section id="step-7" class="step" data-no-screen="the build's answer in the terminal; the result is the page in step 1, for all 35 stories">
+<pre class="term"><b>node kit/build.mjs</b>
+built flow-spending-categories.html
+<span class="mute">… 34 more stories</span>
+built index.html
+<b>git status --short kit/src</b>
+<span class="mute">(nothing: no story's source changed)</span></pre>
+<div class="cap"><span class="num">7</span><div><h3>The stories I already have</h3><p>One build gives every story the new page. Sunup's 35 were written over a month by different agents, in different orders, and none of their files changes. A part the build doesn't know goes under "For builders" with its own heading, so nothing is lost; a page with no steps keeps its old layout and the build says so. Past versions stay as they were kept.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal; the result is the page in step 1, for all 35 stories</p><div class="checks"><span class="check" data-check="K11.8" data-proof="proven" title="proven">K11.8 rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost · proven</span></div></div></div>
+</section>
+</div>
+</div>
+<section id="changed">
+<h2 class="sec-hd">What changes</h2>
+<table class="tbl"><tr><th>Was (0.27.0)</th><th>Now (0.28.0)</th><th>Why</th></tr>
+<tr><td>A story opens on its roles, key decisions and modules; the first screen is 3.5 screens down on a desktop and 5.3 on a phone</td><td>Every screen is in a strip on the first view (steps 1, 5)</td><td>Itai, 2026-12-22: "The story structure itself can be more visualized, provide more benefits for the user"; "should be also mobile friendly"</td></tr>
+<tr><td>Open questions close the page, after the tables</td><td>"For you", right under the strip (step 2)</td><td>What waits for the owner should not need a search</td></tr>
+<tr><td>Technical parts are open, before and after the screens</td><td>Closed rows at the end that say what they hold (step 4)</td><td>They are for the builder, and stay one press away</td></tr>
+<tr><td>Agents write the status in the header and after every check, and forget to update it</td><td>The build writes it from the record (step 6)</td><td>On Sunup 17 of 35 headers and 95 of 266 check labels are out of date</td></tr>
+<tr><td>The storybook's bar and the page each show facts</td><td>Only the page does; the bar keeps the name and the status word</td><td>Nothing is said twice, and a page opened on its own has them too</td></tr>
+</table>
+</section>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-30</b> The full-size screens stay on the page under the strip: one scroll reads the whole story, and the strip is the shortcut.</li>
+</ol>
+</section>
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>Marking on each screen what the story changed.</li><li>Before and after pictures between two versions of a story.</li><li>Approving or answering a question inside the page.</li><li>Moving a story to "shipped" by itself. The build shows the recorded status; people and agents set it, in the brief only.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> reads the screens, answers what's under "For you", and opens the rest when they want it.</li><li><b>Coding agent</b> writes the parts in any order; the build arranges them and writes the status.</li></ul></div>
+</details>
+<details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
+<div class="sp-in"><div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Who arranges the page</div><div class="v">The build, so every story looks the same and old ones get it for free</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-eye"/></svg>The pictures</div><div class="v">The step's own screen, drawn small when the page opens; no image files to go stale</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>Status words</div><div class="v">From the brief and <span class="mono">checks.md</span>, never from the page</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Facts</div><div class="v">On the page once, and gone from the storybook's bar</div></div>
+  </div></div>
+</details>
+<details class="sp-row"><summary><b>What a page has to have</b></summary>
+<div class="sp-in"><section class="module" id="contract">
+<p>Agents write the parts and ids they write today, in any order. The build knows a part by its class or id, takes the finished page, and puts it in this order.</p>
+<table class="tbl"><tr><th>Part</th><th>Known by</th><th>Goes</th></tr>
+<tr><td>Name</td><td><span class="mono">.flow-head</span></td><td>first, with the facts</td></tr>
+<tr><td>The story</td><td><span class="mono">.story</span></td><td>under the facts</td></tr>
+<tr><td>Open questions</td><td><span class="mono">#open</span></td><td>"For you", under the strip</td></tr>
+<tr><td>Steps</td><td><span class="mono">.steps</span></td><td>in full, under the bar</td></tr>
+<tr><td>Changed, decided, left out</td><td><span class="mono">#changed</span> <span class="mono">#decided</span> <span class="mono">#left-out</span></td><td>after the steps, open</td></tr>
+<tr><td>Roles, key decisions, modules, needs</td><td><span class="mono">.roles</span> <span class="mono">.ops</span> <span class="mono">section.module</span> <span class="mono">.needs</span></td><td>"For builders", closed</td></tr>
+<tr><td>Anything else</td><td>its own heading, or none</td><td>"For builders", under that heading or Notes</td></tr>
+</table>
+<p>A line for a design review has its place under the facts. A line with nothing to say isn't drawn.</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Edge cases</b><span>9 cases</span></summary>
+<div class="sp-in"><section class="module" id="edges">
+<table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
+<tr><td>A step with no screen</td><td>Its picture says why, in the step's own words</td></tr>
+<tr><td>A story drawn for one device</td><td>The strip uses that device everywhere</td></tr>
+<tr><td>A brief with no screens yet</td><td>Keeps its page, with the same name and facts above it</td></tr>
+<tr><td>A page with no steps, story or header</td><td>Keeps its old layout, and the build says which part is missing</td></tr>
+<tr><td>A check that isn't in the checks list</td><td>Its words stay as written</td></tr>
+<tr><td>A page that names another status than its brief</td><td>Fails the build, as before</td></tr>
+<tr><td>A row that names several checks</td><td>One word for them together: unproven when some are, partly when some are still to build</td></tr>
+<tr><td>A game mechanic</td><td>Keeps its order, because its rule and numbers are what the owner reads; it gets the true status words</td></tr>
+<tr><td>Scripts are off</td><td>The strip is a numbered list of links, and every fact shows</td></tr>
+</table>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Code hygiene</b><span>13 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
+<p>Plain Node ES modules, no dependencies, no engine names, no outside links, nothing at runtime but a small script in the page. One module knows the layout; the build, the storybook and the checks only ask it. No migration: every page reads as it is written.</p>
+<pre class="code">NEW  core/assets/story-page.mjs        the order, the header, the strip, "For you", the closed rows, the status words
+NEW  tests/story-page.test.mjs         K11.1 to K11.8, in Node and in a browser
+core/assets/build.mjs                  runs every story through it, after its screens and proof
+core/assets/storybook.mjs              the facts leave the bar; a link into a closed row opens it
+core/assets/map.mjs                    connection links work from the page itself
+core/assets/validate.mjs               a page's own status and version are optional; written ones must match the brief
+scripts/sync-core.mjs                  story-page.mjs joins the kit scripts
+core/skills/story-revise/SKILL.md      the status changes in the brief only
+plugins/kitflow/skills/story-build     what the build writes, and what the agent no longer does
+README.md                              what a story page looks like
+kit/kit.css, kit/src/kit.html          the story page's parts (kit 1.5)
+kit/src/screens/story.v3.html          the story screen with its new page</pre>
+<p>Tests: <span class="mono">tests/story-page.test.mjs</span> covers every check, three of them in a browser at desktop and phone size; <span class="mono">tests/smoke.test.mjs</span> opens every page of the kits at phone width; the web-output fixture changes with the layout.</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What this flow needs</b><span>4 rows</span></summary>
+<div class="sp-in"><table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K11.1–K11.6</td><td>The header, the strip, "For you", the bar, the closed rows, the phone page</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K11.7</td><td>The status words</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K11.8</td><td>Old stories in the new page</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K5.1</td><td>The connections line (story 5)</td><td><span class="chip ok">proven</span></td></tr>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">The story inside the screens is Sunup's own Spending story, with its real screens, checks and connections.</p></div>
+</details>
+</section>
+</div>
+<script>/* kitflow-runtime */
+(()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
+const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
+const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
+let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
+set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
+document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
+const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
+addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
+document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
+if(inSb){document.documentElement.classList.add('in-storybook');
+const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
+if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')});
+const on=links[k],bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
+</script>
+</body>
+</html>

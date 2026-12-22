@@ -14,7 +14,7 @@ const { cells, readChecks, readDecisions, readEpics, registryProblems } = await 
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-tables-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 

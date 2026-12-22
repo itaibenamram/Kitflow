@@ -164,11 +164,11 @@ not added: no hook; no stale detection
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K2.1–K2.4 | Proof chips, the story sentence, the rolled-up Needs you line | done in 0.8.0 |
-| K2.5–K2.9 | Verify on request, the dial, a quiet upgrade, the gate, real evidence | done in 0.8.0 |
-| K2.10–K2.11 | Proof after a squash merge, and in a shallow CI clone | done in 0.9.0 |
-| K2.12 | A story built across several PRs, held only to what shipped | done in 0.12.0 |
-| K1.9 | Checks columns that don't wrap, which this builds on (story 1) | done in 0.7.0 |
+| K2.1–K2.4 | Proof chips, the story sentence, the rolled-up Needs you line | proven · 0.8.0 |
+| K2.5–K2.9 | Verify on request, the dial, a quiet upgrade, the gate, real evidence | proven · 0.8.0 |
+| K2.10–K2.11 | Proof after a squash merge, and in a shallow CI clone | proven · 0.9.0 |
+| K2.12 | A story built across several PRs, held only to what shipped | proven · 0.12.0 |
+| K1.9 | Checks columns that don't wrap, which this builds on (story 1) | proven · 0.7.0 |
 
 ## What changed
 

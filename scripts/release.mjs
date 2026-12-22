@@ -15,5 +15,5 @@ for (const p of market.plugins) for (const m of [".claude-plugin", ".codex-plugi
 swap("core/assets/storybook.mjs", /export const KITFLOW_VERSION = "[^"]+"/, `export const KITFLOW_VERSION = "${v}"`);
 const run = (...a) => spawnSync(process.execPath, a.map((x) => join(root, x)), { stdio: "inherit" });
 run("scripts/sync-core.mjs");
-for (const k of ["kit/build.mjs", "examples/relay/build.mjs", "examples/game-inventory/kit/build.mjs"]) run(k);
+for (const k of ["kit/build.mjs", "examples/relay/build.mjs", "examples/game-inventory/kit/build.mjs", "examples/three-inventory/kit/build.mjs"]) run(k);
 console.log(`Kitflow ${v}`);

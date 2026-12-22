@@ -127,6 +127,9 @@ test("screensOf reads the steps only, and coversPhone reads the kit's platform a
   const page = (a, b) => `<h1>${a}</h1><section class="step" data-from="x"><p>${b}</p></section>`;
   assert.equal(screensOf(page("a", "b c")), screensOf(page("z", "b\n  c")));
   assert.notEqual(screensOf(page("a", "b")), screensOf(page("a", "c")));
+  const check = (word) => page("a", `<span class="check" data-check="L1.1">L1.1 it works${word}</span>`);
+  assert.equal(screensOf(check(" · done")), screensOf(check("")), "a check's progress is not a new screen");
+  assert.equal(screensOf(check(" · not started"), { words: true }), screensOf(check("")), "a review from before 0.28 still counts");
   assert.match(screensOf(""), /^[0-9a-f]{8}$/);
   for (const b of [{ platform: "mobile-first" }, { platform: "responsive" }, { platform: "pc+phone", engine: "godot" }, { platform: "saas-console", frames: ["1280x800", "390x844"] }]) assert.ok(coversPhone(b), JSON.stringify(b));
   for (const b of [{}, { platform: "desktop-app", frames: ["1280x800"] }, { platform: "pc", engine: "godot", frames: ["480x270"] }]) assert.ok(!coversPhone(b), JSON.stringify(b));

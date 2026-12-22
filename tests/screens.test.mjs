@@ -30,7 +30,7 @@ function build(dir) {
   return { ok: run.status === 0, out: run.stdout + run.stderr };
 }
 function setStatus(dir, slug, status, more = "") {
-  edit(dir, `src/flow-${slug}.html`, /<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`);
+  edit(dir, `src/flow-${slug}.html`, /(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`);
   edit(dir, `stories/${slug}.brief.md`, /^status: .*$/m, `status: ${status}${more}`);
 }
 // Screens written for one test: { "home.v1": { desktop: "<div class=…>", phone: … } }.
@@ -102,6 +102,10 @@ test("a piece is written once and placed again, with its own slots (K9.3)", () =
   assert.equal(html, "<ul><li>Dana</li><li>Dana</li><li>Sam</li></ul>");
   const across = expandScreens(`<kit-screen use="home@1" frame="desktop"><kit-fill slot="list">${once}</kit-fill></kit-screen><kit-screen use="home@1" frame="phone"><kit-fill slot="list"><kit-piece use="row"></kit-piece></kit-fill></kit-screen>`, HOME);
   assert.equal(across.html.match(/<li>Dana<\/li>/g).length, 2, "the phone reuses what the desktop wrote");
+  const withPiece = new Map([["home@1", { ...HOME.get("home@1"), frames: { desktop: { html: `<ul>${once}</ul>` } } }]]);
+  const shared = expandScreens('<kit-screen use="home@1"></kit-screen><kit-screen use="home@1"></kit-screen><kit-piece use="row"></kit-piece>', withPiece);
+  assert.deepEqual(shared.errors, [], "a base screen may name a piece, however many steps draw it");
+  assert.equal(shared.html.match(/<li>Dana<\/li>/g).length, 3);
   assert.match(expandScreens(`${once}${once}`, HOME).errors.join(), /piece "row" is written twice/);
   assert.match(expandScreens('<kit-piece name="a"><kit-piece use="a"></kit-piece></kit-piece>', HOME).errors.join(), /piece "a" contains itself/);
   assert.match(expandScreens('<kit-piece use="b"></kit-piece>', HOME).errors.join(), /no piece "b"/);

@@ -418,6 +418,49 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -438,6 +481,63 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
+<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px -2px 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{min-width:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px 0 0;margin-right:4px;color:var(--ink);font-weight:600}.sp-bar .sp-up:hover{background:none}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -488,27 +588,62 @@ html .step>.frame.phone{order:-1}}
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · See which Kitflow version a storybook was built with</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 3</span><span class="chip ok">shipped · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">epic #9</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/20" target="_blank" rel="noopener">#20</a></span></div>
-  <p class="story"><b>As a product owner</b> with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version. It only tells me; it never checks for updates or asks me to do anything.</p>
-  <p class="lede xs mute">A delta on the storybook Kitflow 0.9.0 ships (<span class="mono">assets/storybook.mjs</span>), from Itai's request of 2026-12-02: "similar to what Superpowers plugin does, where it shows on the top right in the header which version you're running". Drawn with Sunup's storybook at 1280×800 and 390×844.</p>
-<h2 class="sec-hd">Screens</h2>
+<header class="sp-head">
+<h1>See which Kitflow version a storybook was built with</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>2 of 2 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/20" target="_blank" rel="noopener">#20</a></span><span class="sp-x">Built in PR #21</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 2 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-kitflow-logo.html">Kitflow logo</a></span></span></div>
+</header>
+<p class="story"><b>As a product owner</b> with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version. It only tells me; it never checks for updates or asks me to do anything.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>The last thing in the top bar is the Kitflow version</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>On a phone it sits at the foot of the drawer</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>On a story it stays last, after the pager and the theme</b></span><span class="sp-c">1 of 1 check proven</span></a>
+</nav>
+<section class="sp-you" id="open">
+<h2>For you</h2>
+<ol class="open-q">
+<li>Built straight from Itai's request of 2026-12-02 (issue #20); review it in the PR.</li>
+</ol>
+</section>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="The last thing in the top bar is the Kitflow version">1</a><a href="#step-2" title="On a phone it sits at the foot of the drawer">2</a><a href="#step-3" title="On a story it stays last, after the pager and the theme">3</a></nav>
 <div class="steps">
-<section class="step" data-from="Finder › kit/index.html">
+<section id="step-1" class="step" data-from="Finder › kit/index.html">
 <div class="frame desktop" style="height:250px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">9</span></div><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Sunup storybook</h3><span class="xs mute">11 stories · 110 checks · 53 decisions</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.10.0">Kitflow 0.10.0</span></div><div class="shell-body"><div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">11</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">4 <small>of 110</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">7</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div></div></div></div></div>
-<div class="cap"><span class="num">1</span><div><h3>The last thing in the top bar is the Kitflow version</h3><p>After the theme switch, "Kitflow 0.10.0" in faint mono, on every view: home, the kit, a story, checks and decisions. It is plain text with no link, and nothing compares it with a newer release. It is the version of the <span class="mono">storybook.mjs</span> that built the page, which is also the version the project's flows were built with, so a repo that hasn't taken the new assets shows its old number.</p><div class="checks"><span class="check" data-check="K3.1" data-proof="proven" title="proven">K3.1 the top bar ends with "Kitflow &lt;version&gt;", the same version as every plugin manifest · done</span><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>The last thing in the top bar is the Kitflow version</h3><p>After the theme switch, "Kitflow 0.10.0" in faint mono, on every view: home, the kit, a story, checks and decisions. It is plain text with no link, and nothing compares it with a newer release. It is the version of the <span class="mono">storybook.mjs</span> that built the page, which is also the version the project's flows were built with, so a repo that hasn't taken the new assets shows its old number.</p><div class="checks"><span class="check" data-check="K3.1" data-proof="proven" title="proven">K3.1 the top bar ends with "Kitflow &lt;version&gt;", the same version as every plugin manifest · proven</span><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-2" class="step">
 <div class="frame phone"><div class="status"><span>9:41</span><span>Sunup storybook</span></div><div class="phone-body" style="opacity:.35"><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><span class="k">Stories</span><span class="v">11</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div></div><div class="drawer"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">/</span></div><a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">9</span></div><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span><span class="shell-ver" style="flex-basis:100%">Kitflow 0.10.0</span></div></div></div>
-<div class="cap"><span class="num">2</span><div><h3>On a phone it sits at the foot of the drawer</h3><p>The phone's top bar already gives the title little room, so the version moves to the foot of the drawer, under the status legend. Open the menu to see it.</p><div class="checks"><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>On a phone it sits at the foot of the drawer</h3><p>The phone's top bar already gives the title little room, so the version moves to the foot of the drawer, under the status legend. Open the menu to see it.</p><div class="checks"><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-3" class="step">
 <div class="frame desktop" style="height:170px"><div class="shell"><nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.8</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">110</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">53</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div><a class="srow s-ok on" title="Follow every shekel in and out"><span class="t">Follow every shekel in and out</span></a><div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">2</span></div><div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div></nav><div class="shell-main"><div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Everyday app ›</span><h3>Follow every shekel in and out</h3><span class="strip ok"></span><span class="xs mute">shipped · v1</span><span class="grow"></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span><span class="ib" title="Previous story"><svg class="i"><use href="#i-arrow-left"/></svg></span><span class="ib" title="Next story"><svg class="i"><use href="#i-arrow-right"/></svg></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver" title="Built with Kitflow 0.10.0">Kitflow 0.10.0</span></div><div class="shell-body page-in"><span class="xs mute" style="padding:18px 28px;display:block">the story page fills everything below the bar</span></div></div></div></div>
-<div class="cap"><span class="num">3</span><div><h3>On a story it stays last, after the pager and the theme</h3><p>A story adds its name, status, width toggle and pager to the bar; the version still ends it. A repo whose <span class="mono">kit/</span> was built before 0.10.0 shows no tag at all, which says just as plainly that it is behind; from 0.10.0 on, it shows the number it was built with until kit-build copies newer assets.</p><div class="checks"><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · done</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>On a story it stays last, after the pager and the theme</h3><p>A story adds its name, status, width toggle and pager to the bar; the version still ends it. A repo whose <span class="mono">kit/</span> was built before 0.10.0 shows no tag at all, which says just as plainly that it is behind; from 0.10.0 on, it shows the number it was built with until kit-build copies newer assets.</p><div class="checks"><span class="check" data-check="K3.2" data-proof="proven" title="proven">K3.2 the version ends the top bar on every view on desktop, and sits at the foot of the drawer on a phone · proven</span></div></div></div>
 </section>
 </div>
-
-<section class="module" id="code-hygiene">
-<h2 class="sec-hd">Code hygiene</h2>
+</div>
+<section id="changed">
+<h2 class="sec-hd">What changes</h2>
+<table class="tbl"><tr><th>Was (0.9.0)</th><th>Now (0.10.0)</th><th>Why</th></tr>
+<tr><td>Nothing in a storybook says which Kitflow built it</td><td>"Kitflow 0.10.0" ends the top bar, and the phone drawer's foot (steps 1 to 3)</td><td>Itai, 2026-12-02: "to enable me to easily understand if my repo is running the old version" (issue #20)</td></tr>
+<tr><td>Kit rule: Kitflow's name never appears in the chrome</td><td>Only this one faint tag, at the end of the bar (kit v1.2)</td><td>The tag is the point of the story; everything else stays the product's own</td></tr>
+</table>
+</section>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-19</b> The storybook shows the Kitflow version it was built with as plain text at the end of the top bar, and at the foot of the drawer on a phone; no update check.</li>
+<li><b>D-20</b> The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old.</li>
+</ol>
+</section>
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>Checking for a newer Kitflow, comparing with the latest release, or any notice to update.</li><li>A link from the tag. It is plain text.</li><li>The version on story pages opened on their own, and in the markdown twins.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Code hygiene</b><span>6 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
 <p>Kitflow's assets are plain Node ES modules with no dependencies, copied into each project's <span class="mono">kit/</span>. They must stay free of runtime <span class="mono">typeof</span> checks (Sunup's oxlint bans them) and of any outside link.</p>
 <pre class="code">assets/storybook.mjs   KITFLOW_VERSION, one constant per release; the tag ends .sb-top and,
                        on a phone, .sb-side-foot; .sb-kitflow style (faint mono, xs)
@@ -521,41 +656,18 @@ kit/src/kit.html       kit v1.2: the shell part shows the tag; the rule that Kit
                        never appears in the chrome now allows this one tag
 README.md              one sentence in the storybook section</pre>
 <p>Migration: none. A project picks it up when kit-build copies the new <span class="mono">assets/*.mjs</span> into <span class="mono">kit/</span>; until then its storybook has no tag, which also says it is older than 0.10.0.</p>
-</section>
-
-<section class="module" id="left-out">
-<h2 class="sec-hd">Left out</h2>
-<ul><li>Checking for a newer Kitflow, comparing with the latest release, or any notice to update.</li><li>A link from the tag. It is plain text.</li><li>The version on story pages opened on their own, and in the markdown twins.</li></ul>
-</section>
-
-<h2 class="sec-hd">What this flow needs</h2>
-<table class="needs">
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What this flow needs</b><span>2 rows</span></summary>
+<div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K3.1–K3.2</td><td>The version tag in the top bar and the phone drawer</td><td><span class="chip ok">done in 0.10.0</span></td></tr>
-<tr><td class="mono">K1.13</td><td>The phone drawer this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
-</table>
-
-<section id="changed">
-<h2 class="sec-hd">What changes</h2>
-<table class="tbl"><tr><th>Was (0.9.0)</th><th>Now (0.10.0)</th><th>Why</th></tr>
-<tr><td>Nothing in a storybook says which Kitflow built it</td><td>"Kitflow 0.10.0" ends the top bar, and the phone drawer's foot (steps 1 to 3)</td><td>Itai, 2026-12-02: "to enable me to easily understand if my repo is running the old version" (issue #20)</td></tr>
-<tr><td>Kit rule: Kitflow's name never appears in the chrome</td><td>Only this one faint tag, at the end of the bar (kit v1.2)</td><td>The tag is the point of the story; everything else stays the product's own</td></tr>
-</table>
-</section>
-
-<section id="decided">
-<h2 class="sec-hd">Decided</h2>
-<ol class="decided">
-<li><b>D-19</b> The storybook shows the Kitflow version it was built with as plain text at the end of the top bar, and at the foot of the drawer on a phone; no update check.</li>
-<li><b>D-20</b> The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old.</li>
-</ol>
-</section>
-
-<section id="open">
-<h2 class="sec-hd">Open for you</h2>
-<ol class="open-q">
-<li>Built straight from Itai's request of 2026-12-02 (issue #20); review it in the PR.</li>
-</ol>
+<tr><td class="mono">K3.1–K3.2</td><td>The version tag in the top bar and the phone drawer</td><td><span class="chip ok">proven · 0.10.0</span></td></tr>
+<tr><td class="mono">K1.13</td><td>The phone drawer this builds on (story 1)</td><td><span class="chip ok">proven · 0.7.0</span></td></tr>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">A delta on the storybook Kitflow 0.9.0 ships (<span class="mono">assets/storybook.mjs</span>), from Itai's request of 2026-12-02: "similar to what Superpowers plugin does, where it shows on the top right in the header which version you're running". Drawn with Sunup's storybook at 1280×800 and 390×844.</p></div>
+</details>
 </section>
 </div>
 <script>/* kitflow-runtime */
@@ -565,7 +677,7 @@ const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document
 let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
-const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
@@ -578,7 +690,43 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')});
+const on=links[k],bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
 </script>
 </body>
 </html>

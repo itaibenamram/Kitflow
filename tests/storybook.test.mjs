@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -44,7 +44,7 @@ const rowOf = (html, id) => (html.match(new RegExp(`<tr[^>]*>(?:(?!</tr>)[\\s\\S
 // A flow's status changes on its page and its brief together, or the build fails.
 function setStatus(dir, file, status) {
   const p = join(dir, "src", file);
-  writeFileSync(p, readFileSync(p, "utf8").replace(/<meta name="kit:status" content="[^"]*">/, `<meta name="kit:status" content="${status}">`));
+  writeFileSync(p, readFileSync(p, "utf8").replace(/(?:<meta name="kit:status"[^>]*>\n)?(?=<title>)/, `<meta name="kit:status" content="${status}">\n`));
   const b = join(dir, "stories", `${file.replace(/^flow-/, "").replace(/\.html$/, "")}.brief.md`);
   writeFileSync(b, readFileSync(b, "utf8").replace(/^status: .*$/m, `status: ${status}`));
 }
@@ -387,7 +387,8 @@ test("a page opened inside the storybook hides its own bar and takes the storybo
     const head = html.split("<body")[0];
     assert.match(head, /kitflow-embed[\s\S]*classList\.add\('in-storybook'\)[\s\S]*html\.in-storybook \.kit-bar\{display:none\}/);
     assert.match(head, /r\.style\.colorScheme=s/);
-    assert.match(html, /<div class="page">\s*<nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#/, `${page}: the section chips are built in, not added late`);
+    // A story page has its own bar of screens and closed rows instead of the section chips.
+    if (page === "kit.html") assert.match(html, /<div class="page">\s*<nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#/, `${page}: the section chips are built in, not added late`);
     assert.match(runtime, /if\(SCHEMES\.includes\(d\.kitScheme\)\)set\(d\.kitScheme\)/);
     assert.doesNotMatch(runtime, /typeof/);
   }
@@ -516,7 +517,7 @@ test("opening a brief-only story shows the brief rendered; once the flow page ex
   storybookHtml(dir);
   const page = readFileSync(join(dir, "flow-watchlist.html"), "utf8");
   assert.match(page, /<meta name="kit:type" content="brief">/);
-  assert.match(page, /<h1>Keep a watchlist of rooms I might join<\/h1>[\s\S]*?brief, no screens yet[\s\S]*?for approval · v1/);
+  assert.match(page, /<h1>Keep a watchlist of rooms I might join<\/h1>[\s\S]*?<b>For approval<\/b>, version 1<\/span><span>Brief, no screens yet/);
   assert.match(page, /<h2 class="sec-hd">Story<\/h2>\n<p class="story">As a workspace member, I keep a <b>watchlist<\/b> of rooms and see each one's <span class="mono">status<\/span>/);
   assert.match(page, /<ol><li><b>Watchlist\.<\/b> One room per line with its status\. \(L7\.1, L7\.2\)<\/li>/);
   assert.match(page, /<table class="tbl"><thead><tr><th>Thing<\/th><th>Has<\/th><\/tr><\/thead><tbody><tr><td>Room<\/td><td>name \| status<\/td><\/tr>/);

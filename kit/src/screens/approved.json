@@ -22,5 +22,18 @@
       "this-story": "a58852142839",
       "title": "978fe1b701c2"
     }
+  },
+  "story@3": {
+    "look": "85a4d8b0649a",
+    "slots": {
+      "below": "78723624fa05",
+      "page": "9e63083533c7",
+      "say": "f5f77d750aa8",
+      "screens": "057f77418544",
+      "strip": "a75111437283",
+      "this-story": "2dc0d81838bd",
+      "title": "64a19bd3d24d",
+      "top": "d65a16d89873"
+    }
   }
 }

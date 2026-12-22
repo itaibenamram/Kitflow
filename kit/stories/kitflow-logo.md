@@ -53,7 +53,7 @@ README.md              the lockup heading; one sentence in the storybook section
 | Check | What the screen shows | Today |
 | --- | --- | --- |
 | K4.1–K4.3 | The tab icon, the mark before the version, the README lockup | in 0.11.0 |
-| K3.1–K3.2 | The version tag this builds on (story 3) | done in 0.10.0 |
+| K3.1–K3.2 | The version tag this builds on (story 3) | proven · 0.10.0 |
 
 ## What changed
 

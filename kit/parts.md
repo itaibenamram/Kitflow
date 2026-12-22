@@ -25,9 +25,9 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 
 ## Shell
 
-- One bar for the whole storybook: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it always fills the full height, whether or not a facts line is showing. newLast, in faint mono, the Kitflow version the storybook was built with: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.
+- One bar for the whole storybook: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it always fills the full height. Last, in faint mono, the Kitflow version the storybook was built with: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.
   `.frame.desktop(.shell(nav.shell-side(.side-search(svg.i.sm + span.kbd) + a.srow.s-ok.on(span.t)) + .shell-main(.shell-top(span.ib(svg.i) + span.shell-crumb + span.strip.ok + span.xs.mute + span.grow + span.seg + span.ib(svg.i) + span.ib.dis(svg.i) + span.seg + span.shell-ver) + .shell-body(span.xs.mute))))`
-- newThe facts line under the bar ends with the story's connections: what it builds on, what was built on it, and any open conflict in the warning tone. Every story by its name, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.
+- The facts line of a story ends with its connections: what it builds on, what was built on it, and any open conflict in the warning tone. Every story by its name, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.
   `.facts(span.conn + span.conn(span.cite + a.more) + span.conn.warn)`
 
 ## Sidebar
@@ -54,6 +54,17 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
   `.fold(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.warn + div(.nm + .fx) + .dt) + .sline(span.strip.ok + div(.nm + .fx) + .dt)) + .fold.shut(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.ok + .nm + .dt))`
 - Needs you comes first on home, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.
   `.fold(.need(span.strip.warn + span.nm + span.why + span.grow + span.btn) ×2)`
+
+## Story page
+
+- newThe top of a story: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.
+  `.story-top(.facts.in(span.now(span.strip.warn) + span(span.meter)) + .facts.in(span.conn ×2))`
+- newThe screen strip: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. The last one is cut, so it reads as a row that moves sideways. A step with no screen says why.
+  `.shots(a.shot.on(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.chip.line ×2) + .body(.row(span.grow + span.btn) + .col(.row(span.grow + span.tnum) + .progress) ×6))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.tnum.mute + span.btn) + .body(table.tbl(tr(th.num ×5) + tr(td.num ×5) ×10)))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.xs.mute) + .body(div(.surface.pad.metric(.k + .v) ×4) + .surface.pad.col(.row(.col(span.xs.mute) ×6) + span.xs.mute) + .surface.pad(.list-row(span.grow + span.tnum) ×4)))))) + .nm(span.n) + .ck) + a.shot(.pic(.words) + .nm(span.n) + .ck))`
+- newThe step bar stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.
+  `.stepbar(a.on)`
+- newA closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
+  `.crows(.crow(svg.i.sm) ×3)`
 
 ## Checks and decisions
 
@@ -101,16 +112,15 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 
 ## Classes in kit.css that no figure shows
 
-- Base: `tnum` `sep`
-- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `surface` `pad` `src` `new`
+- Base: `sep`
+- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `src` `new`
 - Foundations: `logo`
 - Controls: `strong` `danger` `block` `lbl` `err` `ph` `check-box` `switch` `tabs` `tab` `hot`
-- Status: `progress`
-- Data: `num` `hover` `list-row` `metric`
+- Data: `hover`
 - Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
-- Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `app` `three` `side` `nav` `main` `top` `body` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line`
+- Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `say` `rest` `open` `crow-in`
 
 ## Icons
 

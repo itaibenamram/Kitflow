@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-tracker-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -40,13 +40,13 @@ function noIssues(dir) {
   }
 }
 
-test("with the tracker on, each flow links its epic and issues beside the version chip", () => {
+test("with the tracker on, each flow links its epic and issues in the facts under its name", () => {
   const dir = relayCopy();
   const r = run(dir, "build.mjs");
   assert.equal(r.status, 0, out(r));
   const page = readFileSync(join(dir, "flow-local-api.html"), "utf8");
-  const head = (page.match(/<div class="flow-head">[\s\S]*?<\/div>/) || [])[0];
-  assert.match(head, /kit v1\.0 · flow 6[\s\S]*<span class="row kit-issues"><a class="chip line" href="https:\/\/github\.com\/relay-app\/relay\/issues\/5"[^>]*>epic #5<\/a><a [^>]*issues\/21"[^>]*>#21<\/a><a [^>]*issues\/22"[^>]*>#22<\/a><\/span>/);
+  const head = (page.match(/<header class="sp-head">[\s\S]*?<\/header>/) || [])[0];
+  assert.match(head, /Epic <a href="https:\/\/github\.com\/relay-app\/relay\/issues\/5"[^>]*>Relay from your own scripts<\/a><\/span><span class="sp-x">Issues <a [^>]*issues\/21"[^>]*>#21<\/a>, <a [^>]*issues\/22"[^>]*>#22<\/a><\/span>/);
   assert.match(readFileSync(join(dir, "stories/local-api.md"), "utf8"), /Epic: \[#5\]\(https:\/\/github\.com\/relay-app\/relay\/issues\/5\) · Issues: \[#21\]\(.*\/issues\/21\), \[#22\]\(.*\/issues\/22\)/);
   rmSync(dir, { recursive: true });
 });
@@ -82,13 +82,13 @@ test("with the tracker off, flows need no epic or issues, and nothing new shows"
   rmSync(dir, { recursive: true });
 });
 
-test("with the tracker off, numbers a flow does carry show as plain chips, never links", () => {
+test("with the tracker off, numbers a flow does carry show as plain text, never links", () => {
   const dir = relayCopy();
   trackerOff(dir);
   const r = run(dir, "build.mjs");
   assert.equal(r.status, 0, out(r));
   const page = readFileSync(join(dir, "flow-local-api.html"), "utf8");
-  assert.match(page, /<span class="row kit-issues"><span class="chip line">epic #5<\/span><span class="chip line">#21<\/span>/);
+  assert.match(page, /<span class="sp-x">Epic Relay from your own scripts<\/span><span class="sp-x">Issues #21, #22<\/span>/);
   assert.doesNotMatch(page, /https:\/\/github\.com/);
   rmSync(dir, { recursive: true });
 });

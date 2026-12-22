@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-proof-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -52,7 +52,7 @@ const proof = (dir, level) => edit(dir, "kit.brief.md", /^tracker: .*$/m, (m) =>
 
 // local-api becomes "in development" in PR #5; its checks are rewritten as given (id → [status, evidence, verified]).
 function building(dir, pr = 5) {
-  edit(dir, "src/flow-local-api.html", /<meta name="kit:status" content="[^"]*">/, '<meta name="kit:status" content="in development">');
+  edit(dir, "src/flow-local-api.html", "<title>", '<meta name="kit:status" content="in development">\n<title>');
   edit(dir, "stories/local-api.brief.md", /^status: .*$/m, `status: in development\nprs: [${pr}]`);
 }
 function setChecks(dir, rows, { six = true } = {}) {

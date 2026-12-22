@@ -51,8 +51,8 @@ README.md              one sentence in the storybook section
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K3.1–K3.2 | The version tag in the top bar and the phone drawer | done in 0.10.0 |
-| K1.13 | The phone drawer this builds on (story 1) | done in 0.7.0 |
+| K3.1–K3.2 | The version tag in the top bar and the phone drawer | proven · 0.10.0 |
+| K1.13 | The phone drawer this builds on (story 1) | proven · 0.7.0 |
 
 ## What changed
 

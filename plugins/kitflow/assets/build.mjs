@@ -6,11 +6,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
+import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
 import { writeMap } from "./map.mjs";
+import { arrange, arrangeBrief, settle } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "kit.css"), "utf8");
@@ -32,7 +33,7 @@ const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document
 let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
-const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
@@ -45,7 +46,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\\w-]+|kit)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\\w-]+|kit|index)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>`;
 
 // A story page on a phone: the page never scrolls sideways. Prose, tables and code fit its width, a phone screen
@@ -94,6 +95,9 @@ if (process.argv.includes("--adopt-history")) adoptHistory();
 
 const fail = [];
 const built = [];
+const stories = [];
+const checkRows = readChecks(here);
+const checkWord = (id) => (checkRows.has(id) ? proof?.proofs.get(id)?.state ?? checkRows.get(id).status : undefined);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
 const names = storyNames();
@@ -103,7 +107,10 @@ const approvedScreens = [];
 
 for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html") && !(kitRender && n === "kit.html")).sort()) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
-  const { html: raw, uses } = expandScreens(readFileSync(join(here, "src", name), "utf8"), screens);
+  const { html, uses } = expandScreens(readFileSync(join(here, "src", name), "utf8"), screens);
+  // Status words come from the record, whatever the page says: the brief for the story, checks.md for each check.
+  const brief = meta(html, "type") === "flow" ? readBrief(here, name.replace(/^flow-|\.html$/g, "")) : null;
+  const raw = meta(html, "type") === "flow" ? settle(html, { status: brief?.status, version: brief?.version, word: checkWord }) : html;
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
@@ -112,7 +119,8 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (kitRender?.renderPage) { const r = kitRender.renderPage(page, { here, name }); page = r.page; fail.push(...(r.errors ?? [])); }
   page = withNames(page, names);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
-  writeFileSync(join(here, name), page);
+  if (meta(raw, "type") === "flow") stories.push({ name, raw, page });
+  else writeFileSync(join(here, name), page);
   built.push({ name, raw });
   if (meta(raw, "type") === "flow") for (const u of uses.values()) {
     const slug = name.replace(/^flow-|\.html$/g, "");
@@ -154,7 +162,7 @@ for (const slug of briefOnly(here)) {
   let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   page = withNames(withIssues(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), raw), names);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
-  writeFileSync(join(here, name), page);
+  stories.push({ name, raw, page });
   built.push({ name, raw });
   console.log(`built ${name} from the brief (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
@@ -176,6 +184,17 @@ noteApproved(here, approvedScreens);
 markPastVersions();
 
 const index = storyIndex(here, built, { dates: gitDates() });
+// Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
+// because its rule and its numbers are what the owner reads.
+const layout = [];
+for (const { name, raw, page } of stories) {
+  const story = index.stories.find((s) => s.file === name);
+  const states = new Map(index.checks.map((c) => [c.id, c.state]));
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started" };
+  const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
+  if (done.problem) layout.push(`src/${name}: ${done.problem}`);
+  writeFileSync(join(here, name), done.page);
+}
 writeFileSync(join(here, "index.html"), renderStorybook(index, { css, icons, runtime: RUNTIME }));
 console.log("built index.html");
 // kit/map/map.md: every story and every link, the one file an agent reads instead of every brief.
@@ -186,7 +205,7 @@ if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built pa
 
 const result = validate(here);
 result.errors.unshift(...fail);
-result.warnings.unshift(...kitWarnings);
+result.warnings.unshift(...kitWarnings, ...layout);
 report(result);
 process.exit(result.errors.length ? 1 : 0);
 
