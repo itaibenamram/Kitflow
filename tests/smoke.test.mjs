@@ -238,7 +238,7 @@ test("no page of a kit scrolls sideways on a phone, and a desktop screen pans in
   const dir = relay();
   const browser = await chromium.launch();
   try {
-    const pages = [dir, join(root, "kit"), join(root, "examples/game-inventory/kit")].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".html")).map((f) => join(d, f)));
+    const pages = [dir, join(root, "kit"), join(root, "examples/game-inventory/kit"), join(root, "examples/three-inventory/kit")].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".html")).map((f) => join(d, f)));
     assert.ok(pages.length > 10);
     for (const width of [390, 360]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });

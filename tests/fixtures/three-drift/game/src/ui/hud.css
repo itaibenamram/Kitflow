@@ -1,0 +1,5 @@
+:root { --hud-gap: 4px; --ok: #7cc46e; }
+.minimap { position: absolute; right: 12px; top: 8px; }
+.hp { position: absolute; left: max(4px, var(--kit-safe)); bottom: 4px; }
+.label { color: #efe6d2; font-family: "Comic Sans MS"; }
+.btn { min-width: 20px; min-height: 30px; }

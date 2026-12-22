@@ -120,11 +120,3 @@ test("a Godot project is still scanned as Godot, and a web app as no game", asyn
   assert.equal((await SCAN.scanRepo(join(gameExample, "game"))).engine, "godot");
   assert.equal((await SCAN.scanRepo(join(root, "examples/relay"))).engine, null);
 });
-
-test("until the three.js kit lands, the adapter says what is missing instead of failing later", async () => {
-  const E = await import(pathToFileURL(join(gameAssets, "engine.mjs")).href);
-  const a = await E.loadEngine("/nowhere", threeBrief);
-  assert.equal(a.label, "three.js");
-  assert.match(a.kitParts("/nowhere", threeBrief).errors[0], /^ui\/kit\/kit\.html: the three\.js kit is not built yet/);
-  assert.equal(a.runner.matches(V.parseEvidence("tests/inventory.test.ts › stacks merge")[0]), false);
-});

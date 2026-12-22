@@ -38,7 +38,7 @@ The seam is one small module per engine with the same five exports, so `kit-rend
 | Export | Godot today | three.js |
 | --- | --- | --- |
 | `scan(gameDir)` | `godot-scan.mjs` reads `project.godot` | reads `package.json` (three, vite, @react-three/fiber), `index.html` viewport meta, the renderer setup (`setPixelRatio`, canvas size), CSS custom properties, fonts |
-| `generate(kitDir, brief)` | `theme.tres`, `tokens.gd`, `kit.tscn`, part scripts | `ui/kit/tokens.css` + `tokens.ts` (same values, one run), `ui/kit/kit.html` + `kit.ts` (a small world and every part), `parts/*.ts` |
+| `generate(kitDir, brief)` | `theme.tres`, `tokens.gd`, `kit.tscn`, part scripts | `ui/kit/tokens.css` + `tokens.js` (same values, one run), `ui/kit/kit.html` + `kit.ts` (a small world and every part), `parts/*.ts` |
 | `capture(kitDir)` | Godot under xvfb, `capture.gd` | Playwright opens `kit.html` per frame, stops the render loop, draws one frame, saves one PNG per part (`data-kit-part` boxes) |
 | `parts(kitDir)` | `metadata/kit_part` on `.tscn` nodes | `data-kit-part`, `data-kit-rule` attributes in `kit.html` |
 | `runTest(evidence)` | `.gd` tests, GUT or `test_runner.gd` | `.test.ts` / `.test.mjs` with `node --test` or Vitest (`verify: { three: "<template>" }` overrides) |
@@ -47,7 +47,7 @@ The seam is one small module per engine with the same five exports, so `kit-rend
 
 Most three.js games draw their HUD and menus as HTML and CSS over the canvas, and that is the v1 default (`ui_layer: dom`). The kit follows the game's choice rather than imposing one.
 
-- **Source of truth:** `ui/kit/tokens.css` (custom properties: palette, font, sizes, tiers) and `ui/kit/tokens.ts` (the same values as numbers and `THREE.Color`s, for anything drawn in the canvas such as loot rings and damage numbers). Both are written from the brief in one run, so they never drift.
+- **Source of truth:** `ui/kit/tokens.css` (custom properties: palette, font, sizes, tiers) and `ui/kit/tokens.js` (the same values as numbers and `THREE.Color`s, for anything drawn in the canvas such as loot rings and damage numbers). Both are written from the brief in one run, so they never drift.
 - **Kit page:** `ui/kit/kit.html` loads the game's own UI modules and a tiny three.js world (ground, hero, a few items) so parts are seen over real pixels. Every part carries `data-kit-part` and `data-kit-rule`.
 - **Screenshots:** Playwright in headless Chromium. WebGL runs on the software renderer there, so capture works in a cloud session and in CI with no display and no GPU. The render loop is paused and one frame drawn per shot, so two runs with no change give the same bytes.
 - **Scaling:** `render: pixel` sets the renderer to the base size and scales the canvas by a whole number with `image-rendering: pixelated`; `render: smooth` renders at the device pixel ratio. HUD parts anchor to edges and respect `env(safe-area-inset-*)` on phones.
@@ -80,7 +80,7 @@ Each step is its own pull request unless Itai prefers one PR, as for Godot.
 
 1. **Engine adapter seam:** move Godot code into `assets/engines/godot/`, add the adapter interface and the engine-names test. No output changes.
 2. **three.js brief and interview:** `engine: three`, the new keys, `three-scan.mjs`, question bank lines for UI layer and render mode.
-3. **three.js kit:** `tokens.css`, `tokens.ts`, `kit.html` + `kit.ts` with Base, Items and Inventory parts, and the Playwright capture.
+3. **three.js kit:** `tokens.css`, `tokens.js`, `kit.html` + `kit.ts` with Base, Items and Inventory parts, and the Playwright capture.
 4. **Example game:** `examples/three-inventory/`, a small Vite + three.js game with the same inventory rules as `examples/game-inventory`, so one mechanic story is proven on both engines.
 5. **Proof and drift:** Node test runner in verify, the three.js drift rules, CI job.
 6. **A real three.js project**, when there is one to try it on.
