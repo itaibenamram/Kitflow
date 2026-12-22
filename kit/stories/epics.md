@@ -6,3 +6,4 @@ Each epic is an issue in the tracker. The storybook uses the title and the line 
 |---|---|---|
 | 9 | Storybook v2 | A storybook that reads like one product, scales past a dozen stories, and holds agents to their checks |
 | 28 | Context map | The storybook as the product's brain: stories that build on each other are connected, an agent checks new stories against earlier ones, and characters, places and ideas live next to the stories that use them |
+| 39 | Designer and rulebook | Every UI comment the owner makes is taught once: a STYLE.md rulebook, a Designer agent that reviews stories against it, and the storybook showing both |
