@@ -1,6 +1,6 @@
 ---
 name: story-build
-description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Not for Godot games (project.godot, or engine: godot in the brief): those use kitflow-game.
+description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
 ---
 
 # Story build

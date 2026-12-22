@@ -2,7 +2,9 @@
 // interview opens its rounds with.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { gameAssets, gameExample, root } from "./plugin-paths.mjs";
@@ -64,10 +66,54 @@ test("the scan reads a three.js repo: version, bundler, renderer size, pixel ren
 test("the scan CLI names the engine first, then the lines the interview opens with", () => {
   const r = spawnSync(process.execPath, [join(gameAssets, "scan.mjs"), fixture], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^engine: three\nFrom the repo: three 0\.187, Vite/);
+  assert.match(r.stdout, /^engine: three\nNo sign of a game here[^\n]*\nFrom the repo: three 0\.187, Vite/);
   const json = JSON.parse(spawnSync(process.execPath, [join(gameAssets, "scan.mjs"), fixture, "--json"], { encoding: "utf8" }).stdout);
   assert.equal(json.engine, "three");
   assert.equal(json.base, "640x360");
+});
+
+// A repo written for one test: { path: content }.
+async function scanFiles(files, more = () => {}) {
+  const dir = mkdtempSync(join(tmpdir(), "kitflow-three-"));
+  try {
+    for (const [f, t] of Object.entries(files)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), typeof t === "string" ? t : JSON.stringify(t)); }
+    more(dir);
+    const r = await SCAN.scanRepo(dir);
+    return { ...r, lines: r.report?.(r.facts) };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test("a website with a three.js scene has no sign of a game, so the interview asks; a game shows its signs", async () => {
+  const site = await scanFiles({
+    "package.json": { name: "landing", dependencies: { three: "^0.187.0", next: "16.0.0", "@react-three/fiber": "9.0.0" } },
+    "src/Hero.tsx": "export const Hero = () => <Canvas dpr={[1, 2]} />; const score = 98;",
+  });
+  assert.deepEqual(site.facts.game_signs, []);
+  assert.match(site.lines[0], /^No sign of a game here.*ask whether this is a game/);
+  const game = await scanFiles({
+    "package.json": { name: "keep", dependencies: { three: "catalog:", "cannon-es": "1.0.0" } },
+    "src/main.ts": "function takeDamage(player) { player.health -= 1; }",
+  });
+  assert.deepEqual(game.facts.game_signs, ["cannon-es", "code about player, health, damage"]);
+  assert.equal(game.facts.engine_version, null, "catalog: is not a version");
+});
+
+test("the base size is the renderer's, not a pass's or a shadow's, and antialias: false alone isn't pixel art", async () => {
+  const pkg = { name: "keep", dependencies: { three: "^0.187.0" } };
+  const smooth = await scanFiles({ "package.json": pkg, "src/main.ts": "const renderer = new THREE.WebGLRenderer({ antialias: false });\nrenderer.setPixelRatio(devicePixelRatio);\nrenderer.setSize(innerWidth, innerHeight);\nbloom.setSize(256, 256);" });
+  assert.equal(smooth.facts.base, null);
+  assert.equal(smooth.facts.render, "smooth");
+  const pixel = await scanFiles({ "package.json": pkg, "src/a.ts": "bloom.setSize(256, 256);\nlabelRenderer = new CSS2DRenderer();\nlabelRenderer.setSize(800, 600);", "src/view.ts": "this.gl = new WebGLRenderer({ antialias: false });\nthis.gl.setSize(480, 270, false);" });
+  assert.equal(pixel.facts.base, "480x270");
+  assert.equal(pixel.facts.render, "pixel");
+});
+
+test("a link that points nowhere, or back up the tree, doesn't stop the scan", async () => {
+  const r = await scanFiles({ "package.json": { name: "keep", dependencies: { three: "^0.187.0" } }, "src/main.ts": "" }, (dir) => {
+    symlinkSync("/nowhere/at/all", join(dir, "src/broken"));
+    symlinkSync("..", join(dir, "src/loop"));
+  });
+  assert.equal(r.engine, "three");
 });
 
 test("a Godot project is still scanned as Godot, and a web app as no game", async () => {
