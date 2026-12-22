@@ -14,7 +14,7 @@ depends_on: [flow-storybook-shell, flow-verified-checks]
 stores_data: no
 epic: 39
 issues: [38]
-status: for approval
+status: approved
 version: 1
 ---
 
@@ -51,8 +51,11 @@ Starts from: Storybook › sidebar › Decisions (the page beside it today)
 - The entry sits under Decisions, because both are things the owner decided; the Design kit stays first.
 - "Bent in" counts deviations from the newest review of each story only, so an old deviation that a later version fixed doesn't count.
 
+## Decided
+
+- D-27 The Designer's open questions for the owner show as one line each in Needs you on the storybook's home, and leave once a newer review of that story is recorded.
+- D-28 A rule's row on the Style page shows its full text, on desktop and phone alike.
+
 ## Open
 
-- Approve this story brief, or tell me what to change.
-- Should the Designer's questions sit in Needs you on home (proposed), or only on the story's own page? Proposed: Needs you, since a question that waits there gets answered.
-- Should a rule's row show its full text (proposed), or only the title with the text on tap? Proposed: full text on desktop; on a phone the text is under the title too, because rules are short.
+- Approved.

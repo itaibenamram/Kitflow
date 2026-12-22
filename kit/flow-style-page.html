@@ -8,13 +8,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="brief">
 <meta name="kit:preset" content="delta">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="approved">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="39">
 <meta name="kit:issues" content="38">
 <meta name="kit:screens" content="5">
 <meta name="kit:checks" content="7">
-<meta name="kit:open" content="2">
+<meta name="kit:open" content="0">
 <title>Brief · Read the rules my comments made, and where each story bent them</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -454,8 +454,8 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Read the rules my comments made, and where each story bent them</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip warn">for approval · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">epic #39</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span></div>
-  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset delta · for product owner · stores data: no.</p>
+  <div class="flow-head"><h1>Read the rules my comments made, and where each story bent them</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip ok">approved · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">epic #39</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span></div>
+  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. The screens are drawn once it is approved. Preset delta · for product owner · stores data: no.</p>
 <h2 class="sec-hd">Story</h2>
 <p class="story">As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them. I see which stories bent a rule and why, and when the Designer has a question only I can answer, it waits for me under Needs you, so I never have to dig through PR comments to find it.</p>
 <h2 class="sec-hd">Screens</h2>
@@ -467,8 +467,10 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 <ul><li>Editing a rule from the storybook. Rules change only through the Designer's learn mode, in a PR.</li><li>Answering the Designer's question in the storybook. The answer goes where the owner gives feedback today (the PR, the artifact, the thread) and becomes a decision or a rule.</li><li>A per-rule history across commits (&quot;this rule changed 3 times&quot;). Retired rules and the sources line cover it for now.</li><li>Kits without a <span class="mono">STYLE.md</span>: no Style entry at all, not an empty page.</li></ul>
 <h2 class="sec-hd">Assumed</h2>
 <ul><li>The entry sits under Decisions, because both are things the owner decided; the Design kit stays first.</li><li>&quot;Bent in&quot; counts deviations from the newest review of each story only, so an old deviation that a later version fixed doesn't count.</li></ul>
+<h2 class="sec-hd">Decided</h2>
+<ul><li>D-27 The Designer's open questions for the owner show as one line each in Needs you on the storybook's home, and leave once a newer review of that story is recorded.</li><li>D-28 A rule's row on the Style page shows its full text, on desktop and phone alike.</li></ul>
 <h2 class="sec-hd">Open</h2>
-<ul><li>Approve this story brief, or tell me what to change.</li><li>Should the Designer's questions sit in Needs you on home (proposed), or only on the story's own page? Proposed: Needs you, since a question that waits there gets answered.</li><li>Should a rule's row show its full text (proposed), or only the title with the text on tap? Proposed: full text on desktop; on a phone the text is under the title too, because rules are short.</li></ul>
+<ul><li>Approved.</li></ul>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
