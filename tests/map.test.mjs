@@ -84,7 +84,7 @@ test("on a phone the connections wrap and each name is tall enough to tap; past 
   const shown = group.locator(".sb-cn a:visible");
   assert.equal(await shown.count(), 3);
   for (const box of await shown.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) {
-    assert.ok(box.height >= 36, `a name is ${box.height}px tall`);
+    assert.ok(box.height >= 44, `a name is ${box.height}px tall`);
     assert.ok(box.right <= 390, "nothing runs off the screen");
   }
   await group.getByRole("button", { name: "1 more" }).click();
@@ -141,7 +141,12 @@ test("a wrong link fails the build in ## Connects to and warns in depends_on, na
   assert.match(r.out, /ERROR stories\/hand-off\.brief\.md: ## Connects to, line 5: "relates nothing here at all" is not "<type> flow-<story>\[ \(IDs\)\]\[: why\]"/);
   assert.match(r.out, /warn {2}stories\/local-api\.brief\.md: depends_on: names flow-hand-of, which is not a story here; did you mean flow-hand-off\?/);
   assert.match(r.out, /warn {2}stories\/local-api\.brief\.md: depends_on: cites L9\.9, which is not a check/);
-  assert.doesNotMatch(r.out, /ERROR stories\/local-api/, "depends_on never fails the build");
+  assert.doesNotMatch(r.out, /ERROR stories\/local-api/, "a wrong depends_on only warns");
+
+  const self = linked(t, { depends: "flow-local-api" });
+  const s = build(self);
+  assert.ok(s.ok, s.out);
+  assert.match(s.out, /warn {2}stories\/local-api\.brief\.md: depends_on: the story names itself/);
 
 
   const relay = build(relayCopy(t));

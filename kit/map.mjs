@@ -120,7 +120,7 @@ export function checkLinks({ links, bad = [] }, { stories, checks, decisions }) 
       continue;
     }
     if (l.slug === l.from) {
-      errors.push(`${where}: the story names itself`);
+      say("the story names itself");
       continue;
     }
     if (!stories.has(l.slug)) {

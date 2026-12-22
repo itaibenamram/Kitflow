@@ -277,6 +277,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
 .shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -292,9 +293,11 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .facts .conn > b { font-weight: 500; color: var(--ink2); }
 .facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
 .facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
-.frame.phone .facts { padding: 4px 0; }
+.frame.phone .facts { padding: 6px 4px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
 .facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
-.frame.phone .facts .conn a { display: inline-flex; align-items: center; min-height: 36px; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 44px; margin-right: 10px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
@@ -494,7 +497,7 @@ html .step>.frame.phone{order:-1}}
   </div>
 <h2 class="sec-hd">Screens</h2>
 <div class="steps">
-<section class="step" data-from="Storybook › Investments module › Follow shares and funds we're watching">
+<section class="step" data-from="Storybook › sidebar › Investments module › Follow shares and funds we're watching">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -504,8 +507,8 @@ html .step>.frame.phone{order:-1}}
       <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments<span class="n">11</span></div>
-      <a class="srow s-acc"><span class="t">See whether our money matches the plan</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <a class="srow s-acc"><span class="t">See whether our money is on track</span></a>
       <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
       <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
       <a class="srow s-acc on"><span class="t">Follow shares and funds we're watching</span></a>
@@ -513,8 +516,8 @@ html .step>.frame.phone{order:-1}}
       <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
     </nav>
     <div class="shell-main">
-      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments ›</span><h3>Follow shares and funds we're watching</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
-      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span><span class="conn"><b>Builds on</b><a>See whether our money matches the plan</a></span><span class="conn"><b>Built on by</b><a>Plan each buy, and keep a record of what we actually bought</a></span></div>
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments module ›</span><h3>Follow shares and funds we're watching</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span><span class="conn"><b>Builds on</b><a>See whether our money is on track</a></span><span class="conn"><b>Built on by</b><a>Buy plans</a></span></div>
       <div class="shell-body">
         
           <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="app">
@@ -528,7 +531,7 @@ html .step>.frame.phone{order:-1}}
                   <tr><td>World equity fund</td><td class="tnum">₪136.80</td><td class="tnum">−0.3%</td><td>Fee 1.20% a year</td></tr>
                   <tr><td>Cedar Bank shares</td><td class="tnum">₪31.42</td><td class="tnum">−1.1%</td><td>Earnings Feb 25</td></tr></table></div></div>
           </div></div>
-          <div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money matches the plan", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. On the phone the line wraps under the title and each name is tall enough to tap.</p></div></div>
+          <div class="cap"><span class="num">1</span><div><h3>Follow what we watch, with where each price comes from</h3><p>Each symbol shows its price, the day's change, and a fund's fee or a share's next earnings date.</p></div></div>
         
       </div>
     </div>
@@ -536,7 +539,7 @@ html .step>.frame.phone{order:-1}}
 <div class="frame phone" data-screen="story@2"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
     <div class="phone-body">
       <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Follow shares and funds we're watching</b><span class="strip acc"></span><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
-      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span><span class="conn"><b>Builds on</b><a>See whether our money matches the plan</a></span><span class="conn"><b>Built on by</b><a>Plan each buy, and keep a record of what we actually bought</a></span></div>
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span><span class="conn"><b>Builds on</b><a>See whether our money is on track</a></span><span class="conn"><b>Built on by</b><a>Buy plans</a></span></div>
       
         <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="pad col">
           <div class="row"><b>Investments</b></div>
@@ -548,11 +551,11 @@ html .step>.frame.phone{order:-1}}
           <div class="list-row"><span>Cedar Bank shares</span><span class="grow"></span><span class="tnum">₪31.42</span></div></div>
           
           <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
-        <div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money matches the plan", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. On the phone the line wraps under the title and each name is tall enough to tap.</p></div></div>
+        <div class="cap"><span class="num">1</span><div><h3>Follow what we watch, with where each price comes from</h3><p>Each symbol shows its price and the day's change.</p></div></div>
       
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>Builds on</h3><p>Each story a brief names in <span class="mono">depends_on</span> shows by its name, as Sunup's briefs write it today, with no change to them.</p><div class="checks"><span class="check" data-check="K5.1" data-proof="proven" title="proven">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money is on track", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. A story with a short name in its brief goes by it: Buy plans. On the phone the line wraps under the title, and each name is a full row's height to tap.</p><div class="checks"><span class="check" data-check="K5.1" data-proof="proven" title="proven">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
@@ -564,8 +567,8 @@ html .step>.frame.phone{order:-1}}
       <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments<span class="n">11</span></div>
-      <a class="srow s-acc"><span class="t">See whether our money matches the plan</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <a class="srow s-acc on"><span class="t">See whether our money is on track</span></a>
       <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
       <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
       <a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a>
@@ -573,8 +576,8 @@ html .step>.frame.phone{order:-1}}
       <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
     </nav>
     <div class="shell-main">
-      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments module ›</span><h3>See whether our money matches the plan</h3><span class="strip acc"></span><span class="xs mute">in development · v3</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
-      <div class="facts"><span>Epic <a>Investments module</a></span><span>Issue <a>#64</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Know what each investment really holds and costs</a><a>Review our investments once a week</a><a>Follow shares and funds we're watching</a><a>Buy plans</a><a class="more">5 more</a></span></div>
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments module ›</span><h3>See whether our money is on track</h3><span class="strip acc"></span><span class="xs mute">in development · v5</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="facts"><span>13 of 13 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#64</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Land on Overview, and look back at what we decided and why</a><a>See what's free to invest this month</a><a>Know what each investment really holds and costs</a><a>Review our investments once a week</a><a class="more">5 more</a></span></div>
       <div class="shell-body">
         <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="app">
     <div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav on"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div>
@@ -585,14 +588,14 @@ html .step>.frame.phone{order:-1}}
           <tr><td>Bonds</td><td class="tnum">25%</td><td class="tnum">23.9%</td><td class="tnum">−1.1%</td></tr>
           <tr><td>Cash for the next two years</td><td class="tnum">10%</td><td class="tnum">10.2%</td><td class="tnum">+0.2%</td></tr>
           <tr><td>Crypto</td><td class="tnum">5%</td><td class="tnum">4.5%</td><td class="tnum">−0.5%</td></tr></table></div></div>
-  </div></div><div class="cap"><span class="num">2</span><div><h3>The older story shows who built on it</h3><p>Ten stories name this one in their briefs. Its own brief says nothing about them: the build turns their links around. The first five show, then “5 more” opens the rest in place.</p></div></div>
+  </div></div><div class="cap"><span class="num">1</span><div><h3>See each bucket against the plan</h3><p>Every bucket is within 2% of the plan, so nothing needs a decision this week.</p></div></div>
       </div>
     </div>
   </div></div>
 <div class="frame phone" data-screen="story@2"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
     <div class="phone-body">
-      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>See whether our money matches the plan</b><span class="strip acc"></span><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
-      <div class="facts"><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Know what each investment really holds and costs</a><a>Review our investments once a week</a><a class="more">7 more</a></span></div>
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>See whether our money is on track</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="facts"><span>13 of 13 proven</span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Land on Overview, and look back at what we decided and why</a><a>See what's free to invest this month</a><a class="more">7 more</a></span></div>
       <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="pad col">
     <div class="row"><b>On plan</b><span class="grow"></span><span class="chip ok">within 2%</span></div>
     <div class="list-row"><span>Long-term stocks</span><span class="grow"></span><span class="tnum">61.4% of 60%</span></div>
@@ -600,10 +603,10 @@ html .step>.frame.phone{order:-1}}
     <div class="list-row"><span>Cash for the next two years</span><span class="grow"></span><span class="tnum">10.2% of 10%</span></div>
     <div class="list-row"><span>Crypto</span><span class="grow"></span><span class="tnum">4.5% of 5%</span></div></div>
     <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
-    <div class="cap"><span class="num">2</span><div><h3>The older story shows who built on it</h3><p>Three show on the phone, then “7 more”. Each name is a tap.</p></div></div>
+    <div class="cap"><span class="num">1</span><div><h3>See each bucket against the plan</h3><p>Every bucket is within 2% of the plan.</p></div></div>
     </div>
   </div>
-<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>"Built on by" is computed from the other briefs, never written twice. Agents through MCP names this story as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows its name and opens the decision. A short name from the brief is used where there is one.</p><div class="checks"><span class="check" data-check="K5.2" data-proof="proven" title="proven">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3" data-proof="proven" title="proven">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>Tapping that name in step 1 opens the older story; Back returns to the watchlist. Its facts line lists the ten stories that build on it, computed from their briefs: its own brief names none of them. Agents through MCP names it as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows that name and opens the decision. Five names show, then "5 more" opens the rest in place; on the phone, three and "7 more".</p><div class="checks"><span class="check" data-check="K5.2" data-proof="proven" title="proven">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3" data-proof="proven" title="proven">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
@@ -615,8 +618,63 @@ html .step>.frame.phone{order:-1}}
       <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments<span class="n">11</span></div>
-      <a class="srow s-acc"><span class="t">See whether our money matches the plan</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <a class="srow s-acc"><span class="t">See whether our money is on track</span></a>
+      <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
+      <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
+      <a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a>
+      <a class="srow s-ok"><span class="t">See what's free to invest this month</span></a>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments module ›</span><h3>Sort investments into buckets before acting</h3><span class="strip ok"></span><span class="xs mute">shipped · v2</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="facts"><span>Epic <a>Investments module</a></span><span>Issues <a>#123</a>, <a>#36</a></span><span class="conn"><b>Builds on</b><a>See whether our money is on track</a><a>Review our investments once a week</a></span><span class="conn"><b>Relates to</b><a>Outside the goal</a></span><span class="conn warn"><b>Conflicts with</b><a>Buy plans</a></span></div>
+      <div class="shell-body">
+        <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="app">
+    <div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav on"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div>
+    <div class="main"><div class="top"><h3>Investments</h3><span class="grow"></span><span class="xs mute">Prices Dec 1 · 17:05</span></div>
+      <div class="body"><div class="alert warn"><svg class="i"><use href="#i-warn"/></svg><div><b>3 investments aren't in a bucket yet</b><div class="xs">Sort them first; the suggestion waits until then.</div></div></div>
+        <table class="tbl"><tr><th>Investment</th><th>Worth</th><th></th></tr>
+          <tr><td>US total market ETF</td><td class="tnum">₪41,200</td><td><span class="btn">Sort</span></td></tr>
+          <tr><td>Bitcoin</td><td class="tnum">₪18,650</td><td><span class="btn">Sort</span></td></tr>
+          <tr><td>Pension top-up fund</td><td class="tnum">₪9,300</td><td><span class="btn">Sort</span></td></tr></table></div></div>
+  </div></div><div class="cap"><span class="num">1</span><div><h3>Sort these first</h3><p>Three investments have no bucket, so the plan's suggestion waits.</p></div></div>
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" data-screen="story@2"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Sort investments into buckets before acting</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="facts"><span>Epic <a>Investments module</a></span><span>Issues <a>#123</a>, <a>#36</a></span><span class="conn"><b>Builds on</b><a>See whether our money is on track</a><a>Review our investments once a week</a></span><span class="conn"><b>Relates to</b><a>Outside the goal</a></span><span class="conn warn"><b>Conflicts with</b><a>Buy plans</a></span></div>
+      <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="pad col">
+    <div class="alert warn"><svg class="i"><use href="#i-warn"/></svg><div><b>3 aren't in a bucket yet</b><div class="xs">Sort them first.</div></div></div>
+    <div class="list-row"><span>US total market ETF</span><span class="grow"></span><span class="btn">Sort</span></div>
+    <div class="list-row"><span>Bitcoin</span><span class="grow"></span><span class="btn">Sort</span></div>
+    <div class="list-row"><span>Pension top-up fund</span><span class="grow"></span><span class="btn">Sort</span></div></div>
+    <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
+    <div class="cap"><span class="num">1</span><div><h3>Sort these first</h3><p>Three investments have no bucket.</p></div></div>
+    </div>
+  </div>
+<pre class="code"># stories/unsorted-investments.brief.md
+depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
+
+## Connects to
+- relates flow-outside-the-goal: employer shares never get a bucket
+- conflicts flow-planned-orders: both say which bucket a buy goes into</pre>
+<div class="cap"><span class="num">3</span><div><h3>Other links in a brief</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list: changes, relates or conflicts, the story and why. This story now reads "Relates to Outside the goal" and "Conflicts with Buy plans" in the warning tone, and Buy plans reads "Conflicts with Sort investments into buckets before acting". The two lines are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4" data-proof="proven" title="proven">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span></div></div></div>
+</section>
+<section class="step">
+<div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+      <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <a class="srow s-acc"><span class="t">See whether our money is on track</span></a>
       <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
       <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
       <a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a>
@@ -629,9 +687,9 @@ html .step>.frame.phone{order:-1}}
       <div class="shell-body">
         <div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">35</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">208 <small>of 341</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">12</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">3</span></div></div>
     <div class="fold"><div class="fh"><b>Needs you</b><span class="meta">3</span></div>
-      <div class="need"><span class="strip warn"></span><span class="nm">Sort investments into buckets before acting</span><span class="why">conflicts with Buy plans: both say which bucket a buy goes into</span><span class="grow"></span><span class="btn">Open</span></div>
+      <div class="need"><span class="strip ok"></span><span class="nm">Sort investments into buckets before acting</span><span class="why">conflicts with Buy plans: both say which bucket a buy goes into</span><span class="grow"></span><span class="btn">Open</span></div>
       <div class="need"><span class="strip warn"></span><span class="nm">See what's free to invest this month</span><span class="why">waits for your approval · v3</span><span class="grow"></span><span class="btn">Open</span></div>
-      <div class="need"><span class="strip warn"></span><span class="nm">Know when our company shares vest</span><span class="why">built, not proven · PR #241</span><span class="grow"></span><span class="btn">Open</span></div></div>
+      <div class="need"><span class="strip acc"></span><span class="nm">Know when our company shares vest and what selling would cost</span><span class="why">built, not proven · PR #241</span><span class="grow"></span><span class="btn">Open</span></div></div>
       </div>
     </div>
   </div></div>
@@ -641,46 +699,39 @@ html .step>.frame.phone{order:-1}}
       
       <div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">35</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">208 <small>of 341</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">12</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">3</span></div></div>
     <div class="fold"><div class="fh"><b>Needs you</b><span class="meta">3</span></div>
-      <div class="stack-row"><div class="top-line"><span class="strip warn"></span>conflicts with Buy plans: both say which bucket a buy goes into</div><b>Sort investments into buckets before acting</b></div>
+      <div class="stack-row"><div class="top-line"><span class="strip ok"></span>conflicts with Buy plans: both say which bucket a buy goes into</div><b>Sort investments into buckets before acting</b></div>
       <div class="stack-row"><div class="top-line"><span class="strip warn"></span>waits for your approval · v3</div><b>See what's free to invest this month</b></div>
-      <div class="stack-row"><div class="top-line"><span class="strip warn"></span>built, not proven · PR #241</div><b>Know when our company shares vest</b></div></div>
+      <div class="stack-row"><div class="top-line"><span class="strip acc"></span>built, not proven · PR #241</div><b>Know when our company shares vest and what selling would cost</b></div></div>
     </div>
   </div>
-<pre class="code"># stories/unsorted-investments.brief.md
-depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
-
-## Connects to
-- conflicts flow-planned-orders: both say which bucket a buy goes into
-- relates flow-outside-the-goal: employer shares never get a bucket</pre>
-<div class="cap"><span class="num">3</span><div><h3>Other links, and a conflict under Needs you</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list in the brief: changes, relates or conflicts, the story and why. A conflict is one line under Needs you until a decision is cited on it, <span class="mono">conflicts flow-planned-orders (D-61)</span>, which settles it. The two links here are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4" data-proof="proven" title="proven">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span><span class="check" data-check="K5.5" data-proof="proven" title="proven">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>A conflict waits under Needs you</h3><p>The conflict is one line on Home, on the story it starts from, until someone decides it. Citing the decision on the link, <span class="mono">conflicts flow-planned-orders (D-61)</span>, settles it: the line leaves Needs you, and both stories still show the conflict with the decision after it.</p><div class="checks"><span class="check" data-check="K5.5" data-proof="proven" title="proven">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
 </section>
 <section class="step" data-no-screen="the build's answer in the terminal, which the agent reads">
 <pre class="term"><b>node kit/build.mjs</b>
-<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 2: "flow-planed-orders" is not a story; did you mean flow-planned-orders?
-<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 3: "blocks" is not a link type; use changes, relates or conflicts
-<span class="warn">warn</span>  stories/close-gate.brief.md: depends_on names flow-finance-close, which is not a story here
-<span class="warn">warn</span>  stories/sunup-logo.brief.md: depends_on cites H4.12, which is not a check
-
-2 error(s), 2 warning(s)</pre>
-<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6" data-proof="proven" title="proven">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
+<span class="warn">warn</span>  stories/unsorted-investments.brief.md: depends_on: cites H9.99, which is not a check
+<span class="warn">warn</span>  stories/unsorted-investments.brief.md: depends_on: names flow-investments-weekly-reveiw, which is not a story here; did you mean flow-investments-weekly-review?
+<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 2: names flow-planed-orders, which is not a story here; did you mean flow-planned-orders?
+<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 3: "blocks" is not a link type; use changes, relates or conflicts</pre>
+<div class="cap"><span class="num">5</span><div><h3>The build holds links to account</h3><p>A real run on Sunup with four mistakes in the step 3 brief: a typo and a made-up type under <span class="mono">## Connects to</span>, which fail the build and name the line, and a typo and a check that doesn't exist in <span class="mono">depends_on</span>, which only warn, because older briefs name stories that were never written down. A story that names itself warns too. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why, and a story the checks or decisions name is known though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6" data-proof="proven" title="proven">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
 </section>
 <section class="step" data-no-screen="a file only agents read">
 <pre class="code"># Story map. Written by node kit/build.mjs: don't edit, change the briefs.
-# Stories: number · name (slug) · status · epic · the story's first sentence
+# Stories: number · name (slug) · status · epic, then the story's first sentence
 
-9   See whether our money matches the plan (investments-on-plan) · in development · Investments module
-    As a household, we see each bucket against the plan and how far it has drifted.
+9   See whether our money is on track (investments-on-plan) · in development · Investments module
+    As a household owner, I want to open Investments and see straight away whether our money matches our plan, sleeve by sleeve, so I know whether anything needs a decision this week.
 16  Follow shares and funds we're watching (watchlist) · in development · Investments module
-    As an investor, I follow symbols we don't hold yet, with where each price comes from.
-34  Plan each buy, and keep a record of what we actually bought (planned-orders) · in development · Investments module
-    As a household, we plan each buy before we make it, and record what we actually bought.
+    As a household owner, I want a short list of shares and funds I'm watching, ours or not, with today's price, the day's change, the year's low and high, and the latest news, so I can follow them without opening a broker.
+…
 
 # Links: from → type → to (cites): why
-watchlist → builds on → investments-on-plan
 agent-mcp-server → builds on → investments-on-plan (D-53)
 planned-orders → builds on → watchlist
-unsorted-investments → conflicts → planned-orders: both say which bucket a buy goes into</pre>
-<div class="cap"><span class="num">5</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7" data-proof="proven" title="proven">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
+unsorted-investments → relates to → outside-the-goal: employer shares never get a bucket
+unsorted-investments → conflicts with → planned-orders: both say which bucket a buy goes into
+watchlist → builds on → investments-on-plan
+…</pre>
+<div class="cap"><span class="num">6</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. This is Sunup's, cut short. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7" data-proof="proven" title="proven">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
 </section>
 </div>
 
@@ -715,8 +766,8 @@ Needs you        one line per open conflict, on the story it starts from</pre>
 <h2 class="sec-hd">Edge cases</h2>
 <table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
 <tr><td>A name in brackets that isn't an ID, <span class="mono">(Reader role)</span></td><td>Kept as the why</td></tr>
-<tr><td>A story that names itself</td><td>Error</td></tr>
 <tr><td>A link to a brief with no screens yet, or one still for approval</td><td>Fine, planning ahead is the point (D-29)</td></tr>
+<tr><td>A story that names itself</td><td>Error under ## Connects to, warning in depends_on</td></tr>
 <tr><td>A story in an old kit that names a story never written</td><td>Warning, in depends_on only</td></tr>
 <tr><td>A story with no brief or page here that the checks or decisions name (Relay's Open a room)</td><td>Known; no warning, and not drawn as a link</td></tr>
 <tr><td>The same story named twice</td><td>Shown once; the cites are joined</td></tr>
@@ -753,6 +804,11 @@ kit/src/screens/story.v2.html          the story screen with its facts line</pre
 <tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
 <tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
 </table>
+
+<section id="open">
+<h2 class="sec-hd">Open questions</h2>
+<ol class="open-q"><li>Approved.</li></ol>
+</section>
 
 <section id="decided">
 <h2 class="sec-hd">Decided</h2>

@@ -18,47 +18,49 @@ As a product owner, I open a story and see what it builds on and what was built 
 
 ## Screens
 
-Starts from: Storybook › Investments module › Follow shares and funds we're watching
+Starts from: Storybook › sidebar › Investments module › Follow shares and funds we're watching
 
-1. **Builds on.** Each story a brief names in depends_on shows by its name, as Sunup's briefs write it today, with no change to them.
+1. **What this story builds on, by name.** The facts line under the bar ends with "Builds on See whether our money is on track", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. A story with a short name in its brief goes by it: Buy plans. On the phone the line wraps under the title, and each name is a full row's height to tap.
    - [x] `K5.1` a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped
-2. **Built on by, and what a link leans on.** "Built on by" is computed from the other briefs, never written twice. Agents through MCP names this story as flow-investments-on-plan (D-53), so D-53 follows its name and opens the decision. A short name from the brief is used where there is one.
+2. **Built on by, and what a link leans on.** Tapping that name in step 1 opens the older story; Back returns to the watchlist. Its facts line lists the ten stories that build on it, computed from their briefs: its own brief names none of them. Agents through MCP names it as flow-investments-on-plan (D-53), so D-53 follows that name and opens the decision. Five names show, then "5 more" opens the rest in place; on the phone, three and "7 more".
    - [x] `K5.2` a check or decision a link cites shows after the story's name and opens it
    - [x] `K5.3` a story lists the stories that build on it, computed from their briefs
-3. **Other links, and a conflict under Needs you.** depends_on stays the one way to say "builds on". Anything else goes in a ## Connects to list in the brief: changes, relates or conflicts, the story and why. A conflict is one line under Needs you until a decision is cited on it, conflicts flow-planned-orders (D-61), which settles it. The two links here are an example; Sunup's briefs have none yet.
+3. **Other links in a brief.** depends_on stays the one way to say "builds on". Anything else goes in a ## Connects to list: changes, relates or conflicts, the story and why. This story now reads "Relates to Outside the goal" and "Conflicts with Buy plans" in the warning tone, and Buy plans reads "Conflicts with Sort investments into buckets before acting". The two lines are an example; Sunup's briefs have none yet.
    - [x] `K5.4` a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories
-   - [x] `K5.5` a conflicts link with no decision cited is one line under Needs you; citing a decision settles it
 
    ```
    # stories/unsorted-investments.brief.md
    depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
    
    ## Connects to
-   - conflicts flow-planned-orders: both say which bucket a buy goes into
    - relates flow-outside-the-goal: employer shares never get a bucket
+   - conflicts flow-planned-orders: both say which bucket a buy goes into
    ```
 
-4. **The build holds links to account.** A wrong story, check, decision or type under ## Connects to fails the build and names the line. In depends_on the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like (Reader role), is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit. No screen here: the build's answer in the terminal, which the agent reads
+4. **A conflict waits under Needs you.** The conflict is one line on Home, on the story it starts from, until someone decides it. Citing the decision on the link, conflicts flow-planned-orders (D-61), settles it: the line leaves Needs you, and both stories still show the conflict with the decision after it.
+   - [x] `K5.5` a conflicts link with no decision cited is one line under Needs you; citing a decision settles it
+5. **The build holds links to account.** A real run on Sunup with four mistakes in the step 3 brief: a typo and a made-up type under ## Connects to, which fail the build and name the line, and a typo and a check that doesn't exist in depends_on, which only warn, because older briefs name stories that were never written down. A story that names itself warns too. A name in brackets that isn't an ID, like (Reader role), is kept as the why, and a story the checks or decisions name is known though its brief isn't in this kit. No screen here: the build's answer in the terminal, which the agent reads
    - [x] `K5.6` a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line
-5. **One file for agents.** The build writes kit/map/map.md: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first. No screen here: a file only agents read
+6. **One file for agents.** The build writes kit/map/map.md: every story in two lines and every link in one. This is Sunup's, cut short. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first. No screen here: a file only agents read
    - [x] `K5.7` the build writes kit/map/map.md with every story and every link, marked as generated
 
    ```
    # Story map. Written by node kit/build.mjs: don't edit, change the briefs.
-   # Stories: number · name (slug) · status · epic · the story's first sentence
+   # Stories: number · name (slug) · status · epic, then the story's first sentence
    
-   9   See whether our money matches the plan (investments-on-plan) · in development · Investments module
-       As a household, we see each bucket against the plan and how far it has drifted.
+   9   See whether our money is on track (investments-on-plan) · in development · Investments module
+       As a household owner, I want to open Investments and see straight away whether our money matches our plan, sleeve by sleeve, so I know whether anything needs a decision this week.
    16  Follow shares and funds we're watching (watchlist) · in development · Investments module
-       As an investor, I follow symbols we don't hold yet, with where each price comes from.
-   34  Plan each buy, and keep a record of what we actually bought (planned-orders) · in development · Investments module
-       As a household, we plan each buy before we make it, and record what we actually bought.
+       As a household owner, I want a short list of shares and funds I'm watching, ours or not, with today's price, the day's change, the year's low and high, and the latest news, so I can follow them without opening a broker.
+   …
    
    # Links: from → type → to (cites): why
-   watchlist → builds on → investments-on-plan
    agent-mcp-server → builds on → investments-on-plan (D-53)
    planned-orders → builds on → watchlist
-   unsorted-investments → conflicts → planned-orders: both say which bucket a buy goes into
+   unsorted-investments → relates to → outside-the-goal: employer shares never get a bucket
+   unsorted-investments → conflicts with → planned-orders: both say which bucket a buy goes into
+   watchlist → builds on → investments-on-plan
+   …
    ```
 
 
@@ -109,8 +111,8 @@ Needs you        one line per open conflict, on the story it starts from
 | Case | What happens |
 | --- | --- |
 | A name in brackets that isn't an ID, (Reader role) | Kept as the why |
-| A story that names itself | Error |
 | A link to a brief with no screens yet, or one still for approval | Fine, planning ahead is the point (D-29) |
+| A story that names itself | Error under ## Connects to, warning in depends_on |
 | A story in an old kit that names a story never written | Warning, in depends_on only |
 | A story with no brief or page here that the checks or decisions name (Relay's Open a room) | Known; no warning, and not drawn as a link |
 | The same story named twice | Shown once; the cites are joined |
@@ -152,3 +154,7 @@ kit/src/screens/story.v2.html          the story screen with its facts line
 ## Decided
 
 - D-29 A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.
+
+## Open questions
+
+1. Approved.
