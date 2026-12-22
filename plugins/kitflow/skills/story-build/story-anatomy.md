@@ -13,28 +13,40 @@ Put a single-screen mockup in `kit/src/screen-<slug>.html` with `<meta name="kit
 ```html
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="ux">          <!-- ux | blueprint | delta -->
-<meta name="kit:status" content="for approval"> <!-- draft | for approval | approved | in development | shipped | changed | reopened -->
-<meta name="kit:version" content="1">           <!-- whole number; story-revise bumps it -->
 <meta name="kit:epic" content="32">             <!-- tracker on: the epic's issue number -->
 <meta name="kit:issues" content="35, 36">       <!-- tracker on: the issues this flow covers -->
 <title>Flow · Export a room to markdown</title>
 <style>/*KIT_CSS*/</style>
 ```
 
-With the tracker on (`tracker:` in `kit.brief.md`), `kit:epic` and `kit:issues` are required and must match the brief's `epic` and `issues`. Write numbers only, never links: the build adds the issue chips to the `.flow-head`, linked through the tracker, and the markdown twin gets an "Epic · Issues" line. With the tracker off, both are optional and show as plain numbers.
+The status and version are the brief's (`status:` and `version:`); the build writes them into the page. An older page that still names them must match its brief.
+
+With the tracker on (`tracker:` in `kit.brief.md`), `kit:epic` and `kit:issues` are required and must match the brief's `epic` and `issues`. Write numbers only, never links: the build links them in the page's header, through the tracker, and the markdown twin gets an "Epic · Issues" line. With the tracker off, both are optional and show as plain numbers.
 
 The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back to `kit.html` and the theme `.seg`, then `<div class="page">`.
 
-## Body, in order
+## Body
+
+Write the parts below in this order. The build then arranges every page the same way for its reader:
+
+1. the name, one line of facts (status, proof, epic, issues, PRs, past versions) and the story's connections;
+2. the story sentence;
+3. a strip with every step's screen, small, with its title and checks;
+4. **For you**: the approval, while the story waits for one, and the open questions. Not drawn when nothing waits;
+5. every step in full, under a bar with the step numbers;
+6. what changed, what was decided, what is left out;
+7. **For builders**: roles, key decisions, modules and needs, each a closed row. A part it doesn't know goes here too, under its own `h2`, so give each part one.
+
+So a step's `h3` is also its name in the strip: keep it short, and say what the person does.
 
 | # | Part | Markup | Rule |
 |---|---|---|---|
-| 1 | Header | `.flow-head` > `h1` + `.chip` "kit v1.0 · flow N" + status `.chip` (warn = for approval, ok = approved) | Title is what the person does, not the feature name |
+| 1 | Header | `.flow-head` > `h1` + `.chip` "kit v1.0 · flow N". No status | Title is what the person does, not the feature name |
 | 2 | Story | `<p class="story"><b>As a developer,</b> I …</p>` | Starts "As a" or "As an". 2–4 sentences: who, what they do, what they get, the one thing that must not go wrong |
 | 3 | Roles | `<ul class="roles"><li><b>Role</b> what they do here</li></ul>` | Only when there are 2+ roles |
 | 4 | Modules | see below | blueprint and delta only, placed before the screens |
 | 5 | Screens | `<h2 class="sec-hd">Screens</h2><div class="steps">` with 3–9 `<section class="step">` | One moment per step |
-| 6 | Needs | `<table class="needs">`, columns Check, What the screen shows, Today | At least 2 rows. Today is a status chip: plain `.chip` = not started, `.chip.warn` = partly, `.chip.ok` = done. Red is never used for status here |
+| 6 | Needs | `<table class="needs">`, columns Check, What the screen shows, Today | At least 2 rows. Put the check IDs in the first cell and `<span class="chip">not started</span>` under Today: the build keeps it true from `checks.md` |
 | 7 | Changed | `<section id="changed">` with a `.tbl` (columns: Was, Now, Why) | Required from version 2, and for delta |
 | 8 | Decided | `<section id="decided"><ol class="decided"><li><b>D-3</b> …</li></ol></section>` | Answered questions, each with its `D-` number |
 | 9 | Open | `<section id="open"><ol class="open-q"><li>…</li></ol></section>` | First item: "Approve this flow, or mark changes on it." (becomes "Approved." once approved) |
@@ -50,7 +62,7 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
     <h3>Choose what goes in the file</h3>
     <p>The export sheet opens over the room. Side messages between agents are off by default; the file name is filled in as room-name-date.md.</p>
     <div class="checks">
-      <span class="check" data-check="L9.2">L9.2 side messages are left out unless you include them · not started</span>
+      <span class="check" data-check="L9.2">L9.2 side messages are left out unless you include them</span>
     </div>
   </div></div>
 </section>
@@ -60,7 +72,7 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 - **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`.
 - **Frame size comes from the kit.** Use the frame class unchanged and never set its width. A frame shows the screen's full height: `height-desktop="900"` or `height-phone="1100"` on `<kit-screen>` makes room for a long dialog, and a number smaller than the base is refused as a crop.
 - **Width toggle** (desktop and console frames): in the `.kit-bar`, next to the theme switch, put one button per width in the brief's `frames`, plus Full: `<span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1920">1920</button><button data-width-set="full" aria-pressed="true">Full</button></span>`. Don't set `data-width` in the HTML: the page opens at Full, and the build's script draws the frames at exactly the chosen width; wider than the page scrolls sideways.
-- **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no.
+- **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no, with no status after it: the build adds that.
 - **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), say so on the step, `data-no-screen="the API call an agent makes"`, and use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
 
 ## Full screens

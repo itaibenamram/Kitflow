@@ -401,3 +401,44 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { color: var(--mute); font-weight: 400; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }

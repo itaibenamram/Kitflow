@@ -11,7 +11,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.26.0";
+export const KITFLOW_VERSION = "0.27.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -217,16 +217,6 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 #sb-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #sb-menu { display: none; }
 #sb-pager .dis { opacity: .35; pointer-events: none; }
-.sb-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; flex: none; padding: 7px 18px; border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
-.sb-facts a { color: var(--acc); }
-.sb-conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.sb-conn > b { font-weight: 500; color: var(--ink2); }
-.sb-cn { display: inline-flex; align-items: center; gap: 4px; }
-.sb-cite { font-family: var(--mono); font-size: 11px; }
-.sb-facts span.sb-cite { color: var(--mute); }
-.sb-conn.warn > b, .sb-facts .sb-conn.warn a { color: var(--warn); }
-.sb-morebtn { border: 0; background: none; padding: 0; font: inherit; color: var(--mute); text-decoration: underline dotted; cursor: pointer; }
-.sb-conn:not(.open) .sb-x5, .sb-conn .sb-m3, .sb-conn.open .sb-morebtn { display: none; }
 .sb-body { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 40px; }
 .sb-body.framed { padding: 0; overflow: hidden; }
 .sb-body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; max-width: 1180px; }
@@ -306,9 +296,6 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-evid { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); color: var(--acc); }
 .sb-evid.no { color: var(--faint); text-decoration: line-through; }
 .sb-evwhy { flex-basis: 100%; color: var(--ink2); }
-.sb-pf { display: inline-flex; align-items: center; gap: 8px; }
-.sb-vbar { display: inline-flex; width: 72px; height: 6px; border-radius: 99px; overflow: hidden; background: var(--sunk); border: 1px solid var(--line); }
-.sb-vbar > i { display: block; height: 100%; background: var(--ok); }
 .sb-roll > summary { list-style: none; cursor: pointer; }
 .sb-roll > summary::-webkit-details-marker { display: none; }
 .sb-rollchev { flex: none; margin-left: auto; color: var(--mute); transition: transform .15s ease; }
@@ -339,18 +326,11 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   body.sb-nav .sb-scrim { display: block; position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--ink) 22%, transparent); }
   .sb-rail, body.sb-folded .sb-rail { display: none; }
   #sb-menu { display: inline-grid; }
-  #sb-fold, #sb-width, .sb-crumb, #sb-meta, #sb-pos, #sb-kitflow { display: none; }
+  #sb-fold, #sb-width, .sb-crumb, #sb-meta, #sb-pos, #sb-kitflow, #sb-state { display: none; }
   .sb-side-foot .sb-kitflow { display: flex; }
   .sb-srow, .sb-side-head { min-height: 44px; }
   .sb-top { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
   .sb-top h3 { flex: 1; }
-  .sb-facts { padding: 7px 14px; }
-  .sb-conn:not(.open) .sb-x3, .sb-conn .sb-m5 { display: none; }
-  .sb-conn:not(.open) .sb-m3 { display: inline; }
-  .sb-conn { display: block; }
-  .sb-conn > b { margin-right: 8px; }
-  .sb-cn, .sb-morebtn { display: inline-block; line-height: 44px; margin-right: 10px; }
-  .sb-cn a { display: inline-block; line-height: 44px; }
   .sb-body { padding: 14px 12px 32px; }
   .sb-kpis { grid-template-columns: 1fr 1fr; }
   .sb-need .sb-why, .sb-purpose { display: none; }
@@ -453,19 +433,6 @@ if(dq)dq.addEventListener('input',filterDecisions);
 function closeNav(){document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false')}
 if(menu)menu.addEventListener('click',()=>{const on=document.body.classList.toggle('sb-nav');menu.setAttribute('aria-expanded',String(on))});
 
-const facts=$('sb-facts');
-const link=(href,label,out)=>href?'<a href="'+esc(href)+'"'+(out?' target="_blank" rel="noopener"':'')+'>'+esc(label)+'</a>':esc(label);
-function fill(s){
-  if(!s){facts.hidden=true;facts.innerHTML='';return}
-  const bits=[s.brief?'<span>Brief, no screens yet'+(s.planned&&s.planned.screens?' · '+esc(s.planned.screens)+' '+(s.planned.screens===1?'screen':'screens')+' planned':'')+'</span>':s.proof?'<span class="sb-pf" title="'+esc(s.proof.sentence)+'"><span class="sb-vbar" aria-hidden="true"><i style="width:'+(s.proof.total?Math.round(100*s.proof.proven/s.proof.total):0)+'%"></i></span>'+esc(s.proof.sentence)+'</span>':'<span>'+esc(s.checksDone)+' of '+esc(s.checkCount)+' checks done</span>'];
-  if(s.open)bits.push('<span>'+esc(s.open)+' open '+(s.open===1?'question':'questions')+'</span>');
-  if(s.epic)bits.push('<span>Epic '+link(s.epicUrl,s.epicTitle||('#'+s.epic),true)+'</span>');
-  if(s.issueLinks&&s.issueLinks.length)bits.push('<span>'+(s.issueLinks.length===1?'Issue ':'Issues ')+s.issueLinks.map(i=>link(i.url,'#'+i.n,true)).join(', ')+'</span>');
-  if(s.prs&&s.prs.length)bits.push('<span>Built in '+s.prs.map(n=>'PR #'+esc(n)).join(', ')+'</span>');
-  if(s.history&&s.history.length)bits.push('<span>Past versions '+s.history.map(h=>'<a href="'+esc(h.file)+'" target="_blank" title="'+esc(h.status+(h.why?' · '+h.why:''))+'">v'+esc(h.version)+'</a>').join(' ')+'</span>');
-  if(s.conn)bits.push(s.conn);facts.innerHTML=bits.join('');facts.hidden=false;
-}
-facts.addEventListener('click',e=>{const m=e.target.closest('.sb-morebtn');if(m){m.closest('.sb-conn').classList.add('open');return}const a=e.target.closest('a[data-jump],a[data-dec]');if(!a)return;if(a.dataset.jump)jump=a.dataset.jump;if(a.dataset.dec)decJump=a.dataset.dec;if(location.hash===a.getAttribute('href')){e.preventDefault();show()}});
 function pager(a,s,dir){if(s){a.href='#flow-'+s.slug;a.title=dir+': '+s.title;a.setAttribute('aria-label',dir+': '+s.title);a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.title=dir;a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
 function widths(s){
   const w=$('sb-width'),list=s&&s.widths?s.widths:[];
@@ -475,6 +442,7 @@ function widths(s){
 function show(){
   closeNav();closePal(true);
   let r=decodeURIComponent(location.hash.slice(1))||'home';
+  if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(null,'','#decisions')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
@@ -492,11 +460,10 @@ function show(){
     jump=null;
     $('sb-own').href=file;
   }
-  fill(s);
   if(s){
     $('sb-crumb').textContent=s.epicTitle?s.epicTitle+' ›':'';
     $('sb-title').textContent=s.title;$('sb-title').title=s.title;
-    $('sb-state').innerHTML=strip(s.tone)+esc(s.status)+' · v'+esc(s.version)+(s.preset?' · '+esc(s.preset):'');
+    $('sb-state').innerHTML=strip(s.tone)+esc(s.status);
     $('sb-meta').textContent='';
     $('sb-pos').textContent=(i+1)+' of '+D.stories.length;
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
@@ -585,7 +552,9 @@ addEventListener('message',e=>{
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
-    const f=String(d.kitOpen),h=String(d.kitHash||''),s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
+    const f=String(d.kitOpen),h=String(d.kitHash||'');
+    if(f==='index.html'){location.hash=h;return}
+    const s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
     const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
@@ -782,7 +751,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     sort,
     kit,
     screens,
-    stories: stories.map(({ steps: _steps, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "" })),
+    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "" })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
   }).replace(/</g, "\\u003c");
@@ -810,7 +779,6 @@ ${rail}
 </div>
 <div class="sb-main">
 <div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
-<div id="sb-facts" class="sb-facts" hidden></div>
 <div class="sb-body">
 <section data-view="home">
 ${home}

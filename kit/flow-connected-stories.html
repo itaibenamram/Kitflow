@@ -416,6 +416,47 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { color: var(--mute); font-weight: 400; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -436,6 +477,62 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
+<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px 0 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px;margin-right:4px;color:var(--ink);font-weight:600}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -486,19 +583,24 @@ html .step>.frame.phone{order:-1}}
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · See which stories each story builds on, and which build on it</h1><span class="grow"></span><span class="chip">kit v1.4 · flow 5</span><span class="chip acc">in development · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">epic #28</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
-  <p class="story"><b>As a product owner,</b> I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on. <b>As a coding agent</b> starting a story, I read one file that lists every story and every link, instead of opening thirty briefs. The build catches a link to a story, check or decision that doesn't exist, so the map never points at nothing.</p>
-  <ul class="roles"><li><b>Product owner</b> reads the connections on each story and settles conflicts under Needs you.</li><li><b>Coding agent</b> writes links in the brief, reads <span class="mono">kit/map/map.md</span>, and is stopped by the build when a link points at nothing.</li></ul>
-  <p class="lede xs mute">The screens are Sunup's storybook with its real links: 34 of its 35 briefs already name the stories they build on, and none of it shows today.</p>
-  <div class="ops" id="decisions">
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Written once</div><div class="v">In the brief a link starts from; the reverse is computed</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-link"/></svg>"Builds on"</div><div class="v"><span class="mono">depends_on</span>, as briefs write it today</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-warn"/></svg>When it fails</div><div class="v"><span class="mono">## Connects to</span>: error. <span class="mono">depends_on</span>: warning</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>For agents</div><div class="v">One generated file, <span class="mono">kit/map/map.md</span></div></div>
-  </div>
-<h2 class="sec-hd">Screens</h2>
+<header class="sp-head">
+<h1>See which stories each story builds on, and which build on it</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span><span class="sp-x">Built in PR #45</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 4 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-cards-and-ideas.html">Cards and ideas</a></span><span class="sb-cn"><a href="flow-context-scout.html">Context scout</a></span><span class="sb-cn"><a href="flow-map-page.html">Map page</a></span></span></div>
+</header>
+<p class="story"><b>As a product owner,</b> I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on. <b>As a coding agent</b> starting a story, I read one file that lists every story and every link, instead of opening thirty briefs. The build catches a link to a story, check or decision that doesn't exist, so the map never points at nothing.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>What this story builds on, by name</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>Built on by, and what a link leans on</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>Other links in a brief</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>A conflict waits under Needs you</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: the build's answer in the terminal, which the agent reads</span><span class="sp-t"><span class="sp-n">5</span><b>The build holds links to account</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot none">No screen: a file only agents read</span><span class="sp-t"><span class="sp-n">6</span><b>One file for agents</b></span><span class="sp-c">1 of 1 check proven</span></a>
+</nav>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="What this story builds on, by name">1</a><a href="#step-2" title="Built on by, and what a link leans on">2</a><a href="#step-3" title="Other links in a brief">3</a><a href="#step-4" title="A conflict waits under Needs you">4</a><a href="#step-5" title="The build holds links to account">5</a><a href="#step-6" title="One file for agents">6</a></nav>
 <div class="steps">
-<section class="step" data-from="Storybook › sidebar › Investments module › Follow shares and funds we're watching">
+<section id="step-1" class="step" data-from="Storybook › sidebar › Investments module › Follow shares and funds we're watching">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -556,9 +658,9 @@ html .step>.frame.phone{order:-1}}
       
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money is on track", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. A story with a short name in its brief goes by it: Buy plans. On the phone the line wraps under the title, and each name is a full row's height to tap.</p><div class="checks"><span class="check" data-check="K5.1" data-proof="proven" title="proven">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money is on track", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. A story with a short name in its brief goes by it: Buy plans. On the phone the line wraps under the title, and each name is a full row's height to tap.</p><div class="checks"><span class="check" data-check="K5.1" data-proof="proven" title="proven">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-2" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -608,9 +710,9 @@ html .step>.frame.phone{order:-1}}
     <div class="cap"><span class="num">1</span><div><h3>See each bucket against the plan</h3><p>Every bucket is within 2% of the plan.</p></div></div>
     </div>
   </div>
-<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>Tapping that name in step 1 opens the older story; Back returns to the watchlist. Its facts line lists the ten stories that build on it, computed from their briefs: its own brief names none of them. Agents through MCP names it as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows that name and opens the decision. Five names show, then "5 more" opens the rest in place; on the phone, three and "7 more".</p><div class="checks"><span class="check" data-check="K5.2" data-proof="proven" title="proven">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3" data-proof="proven" title="proven">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>Tapping that name in step 1 opens the older story; Back returns to the watchlist. Its facts line lists the ten stories that build on it, computed from their briefs: its own brief names none of them. Agents through MCP names it as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows that name and opens the decision. Five names show, then "5 more" opens the rest in place; on the phone, three and "7 more".</p><div class="checks"><span class="check" data-check="K5.2" data-proof="proven" title="proven">K5.2 a check or decision a link cites shows after the story's name and opens it · proven</span><span class="check" data-check="K5.3" data-proof="proven" title="proven">K5.3 a story lists the stories that build on it, computed from their briefs · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-3" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -664,9 +766,9 @@ depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
 ## Connects to
 - relates flow-outside-the-goal: employer shares never get a bucket
 - conflicts flow-planned-orders: both say which bucket a buy goes into</pre>
-<div class="cap"><span class="num">3</span><div><h3>Other links in a brief</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list: changes, relates or conflicts, the story and why. This story now reads "Relates to Outside the goal" and "Conflicts with Buy plans" in the warning tone, and Buy plans reads "Conflicts with Sort investments into buckets before acting". The two lines are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4" data-proof="proven" title="proven">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Other links in a brief</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list: changes, relates or conflicts, the story and why. This story now reads "Relates to Outside the goal" and "Conflicts with Buy plans" in the warning tone, and Buy plans reads "Conflicts with Sort investments into buckets before acting". The two lines are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4" data-proof="proven" title="proven">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-4" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -707,17 +809,17 @@ depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
       <div class="stack-row"><div class="top-line"><span class="strip acc"></span>built, not proven · PR #241</div><b>Know when our company shares vest and what selling would cost</b></div></div>
     </div>
   </div>
-<div class="cap"><span class="num">4</span><div><h3>A conflict waits under Needs you</h3><p>The conflict is one line on Home, on the story it starts from, until someone decides it. Citing the decision on the link, <span class="mono">conflicts flow-planned-orders (D-61)</span>, settles it: the line leaves Needs you, and both stories still show the conflict with the decision after it.</p><div class="checks"><span class="check" data-check="K5.5" data-proof="proven" title="proven">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>A conflict waits under Needs you</h3><p>The conflict is one line on Home, on the story it starts from, until someone decides it. Citing the decision on the link, <span class="mono">conflicts flow-planned-orders (D-61)</span>, settles it: the line leaves Needs you, and both stories still show the conflict with the decision after it.</p><div class="checks"><span class="check" data-check="K5.5" data-proof="proven" title="proven">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it · proven</span></div></div></div>
 </section>
-<section class="step" data-no-screen="the build's answer in the terminal, which the agent reads">
+<section id="step-5" class="step" data-no-screen="the build's answer in the terminal, which the agent reads">
 <pre class="term"><b>node kit/build.mjs</b>
 <span class="warn">warn</span>  stories/unsorted-investments.brief.md: depends_on: cites H9.99, which is not a check
 <span class="warn">warn</span>  stories/unsorted-investments.brief.md: depends_on: names flow-investments-weekly-reveiw, which is not a story here; did you mean flow-investments-weekly-review?
 <span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 2: names flow-planed-orders, which is not a story here; did you mean flow-planned-orders?
 <span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 3: "blocks" is not a link type; use changes, relates or conflicts</pre>
-<div class="cap"><span class="num">5</span><div><h3>The build holds links to account</h3><p>A real run on Sunup with four mistakes in the step 3 brief: a typo and a made-up type under <span class="mono">## Connects to</span>, which fail the build and name the line, and a typo and a check that doesn't exist in <span class="mono">depends_on</span>, which only warn, because older briefs name stories that were never written down. A story that names itself warns too. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why, and a story the checks or decisions name is known though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6" data-proof="proven" title="proven">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>The build holds links to account</h3><p>A real run on Sunup with four mistakes in the step 3 brief: a typo and a made-up type under <span class="mono">## Connects to</span>, which fail the build and name the line, and a typo and a check that doesn't exist in <span class="mono">depends_on</span>, which only warn, because older briefs name stories that were never written down. A story that names itself warns too. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why, and a story the checks or decisions name is known though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6" data-proof="proven" title="proven">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line · proven</span></div></div></div>
 </section>
-<section class="step" data-no-screen="a file only agents read">
+<section id="step-6" class="step" data-no-screen="a file only agents read">
 <pre class="code"># Story map. Written by node kit/build.mjs: don't edit, change the briefs.
 # Stories: number · name (slug) · status · epic, then the story's first sentence
 
@@ -734,12 +836,35 @@ unsorted-investments → relates to → outside-the-goal: employer shares never 
 unsorted-investments → conflicts with → planned-orders: both say which bucket a buy goes into
 watchlist → builds on → investments-on-plan
 …</pre>
-<div class="cap"><span class="num">6</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. This is Sunup's, cut short. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7" data-proof="proven" title="proven">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
+<div class="cap"><span class="num">6</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. This is Sunup's, cut short. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7" data-proof="proven" title="proven">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated · proven</span></div></div></div>
 </section>
 </div>
-
-<section class="module" id="data-model">
-<h2 class="sec-hd">Data model</h2>
+</div>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-29</b> A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.</li>
+</ol>
+</section>
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>The map page (story 6), cards and ideas (story 8).</li><li>The agent that proposes links (story 7).</li><li>Adding <span class="mono">## Connects to</span> lists to Sunup's briefs; that happens when each gets a new version.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> reads the connections on each story and settles conflicts under Needs you.</li><li><b>Coding agent</b> writes links in the brief, reads <span class="mono">kit/map/map.md</span>, and is stopped by the build when a link points at nothing.</li></ul></div>
+</details>
+<details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
+<div class="sp-in"><div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Written once</div><div class="v">In the brief a link starts from; the reverse is computed</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-link"/></svg>"Builds on"</div><div class="v"><span class="mono">depends_on</span>, as briefs write it today</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-warn"/></svg>When it fails</div><div class="v"><span class="mono">## Connects to</span>: error. <span class="mono">depends_on</span>: warning</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>For agents</div><div class="v">One generated file, <span class="mono">kit/map/map.md</span></div></div>
+  </div></div>
+</details>
+<details class="sp-row"><summary><b>Data model</b><span>5 things</span></summary>
+<div class="sp-in"><section class="module" id="data-model">
 <div class="erd-wrap"><svg class="erd" width="650" height="246" viewBox="0 0 650 246" role="img" aria-label="Data model: story starts link; link points at target; link leans on cite; story two lines in map."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M170 58 L250 58" marker-end="url(#erd-arrow)"/><text class="e" x="210" y="51" text-anchor="middle">starts</text><path d="M400 58 L480 58" marker-end="url(#erd-arrow)"/><text class="e" x="440" y="51" text-anchor="middle">points at</text><path d="M325 86 L325 170" marker-end="url(#erd-arrow)"/><text class="e" x="333" y="132" text-anchor="start">leans on</text><path d="M95 86 L95 170" marker-end="url(#erd-arrow)"/><text class="e" x="103" y="132" text-anchor="start">two lines in</text><g class="key"><rect x="20" y="30" width="150" height="56" rx="8"/><text class="t" x="32" y="53">Story</text><text class="s" x="32" y="72">a brief and its page</text></g><g><rect x="250" y="30" width="150" height="56" rx="8"/><text class="t" x="262" y="53">Link</text><text class="s" x="262" y="72">type · why</text></g><g><rect x="480" y="30" width="150" height="56" rx="8"/><text class="t" x="492" y="53">Target</text><text class="s" x="492" y="72">another story</text></g><g><rect x="250" y="170" width="150" height="56" rx="8"/><text class="t" x="262" y="193">Cite</text><text class="s" x="262" y="212">a check or decision</text></g><g><rect x="20" y="170" width="150" height="56" rx="8"/><text class="t" x="32" y="193">Map</text><text class="s" x="32" y="212">kit/map/map.md</text></g></svg></div>
 <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
 <tr><td>Link</td><td>A type (builds on, changes, relates, conflicts), the story it points at, a why</td><td>Written once, in the brief it starts from; the reverse is computed</td></tr>
@@ -747,10 +872,10 @@ watchlist → builds on → investments-on-plan
 <tr><td>Conflict</td><td>A conflicts link</td><td>Open until a decision is cited on it</td></tr>
 <tr><td>Map</td><td>Every story and every link, as text</td><td>Generated by the build, never edited</td></tr>
 </table>
-</section>
-
-<section class="module" id="contract">
-<h2 class="sec-hd">Data and contract</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Data and contract</b></summary>
+<div class="sp-in"><section class="module" id="contract">
 <div class="grid2">
 <pre class="code">depends_on: [flow-a, flow-b (H8.6, D-53), flow-c (Reader role)]
             split on the commas outside brackets
@@ -763,10 +888,10 @@ watchlist → builds on → investments-on-plan
 kit/map/map.md   generated; one line per link
 Needs you        one line per open conflict, on the story it starts from</pre>
 </div>
-</section>
-
-<section class="module" id="edges">
-<h2 class="sec-hd">Edge cases</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Edge cases</b><span>7 cases</span></summary>
+<div class="sp-in"><section class="module" id="edges">
 <table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
 <tr><td>A name in brackets that isn't an ID, <span class="mono">(Reader role)</span></td><td>Kept as the why</td></tr>
 <tr><td>A link to a brief with no screens yet, or one still for approval</td><td>Fine, planning ahead is the point (D-29)</td></tr>
@@ -776,10 +901,10 @@ Needs you        one line per open conflict, on the story it starts from</pre>
 <tr><td>The same story named twice</td><td>Shown once; the cites are joined</td></tr>
 <tr><td>A brief with no <span class="mono">## Connects to</span></td><td>Nothing changes</td></tr>
 </table>
-</section>
-
-<section class="module" id="code-hygiene">
-<h2 class="sec-hd">Code hygiene</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Code hygiene</b><span>10 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
 <p>Plain Node ES modules, no dependencies, no engine names, no outside links. One module reads links; the storybook and the build only ask it. No migration: every <span class="mono">depends_on</span> reads as it is written.</p>
 <pre class="code">NEW  core/assets/map.mjs               reads depends_on and ## Connects to, resolves, reverses, checks, writes map.md
 NEW  tests/map.test.mjs                K5.1 to K5.7, with Sunup's depends_on shapes
@@ -793,31 +918,19 @@ README.md                              Connected stories
 kit/kit.css, kit/src/kit.html          the facts line part (kit 1.4)
 kit/src/screens/story.v2.html          the story screen with its facts line</pre>
 <p>Tests: <span class="mono">tests/map.test.mjs</span> builds a small kit with the six shapes Sunup writes, a reverse link, a cite, a conflict settled and open, each error and warning, and checks map.md; the web-output fixture changes only by the Connections line.</p>
-</section>
-
-<section class="module" id="left-out">
-<h2 class="sec-hd">Left out</h2>
-<ul><li>The map page (story 6), cards and ideas (story 8).</li><li>The agent that proposes links (story 7).</li><li>Adding <span class="mono">## Connects to</span> lists to Sunup's briefs; that happens when each gets a new version.</li></ul>
-</section>
-
-<h2 class="sec-hd">What this flow needs</h2>
-<table class="needs">
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What this flow needs</b><span>3 rows</span></summary>
+<div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
 <tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip ok">done in 0.26.0</span></td></tr>
 <tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
 <tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
-</table>
-
-<section id="open">
-<h2 class="sec-hd">Open questions</h2>
-<ol class="open-q"><li>Approved.</li></ol>
-</section>
-
-<section id="decided">
-<h2 class="sec-hd">Decided</h2>
-<ol class="decided">
-<li><b>D-29</b> A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.</li>
-</ol>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">The screens are Sunup's storybook with its real links: 34 of its 35 briefs already name the stories they build on, and none of it shows today.</p></div>
+</details>
 </section>
 </div>
 <script>/* kitflow-runtime */
@@ -827,7 +940,7 @@ const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document
 let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
-const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
@@ -840,7 +953,42 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')})};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
 </script>
 </body>
 </html>

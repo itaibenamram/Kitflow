@@ -89,10 +89,10 @@ tests/inventory.test.js         NEW  one node:test per check, T1.1-T1.10
 
 | Check | What it proves | Today |
 | --- | --- | --- |
-| T1.1–T1.2 | The grid size and the stack size come from the rules file | done |
-| T1.3–T1.4 | Moving, merging and a full bag never lose an item | done |
-| T1.5–T1.8 | Equipping swaps in place; two-handed and take-off respect the bag | done |
-| T1.9–T1.10 | No drops in a fight; sort merges and orders | done |
+| T1.1–T1.2 | The grid size and the stack size come from the rules file | proven |
+| T1.3–T1.4 | Moving, merging and a full bag never lose an item | proven |
+| T1.5–T1.8 | Equipping swaps in place; two-handed and take-off respect the bag | proven |
+| T1.9–T1.10 | No drops in a fight; sort merges and orders | proven |
 
 ## Decided
 

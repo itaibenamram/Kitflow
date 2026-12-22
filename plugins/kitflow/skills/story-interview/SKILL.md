@@ -47,9 +47,9 @@ depends_on: [flow-open-room (L1.13)]   # the stories this one builds on; a check
 stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
 epic: 32                     # tracker on: the epic's issue number (required); off: optional, a short name from stories/epics.md
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
-status: for approval         # always the same as kit:status on the page
+status: for approval         # only here; the build writes it on the page
 prs: []                      # in development / shipped: the pull requests that build it
-version: 1                   # always the same as kit:version on the page
+version: 1                   # only here; the build writes it on the page
 created: 2026-11-28          # optional: YYYY-MM-DD; the storybook takes it from git, set it only when git can't tell (a shallow clone)
 ---
 ## Story

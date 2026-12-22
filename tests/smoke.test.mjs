@@ -21,7 +21,7 @@ const skip = !chromium && "playwright is not installed";
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -256,5 +256,33 @@ test("no page of a kit scrolls sideways on a phone, and a desktop screen pans in
   } finally {
     await browser.close();
     rmSync(dir, { recursive: true });
+  }
+});
+
+test("every story of this repo's kits opens on its screens at 1280, 390 and 360 wide, and nothing scrolls sideways (K11.1, K11.6, K11.8)", { skip }, async () => {
+  const kits = ["examples/relay", "kit", "examples/game-inventory/kit", "examples/three-inventory/kit"];
+  const files = kits.flatMap((k) => readdirSync(join(root, k)).filter((f) => /^flow-.*\.html$/.test(f)).map((f) => join(k, f)));
+  const browser = await chromium.launch();
+  try {
+    let strips = 0;
+    for (const [width, height] of [[1280, 800], [390, 844], [360, 740]]) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      for (const f of files) {
+        await page.goto(pathToFileURL(join(root, f)).href);
+        const at = await page.evaluate(() => {
+          const shot = document.querySelector(".sp-card .sp-shot");
+          return { top: shot && shot.getBoundingClientRect().top, wide: document.documentElement.scrollWidth - innerWidth, cards: document.querySelectorAll(".sp-card").length, steps: document.querySelectorAll(".step").length };
+        });
+        assert.ok(at.wide <= 0, `${f} at ${width} scrolls sideways by ${at.wide}px`);
+        if (at.top === null) continue; // a mechanic, or a brief with no screens
+        strips++;
+        assert.equal(at.cards, at.steps, `${f} has a card for each step`);
+        assert.ok(at.top < height - 60, `${f} at ${width}: the first screen starts at ${Math.round(at.top)}px of ${height}`);
+      }
+      await page.close();
+    }
+    assert.ok(strips > 20, `${strips} strips seen`);
+  } finally {
+    await browser.close();
   }
 });

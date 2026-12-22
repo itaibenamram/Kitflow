@@ -82,7 +82,7 @@ export function expandScreens(raw, screens) {
 
   const pieces = new Map();
   const collect = (tree, where) => walk(tree, (n) => {
-    if (n.tag !== "piece" || !n.attrs.name) return;
+    if (n.tag !== "piece" || !n.attrs.name || pieces.get(n.attrs.name)?.node === n) return; // a base screen drawn in several steps
     // The same piece in a screen's two frames is one piece; two different ones under one name are a mistake.
     if (pieces.has(n.attrs.name) && pieces.get(n.attrs.name).where === where) errors.push(`piece "${n.attrs.name}" is written twice; write it once with name="${n.attrs.name}" and place it again with use="${n.attrs.name}"`);
     else if (!pieces.has(n.attrs.name)) pieces.set(n.attrs.name, { node: n, where });

@@ -30,8 +30,8 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - **Samples** (a file the feature writes, an API response) go in `<pre class="code">` inside the step. The build copies them into the markdown twin.
    - **Real, consistent content.** The same room, names and numbers on every screen.
    - Brief **Open** items go in `#open`, with the proposed answer when there is one. **Assumed** items go in the step caption where they show.
-   - `kit:status` is `for approval`, `kit:version` is `1`.
-4. **Build.** If `kit/storybook.mjs`, `kit/erd.mjs`, `kit/screens.mjs` or `kit/map.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs` and `map.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
+   - **No status words.** The status and version live in the brief, each check's state in `checks.md`. The build writes them into the header, after each check and in the needs table, so leave them out of the page. It also puts the page in its reader's order: screens in a strip on top, your open questions under them as "For you", and the builder's parts closed at the end.
+4. **Build.** If `kit/storybook.mjs`, `kit/erd.mjs`, `kit/screens.mjs`, `kit/map.mjs` or `kit/story-page.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs` and `story-page.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. Run `node kit/build.mjs` and fix every error until it says `valid`. Never edit `kit/stories/<slug>.md`; the build writes it.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
    **Design review** (unless `designer: off` in `kit/kit.brief.md`): start a fresh Designer with the prompt in `../../agents/designer.md`: "Review mode. Kit `kit/`, plugin root `<the plugin root, two folders above this skill>`, story `<slug>`, PR #<n> if there is one." It fixes looks and words on its own, records the review in the brief's `## Design review`, and returns what it could not decide. If it returns `redraw:`, draw those screens in full, rebuild and start another fresh Designer; it records nothing until every screen is whole. After two rounds, hand over with the steps still failing named first. A Designer never runs in the same context as the writer: its value is fresh eyes and `STYLE.md` alone.
 6. **Hand over.** Give the user:
@@ -44,7 +44,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 
 ## When the code is built from a story
 
-The agent that implements an approved story moves it along, on the page and in the brief together:
+The agent that implements an approved story moves it along, in the brief only (the build updates the page):
 
 - Starting the code: `in development`, with `prs: [<number>]` in the brief.
 - **Name the evidence as you build each check** (unless the kit has `proof: off`). In `checks.md`, the Evidence cell says what proves it: a test (`tests/x.test.mjs › the test's name`), a screenshot (`shots/H11.3-phone.png`), the preferred proof for anything on screen, or `PR #84`. Several are joined by ` · `. Then run **kitflow:verify** for the story, which runs them and writes the Verified cell. "done" with no evidence reads as unproven, and under `proof: require` the build fails once the PR merges.
@@ -68,6 +68,7 @@ The agent that implements an approved story moves it along, on the page and in t
 
 ## Common mistakes
 
+- **Writing "approved" or "done" on the page.** It is right for a day. Change the brief or `checks.md` and rebuild.
 - **Drifting from the approved brief:** adding screens or checks while drawing. A new screen or check goes back to the user as a question before you draw it. A new assumption or open question found while drawing goes on the page marked "(added while drawing)", into the brief, and into the hand-over.
 - **Drawing the part and not the screen,** because the rest "didn't change". The base screen draws the rest for you.
 - **A thin base screen.** `kit/src/screens/` holds the app as a person sees it, with real content. Every later story inherits what you leave out.

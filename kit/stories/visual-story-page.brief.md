@@ -16,7 +16,8 @@ depends_on: [flow-storybook-shell, flow-verified-checks, flow-reusable-screens]
 stores_data: no
 epic: 35
 issues: [43]
-status: for approval
+status: in development
+prs: [44]
 version: 1
 ---
 
@@ -65,5 +66,8 @@ Starts from: Storybook › sidebar › a story (Sunup's "See every spending cate
 
 ## Open
 
-- Approve this story, or mark changes on it.
-- Should the full-size screens stay on the page under the strip? Proposed: yes, one scroll reads the whole story, and the strip is the shortcut.
+- Approved.
+
+## Decided
+
+- D-30 The full-size screens stay on the page under the strip: one scroll reads the whole story, and the strip is the shortcut.

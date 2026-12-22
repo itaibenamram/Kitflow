@@ -1,0 +1,376 @@
+// Kitflow story page. Puts a story page in the order its owner reads it, whatever order it was written in:
+//   name and facts · the story · a strip of small screens · what needs you · every screen in full ·
+//   what changed, what was decided, what is left out · one closed row for each part only builders need
+// and writes every status word from the record: the story's from its brief, each check's from stories/checks.md.
+// It works on the finished HTML, so a story written before this gets the page with the next build.
+// Imported by build.mjs and storybook.mjs; copied from the plugin, don't edit.
+import { parseModel } from "./erd.mjs";
+import { meta, STATUSES, text } from "./validate.mjs";
+
+const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const TONE = { approved: "ok", shipped: "ok", "in development": "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
+export const NEEDS_OWNER = ["for approval", "changed", "reopened"];
+
+// ---- reading HTML ----
+
+const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+const CLOSES_P = new Set(["address", "article", "aside", "blockquote", "details", "div", "dl", "figure", "footer", "form", "h1", "h2", "h3", "h4", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul"]);
+const TAG = /<!--[\s\S]*?-->|<(script|style|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+
+// The elements directly inside html, in order, and any text between them: { tag, open, html }. It stops at a closing
+// tag that nothing here opened, and end says where that was, so it also finds where an element ends.
+export function childrenOf(html, from = 0) {
+  const kids = [];
+  const stack = [];
+  const tags = new RegExp(TAG.source, TAG.flags);
+  tags.lastIndex = from;
+  let at = from; // the end of the last whole child
+  let first = null;
+  const loose = (to) => { if (html.slice(at, to).replace(/<!--[\s\S]*?-->/g, "").trim()) kids.push({ tag: "", open: "", html: html.slice(at, to) }); };
+  const finish = (end) => { kids.push({ tag: first.tag, open: first.open, html: html.slice(first.at, end) }); at = end; first = null; };
+  for (let m = tags.exec(html); m; m = tags.exec(html)) {
+    const end = m.index + m[0].length;
+    const tag = (m[1] ?? m[3] ?? "").toLowerCase();
+    if (!tag) continue; // a comment
+    if (m[2]) {
+      const k = stack.lastIndexOf(tag);
+      if (k < 0) {
+        if (stack.length) continue; // a stray closing tag inside a child
+        loose(m.index);
+        return { kids, end: m.index };
+      }
+      stack.length = k;
+      if (!k) finish(end);
+      continue;
+    }
+    if (stack.at(-1) === "p" && CLOSES_P.has(tag)) {
+      stack.pop();
+      if (!stack.length) finish(m.index);
+    }
+    if (!stack.length) {
+      loose(m.index);
+      first = { tag, open: m[0], at: m.index };
+    }
+    if (m[1] || VOID.has(tag) || m[4].endsWith("/")) { if (!stack.length) finish(end); }
+    else stack.push(tag);
+  }
+  if (first) finish(html.length);
+  else loose(html.length);
+  return { kids, end: html.length };
+}
+
+const classes = (open) => (open.match(/\bclass="([^"]*)"/i)?.[1] ?? "").split(/\s+/);
+const idOf = (open) => open.match(/\bid="([^"]*)"/i)?.[1] ?? "";
+const attr = (open, name) => open.match(new RegExp(`\\b${name}="([^"]*)"`, "i"))?.[1];
+const innerOf = (el) => el.html.slice(el.open.length).replace(/<\/[a-z][\w:-]*\s*>\s*$/i, "");
+const H2 = /<h2\b[^>]*>([\s\S]*?)<\/h2>\s*/i;
+
+// ---- status words ----
+
+const WORDS = "not started|partly|done|proven|unproven|failed";
+const WORD_TONE = { done: "ok", proven: "ok", partly: "warn", failed: "bad" };
+const TAIL = new RegExp(`\\s*·\\s*((?:<[^>]+>\\s*)*)(?:${WORDS})((?:\\s|<\\/[a-z]+>)*)$`, "i");
+
+// Every status word on a story's page, from the record. status and version come from the brief; word(id) is what
+// the checks list says of a check, or undefined when it isn't there. The page keeps whatever the record can't answer.
+export function settle(html, { status, version, word }) {
+  let page = html;
+  for (const [name, value] of [["version", version], ["status", status]]) {
+    if (value === undefined || value === "") continue;
+    const tag = `<meta name="kit:${name}" content="${esc(value)}">`;
+    if (meta(page, name) === undefined) page = page.replace(/(<meta\b[^>]*name="kit:type"[^>]*>)/i, (m) => `${m}\n${tag}`);
+    else page = page.replace(new RegExp(`<meta\\b[^>]*name="kit:${name}"[^>]*>`, "i"), () => tag);
+  }
+  if (status) page = page.replace(/(<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, (_, open, head, close) =>
+    open + head.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${STATUSES.join("|")})(\\s*·\\s*v\\d+)?\\s*</span>`, "gi"), (_m, v) => `<span class="chip ${TONE[status] ?? ""}">${esc(status)}${v ? ` · v${esc(version ?? "")}` : ""}</span>`) + close);
+  return needsWords(checkWords(page, word), word);
+}
+
+function checkWords(html, word) {
+  let out = "";
+  let at = 0;
+  for (const m of html.matchAll(/<[a-z]+\b[^>]*\bdata-check="([^"]+)"[^>]*>/gi)) {
+    const now = word(m[1]);
+    const from = m.index + m[0].length;
+    if (now === undefined || from < at) continue;
+    const { end } = childrenOf(html, from);
+    const label = html.slice(from, end);
+    let next = label;
+    if (TAIL.test(label)) next = label.replace(TAIL, (_, open, close) => ` · ${open}${now}${close}`);
+    else if (classes(m[0]).includes("check")) next = `${label.trimEnd()} · ${now}`;
+    out += html.slice(at, from) + next;
+    at = end;
+  }
+  return out + html.slice(at);
+}
+
+// The Today column of "What the screens need": a row that names checks says how they stand together.
+function needsWords(html, word) {
+  return html.replace(/<table[^>]*class="[^"]*\bneeds\b[^"]*"[^>]*>[\s\S]*?<\/table>/i, (table) => table.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) => {
+    const words = [...new Set(row.replace(/<[^>]+>/g, " ").match(/\b[A-Z]{1,4}\d+\.\d+\b/g) ?? [])].map(word).filter((w) => w !== undefined);
+    if (!words.length) return row;
+    const now = new Set(words).size === 1 ? words[0] : words.includes("failed") ? "failed" : words.every((w) => ["proven", "unproven", "done"].includes(w)) ? "unproven" : "partly";
+    return row.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${WORDS})\\s*</span>(?![\\s\\S]*<span\\b[^>]*class="chip)`, "i"), () => `<span class="chip${WORD_TONE[now] ? ` ${WORD_TONE[now]}` : ""}">${now}</span>`);
+  }));
+}
+
+// ---- the page's parts ----
+
+// The name and the facts under it. story is an entry of the storybook's index, with its connections in story.conn;
+// rows are extra lines a story may have (its design review). A line with nothing to say isn't drawn. On a phone only
+// the status, the proof and the rows show, and one button opens the rest, so the screens stay on the first view.
+export function storyHead(story, { rows = [] } = {}) {
+  const link = (href, label) => (href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label));
+  const facts = [`<span class="sp-state"><i class="sp-tone ${TONE[story.status] ?? ""}" aria-hidden="true"></i><b>${esc(story.status.replace(/^./, (c) => c.toUpperCase()))}</b>, version ${esc(story.version)}</span>`];
+  if (story.brief) facts.push(`<span>Brief, no screens yet${story.planned?.screens ? ` · ${count(story.planned.screens, "screen", "screens")} planned` : ""}</span>`);
+  else if (story.proof) facts.push(`<span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:${story.proof.total ? Math.round((100 * story.proof.proven) / story.proof.total) : 0}%"></i></i>${esc(story.proof.sentence)}</span>`);
+  else facts.push(`<span>${story.checksDone} of ${count(story.checkCount, "check", "checks")} done</span>`);
+  const more = [];
+  const about = [];
+  const say = (what, html) => { about.push(what); more.push(`<span class="sp-x">${html}</span>`); };
+  if (story.epic) say("epic", `Epic ${link(story.epicUrl, story.epicTitle || `#${story.epic}`)}`);
+  if (story.issueLinks?.length) say(story.issueLinks.length === 1 ? "issue" : "issues", `${story.issueLinks.length === 1 ? "Issue" : "Issues"} ${story.issueLinks.map((i) => link(i.url, `#${i.n}`)).join(", ")}`);
+  if (story.prs?.length) say(story.prs.length === 1 ? "pull request" : "pull requests", `Built in ${story.prs.map((n) => `PR #${esc(n)}`).join(", ")}`);
+  if (story.history?.length) say("past versions", `Past versions ${story.history.map((h) => `<a href="${esc(h.file)}" target="_blank" title="${esc(h.status + (h.why ? ` · ${h.why}` : ""))}">v${esc(h.version)}</a>`).join(" ")}`);
+  const linked = [...(story.conn ?? "").matchAll(/class="sb-cn\b/g)].length;
+  if (linked) about.push(count(linked, "connected story", "connected stories"));
+  const button = about.length ? `<button type="button" class="sp-more" aria-expanded="false">${about.join(", ").replace(/^./, (c) => c.toUpperCase())}</button>` : "";
+  return `<header class="sp-head">\n<h1>${esc(story.title)}</h1>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
+}
+
+const STEP = /<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>/gi;
+
+// One card for each step: its number, title and checks, linked to the step. The page's script draws the step's own
+// screen into it, small; without scripts it is a numbered list of links.
+function stripOf(stepsHtml, story, state) {
+  const found = [...stepsHtml.matchAll(STEP)];
+  const cards = found.map(({ 0: open, index }, i) => {
+    const step = story.steps[i] ?? { num: i + 1, title: "", checks: [] };
+    const states = step.checks.map(state);
+    const good = states.filter((s) => s === (story.proof ? "proven" : "done")).length;
+    const failed = states.filter((s) => s === "failed").length;
+    const judged = !NEEDS_OWNER.includes(story.status) && story.status !== "draft";
+    const checks = judged ? `${good} of ${count(states.length, "check", "checks")} ${story.proof ? "proven" : "done"}${failed ? `, ${failed} failed` : ""}` : count(states.length, "check", "checks");
+    const why = attr(open, "data-no-screen");
+    const body = stepsHtml.slice(index, found[i + 1]?.index);
+    const drawn = /\bclass="[^"]*\b(?:shot-)?frame\b/i.test(body);
+    return `<a class="sp-card" href="#${esc(stepId(open, i))}"><span class="sp-shot${drawn ? "" : " none"}">${drawn ? "" : esc(why ? `No screen: ${text(why)}` : "This step shows no screen")}</span><span class="sp-t"><span class="sp-n">${esc(step.num || i + 1)}</span><b>${esc(step.title)}</b></span><span class="sp-c">${checks}</span></a>`;
+  });
+  return `<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">\n${cards.join("\n")}\n</nav>`;
+}
+
+const stepId = (open, i) => idOf(open) || `step-${i + 1}`;
+
+function stepsOf(html, story) {
+  let i = -1;
+  const steps = html.replace(STEP, (open) => { i++; return idOf(open) ? open : open.replace(/^<section\b/i, `<section id="step-${i + 1}"`); });
+  const links = [...html.matchAll(STEP)].map((m, k) => `<a href="#${esc(stepId(m[0], k))}"${story.steps[k]?.title ? ` title="${esc(story.steps[k].title)}"` : ""}>${esc(story.steps[k]?.num || k + 1)}</a>`);
+  return `<div class="sp-steps">\n<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a>${links.join("")}</nav>\n${steps}\n</div>`;
+}
+
+// What the owner is asked: the approval while the story waits for one, and its open questions.
+function forYou(open, status) {
+  const ask = NEEDS_OWNER.includes(status) ? "<li>Approve this story, or mark changes on it.</li>" : "";
+  const rest = open ? innerOf(open).replace(H2, "").replace(/<li\b[^>]*>[\s\S]*?<\/li>\s*/gi, (li) => (/^approve/i.test(text(li)) ? "" : li)) : "";
+  if (!ask && !text(rest)) return "";
+  const list = /<ol\b[^>]*>/i.test(rest) ? rest.replace(/<ol\b[^>]*>/i, (m) => m + ask) : `${ask ? `<ol class="open-q">${ask}</ol>` : ""}${rest}`;
+  return `<section class="sp-you" id="open">\n<h2>For you</h2>\n${list.trim()}\n</section>`;
+}
+
+const PATH = /^\s*(?:(?:NEW|ADDED|CHANGED|REMOVED|MOVED|EDIT|[+~*-])\s+)?[\w@.*()[\]{}-]+(?:\/[\w@.*()[\]{}-]+)+/i;
+
+// What a closed row holds, in a few words, so it can be skipped without opening it.
+function gist(part) {
+  const { html } = part;
+  const rows = [...html.matchAll(/<tr\b/gi)].length - [...html.matchAll(/<table\b/gi)].length;
+  if (part.kind === "roles") return count([...html.matchAll(/<li\b/gi)].length, "role", "roles");
+  if (part.kind === "ops") return count(childrenOf(innerOf(part)).kids.length, "choice", "choices");
+  if (part.kind === "needs") return count(rows, "row", "rows");
+  if (part.id === "edges" || /^edge cases/i.test(part.title)) {
+    const cases = rows > 0 ? rows : [...html.matchAll(/<li\b/gi)].length;
+    return cases ? count(cases, "case", "cases") : "";
+  }
+  if (part.things) return count(part.things, "thing", "things");
+  if (part.id === "code-hygiene" || /^(?:code hygiene|files?\b)/i.test(part.title)) {
+    const files = [...html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi)].flatMap((m) => m[1].replace(/<[^>]+>/g, "").split("\n")).filter((l) => PATH.test(l)).length;
+    return files ? count(files, "file", "files") : "";
+  }
+  return "";
+}
+
+const kindOf = (el) => {
+  const c = classes(el.open);
+  const id = idOf(el.open);
+  if (c.includes("kit-chips")) return "chips";
+  if (c.includes("flow-head")) return "head";
+  if (c.includes("story")) return "story";
+  if (c.includes("steps")) return "steps";
+  if (id === "open") return "open";
+  if (["changed", "decided", "left-out"].includes(id)) return id;
+  if (c.includes("roles")) return "roles";
+  if (c.includes("needs")) return "needs";
+  if (id === "decisions" || c.includes("ops")) return "ops";
+  return el.tag === "section" ? "module" : "other";
+};
+const TITLES = { roles: "Roles", ops: "Key decisions", needs: "What the screens need", other: "Notes" };
+
+// raw is the page as it was written (its data models are drawn by now, and a drawing can't be counted).
+const thingsIn = (raw, id) => {
+  const block = raw.match(new RegExp(`<section[^>]*id="${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>([\\s\\S]*?)</section>`, "i"))?.[1] ?? "";
+  return [...block.matchAll(/<pre[^>]*class="[^"]*\bmodel\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi)].reduce((n, m) => n + parseModel(m[1]).things.length, 0);
+};
+
+// The page in its owner's order. story is its entry in the storybook's index, state(id) how a check stands, and rows
+// the extra lines under its facts. A page this can't read (no .page, story or steps) comes back as it was, with why.
+export function arrange(page, { story, state, raw = page, rows = [] }) {
+  const open = page.match(/<(?:div|main)\b[^>]*class="(?:[^"]*\s)?page(?:\s[^"]*)?"[^>]*>/i);
+  if (!open) return { page, problem: 'has no <div class="page">, so it keeps its old layout' };
+  const from = open.index + open[0].length;
+  const { kids, end } = childrenOf(page, from);
+
+  const parts = [];
+  let heading = null;
+  for (const el of kids) {
+    if (el.tag === "h2") { if (heading) parts.push({ kind: "other", title: text(heading.html), html: "", open: "", id: "" }); heading = el; continue; }
+    const kind = el.tag === "script" || el.tag === "style" ? "code" : kindOf(el);
+    const last = parts.at(-1);
+    // Loose parts that follow each other under one heading stay together.
+    if (kind === "other" && !heading && last?.kind === "other") { last.html += `\n${el.html}`; continue; }
+    parts.push({ ...el, kind, id: idOf(el.open), heading, title: text(heading ? innerOf(heading) : el.html.match(H2)?.[1] ?? "") });
+    heading = null;
+  }
+  if (heading) parts.push({ kind: "other", title: text(heading.html), html: "", open: "", id: "" });
+
+  const all = (kind) => parts.filter((p) => p.kind === kind);
+  const [head] = all("head");
+  const [said] = all("story");
+  const [steps, ...moreSteps] = all("steps");
+  if (!head || !said || !steps) return { page, problem: `has no ${!head ? ".flow-head" : !said ? 'class="story"' : 'class="steps"'} directly inside .page, so it keeps its old layout` };
+
+  // Anything in the header besides its name and chips is kept with the notes.
+  const extra = childrenOf(innerOf(head)).kids.filter((k) => !["h1", "a"].includes(k.tag) && !classes(k.open).some((c) => ["chip", "grow", "row"].includes(c)));
+  const kept = (kind) => all(kind).map((p) => `${p.heading ? `${p.heading.html}\n` : ""}${p.html}`);
+  const builder = [...all("roles"), ...all("ops"), ...all("module"), ...all("needs"), ...parts.filter((p) => p.kind === "other" && p.title)];
+  const notes = [...extra, ...parts.filter((p) => p.kind === "other" && !p.title)];
+  const row = (p) => {
+    const sum = gist({ ...p, things: p.kind === "module" && p.id ? thingsIn(raw, p.id) : 0 });
+    return `<details class="sp-row"><summary><b>${esc(p.title && p.kind !== "roles" ? p.title : TITLES[p.kind] ?? p.id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()))}</b>${sum ? `<span>${sum}</span>` : ""}</summary>\n<div class="sp-in">${p.heading ? p.html : p.html.replace(H2, "")}</div>\n</details>`;
+  };
+  const closed = builder.map(row);
+  if (notes.length) closed.push(row({ kind: "other", title: "", id: "", html: notes.map((n) => n.html).join("\n") }));
+
+  const body = [
+    storyHead(story, { rows }),
+    said.html,
+    stripOf(steps.html, story, state),
+    forYou(all("open")[0], story.status),
+    stepsOf(steps.html, story),
+    ...moreSteps.map((p) => p.html),
+    ...kept("changed"), ...kept("decided"), ...kept("left-out"),
+    closed.length ? `<section class="sp-builders" id="builders">\n<h2 class="sec-hd">For builders</h2>\n${closed.join("\n")}\n</section>` : "",
+    ...all("code").map((p) => p.html),
+  ].filter(Boolean);
+  return { page: withParts(`${page.slice(0, from)}\n${body.join("\n")}\n${page.slice(end)}`) };
+}
+
+// A story that is only a brief gets the same name and facts above the brief itself.
+export function arrangeBrief(page, { story, rows = [] }) {
+  return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => storyHead(story, { rows })));
+}
+
+const withParts = (page) => page.replace(/<\/head>/i, () => `${CSS}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}\n${close}`);
+
+// Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
+const CSS = `<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px 0 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px;margin-right:4px;color:var(--ink);font-weight:600}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>`;
+
+const SCRIPT = `<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')})};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
+</script>`;

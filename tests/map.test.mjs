@@ -44,7 +44,7 @@ function linked(t, { depends = "flow-hand-off", connects = [] } = {}) {
   return dir;
 }
 const data = (dir) => JSON.parse(read(dir, "index.html").match(/<script type="application\/json" id="sb-data">([\s\S]*?)<\/script>/)[1]);
-const story = (dir, slug) => data(dir).stories.find((s) => s.slug === slug);
+const story = (dir, slug) => ({ ...data(dir).stories.find((s) => s.slug === slug), conn: read(dir, `flow-${slug}.html`).match(/<div class="sp-facts sp-x">([\s\S]*?)<\/div>/)?.[1] ?? "" });
 
 test("Sunup's depends_on shapes split on the commas outside brackets; IDs are cites, the rest is the why (K5.1, K5.2)", () => {
   assert.deepEqual(splitTop("flow-a, flow-b (H8.6, H8.7, H8.9), flow-c (Reader role)"), ["flow-a", "flow-b (H8.6, H8.7, H8.9)", "flow-c (Reader role)"]);
@@ -61,9 +61,8 @@ test("a story's facts line lists, by name and as links, the stories its brief de
   const r = build(dir);
   assert.ok(r.ok, r.out);
   const api = story(dir, "local-api");
-  assert.match(api.conn, /<b>Builds on<\/b><span class="sb-cn"><a href="#flow-hand-off">Hand off from planning to a worker room<\/a><\/span>/);
+  assert.match(api.conn, /<b>Builds on<\/b><span class="sb-cn"><a href="flow-hand-off\.html">Hand off from planning to a worker room<\/a><\/span>/);
   assert.equal(story(dir, "hand-off").conflicts.length, 0);
-  assert.match(read(dir, "index.html"), /if\(s\.conn\)bits\.push\(s\.conn\)/, "the facts line shows the connections");
   assert.doesNotMatch(read(dir, "index.html"), /Depends on/, "the old line that never showed is gone");
 });
 
@@ -79,7 +78,9 @@ test("on a phone the connections wrap and each name is tall enough to tap; past 
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.goto(`${pathToFileURL(join(dir, "index.html")).href}#flow-hand-off`);
-  const group = page.locator("#sb-facts .sb-conn", { hasText: "Built on by" });
+  const frame = page.frameLocator("#sb-frame");
+  await frame.locator(".sp-more").click();
+  const group = frame.locator(".sb-conn", { hasText: "Built on by" });
   await group.waitFor();
   const shown = group.locator(".sb-cn a:visible");
   assert.equal(await shown.count(), 3);
@@ -96,22 +97,21 @@ test("a check or decision a link cites shows after the story's name and opens it
   const r = build(dir);
   assert.ok(r.ok, r.out);
   const { conn } = story(dir, "local-api");
-  assert.match(conn, /<a href="#flow-hand-off" title="the room's owner">Hand off[^<]*<\/a><a class="sb-cite" href="#flow-hand-off" data-jump="L4\.1">L4\.1<\/a><a class="sb-cite" href="#decisions" data-dec="D-7">D-7<\/a>/);
-  assert.match(read(dir, "index.html"), /a\.dataset\.jump\)jump=a\.dataset\.jump;if\(a\.dataset\.dec\)decJump=a\.dataset\.dec/, "a cite sets where the story or decisions page opens");
+  assert.match(conn, /<a href="flow-hand-off\.html" title="the room's owner">Hand off[^<]*<\/a><a class="sb-cite" href="flow-hand-off\.html#check-L4\.1">L4\.1<\/a><a class="sb-cite" href="index\.html#decisions-D-7">D-7<\/a>/);
 });
 
 test("a story lists the stories that build on it, computed from their briefs (K5.3)", (t) => {
   const dir = linked(t);
   assert.ok(build(dir).ok);
   assert.doesNotMatch(read(dir, "stories/hand-off.brief.md"), /local-api/, "the older brief says nothing");
-  assert.match(story(dir, "hand-off").conn, /<b>Built on by<\/b><span class="sb-cn"><a href="#flow-local-api">Read room status from scripts with a personal API key<\/a><\/span>/);
+  assert.match(story(dir, "hand-off").conn, /<b>Built on by<\/b><span class="sb-cn"><a href="flow-local-api\.html">Read room status from scripts with a personal API key<\/a><\/span>/);
 });
 
 test("a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories (K5.4)", (t) => {
   const dir = linked(t, { depends: "", connects: ["relates flow-local-api: both read the room's state"] });
   const r = build(dir);
   assert.ok(r.ok, r.out);
-  for (const [slug, other] of [["hand-off", "local-api"], ["local-api", "hand-off"]]) assert.match(story(dir, slug).conn, new RegExp(`<b>Relates to</b><span class="sb-cn"><a href="#flow-${other}" title="both read the room's state">`));
+  for (const [slug, other] of [["hand-off", "local-api"], ["local-api", "hand-off"]]) assert.match(story(dir, slug).conn, new RegExp(`<b>Relates to</b><span class="sb-cn"><a href="flow-${other}.html" title="both read the room's state">`));
   const changes = linked(t, { depends: "", connects: ["changes flow-local-api: the key now belongs to the room"] });
   assert.ok(build(changes).ok);
   assert.match(story(changes, "hand-off").conn, /<b>Changes<\/b>/);

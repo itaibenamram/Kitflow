@@ -828,6 +828,10 @@ export function validate(kitDir) {
     if (type === "flow") {
       const flow = parseFlow(raw);
       const slug = basename(name, ".html").replace(/^flow-/, "");
+      // The brief holds the status and version; the build writes them on the page. A page may still name them.
+      const brief = readBrief(kitDir, slug);
+      flow.status ??= brief?.status;
+      flow.version ??= brief?.version;
       if (!STATUSES.includes(flow.status)) err(f, `kit:status must be one of: ${STATUSES.join(", ")}`);
       const presets = game ? GAME_PRESETS : PRESETS;
       if (!presets.includes(flow.preset)) err(f, `kit:preset must be one of: ${presets.join(", ")}${GAME_PRESETS.includes(flow.preset) ? " (mechanic and screen-flow are game presets; this kit's brief has no engine:)" : ""}`);
@@ -851,7 +855,6 @@ export function validate(kitDir) {
       }
 
       // Story rules added in 0.3.0. An approved flow written before them gets a warning; its next version must pass.
-      const brief = readBrief(kitDir, slug);
       const settled = SETTLED.includes(flow.status);
       const rule = settled ? warn : err;
       const later = settled ? " (fix it in the next version)" : "";

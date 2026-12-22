@@ -7,11 +7,11 @@ A game story page is `kit/src/flow-<slug>.html`, built by `node kit/build.mjs` i
 ```html
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="mechanic">     <!-- mechanic | screen-flow (the only presets in a game kit) -->
-<meta name="kit:status" content="for approval">
-<meta name="kit:version" content="1">
 <title>Flow · The hero's bag holds, stacks and swaps items by fixed numbers</title>
 <style>/*KIT_CSS*/</style>
 ```
+
+The status and version are the brief's, and each check's state is in `checks.md`; the build writes them on the page. A **screen flow** is arranged for its reader like a web story: the platform screens in a strip on top, the open questions under it, the builder's parts closed at the end. A **mechanic** keeps the order below, because its rule and numbers are what the owner reads.
 
 ## Mechanic: sections in order
 

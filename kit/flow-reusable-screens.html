@@ -416,6 +416,47 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { color: var(--mute); font-weight: 400; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -436,6 +477,62 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
+<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px 0 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px;margin-right:4px;color:var(--ink);font-weight:600}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -486,19 +583,25 @@ html .step>.frame.phone{order:-1}}
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · Draw a story from the app's full screens, and write only what changed</h1><span class="grow"></span><span class="chip">kit v1.3 · flow 9</span><span class="chip ok">shipped · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">epic #35</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/36" target="_blank" rel="noopener">#36</a></span></div>
-  <p class="story"><b>As a product owner,</b> I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it. <b>As a coding agent,</b> I name the screen the step happens on and write only what is different, so the honest screen is also the shortest one to write. A step that shows no screen, or only part of one, says why, or the build fails. Changing a screen later must never change a story that was already approved.</p>
-  <ul class="roles"><li><b>Product owner</b> sees whole screens, reads any reason in the caption, and finds the app's screens in one place.</li><li><b>Coding agent</b> writes fills and pieces, and is stopped by the build when a screen is missing or partial.</li></ul>
-  <p class="lede xs mute">Drawn with this feature: these screens are one base screen, <span class="mono">story.v1.html</span>, plus what each step changes. The screens inside are Sunup's Watchlist story, the first real story rewritten this way: its built page came out identical, and the code for its ten screens went from 64.6 to 10.5 thousand characters, plus 10.8 thousand once for the Watchlist screen itself.</p>
-  <div class="ops" id="decisions">
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Who puts it together</div><div class="v">The build. The page is plain HTML, no new script</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Versions</div><div class="v">Pinned, never "latest"</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>When it fails</div><div class="v">Every story drawn from now on. Older ones: one line</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-info"/></svg>Way out</div><div class="v">A reason, shown to the owner</div></div>
-  </div>
-<h2 class="sec-hd">Screens</h2>
+<header class="sp-head">
+<h1>Draw a story from the app's full screens, and write only what changed</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>8 of 8 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/36" target="_blank" rel="noopener">#36</a></span><span class="sp-x">Built in PR #37</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 2 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-visual-story-page.html">Visual story page</a></span></span></div>
+</header>
+<p class="story"><b>As a product owner,</b> I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it. <b>As a coding agent,</b> I name the screen the step happens on and write only what is different, so the honest screen is also the shortest one to write. A step that shows no screen, or only part of one, says why, or the build fails. Changing a screen later must never change a story that was already approved.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>A full screen in every step</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>Writing a step</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>Pieces used twice are written once</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>What the build refuses</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>The app's screens in the storybook</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>A screen changes</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-7"><span class="sp-shot none">No screen: the agent's brief and the build's answer, which the owner never opens</span><span class="sp-t"><span class="sp-n">7</span><b>A story ships</b></span><span class="sp-c">1 of 1 check proven</span></a>
+</nav>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="A full screen in every step">1</a><a href="#step-2" title="Writing a step">2</a><a href="#step-3" title="Pieces used twice are written once">3</a><a href="#step-4" title="What the build refuses">4</a><a href="#step-5" title="The app's screens in the storybook">5</a><a href="#step-6" title="A screen changes">6</a><a href="#step-7" title="A story ships">7</a></nav>
 <div class="steps">
-<section class="step" data-from="Storybook › Investments › Follow shares and funds we're watching">
+<section id="step-1" class="step" data-from="Storybook › Investments › Follow shares and funds we're watching">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -554,9 +657,9 @@ html .step>.frame.phone{order:-1}}
       
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>A full screen in every step</h3><p>The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.</p><div class="checks"><span class="check" data-check="K9.1" data-proof="proven" title="proven">K9.1 every step shows the full screen, and the built page is plain HTML that opens offline · done</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>A full screen in every step</h3><p>The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.</p><div class="checks"><span class="check" data-check="K9.1" data-proof="proven" title="proven">K9.1 every step shows the full screen, and the built page is plain HTML that opens offline · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-2" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -619,9 +722,9 @@ html .step>.frame.phone{order:-1}}
   &lt;kit-fill slot="over" frame="phone">&lt;div class="scrim">
     &lt;kit-piece use="add-symbol">&lt;/kit-piece>&lt;/div>&lt;/kit-fill>
 &lt;/kit-screen></pre>
-<div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2" data-proof="proven" title="proven">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · done</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2" data-proof="proven" title="proven">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-3" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -681,9 +784,9 @@ html .step>.frame.phone{order:-1}}
 step 3, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece>
 step 5, desktop   &lt;kit-piece use="symbol-news">&lt;/kit-piece>
 step 5, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece></pre>
-<div class="cap"><span class="num">3</span><div><h3>Pieces used twice are written once</h3><p>The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.</p><div class="checks"><span class="check" data-check="K9.3" data-proof="proven" title="proven">K9.3 a named piece is written once and placed again in another step or device · done</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Pieces used twice are written once</h3><p>The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.</p><div class="checks"><span class="check" data-check="K9.3" data-proof="proven" title="proven">K9.3 a named piece is written once and placed again in another step or device · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-4" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -736,9 +839,9 @@ Cedar Bank shares   ₪31.42
 <span class="bad">ERROR</span> src/flow-watchlist.html: step 6: shows no screen; draw one with &lt;kit-screen use="…"&gt;, or give the reason on the step: data-no-screen="an API call, nothing on screen"
 
 3 error(s), 0 warning(s)</pre>
-<div class="cap"><span class="num">4</span><div><h3>What the build refuses</h3><p>Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.</p><div class="checks"><span class="check" data-check="K9.4" data-proof="proven" title="proven">K9.4 a class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix · done</span><span class="check" data-check="K9.5" data-proof="proven" title="proven">K9.5 a step may break the rule only with a reason, and the caption shows the reason · done</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>What the build refuses</h3><p>Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.</p><div class="checks"><span class="check" data-check="K9.4" data-proof="proven" title="proven">K9.4 a class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix · proven</span><span class="check" data-check="K9.5" data-proof="proven" title="proven">K9.5 a step may break the rule only with a reason, and the caption shows the reason · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-5" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -794,9 +897,9 @@ Cedar Bank shares   ₪31.42
       
     </div>
   </div>
-<div class="cap"><span class="num">5</span><div><h3>The app's screens in the storybook</h3><p>Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.</p><div class="checks"><span class="check" data-check="K9.6" data-proof="proven" title="proven">K9.6 the storybook lists each base screen with its version and the stories that use it · done</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>The app's screens in the storybook</h3><p>Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.</p><div class="checks"><span class="check" data-check="K9.6" data-proof="proven" title="proven">K9.6 the storybook lists each base screen with its version and the stories that use it · proven</span></div></div></div>
 </section>
-<section class="step">
+<section id="step-6" class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
@@ -854,9 +957,9 @@ Cedar Bank shares   ₪31.42
   </div>
 <pre class="term"><b>node kit/build.mjs</b>
 <span class="warn">warn</span>  src/flow-planned-orders.html: uses watchlist@1, and watchlist@2 is newer; move to it, or keep it on purpose</pre>
-<div class="cap"><span class="num">6</span><div><h3>A screen changes</h3><p>The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.</p><div class="checks"><span class="check" data-check="K9.7" data-proof="proven" title="proven">K9.7 a changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one · done</span></div></div></div>
+<div class="cap"><span class="num">6</span><div><h3>A screen changes</h3><p>The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.</p><div class="checks"><span class="check" data-check="K9.7" data-proof="proven" title="proven">K9.7 a changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one · proven</span></div></div></div>
 </section>
-<section class="step" data-no-screen="the agent's brief and the build's answer, which the owner never opens">
+<section id="step-7" class="step" data-no-screen="the agent's brief and the build's answer, which the owner never opens">
 <div class="grid2"><pre class="term"><b>node kit/build.mjs</b>
 <span class="warn">warn</span>  stories/watchlist.brief.md: shipped with changes to watchlist@1; update the base (watchlist.v3.html) so the next story starts
       from the app as it is, and say so in the brief: screens_after: { watchlist: 3 }, or { watchlist: same }</pre>
@@ -864,12 +967,37 @@ Cedar Bank shares   ₪31.42
 status: shipped
 prs: [232]
 screens_after: { watchlist: 3 }</pre></div>
-<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="proven" title="proven">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
+<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="proven" title="proven">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · proven</span></div></div></div>
 </section>
 </div>
-
-<section class="module" id="data-model">
-<h2 class="sec-hd">Data model</h2>
+</div>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-24</b> An approved story keeps the version of each screen it was approved with; a changed screen is a new version.</li>
+<li><b>D-25</b> A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass. A story drawn with base screens is held to it after approval too.</li>
+<li><b>D-26</b> When a kit draws both devices, a step that shows only one says why, in the caption.</li>
+</ol>
+</section>
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>The new story page and its phone layout (next in this epic). It can use the fills to show what changed on a screen.</li><li>Statuses written by the build (also next).</li><li>Reading base screens from the running app's own code or screenshots.</li><li>Converting Sunup's existing stories. They change when they get a new version.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> sees whole screens, reads any reason in the caption, and finds the app's screens in one place.</li><li><b>Coding agent</b> writes fills and pieces, and is stopped by the build when a screen is missing or partial.</li></ul></div>
+</details>
+<details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
+<div class="sp-in"><div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Who puts it together</div><div class="v">The build. The page is plain HTML, no new script</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Versions</div><div class="v">Pinned, never "latest"</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>When it fails</div><div class="v">Every story drawn from now on. Older ones: one line</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-info"/></svg>Way out</div><div class="v">A reason, shown to the owner</div></div>
+  </div></div>
+</details>
+<details class="sp-row"><summary><b>Data model</b><span>6 things</span></summary>
+<div class="sp-in"><section class="module" id="data-model">
 <div class="erd-wrap"><svg class="erd" width="833" height="246" viewBox="0 0 833 246" role="img" aria-label="Data model: story is told in step; story writes once piece; step happens on one version of screen; step changes fill; fill goes in place; screen has place."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M170 58 L256 58" marker-end="url(#erd-arrow)"/><text class="e" x="213" y="51" text-anchor="middle">is told in</text><path d="M95 86 L95 170" marker-end="url(#erd-arrow)"/><text class="e" x="103" y="132" text-anchor="start">writes once</text><path d="M423 58 L594 58" marker-end="url(#erd-arrow)"/><text class="e" x="508.5" y="51" text-anchor="middle">happens on one version of</text><path d="M339.5 86 L339.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="347.5" y="132" text-anchor="start">changes</text><path d="M423 198 L594 198" marker-end="url(#erd-arrow)"/><text class="e" x="508.5" y="191" text-anchor="middle">goes in</text><path d="M703.5 86 L703.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="711.5" y="132" text-anchor="start">has</text><g><rect x="20" y="30" width="150" height="56" rx="8"/><text class="t" x="32" y="53">Story</text><text class="s" x="32" y="72">status · version</text></g><g><rect x="256" y="30" width="167" height="56" rx="8"/><text class="t" x="268" y="53">Step</text><text class="s" x="268" y="72">its caption or a reason</text></g><g class="key"><rect x="594" y="30" width="219" height="56" rx="8"/><text class="t" x="606" y="53">Screen</text><text class="s" x="606" y="72">name · version · desktop and phone</text></g><g><rect x="256" y="170" width="167" height="56" rx="8"/><text class="t" x="268" y="193">Fill</text><text class="s" x="268" y="212">what one place shows here</text></g><g><rect x="594" y="170" width="219" height="56" rx="8"/><text class="t" x="606" y="193">Place</text><text class="s" x="606" y="212">a named spot that may change</text></g><g><rect x="20" y="170" width="150" height="56" rx="8"/><text class="t" x="32" y="193">Piece</text><text class="s" x="32" y="212">markup with a name</text></g></svg></div>
 <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
 <tr><td>Screen</td><td>One of the app's screens at one version: a whole frame per device, with real content</td><td>A version an approved story uses never changes; a change is the next version</td></tr>
@@ -879,10 +1007,10 @@ screens_after: { watchlist: 3 }</pre></div>
 <tr><td>Step</td><td>One version of a screen and its fills, or a reason</td><td>The reason is printed in the caption</td></tr>
 </table>
 <p class="xs mute">In code: a base screen file <span class="mono">src/screens/&lt;name&gt;.v&lt;N&gt;.html</span>, <span class="mono">kit-slot</span>, <span class="mono">kit-fill</span>, <span class="mono">kit-piece</span>, <span class="mono">kit-screen</span>.</p>
-</section>
-
-<section class="module" id="contract">
-<h2 class="sec-hd">Data and contract</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Data and contract</b></summary>
+<div class="sp-in"><section class="module" id="contract">
 <div class="grid2">
 <pre class="code">kit/src/screens/watchlist.v1.html
 
@@ -910,10 +1038,10 @@ src/screens/approved.json   written by the build: the fingerprint of
                             each version an approved story uses</pre>
 </div>
 <p>A full screen, for the build, is a frame that comes from a base screen whose frame holds the kit's <span class="mono">app_layout</span>. Here that is <span class="mono">{ desktop: shell-side, phone: phone-body }</span>.</p>
-</section>
-
-<section class="module" id="edges">
-<h2 class="sec-hd">Edge cases</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Edge cases</b><span>10 cases</span></summary>
+<div class="sp-in"><section class="module" id="edges">
 <table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
 <tr><td>A place, piece or screen that doesn't exist</td><td>Error that lists the names there are</td></tr>
 <tr><td>A fill that shows what the screen already shows</td><td>Warning: leave it out</td></tr>
@@ -926,10 +1054,10 @@ src/screens/approved.json   written by the build: the fingerprint of
 <tr><td>A game kit</td><td>Unchanged; its screen flows are built from engine shots</td></tr>
 <tr><td>A page that uses none of this</td><td>Builds byte for byte as before</td></tr>
 </table>
-</section>
-
-<section class="module" id="code-hygiene">
-<h2 class="sec-hd">Code hygiene</h2>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Code hygiene</b><span>13 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
 <p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. One place expands screens, and every rule reads the expanded page. No schema change; no migration.</p>
 <pre class="code">NEW  core/assets/screens.mjs             reads base screens, expands steps, lists problems, draws the Screens pages
 NEW  tests/screens.test.mjs              K9.1 to K9.8
@@ -947,28 +1075,19 @@ plugins/kitflow-game/skills/             copies screens.mjs; nothing else change
 README.md                                Full screens, written once
 REMOVED  the story-build line that let a step crop a tall screen</pre>
 <p>Tests: <span class="mono">tests/screens.test.mjs</span> has the three cheats failing, a base screen giving the same HTML as the hand-written page, a new version leaving an approved page as it was, and a page without base screens passing through unchanged.</p>
-</section>
-
-<section class="module" id="left-out">
-<h2 class="sec-hd">Left out</h2>
-<ul><li>The new story page and its phone layout (next in this epic). It can use the fills to show what changed on a screen.</li><li>Statuses written by the build (also next).</li><li>Reading base screens from the running app's own code or screenshots.</li><li>Converting Sunup's existing stories. They change when they get a new version.</li></ul>
-</section>
-
-<h2 class="sec-hd">What this flow needs</h2>
-<table class="needs">
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What this flow needs</b><span>3 rows</span></summary>
+<div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
 <tr><td class="mono">K9.1–K9.5</td><td>Full screens, fills, pieces, the three errors and the reasons</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
 <tr><td class="mono">K9.6–K9.8</td><td>The Screens pages, versions that stay, and the update when a story ships</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
 <tr><td class="mono">K1.4</td><td>The storybook's sidebar, which the Screens list sits in (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
-</table>
-
-<section id="decided">
-<h2 class="sec-hd">Decided</h2>
-<ol class="decided">
-<li><b>D-24</b> An approved story keeps the version of each screen it was approved with; a changed screen is a new version.</li>
-<li><b>D-25</b> A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass. A story drawn with base screens is held to it after approval too.</li>
-<li><b>D-26</b> When a kit draws both devices, a step that shows only one says why, in the caption.</li>
-</ol>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">Drawn with this feature: these screens are one base screen, <span class="mono">story.v1.html</span>, plus what each step changes. The screens inside are Sunup's Watchlist story, the first real story rewritten this way: its built page came out identical, and the code for its ten screens went from 64.6 to 10.5 thousand characters, plus 10.8 thousand once for the Watchlist screen itself.</p></div>
+</details>
 </section>
 </div>
 <script>/* kitflow-runtime */
@@ -978,7 +1097,7 @@ const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document
 let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
-const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
@@ -991,7 +1110,42 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.c
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')})};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
 </script>
 </body>
 </html>
