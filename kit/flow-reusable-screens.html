@@ -521,7 +521,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
       
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>A full screen in every step</h3><p>The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.</p><div class="checks"><span class="check" data-check="K9.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.1 every step shows the full screen, and the built page is plain HTML that opens offline · done</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>A full screen in every step</h3><p>The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.</p><div class="checks"><span class="check" data-check="K9.1" data-proof="proven" title="proven">K9.1 every step shows the full screen, and the built page is plain HTML that opens offline · done</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
@@ -586,7 +586,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   &lt;kit-fill slot="over" frame="phone">&lt;div class="scrim">
     &lt;kit-piece use="add-symbol">&lt;/kit-piece>&lt;/div>&lt;/kit-fill>
 &lt;/kit-screen></pre>
-<div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · done</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2" data-proof="proven" title="proven">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · done</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
@@ -648,7 +648,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 step 3, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece>
 step 5, desktop   &lt;kit-piece use="symbol-news">&lt;/kit-piece>
 step 5, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece></pre>
-<div class="cap"><span class="num">3</span><div><h3>Pieces used twice are written once</h3><p>The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.</p><div class="checks"><span class="check" data-check="K9.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.3 a named piece is written once and placed again in another step or device · done</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Pieces used twice are written once</h3><p>The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.</p><div class="checks"><span class="check" data-check="K9.3" data-proof="proven" title="proven">K9.3 a named piece is written once and placed again in another step or device · done</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
@@ -703,7 +703,7 @@ Cedar Bank shares   ₪31.42
 <span class="bad">ERROR</span> src/flow-watchlist.html: step 6: shows no screen; draw one with &lt;kit-screen use="…"&gt;, or give the reason on the step: data-no-screen="an API call, nothing on screen"
 
 3 error(s), 0 warning(s)</pre>
-<div class="cap"><span class="num">4</span><div><h3>What the build refuses</h3><p>Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.</p><div class="checks"><span class="check" data-check="K9.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.4 a class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix · done</span><span class="check" data-check="K9.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.5 a step may break the rule only with a reason, and the caption shows the reason · done</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>What the build refuses</h3><p>Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.</p><div class="checks"><span class="check" data-check="K9.4" data-proof="proven" title="proven">K9.4 a class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix · done</span><span class="check" data-check="K9.5" data-proof="proven" title="proven">K9.5 a step may break the rule only with a reason, and the caption shows the reason · done</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
@@ -761,7 +761,7 @@ Cedar Bank shares   ₪31.42
       
     </div>
   </div>
-<div class="cap"><span class="num">5</span><div><h3>The app's screens in the storybook</h3><p>Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.</p><div class="checks"><span class="check" data-check="K9.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.6 the storybook lists each base screen with its version and the stories that use it · done</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>The app's screens in the storybook</h3><p>Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.</p><div class="checks"><span class="check" data-check="K9.6" data-proof="proven" title="proven">K9.6 the storybook lists each base screen with its version and the stories that use it · done</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
@@ -821,7 +821,7 @@ Cedar Bank shares   ₪31.42
   </div>
 <pre class="term"><b>node kit/build.mjs</b>
 <span class="warn">warn</span>  src/flow-planned-orders.html: uses watchlist@1, and watchlist@2 is newer; move to it, or keep it on purpose</pre>
-<div class="cap"><span class="num">6</span><div><h3>A screen changes</h3><p>The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.</p><div class="checks"><span class="check" data-check="K9.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.7 a changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one · done</span></div></div></div>
+<div class="cap"><span class="num">6</span><div><h3>A screen changes</h3><p>The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.</p><div class="checks"><span class="check" data-check="K9.7" data-proof="proven" title="proven">K9.7 a changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one · done</span></div></div></div>
 </section>
 <section class="step" data-no-screen="the agent's brief and the build's answer, which the owner never opens">
 <div class="grid2"><pre class="term"><b>node kit/build.mjs</b>
@@ -831,7 +831,7 @@ Cedar Bank shares   ₪31.42
 status: shipped
 prs: [232]
 screens_after: { watchlist: 3 }</pre></div>
-<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
+<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="proven" title="proven">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
 </section>
 </div>
 
