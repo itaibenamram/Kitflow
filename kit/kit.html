@@ -316,6 +316,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .palette .grp { padding: 8px 8px 4px; }
 .palette .grp > .h { padding: 2px 8px 4px; font-size: var(--fs-xs); color: var(--mute); }
 .palette .hit { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); color: var(--ink2); min-width: 0; }
+.palette .hit > .xs.mute { flex: 0 1 auto; max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette .hit .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette .hit.hi { background: var(--selb); color: var(--ink); }
 .palette .hit mark { background: none; color: var(--acc); font-weight: 600; }
@@ -341,6 +342,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .fold > .fh .i { color: var(--mute); }
 .fold > .fh .meta { margin-left: auto; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
 .fold.shut > .fh { background: var(--panel); }
+.frame.phone .fold > .fh { padding: 11px 14px; }  /* 44px tap target */
 .fold.shut > :not(.fh) { display: none; }
 
 /* Story line on home: name first, facts in one quiet line, dates on the right. */
@@ -364,10 +366,10 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .dec .hl { font-weight: 600; color: var(--ink); }
-.dec .why { grid-column: 2; color: var(--ink2); font-size: var(--fs-sm); }
+.dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
 .dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dec.old .hl { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line2); }
-.dec .by { grid-column: 2; font-size: var(--fs-xs); color: var(--mute); }
+.dec .by { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); }
 
 /* Check states: verified is the only green; claimed is amber; stale is amber dashed; failed is the one red. */
 .cst { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; border: 1px solid var(--line); background: var(--sunk); color: var(--ink2); }

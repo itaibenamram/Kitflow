@@ -43,3 +43,12 @@
 | K9.6 | The storybook lists each base screen with its version and the stories that use it | done | flow-reusable-screens | tests/screens.test.mjs › the storybook lists each of the app's screens with its version and its stories (K9.6) | pass 2026-12-22 @7b6e41f by agent |
 | K9.7 | A changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one | done | flow-reusable-screens | tests/screens.test.mjs › an approved story keeps its screen, and one still for approval hears of a newer version (K9.7) | pass 2026-12-22 @7b6e41f by agent |
 | K9.8 | A shipped story says for each base screen it changed whether the base was updated or stays the same | done | flow-reusable-screens | tests/screens.test.mjs › a shipped story says what each screen it changed is now (K9.8) | pass 2026-12-22 @7b6e41f by agent |
+| K10.1 | The Style page lists every active rule in its STYLE.md group, with its S-number, title and full text | not started | flow-style-page |  |  |
+| K10.2 | Each rule shows its source under it, and a story the source names links to that story by name | not started | flow-style-page |  |  |
+| K10.3 | A rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason | not started | flow-style-page |  |  |
+| K10.4 | Each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded | not started | flow-style-page |  |  |
+| K10.5 | A story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists | not started | flow-style-page |  |  |
+| K10.6 | At 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines | not started | flow-style-page |  |  |
+| K10.7 | Search finds a rule by its S-number or words and opens the Style page at that rule | not started | flow-style-page |  |  |
+| K10.8 | A story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts | not started | flow-style-page |  |  |
+| K10.9 | Retired rules sit folded at the end of the Style page, struck through, each with what replaced it | not started | flow-style-page |  |  |
