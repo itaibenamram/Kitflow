@@ -417,6 +417,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
 .story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
 .facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
 .facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
 .facts .now .strip { margin-right: 8px; vertical-align: -2px; }
 .say { color: var(--ink2); max-width: 760px; }
@@ -433,7 +434,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
 .shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
 .shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
-.shot .nm .n { color: var(--mute); font-weight: 400; }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
 .shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
 .shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
 .frame.phone .shot { width: 142px; }
@@ -443,7 +444,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 /* Step bar: stays at the top while the steps are read. */
 .stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
 .stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
-.stepbar > :first-child { padding: 0 10px; color: var(--ink); font-weight: 600; }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
 .stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
 .frame.phone .stepbar > * { min-width: 44px; height: 44px; }
 

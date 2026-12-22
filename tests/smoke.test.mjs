@@ -277,6 +277,10 @@ test("every story of this repo's kits opens on its screens at 1280, 390 and 360 
         if (at.top === null) continue; // a mechanic, or a brief with no screens
         strips++;
         assert.equal(at.cards, at.steps, `${f} has a card for each step`);
+        if (width === 360 && at.cards > 6) {
+          await page.click(`.sp-card:nth-child(${at.cards})`);
+          await page.waitForFunction(() => { const on = document.querySelector(".sp-bar a.on"); const r = on?.getBoundingClientRect(); return on && !on.nextElementSibling && r.right <= innerWidth && r.left >= 0; }, null, { timeout: 5000 });
+        }
         assert.ok(at.top < height - 60, `${f} at ${width}: the first screen starts at ${Math.round(at.top)}px of ${height}`);
       }
       await page.close();

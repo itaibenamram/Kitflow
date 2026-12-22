@@ -5,7 +5,7 @@ Status: in development · version 1 · preset delta
 
 Epic: [#35](https://github.com/itaibenamram/kitflow/issues/35) · Issues: [#43](https://github.com/itaibenamram/kitflow/issues/43)
 
-Proof: 0 of 8 proven · 8 not started
+Proof: 0 of 8 proven · 8 unproven
 
 ## Story
 
@@ -21,18 +21,18 @@ As a product owner, I open a story and see its screens at once, in order, on my 
 Starts from: Storybook › sidebar › The everyday Sunup app › See every spending category and compare months
 
 1. **The screens first.** The owner opens a story and reads its name, one line of facts, and the story in its own words. Right under it is every screen, small, in order, with its name and how many checks it has. On a phone the epic, the past versions and the connected stories wait behind one line, so the first pictures are on the first view there too. Before, the first screen of a Sunup story came three and a half screens down on a desktop, and five on a phone.
-   - [ ] `K11.1` a story opens on its name, one line of facts, its own sentence, and a strip with every screen; the first pictures are on the first view, on a desktop and on a phone
-   - [ ] `K11.2` each picture is the step's own screen, with its number, name and checks; without scripts the strip is a numbered list of links
+   - [ ] `K11.1` a story opens on its name, one line of facts, its own sentence, and a strip with every screen; the first pictures are on the first view, on a desktop and on a phone (unproven)
+   - [ ] `K11.2` each picture is the step's own screen, with its number, name and checks; without scripts the strip is a numbered list of links (unproven)
 2. **What needs me, in one place.** "For you" comes right after the pictures: the approval while the story waits for one, then each open question with the proposed answer. This is version 1 of the same story, which asked what an empty month should show. When nothing waits, the box isn't there.
-   - [ ] `K11.3` "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits
+   - [ ] `K11.3` "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits (unproven)
 3. **From a small screen to the full one.** Pressing the third picture goes to that step at full size, with its caption and checks as before. The bar with the numbers stays at the top while the steps are read and marks the one in view, so another screen, or the pictures again, is one press away.
-   - [ ] `K11.4` a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read
-4. **After the screens.** What changed, what was decided and what was left out stay open, because they matter for an approval. Everything only a builder needs is a closed row that says what it holds: 8 edge cases, 4 files. Here a search result pointed inside Edge cases, so that row is open. Printing opens them all.
-   - [ ] `K11.5` parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all
+   - [ ] `K11.4` a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read (unproven)
+4. **After the screens.** What changed, what was decided and what was left out stay open, because they matter for an approval. Everything only a builder needs is a closed row that says what it holds: 4 edge cases, 4 files. Here a search result pointed inside Edge cases, so that row is open. Printing opens them all.
+   - [ ] `K11.5` parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all (unproven)
 5. **The same page on a phone.** The strip swiped to the third and fourth screens: it moves sideways on its own, and the page never does. The one line under the facts is pressed open here, and shows the epic, the past version and the connected stories, each name tall enough to press. Only on phone: the desktop page is step 1
-   - [ ] `K11.6` on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall
+   - [ ] `K11.6` on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall (unproven)
 6. **The status is always the true one.** The same story once it is built. Nobody edited the page: the build read "shipped" from the brief and each check's state from the checks list, and wrote them in the header, under the pictures, in the captions, in the table of needs and in the markdown twin. "For you" is gone. On Sunup today 17 of 35 headers and 95 of 266 check labels say something that stopped being true.
-   - [ ] `K11.7` the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list
+   - [ ] `K11.7` the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list (unproven)
 
    ```
    # stories/spending-categories.brief.md      status: shipped, version: 2
@@ -41,7 +41,7 @@ Starts from: Storybook › sidebar › The everyday Sunup app › See every spen
    ```
 
 7. **The stories I already have.** One build gives every story the new page. Sunup's 35 were written over a month by different agents, in different orders, and none of their files changes. A part the build doesn't know goes under "For builders" with its own heading, so nothing is lost; a page with no steps keeps its old layout and the build says so. Past versions stay as they were kept. No screen here: the build's answer in the terminal; the result is the page in step 1, for all 35 stories
-   - [ ] `K11.8` rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost
+   - [ ] `K11.8` rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost (unproven)
 
 ## What a page has to have
 
@@ -104,9 +104,9 @@ kit/src/screens/story.v3.html          the story screen with its new page
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K11.1–K11.6 | The header, the strip, "For you", the bar, the closed rows, the phone page | not started |
-| K11.7 | The status words | not started |
-| K11.8 | Old stories in the new page | not started |
+| K11.1–K11.6 | The header, the strip, "For you", the bar, the closed rows, the phone page | unproven |
+| K11.7 | The status words | unproven |
+| K11.8 | Old stories in the new page | unproven |
 | K5.1 | The connections line (story 5) | proven |
 
 ## What changed

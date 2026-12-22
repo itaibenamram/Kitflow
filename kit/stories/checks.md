@@ -50,11 +50,11 @@
 | K5.5 | a conflicts link with no decision cited is one line under Needs you; citing a decision settles it | done | flow-connected-stories | tests/map.test.mjs › a conflicts link with no decision cited is one line under Needs you; citing a decision settles it (K5.5) | pass 2026-12-22 @ce86286 by agent |
 | K5.6 | a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line | done | flow-connected-stories | tests/map.test.mjs › a wrong link fails the build in ## Connects to and warns in depends_on, naming the brief and the line (K5.6) | pass 2026-12-22 @ce86286 by agent |
 | K5.7 | the build writes kit/map/map.md with every story and every link, marked as generated | done | flow-connected-stories | tests/map.test.mjs › the build writes kit/map/map.md with every story and every link, marked as generated (K5.7) | pass 2026-12-22 @ce86286 by agent |
-| K11.1 | a story opens on its name, one line of facts, its own sentence, and a strip with every screen; the first pictures are on the first view, on a desktop and on a phone | not started | flow-visual-story-page |  |  |
-| K11.2 | each picture is the step's own screen, with its number, name and checks; without scripts the strip is a numbered list of links | not started | flow-visual-story-page |  |  |
-| K11.3 | "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits | not started | flow-visual-story-page |  |  |
-| K11.4 | a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read | not started | flow-visual-story-page |  |  |
-| K11.5 | parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all | not started | flow-visual-story-page |  |  |
-| K11.6 | on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall | not started | flow-visual-story-page |  |  |
-| K11.7 | the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list | not started | flow-visual-story-page |  |  |
-| K11.8 | rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost | not started | flow-visual-story-page |  |  |
+| K11.1 | a story opens on its name, one line of facts, its own sentence, and a strip with every screen; the first pictures are on the first view, on a desktop and on a phone | done | flow-visual-story-page |  |  |
+| K11.2 | each picture is the step's own screen, with its number, name and checks; without scripts the strip is a numbered list of links | done | flow-visual-story-page |  |  |
+| K11.3 | "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits | done | flow-visual-story-page |  |  |
+| K11.4 | a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read | done | flow-visual-story-page |  |  |
+| K11.5 | parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all | done | flow-visual-story-page |  |  |
+| K11.6 | on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall | done | flow-visual-story-page |  |  |
+| K11.7 | the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list | done | flow-visual-story-page |  |  |
+| K11.8 | rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost | done | flow-visual-story-page |  |  |

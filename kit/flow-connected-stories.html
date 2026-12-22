@@ -421,6 +421,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
 .story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
 .facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
 .facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
 .facts .now .strip { margin-right: 8px; vertical-align: -2px; }
 .say { color: var(--ink2); max-width: 760px; }
@@ -437,7 +438,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
 .shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
 .shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
-.shot .nm .n { color: var(--mute); font-weight: 400; }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
 .shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
 .shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
 .frame.phone .shot { width: 142px; }
@@ -447,7 +448,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 /* Step bar: stays at the top while the steps are read. */
 .stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
 .stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
-.stepbar > :first-child { padding: 0 10px; color: var(--ink); font-weight: 600; }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
 .stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
 .frame.phone .stepbar > * { min-width: 44px; height: 44px; }
 
@@ -495,7 +496,7 @@ html .step>.frame.phone{order:-1}}
 .sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
 .sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
 .sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
-.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px 0 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px -2px 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
 .sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
 .sp-card.phone{width:142px}.sp-card.desktop{width:378px}
 .sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
@@ -504,15 +505,15 @@ html .step>.frame.phone{order:-1}}
 .sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
 .sp-card:hover .sp-shot{border-color:var(--acc)}
 .sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
-.sp-n{color:var(--mute);font-variant-numeric:tabular-nums}
-.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}
+.sp-n{min-width:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
 .sp-steps{margin-top:26px}
 .sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
 .sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
-.sp-bar .sp-up{padding:0 10px;margin-right:4px;color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px 0 0;margin-right:4px;color:var(--ink);font-weight:600}.sp-bar .sp-up:hover{background:none}
 .sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
 .sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
 .sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
@@ -988,7 +989,8 @@ addEventListener('hashchange',hash);hash();
 let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
 // The bar marks the screen being read.
 const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
-const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')})};
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')});
+const on=links[k],bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2};
 let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
 })();
 </script>

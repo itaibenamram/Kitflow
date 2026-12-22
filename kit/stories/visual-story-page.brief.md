@@ -71,3 +71,9 @@ Starts from: Storybook › sidebar › a story (Sunup's "See every spending cate
 ## Decided
 
 - D-30 The full-size screens stay on the page under the strip: one scroll reads the whole story, and the strip is the shortcut.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-22 | fbdb371 | b4416fa4 | story@3, step 1 phone: "For you" was missing while the story waits for approval, now under the strip · step 3: the strip says 2 checks and the step showed 1, now both · step 4: the row said 8 edge cases over a table of 4, now 4; the phone's What changed had lost a row and its Was and Now, now the same table as the desktop · step 6: the desktop bar marked screen 1 before the owner reached it; the phone ended at the strip, now goes on to the bar and first screen · kit 1.5: "Screens" in the bar, and the checks under a picture, now line up with what is above them; connected stories no longer run together | none | none |
