@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="approved">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="28">
 <meta name="kit:issues" content="29">
@@ -431,6 +431,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:437px){html .page .frame.phone{zoom:.88}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -481,7 +482,7 @@ html .step>.frame.phone{order:-1}}
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Flow · See which stories each story builds on, and which build on it</h1><span class="grow"></span><span class="chip">kit v1.4 · flow 5</span><span class="chip ok">approved · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">epic #28</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
+  <div class="flow-head"><h1>Flow · See which stories each story builds on, and which build on it</h1><span class="grow"></span><span class="chip">kit v1.4 · flow 5</span><span class="chip acc">in development · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">epic #28</a><a class="chip line" href="https://github.com/itaibenamram/kitflow/issues/29" target="_blank" rel="noopener">#29</a></span></div>
   <p class="story"><b>As a product owner,</b> I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on. <b>As a coding agent</b> starting a story, I read one file that lists every story and every link, instead of opening thirty briefs. The build catches a link to a story, check or decision that doesn't exist, so the map never points at nothing.</p>
   <ul class="roles"><li><b>Product owner</b> reads the connections on each story and settles conflicts under Needs you.</li><li><b>Coding agent</b> writes links in the brief, reads <span class="mono">kit/map/map.md</span>, and is stopped by the build when a link points at nothing.</li></ul>
   <p class="lede xs mute">The screens are Sunup's storybook with its real links: 34 of its 35 briefs already name the stories they build on, and none of it shows today.</p>
@@ -551,7 +552,7 @@ html .step>.frame.phone{order:-1}}
       
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>Builds on</h3><p>Each story a brief names in <span class="mono">depends_on</span> shows by its name, as Sunup's briefs write it today, with no change to them.</p><div class="checks"><span class="check" data-check="K5.1">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>Builds on</h3><p>Each story a brief names in <span class="mono">depends_on</span> shows by its name, as Sunup's briefs write it today, with no change to them.</p><div class="checks"><span class="check" data-check="K5.1" data-proof="proven" title="proven">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
@@ -602,7 +603,7 @@ html .step>.frame.phone{order:-1}}
     <div class="cap"><span class="num">2</span><div><h3>The older story shows who built on it</h3><p>Three show on the phone, then “7 more”. Each name is a tap.</p></div></div>
     </div>
   </div>
-<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>"Built on by" is computed from the other briefs, never written twice. Agents through MCP names this story as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows its name and opens the decision. A short name from the brief is used where there is one.</p><div class="checks"><span class="check" data-check="K5.2">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>"Built on by" is computed from the other briefs, never written twice. Agents through MCP names this story as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows its name and opens the decision. A short name from the brief is used where there is one.</p><div class="checks"><span class="check" data-check="K5.2" data-proof="proven" title="proven">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3" data-proof="proven" title="proven">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
 </section>
 <section class="step">
 <div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
@@ -651,7 +652,7 @@ depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
 ## Connects to
 - conflicts flow-planned-orders: both say which bucket a buy goes into
 - relates flow-outside-the-goal: employer shares never get a bucket</pre>
-<div class="cap"><span class="num">3</span><div><h3>Other links, and a conflict under Needs you</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list in the brief: changes, relates or conflicts, the story and why. A conflict is one line under Needs you until a decision is cited on it, <span class="mono">conflicts flow-planned-orders (D-61)</span>, which settles it. The two links here are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span><span class="check" data-check="K5.5">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Other links, and a conflict under Needs you</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list in the brief: changes, relates or conflicts, the story and why. A conflict is one line under Needs you until a decision is cited on it, <span class="mono">conflicts flow-planned-orders (D-61)</span>, which settles it. The two links here are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4" data-proof="proven" title="proven">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span><span class="check" data-check="K5.5" data-proof="proven" title="proven">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
 </section>
 <section class="step" data-no-screen="the build's answer in the terminal, which the agent reads">
 <pre class="term"><b>node kit/build.mjs</b>
@@ -661,7 +662,7 @@ depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
 <span class="warn">warn</span>  stories/sunup-logo.brief.md: depends_on cites H4.12, which is not a check
 
 2 error(s), 2 warning(s)</pre>
-<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story the checks or decisions name is known, though its brief isn't in this kit.</p><p class="xs mute kit-reason">No screen here: the build's answer in the terminal, which the agent reads</p><div class="checks"><span class="check" data-check="K5.6" data-proof="proven" title="proven">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
 </section>
 <section class="step" data-no-screen="a file only agents read">
 <pre class="code"># Story map. Written by node kit/build.mjs: don't edit, change the briefs.
@@ -679,7 +680,7 @@ watchlist → builds on → investments-on-plan
 agent-mcp-server → builds on → investments-on-plan (D-53)
 planned-orders → builds on → watchlist
 unsorted-investments → conflicts → planned-orders: both say which bucket a buy goes into</pre>
-<div class="cap"><span class="num">5</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><p class="xs mute kit-reason">No screen here: a file only agents read</p><div class="checks"><span class="check" data-check="K5.7" data-proof="proven" title="proven">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
 </section>
 </div>
 
@@ -748,7 +749,7 @@ kit/src/screens/story.v2.html          the story screen with its facts line</pre
 <h2 class="sec-hd">What this flow needs</h2>
 <table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip ok">done in 0.26.0</span></td></tr>
 <tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
 <tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
 </table>
