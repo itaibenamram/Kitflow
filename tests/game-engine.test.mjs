@@ -46,11 +46,11 @@ test("every engine adapter gives the kit page, capture, drift and verify what th
 test("the brief's engine: picks the adapter; an engine with no adapter is a brief error, not a crash later", async () => {
   const a = await E.loadEngine(join(gameExample, "kit"));
   assert.equal(a.label, "Godot");
-  await assert.rejects(E.loadEngine("/nowhere", { engine: "unreal" }), /engine: "unreal" has no engine\.mjs here; known engines: godot/);
+  await assert.rejects(E.loadEngine("/nowhere", { engine: "unreal" }), /engine: "unreal" has no engine\.mjs here; known engines: godot, three/);
   await assert.rejects(E.loadEngine("/nowhere", { engine: "../core" }), /has no engine\.mjs here/);
   const brief = V.frontmatter(join(gameExample, "kit/kit.brief.md"));
   assert.deepEqual(V.gameBriefProblems(brief).errors, []);
-  assert.ok(V.gameBriefProblems({ ...brief, engine: "unreal" }).errors.some((e) => /^engine: "unreal" must be one of: godot/.test(e)));
+  assert.ok(V.gameBriefProblems({ ...brief, engine: "unreal" }).errors.some((e) => /^engine: "unreal" must be one of: godot, three/.test(e)));
 });
 
 test("the web plugin's copy of the core knows no engines: a game brief is never built there", () => {

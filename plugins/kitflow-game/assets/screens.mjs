@@ -224,9 +224,9 @@ const reasoned = (why) => (why ?? "").replace(/[^\p{L}]/gu, "").length >= REASON
 const PLATFORM = { "desktop-app": ["desktop"], "saas-console": ["desktop"], "mobile-first": ["phone"], responsive: DEVICES };
 
 // What stops a step from being a full, real screen. html is the finished page.
-export function screenProblems(html, { known, platform }) {
+export function screenProblems(html, { known, platform, phone = false }) {
   const out = [];
-  const wants = PLATFORM[platform] ?? [];
+  const wants = DEVICES.filter((d) => PLATFORM[platform]?.includes(d) || (d === "phone" && phone));
   [...html.matchAll(STEP)].forEach(([, open, body], i) => {
     const say = (m) => out.push(`step ${i + 1}: ${m}`);
     const s = stepFacts(open, body);

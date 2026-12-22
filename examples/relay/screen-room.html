@@ -326,6 +326,18 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .sr .n { margin-left: auto; font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--accb); color: var(--acc); }
 .sr .live { margin-left: auto; font-size: 10.5px; color: var(--ok); }
 .sbar-h { font-size: 10.5px; color: var(--faint); padding: 10px 8px 4px; text-transform: none; }
+
+/* Data model diagrams (erd.mjs) */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
 </style>
 </head>
 <body>
@@ -373,19 +385,18 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 <div class="kit-bar"><a href="kit.html"><b>Relay</b></a><span class="chip line">screen · v1</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
   <div class="flow-head"><h1>Room</h1><span class="grow"></span><span class="chip line">v1</span></div>
-  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: room, rooms, top, messages, panel, over.</p>
+  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: title, nav, top, messages, panel, over.</p>
   <div class="steps">
-<div class="frame window desktop" style="height:520px" data-screen="room@1">
+<div class="frame window desktop" style="height:400px" data-screen="room@1">
   <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
   <div class="app three" style="height:calc(100% - 36px)">
     <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></nav>
     <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
-      <div class="body">
-        <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div>
-      </div>
+      <div class="body"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></div>
     </div>
-    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></aside>
+    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · <span class="mono">model-b</span></div></div></div><p class="xs mute">A planner can hand off work. It can't run commands or deliver.</p></aside>
   </div>
+  
 </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>

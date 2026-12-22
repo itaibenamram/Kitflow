@@ -326,6 +326,18 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .sr .n { margin-left: auto; font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--accb); color: var(--acc); }
 .sr .live { margin-left: auto; font-size: 10.5px; color: var(--ok); }
 .sbar-h { font-size: 10.5px; color: var(--faint); padding: 10px 8px 4px; text-transform: none; }
+
+/* Data model diagrams (erd.mjs) */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
 </style>
 </head>
 <body>
@@ -373,16 +385,17 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 <div class="kit-bar"><a href="kit.html"><b>Relay</b></a><span class="chip line">screen · v1</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
   <div class="flow-head"><h1>Settings</h1><span class="grow"></span><span class="chip line">v1</span></div>
-  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: section, nav, top, body, over.</p>
+  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: title, nav, top, body, over.</p>
   <div class="steps">
-<div class="frame window desktop" style="height:420px" data-screen="settings@1">
+<div class="frame window desktop" style="height:360px" data-screen="settings@1">
   <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">Settings</span></div>
   <div class="app" style="height:calc(100% - 36px)">
     <nav class="side"><div class="nav">Account</div><div class="nav">Harnesses</div><div class="nav on"><svg class="i sm"><use href="#i-key"/></svg>API keys</div></nav>
-    <div class="main"><div class="top"><h3>API keys</h3><span class="mute sm">2 of 5 keys · read only</span><span class="grow"></span><span class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New key</span></div>
-      <div class="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Cost dashboard</td><td class="mono">rl_pat_7Hq…</td><td>in 12 days</td><td>2 min ago</td><td><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></div>
+    <div class="main"><div class="top"><h3>API keys</h3><span class="mute sm">1 of 5 keys · read only</span><span class="grow"></span><span class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New key</span></div>
+      <div class="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></div>
     </div>
   </div>
+  
 </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>

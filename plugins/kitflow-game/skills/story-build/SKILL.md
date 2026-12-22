@@ -11,15 +11,16 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`. The build checks th
 
 ## Steps
 
-1. **Read** the story brief, [story-anatomy.md](story-anatomy.md), the worked example (`examples/game-inventory/kit/src/flow-inventory-rules.html` for a mechanic, `flow-equip-sword.html` for a screen flow), the game's rules file, and the kit's parts (`kit/shots/manifest.json`).
+1. **Read** the story brief, [story-anatomy.md](story-anatomy.md), the worked example (`examples/game-inventory/kit/src/flow-inventory-rules.html` for a mechanic, `flow-equip-sword.html` for a screen flow), the game's rules file, the kit's parts (`kit/shots/manifest.json`), and `kit/STYLE.md` (or the brief's `style:` path) in full: the owner's hard rules. Draw by them from the start; where a screen is better going against one, keep it and say `deviation: S<n>, because …`.
 2. **Register the checks** in `kit/stories/checks.md` with status `not started`.
 3. **Write the page.**
    - **Mechanic:** the rule in `<p class="story">`, then the Values, States, steps, Edge cases, Checks (`table.needs`) and Code hygiene, in that order. Every Values row's Lives in is `path:CONSTANT` from the game folder; the build opens the file and looks for the constant. A step shows what the player sees with kit part names in a `.surface.pad`; it draws nothing new.
-   - **Screen flow:** each step shows the PC frame and the phone frame side by side from kit screenshots, and names the input on each (see story-anatomy.md).
+   - **Screen flow:** each step shows the PC frame and the phone frame side by side from kit screenshots, and names the input on each (see story-anatomy.md). Place every part that is on screen at that moment, not only the one the step is about: a tooltip comes with the open bag. A phone frame never shows a PC-only hint ("Esc closes"). When the kit has no picture of a state the step needs, say so in the caption and under Open.
    - `kit:status` is `for approval`, `kit:version` is `1`. Step 1 gets `data-from`.
 4. **Build.** Keep `kit/*.mjs` at the plugin's version (copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs` and `kit-render.mjs` from the plugin's `assets/` when `KITFLOW_VERSION` in `kit/storybook.mjs` is older). Run `node kit/build.mjs` until it says `valid`. Never edit the twin.
 5. **Review.** Send a fresh reviewer the prompt in `../../agents/story-reviewer.md`, with the kit folder and the slug. Fix each `[must]` and rebuild.
-6. **Hand over** the page, the twin, the storybook link (`kit/index.html#flow-<slug>`), the open questions, and **"Approve, or tell me what to change."** Feedback goes to **kitflow-game:story-revise**.
+   **Design review** (unless `designer: off` in `kit/kit.brief.md`): start a fresh Designer with the prompt in `../../agents/designer.md`: "Review mode. Kit `kit/`, plugin root `<the plugin root, two folders above this skill>`, story `<slug>`, PR #<n> if there is one." It fixes looks and words on its own, records the review in the brief's `## Design review`, and returns what it could not decide. If it returns `redraw:`, draw those screens in full, rebuild and start another fresh Designer; it records nothing until every screen is whole. After two rounds, hand over with the steps still failing named first. A Designer never runs in the same context as the writer: its value is fresh eyes and `STYLE.md` alone. A mechanic story with no frames gets the Designer only on its words.
+6. **Hand over** the page, the twin, the storybook link (`kit/index.html#flow-<slug>`), the open questions, the `STYLE.md` rules the screens lean on with any `deviation: S<n>, because …` and the Designer's "for owner" questions, and **"Approve, or tell me what to change."** Feedback goes to **kitflow-game:story-revise**.
 
 ## When the game is built from a story
 

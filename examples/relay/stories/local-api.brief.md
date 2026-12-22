@@ -31,3 +31,9 @@ Writing through the API; keys limited to some rooms.
 ## Open
 
 - Should a key be limited to some rooms?
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-22 | fbdb371 | 562a4e48 | S5 step 4: row Revoke was a red word button, now an icon button named in its tooltip · S5 step 4: the sheet's Revoke key was a red fourth kind of button, now its one primary · step 3: the list behind the sheet now holds the new key, 2 of 5 · step 2: the expiry control fits its options, and "Read only in v1" now reads "This key can only read: rooms, work items and spend." · steps 1–3: row actions line up at the right edge · step 4: You and Sam capitalised | none | The page says developers rotate and revoke their own keys (L6.1–L6.4), but no step shows it and there is no L6.4. Add a step, or drop it from v1? |

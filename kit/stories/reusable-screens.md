@@ -161,7 +161,8 @@ src/screens/approved.json   written by the build: the fingerprint of
 | A lock screen, an email, sign-in | data-bare with the reason |
 | A step about an API call | data-no-screen with the reason |
 | A kit with no screens yet | The agent draws the first one before the story |
-| A thin screen inside a proper layout | The build can't tell. The story reviewer and the Designer (PR 34) look for it |
+| A thin screen inside a proper layout | The build can't tell. The story reviewer and the Designer look for it |
+| A base screen changes after a design review | The review of each story drawn with it is out of date; the build asks for a new one |
 | A game kit | Unchanged; its screen flows are built from engine shots |
 | A page that uses none of this | Builds byte for byte as before |
 
@@ -176,6 +177,7 @@ NEW  tests/screens.test.mjs              K9.1 to K9.8
 NEW  examples/relay/src/screens/         room and settings, the worked example
 NEW  kit/src/screens/story.v1.html       the screen this page is drawn with
 core/assets/build.mjs                    expands every page once, before models, chips and proof; writes approved.json
+core/assets/shots.mjs                    a design review covers the finished screens, shared ones too
 core/assets/storybook.mjs                the Screens list shows each version
 core/assets/validate.mjs                 the three errors, reasons, versions, screens_after
 examples/relay/src/flow-*.html           rewritten on the base screens

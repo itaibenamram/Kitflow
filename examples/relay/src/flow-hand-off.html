@@ -23,16 +23,16 @@
 <div class="page">
   <div class="flow-head"><h1>Flow · Hand off from planning to a worker room</h1><span class="grow"></span><span class="chip">kit v1.0 · flow 4</span><span class="chip warn">for your approval (D-7)</span></div>
   <p class="story"><b>As a developer,</b> I plan a piece of work in a planning room, then send it to the room that builds it. I see exactly what will be sent and can change it first. The builders get the goal and its sources, not our whole planning chat. When they deliver, the planning room hears about it in one quiet line.</p>
-  <p class="lede xs mute">Five screens, top to bottom, each drawn 1:1 in the 1280×800 window. Under each screen is what happens and the checks it proves. Check status comes from <span class="mono">kit/stories/checks.md</span>.</p>
+  <p class="lede xs mute">Five screens, top to bottom, each drawn at real size in the app window, cropped to the part that matters: the composer and the title-bar search are left out. Under each screen is what happens and the checks it proves. Check status comes from <span class="mono">kit/stories/checks.md</span>.</p>
 
   <h2 class="sec-hd">Screens</h2>
   <div class="steps">
 
     <section class="step" data-from="planning room › the planner's handoff card">
-      <kit-screen use="room@1">
+      <kit-screen use="room@1" height-desktop="520">
         <kit-fill slot="messages">
-          <kit-piece name="ask"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></kit-piece>
-          <kit-piece name="card"><div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div>
+              <kit-piece name="ask"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></kit-piece>
+              <kit-piece name="card"><div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div>
                 <div class="hcard">
                   <div class="row xs mute"><svg class="i sm"><use href="#i-external"/></svg>Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip warn">not sent</span></div>
                   <div class="g">Export invoices to CSV from the invoices page.</div>
@@ -51,21 +51,19 @@
     </section>
 
     <section class="step">
-      <kit-screen use="room@1">
+      <kit-screen use="room@1" height-desktop="540">
         <kit-fill slot="messages"><kit-piece use="ask"></kit-piece><kit-piece use="card"></kit-piece></kit-fill>
-        <kit-fill slot="over">
-        <div class="scrim" style="top:36px">
+        <kit-fill slot="over"><div class="scrim" style="top:36px">
           <div class="sheet" style="width:460px">
             <div class="hd">Edit handoff<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div>
             <div class="bd">
-              <div class="field"><label>To</label><span class="seg"><span>export</span><span class="on">billing</span><span class="faint">other-repo · main</span></span><span class="hint">Only rooms on this repo. Another repo has its own rules.</span></div>
+              <div class="field"><label>To</label><span class="seg" style="justify-self:start"><span>export</span><span class="on">billing</span></span><span class="row sm"><span class="btn dis">other-repo · main</span><span class="hint">On another repo, which has its own rules.</span></span></div>
               <div class="field"><label>Goal</label><div class="input">Export invoices to CSV from the invoices page.</div></div>
-              <div class="field"><label>Checks</label><div class="input">The 6 visible columns, in page order</div><div class="input">A test exports 10,000 rows</div><span class="hint" style="color:var(--acc)">+ Add a check</span></div>
+              <div class="field"><label>Checks</label><div class="input">The 6 visible columns, in page order<span class="grow"></span><span class="ib" title="Remove check" style="margin-right:-8px"><svg class="i"><use href="#i-trash"/></svg></span></div><div class="input">Large exports stream; no file built in memory<span class="grow"></span><span class="ib" title="Remove check" style="margin-right:-8px"><svg class="i"><use href="#i-trash"/></svg></span></div><div class="input">A test exports 10,000 rows<span class="grow"></span><span class="ib" title="Remove check" style="margin-right:-8px"><svg class="i"><use href="#i-trash"/></svg></span></div><span class="btn ghost" style="justify-self:start"><svg class="i sm"><use href="#i-plus"/></svg>Add a check</span></div>
             </div>
             <div class="ft"><span class="btn ghost">Not now</span><span class="grow"></span><span class="btn">Cancel</span><span class="btn primary">Send to billing</span></div>
           </div>
-        </div>
-        </kit-fill>
+        </div></kit-fill>
       </kit-screen>
       <div class="cap"><span class="num">2</span><div>
         <h3>Edit before anything moves</h3>
@@ -75,12 +73,12 @@
     </section>
 
     <section class="step">
-      <kit-screen use="room@1">
-        <kit-fill slot="room">billing</kit-fill>
-        <kit-fill slot="rooms"><div class="sr"># planning</div><div class="sr"># export</div><div class="sr on"># billing<span class="live">1 working</span></div></kit-fill>
-        <kit-fill slot="top"><h3>billing</h3><span class="chip acc">WI-14 building</span></kit-fill>
+      <kit-screen use="room@1" height-desktop="440">
+        <kit-fill slot="title">wallet-api <span class="faint">/</span> <b>billing</b></kit-fill>
+        <kit-fill slot="nav"><div class="sr"># planning</div><div class="sr"># export</div><div class="sr on"># billing<span class="live">1 working</span></div></kit-fill>
+        <kit-fill slot="top"><h3>billing</h3><span class="chip acc"><span class="mono">WI-14</span> building</span></kit-fill>
         <kit-fill slot="messages"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="origin">from planning · sent by you</span><span class="t">15:05</span></div><div class="lead">Export invoices to CSV from the invoices page.</div><div class="body">3 checks · 2 links</div></div></div>
-              <div class="msg"><span class="av c3 run">C</span><div><div class="who"><b>Cy</b><span class="mute">implementer</span><span class="t">15:06</span></div><div class="lead">Opened WI-14 with the 3 checks; starting on the streaming writer.</div><div class="turn"><span>brief: the goal, 3 checks, 2 links · no planning messages</span><span>$0.08</span></div></div></div></kit-fill>
+              <div class="msg"><span class="av c3 run">C</span><div><div class="who"><b>Cy</b><span class="mute">implementer</span><span class="t">15:06</span></div><div class="lead">Opened <span class="mono">WI-14</span> with the 3 checks; starting on the streaming writer.</div><div class="turn"><span>brief: the goal, 3 checks, 2 links · no planning messages</span><span class="mono">$0.08</span></div></div></div></kit-fill>
         <kit-fill slot="panel"><div class="wi"><div class="hd"><span class="id">WI-14</span><span class="title">Export invoices to CSV</span></div><div class="foot"><span class="origin">from planning</span><span>0 of 3 checks</span></div></div></kit-fill>
       </kit-screen>
       <div class="cap"><span class="num">3</span><div>
@@ -92,10 +90,9 @@
 
     <section class="step">
       <kit-screen use="room@1">
-        <kit-fill slot="rooms"><div class="sr on"># planning<span class="n">1</span></div><div class="sr"># export</div><div class="sr"># billing</div></kit-fill>
         <kit-fill slot="messages"><kit-piece use="ask"></kit-piece>
-              <div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div><div class="hcard sent"><div class="row xs mute">Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip ok">delivered</span></div><div class="g">Export invoices to CSV from the invoices page.</div><div class="xs mute">Sent 15:05 by you · WI-14 in billing</div></div></div></div>
-              <div class="note"><svg class="i sm" style="color:var(--ok)"><use href="#i-check"/></svg>billing delivered WI-14 · <span class="mention">MR !42</span> · wakes nobody</div></kit-fill>
+              <div class="msg"><span class="av c5">E</span><div><div class="who"><b>Eli</b><span class="mute">planner</span><span class="t">15:03</span></div><div class="hcard sent"><div class="row xs mute"><svg class="i sm"><use href="#i-external"/></svg>Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip ok">delivered</span></div><div class="g">Export invoices to CSV from the invoices page.</div><div class="xs mute">Sent 15:05 by you · <span class="mono">WI-14</span> in billing</div></div></div></div>
+              <div class="note"><svg class="i sm" style="color:var(--ok)"><use href="#i-check"/></svg><span>billing delivered <span class="mono">WI-14</span> in <a class="mono">MR !42</a></span></div></kit-fill>
       </kit-screen>
       <div class="cap"><span class="num">4</span><div>
         <h3>Planning hears once, quietly</h3>

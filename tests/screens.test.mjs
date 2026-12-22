@@ -97,7 +97,7 @@ test("a piece is written once and placed again, with its own slots (K9.3)", () =
 });
 
 test("the three ways to cheat each fail the build, naming the step and the fix (K9.4)", (t) => {
-  const SCREEN = /<kit-screen use="room@1">[\s\S]*?<\/kit-screen>/;
+  const SCREEN = /<kit-screen use="room@1"[^>]*>[\s\S]*?<\/kit-screen>/;
   for (const [cheat, to, says] of [
     ["a frame with one label", '<div class="frame window desktop"><span class="chip">Export</span></div>', /flow-hand-off\.html: step 1: the desktop frame is not one of the app's full screens; draw it with <kit-screen use="…">/],
     ["no screen at all", "", /flow-hand-off\.html: step 1: shows no screen; draw one with <kit-screen use="…">/],

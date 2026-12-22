@@ -326,6 +326,18 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .sr .n { margin-left: auto; font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--accb); color: var(--acc); }
 .sr .live { margin-left: auto; font-size: 10.5px; color: var(--ok); }
 .sbar-h { font-size: 10.5px; color: var(--faint); padding: 10px 8px 4px; text-transform: none; }
+
+/* Data model diagrams (erd.mjs) */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
 </style>
 </head>
 <body>

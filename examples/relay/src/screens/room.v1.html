@@ -1,15 +1,14 @@
 <title>Room</title>
 <template data-frame="desktop">
-<div class="frame window desktop" style="height:520px">
-  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b><kit-slot name="room">planning</kit-slot></b></span></div>
+<div class="frame window desktop" style="height:400px">
+  <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm"><kit-slot name="title">wallet-api <span class="faint">/</span> <b>planning</b></kit-slot></span></div>
   <div class="app three" style="height:calc(100% - 36px)">
-    <nav class="side"><div class="sbar-h">Rooms</div><kit-slot name="rooms"><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></kit-slot></nav>
+    <nav class="side"><div class="sbar-h">Rooms</div><kit-slot name="nav"><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></kit-slot></nav>
     <div class="main"><div class="top"><kit-slot name="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></kit-slot></div>
-      <div class="body"><kit-slot name="messages">
-        <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></kit-slot>
-      </div>
+      <div class="body"><kit-slot name="messages"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></kit-slot></div>
     </div>
-    <aside class="panel"><kit-slot name="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · model-b</div></div></div><p class="xs mute">A planner can hand off; it has no shell and no deliver tools.</p></kit-slot></aside>
-  </div><kit-slot name="over"></kit-slot>
+    <aside class="panel"><kit-slot name="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · <span class="mono">model-b</span></div></div></div><p class="xs mute">A planner can hand off work. It can't run commands or deliver.</p></kit-slot></aside>
+  </div>
+  <kit-slot name="over"></kit-slot>
 </div>
 </template>
