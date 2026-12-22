@@ -33,6 +33,14 @@ export async function capture(kitDir, { log = console.log, run = spawnSync } = {
   rmSync(shots, { recursive: true, force: true });
   mkdirSync(shots, { recursive: true });
   await engine.prepareCapture?.({ kitDir, brief, game, run, log });
+  try {
+    return await frames(kitDir, { brief, engine, game, phone, shots, final, run, log });
+  } finally {
+    await engine.finishCapture?.();
+  }
+}
+
+async function frames(kitDir, { brief, engine, game, phone, shots, final, run, log }) {
   const entries = [];
   const problems = [];
   let failed = false;

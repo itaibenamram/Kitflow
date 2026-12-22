@@ -1,6 +1,7 @@
-# Kitflow's tests on a clean runner: the Node suite for both plugins, and the Godot example game for real
-# (import, headless GDScript tests, screenshot capture under xvfb, kit build). Godot is pinned so the committed
-# screenshots stay byte-identical.
+# Kitflow's tests on a clean runner: the Node suite for both plugins, the Godot example game for real
+# (import, headless GDScript tests, screenshot capture under xvfb, kit build), and the three.js example the same way
+# (npm ci, Node tests, Playwright capture, kit build). Godot and Playwright are pinned so the committed screenshots
+# stay byte-identical.
 name: test
 
 on:
@@ -16,6 +17,8 @@ jobs:
       GODOT_VERSION: 4.8-stable
       GAME: examples/game-inventory/game
       KIT: examples/game-inventory/kit
+      THREE_GAME: examples/three-inventory/game
+      THREE_KIT: examples/three-inventory/kit
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,15 +64,29 @@ jobs:
       - name: Build the example kit
         run: node "$KIT/build.mjs"
 
+      - name: Playwright for the browser tests and the three.js capture
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Install the three.js example game (three, pinned by its lockfile)
+        run: npm ci --prefix "$THREE_GAME"
+
+      - name: three.js example's mechanic tests (Node)
+        run: npm test --prefix "$THREE_GAME"
+
+      - name: Capture the three.js kit screenshots and check they match the committed ones, pixel by pixel
+        run: |
+          node "$THREE_KIT/capture.mjs"
+          node scripts/shots-match.mjs "$THREE_KIT"
+
+      - name: Build the three.js example kit
+        run: node "$THREE_KIT/build.mjs"
+
       - name: Import, capture and build leave the tree clean (no new or changed files)
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
-
-      - name: Playwright for the browser tests
-        run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps chromium
 
       - name: Node tests
         run: node --test tests/*.test.mjs

@@ -13,9 +13,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PLUGINS = ["kitflow", "kitflow-game"];
 // The build scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin.
 export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs"];
-const KITS = ["kit", "examples/relay", "examples/game-inventory/kit"];
+const KITS = ["kit", "examples/relay", "examples/game-inventory/kit", "examples/three-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
-const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }];
+const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }, { dir: "examples/three-inventory/kit", engine: "three" }];
 // The game plugin's own kit scripts, which a game kit carries next to the core ones.
 export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs", "engine.mjs"];
 // And its engine's adapter, in kit/engines/<engine>/: every .mjs but the generator and the repo scan, which only
