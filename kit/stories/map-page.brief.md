@@ -1,0 +1,44 @@
+---
+flow: map-page
+title: See the whole product as one map of stories
+short: Map page
+number: 6
+preset: ux
+roles: [product owner]
+sources:
+  - Itai (2026-12-20): "A place to throw ideas, to see how everything connects. A context map."
+  - Itai (2026-12-22): the story structure can be more visual; everything mobile friendly
+  - Plan PR 26, step 2
+  - A sketch drawn from a real kit (35 stories, 78 links): all links at once is a tangle, one story's links are readable
+depends_on: [flow-connected-stories]
+stores_data: no
+epic: 28
+issues: [32]
+status: for approval
+version: 1
+---
+
+## Story
+
+As a product owner, I open one page and see every story of the product, grouped by epic and in the order they were made, so I know where a new idea lands before I ask for it. I pick a story and see what it builds on and what was built on top of it. On my phone the same map is a timeline I scroll and tap.
+
+## Screens
+
+Starts from: Storybook › sidebar › Map
+
+1. **The whole product.** One lane per epic, its stories as small cards in number order, each with its status on the left edge and "built on by 10" when others lean on it. No lines yet: with every link drawn, a real product is a tangle. (K6.1)
+2. **Pick a story.** Its links are drawn, what it builds on in ink and what was built on it in the accent; every unrelated story fades. A small panel gives its name, status, the two counts and "Open story". Esc or a click on empty space goes back. (K6.2, K6.3)
+3. **Find and filter.** Status and epic filters fade what doesn't match; `/` finds a story by name and picks it. (K6.4)
+4. **On the phone.** A vertical timeline: epics as chips on top, that epic's stories down one line in order, each with "builds on 2 · built on by 10". Tap one and it opens in place with its links as rows; tap a row to jump to that story, in another epic too. Nothing scrolls sideways. (K6.5, K6.6)
+
+Every step has a desktop frame and a phone frame.
+
+## Left out
+
+- Characters, places and growth on the map: they arrive with the cards (story 8), as lanes under the epics.
+- Dragging cards and saving positions.
+- Editing a story or a link from the map.
+
+## Open
+
+- Should the map also be the storybook's first page? Proposed: not yet; it is one click in the sidebar until you have used it for a while.
