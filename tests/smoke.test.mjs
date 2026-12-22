@@ -2,7 +2,7 @@
 // Needs Playwright; where it isn't installed, these are skipped rather than failed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -232,4 +232,29 @@ test("the Kitflow mark shows at 14px before the version, in the top bar and the 
     const mark = await markIn(page, ".sb-side-foot");
     assert.ok(mark.loaded && mark.first && mark.centered && mark.w === 14 && mark.h === 14, JSON.stringify(mark));
   });
+});
+
+test("no page of a kit scrolls sideways on a phone, and a desktop screen pans in its own box", { skip }, async () => {
+  const dir = relay();
+  const browser = await chromium.launch();
+  try {
+    const pages = [dir, join(root, "kit"), join(root, "examples/game-inventory/kit")].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".html")).map((f) => join(d, f)));
+    assert.ok(pages.length > 10);
+    for (const width of [390, 360]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      for (const file of pages) {
+        await page.goto(pathToFileURL(file).href);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, `${file} scrolls sideways at ${width}px`);
+      }
+      await page.goto(pathToFileURL(join(dir, "flow-hand-off.html")).href);
+      const pan = await page.locator(".kit-pan").first().evaluate((e) => ({ inside: e.scrollWidth > e.clientWidth, frame: e.firstElementChild.offsetWidth }));
+      assert.ok(pan.inside && pan.frame >= 1100, `the desktop screen keeps its layout: ${JSON.stringify(pan)}`);
+    }
+    const wide = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await wide.goto(pathToFileURL(join(dir, "flow-hand-off.html")).href);
+    assert.equal(await wide.locator(".kit-pan").first().evaluate((e) => getComputedStyle(e).display), "contents", "nothing changes on a desktop");
+  } finally {
+    await browser.close();
+    rmSync(dir, { recursive: true });
+  }
 });
