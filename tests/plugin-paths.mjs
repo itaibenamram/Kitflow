@@ -11,3 +11,6 @@ export const gameAssets = join(root, "plugins/kitflow-game/assets");
 export const gameExample = join(root, "examples/game-inventory");
 // The Godot engine adapter inside the game plugin (engine.mjs, gen.mjs, scan.mjs, drift.mjs, templates/).
 export const godotEngine = join(gameAssets, "engines/godot");
+// The three.js adapter, and the example three.js game (its kit and its game folder).
+export const threeEngine = join(gameAssets, "engines/three");
+export const threeExample = join(root, "examples/three-inventory");

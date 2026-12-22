@@ -1052,10 +1052,11 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
 // Engine tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a test that the
 // game's engine runs. The engine adapter (engines/<engine>/engine.mjs) gives the runner:
 //   matches(e)                 whether this evidence is one of its tests
-//   command(kitDir, e, brief)  { bin, args, func, ambiguous } for one test (ambiguous: other tests the command would run too)
+//   command(kitDir, e, brief)  { bin, args, func, ambiguous, env } for one test (ambiguous: other tests the command
+//                              would run too; env: the environment to run it in, when not this one)
 //   available(bin)             whether the runner is installed here
 //   prepare(kitDir, brief, run, bin)  anything to do once before the first test (a fresh clone's import)
-//   crashed(output)            output that is never a pass, even with exit code 0
+//   crashed(output, e)         output that is never a pass, even with exit code 0 (true, or the reason as text)
 //   label, ambiguousFix        words for the log
 // verifyTests runs every such test of one story's checks and records pass or fail for each check. A check whose
 // evidence holds anything else is left for the agent (screenshots are looked at, not run). Without the runner,
@@ -1084,10 +1085,10 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
       continue;
     }
     const pass = cmds.every(({ e, cmd }) => {
-      const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000 });
+      const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000, ...(cmd.env ? { env: cmd.env } : {}) });
       const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
-      const crashed = runner.crashed?.(said) ?? false;
-      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${crashed ? "script error" : `exit ${r.status}`}\n${said.split("\n").filter((l) => /FAIL|ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
+      const crashed = runner.crashed?.(said, e) ?? false;
+      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${r.status !== 0 ? `exit ${r.status}` : typeof crashed === "string" ? crashed : "script error"}\n${said.split("\n").filter((l) => /FAIL|ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
       return r.status === 0 && !crashed;
     });
     const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });

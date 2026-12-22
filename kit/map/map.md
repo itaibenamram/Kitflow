@@ -17,7 +17,7 @@
     As a product owner asking for a new story, I hear before I approve it which earlier stories it builds on, changes or contradicts, with a quoted line from each as the reason.
 8   Keep characters, places and ideas next to the stories that use them (cards-and-ideas) · for approval · Context map
     As a game designer, I keep each character, place, faction and item on a card next to the stories: who they are, what they want, their stats (pointing at the code that holds each number), and how they grow from story to story.
-9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · in development · Real screens, visual stories
+9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · shipped · Real screens, visual stories
     As a product owner, I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it.
 
 # Links: from → type → to (cites): why

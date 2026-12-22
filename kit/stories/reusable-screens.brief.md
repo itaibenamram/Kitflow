@@ -16,7 +16,8 @@ stores_data: yes
 epic: 35
 issues: [36]
 prs: [37]
-status: in development
+screens_after: { story: same }
+status: shipped
 version: 1
 ---
 

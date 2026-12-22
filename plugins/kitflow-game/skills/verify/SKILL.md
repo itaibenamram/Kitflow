@@ -20,7 +20,7 @@ The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off
    - For anything on screen, a **screenshot** is preferred: drive the app with Playwright to the state the check describes, at the kit's frame sizes, and save `shots/<ID>-<size>.png` (for example `shots/H11.3-phone.png`). If Playwright isn't installed, ask the user for the screenshot path and use that.
    - A merged pull request (`PR #84`) only when nothing on screen or in a test can show it.
    - Nothing fits: leave the check unproven and say what test or screenshot would prove it. Never invent evidence.
-3. **Run it.** Run each named test with the project's own test runner and only that test. **Godot tests** (Kitflow-game: evidence like `tests/inventory_test.gd › stacks merge up to 20`) run with one command that also records each result: `node kit/validate.mjs --verify-godot <slug>` (see Godot tests below). Look at each screenshot against the check's words. A check passes only when every piece of its evidence passes.
+3. **Run it.** Run each named test with the project's own test runner and only that test. **Game engine tests** (Kitflow-game, Godot: evidence like `tests/inventory_test.gd › stacks merge up to 20`) run with one command that also records each result: `node kit/validate.mjs --verify <slug>` (see Game engine tests below); so do three.js games' Node tests (`tests/inventory.test.js › stacks merge up to 20`). Look at each screenshot against the check's words. A check passes only when every piece of its evidence passes.
 4. **Record it**, one call per check:
 
    ```
@@ -43,13 +43,15 @@ Verified := (pass | fail) " " YYYY-MM-DD " @" short-sha " by " who
 
 Paths are read from `kit/`, then the repo root. A test counts only if its file exists and holds the test's name.
 
-## Godot tests
+## Game engine tests
 
-In a game kit, a mechanic's checks are proven by headless GDScript tests. The Evidence names the test file and the test, `tests/inventory_test.gd › stacks merge up to 20`; the test is the function `test_stacks_merge_up_to_20()` (or a GUT test with that name). Paths are read from the game folder (`game_dir` in `kit/kit.brief.md`), then `kit/` and the repo root.
+In a game kit, a mechanic's checks are proven by the engine's tests: headless GDScript tests for Godot, Node tests for three.js. The Evidence names the test file and the test, `tests/inventory_test.gd › stacks merge up to 20`; the test is the function `test_stacks_merge_up_to_20()` (or a GUT test with that name). Paths are read from the game folder (`game_dir` in `kit/kit.brief.md`), then `kit/` and the repo root.
 
 `node kit/validate.mjs --verify <slug>` runs every check of the story whose evidence is all tests of the kit's engine (the runner comes from `kit/engines/<engine>/engine.mjs`; for Godot, `.gd` tests), one test per run, and records `pass` or `fail` from the exit code. The command is the brief's `verify: { godot: "<template>" }`, with `{game}`, `{file}` and `{name}` filled in; without one, GUT (`godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={name} -gexit`) when the game has `addons/gut`, else `godot --headless --path {game} -s res://{file}` (a SceneTree script; exit 0 is a pass). A fresh clone is imported once first (`--import`).
 
-Without Godot on PATH it prints `godot not found; run kitflow:verify on a machine with Godot` and records nothing: the checks stay unproven, never failed. Checks with other evidence (a screenshot) are listed as not run; look at those yourself and record them with `--record`.
+Without Godot on PATH it prints `godot not found; run kitflow:verify on a machine with Godot` and records nothing: the checks stay unproven, never failed. For three.js the evidence is a `.js`/`.ts` test file and a test's name; verify runs that one test with Vitest when the game depends on it (`npx vitest run <file> -t "^<name>$"`), else with Node's runner (`node --test --test-name-pattern="^<name>$" <file>`), or the brief's `verify: { three: "<template>" }` (`{game}`, `{file}`, `{name}`, `{pattern}`). A run where no test of that name passed is a fail, never a pass.
+
+Checks with other evidence (a screenshot) are listed as not run; look at those yourself and record them with `--record`.
 
 ## Common mistakes
 

@@ -3,7 +3,7 @@
   "owner": {
     "name": "itaibe"
   },
-  "description": "Kitflow: interview a product into a UI kit, then turn it into versioned user stories. Two plugins: kitflow for web apps, kitflow-game for Godot games.",
+  "description": "Kitflow: interview a product into a UI kit, then turn it into versioned user stories. Two plugins: kitflow for web apps, kitflow-game for Godot and three.js games.",
   "plugins": [
     {
       "name": "kitflow",
@@ -13,7 +13,7 @@
     {
       "name": "kitflow-game",
       "source": "./plugins/kitflow-game",
-      "description": "Kitflow for Godot games: a kit that lives in the engine (Theme + kit scene), mechanic and screen-flow stories, checks proven by headless GDScript tests."
+      "description": "Kitflow for Godot and three.js games: a kit that lives in the engine (Godot Theme + kit scene, or theme.css + a kit page over a three.js canvas), mechanic and screen-flow stories, checks proven by the engine's tests."
     }
   ]
 }

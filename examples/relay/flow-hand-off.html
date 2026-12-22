@@ -343,6 +343,24 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
 .erd marker path { fill: var(--line2); stroke: none; }
 </style>
+<style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
+html .page{padding-inline:16px}
+html .page :where(:not(.frame,.frame *,svg,svg *)){min-width:0}
+html .kit-bar{flex-wrap:wrap;padding-inline:16px}
+html .page :where(.step,.step-frames,.steps:not(.row)){grid-template-columns:minmax(0,1fr)}
+html .page :where(.step,.step-frames)>:not(.frame,.frame *){max-width:100%}
+html .page .module .grid2{grid-template-columns:minmax(0,1fr)}
+html .page :where(h1,h2,h3,p,li,td,th,.check,.chip,.mono):not(.frame *,pre *){overflow-wrap:break-word;white-space:normal}
+html .page table:not(.frame *){display:block;overflow-x:auto}
+html .page :where(.erd-wrap,.diagram,.steps.row):not(.frame *){overflow-x:auto}
+html .page :where(.check,.chip):not(.frame *){height:auto;min-height:20px}
+html .page .steps.row .step{max-width:100%}
+html .steps .kit-pan{display:block;max-width:100%;overflow-x:auto}
+html .steps .kit-pan>.frame.desktop{width:1100px;max-width:none;zoom:.7}
+html .step>.frame.phone{order:-1}}
+@media (max-width:437px){html .page .frame.phone{zoom:.88}}
+@media (max-width:389px){html .page .frame.phone{zoom:.8}}
+@media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -548,6 +566,7 @@ const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURICompone
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
 addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
 addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};

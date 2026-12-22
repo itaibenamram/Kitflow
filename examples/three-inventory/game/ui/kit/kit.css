@@ -1,0 +1,4 @@
+/* The kit page's own layout: the world behind, the sheet over it. No colours: those live in theme.css. */
+html, body { margin: 0; }
+#kit-world { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; }
+.kit-sheet { min-height: 100vh; }

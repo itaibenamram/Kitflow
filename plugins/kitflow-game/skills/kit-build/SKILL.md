@@ -1,6 +1,6 @@
 ---
 name: kit-build
-description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the game brief is approved and the kit scene (ui/kit/kit.tscn) does not exist yet, when the user asks to add or change game kit parts, or when node kit/build.mjs reports kit scene errors. Use instead of kitflow:kit-build in a Godot project.
+description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when the game brief is approved and the kit (ui/kit/kit.tscn, or ui/kit/kit.html for three.js) does not exist yet, when the user asks to add or change game kit parts, or when node kit/build.mjs reports kit scene errors. Use instead of kitflow:kit-build in a Godot or three.js project.
 ---
 
 # Game kit build
@@ -18,7 +18,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" kit/
    cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" "$P/assets/engine.mjs" kit/
-   E=godot; mkdir -p kit/engines/$E   # the brief's engine:
+   E=godot; mkdir -p kit/engines/$E   # the brief's engine: godot or three
    cp "$P/assets/engines/$E/engine.mjs" "$P/assets/engines/$E/drift.mjs" kit/engines/$E/
    cat "$P/assets/kit.base.css" "$P/assets/game.css" > kit/kit.css
    cp "$P/assets/icons.base.svg" kit/icons.svg
@@ -39,6 +39,8 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 8. **If `include.drift_audit` is true**, use **kitflow-game:kit-drift-audit** now, so the review sees the finished kit with its Drift section.
 9. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
 10. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
+
+**three.js** (`engine: three`): the steps are the same with these files. Step 2 writes `theme.css`, `tokens.js` and `parts/*.js` (always) and `kit.html`, `kit.css`, `kit.js` (when missing) under `engine_kit_dir`. Step 3 fills `kit.js`'s `sample()` with imports of the game's catalog and rules; parts are elements with `data-kit-*` attributes (three.js section of [kit-anatomy.md](kit-anatomy.md)), and the game's own HUD imports the same `parts/*.js`. Step 4 is `npm install` in the game (three must be in `node_modules`). Step 5 needs Playwright where it runs (`npm install --no-save playwright && npx playwright install chromium`): capture serves the game folder, opens `kit.html` in headless Chromium at the base size with the device scale set to the whole number, and needs no GPU or display.
 
 **Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 10 (step 6 only if there is no `STYLE.md` yet). Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
 

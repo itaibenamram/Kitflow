@@ -1,6 +1,6 @@
 ---
 name: story-interview
-description: Use in a Godot game (project.godot, or engine: godot in kit/kit.brief.md) when the user asks for a story, a mechanic, game rules, or a screen flow for a feature (inventory, equipping, loot), or types /story. Use before writing any kit/src/flow-*.html page. Use instead of kitflow:story-interview in a Godot project.
+description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when the user asks for a story, a mechanic, game rules, or a screen flow for a feature (inventory, equipping, loot), or types /story. Use before writing any kit/src/flow-*.html page. Use instead of kitflow:story-interview in a Godot or three.js game.
 ---
 
 # Game story interview
