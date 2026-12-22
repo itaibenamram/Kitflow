@@ -81,3 +81,9 @@ Starts from: Storybook › sidebar › Investments module › Follow shares and 
 - The screens use Sunup's Watchlist story and the story it builds on, See whether our money matches the plan, because the storybook's story screen is drawn from the Watchlist. The cite example (D-53) moved to step 2, where Agents through MCP builds on that story.
 - (added while drawing) A long list folds after five names into "N more", three on a phone, which opens the rest in place; ten names otherwise fill a phone screen.
 - A conflict is settled by citing a decision on its link (`conflicts flow-x (D-61)`), which is how the build knows it is no longer open.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-22 | fbdb371 | 3cd310dd | Phone steps 1 to 3: the facts line sat 4 px from its panel edge; now 16 px, in line with the page card · Phone step 2: the D-53 cite opens a decision but was a 16 px target; it now gets a full row height like the names, and a wrapped name keeps tight lines · Phone steps 2 and 3: the page had lost its "Investments" heading that step 1 shows; added back | none | none |

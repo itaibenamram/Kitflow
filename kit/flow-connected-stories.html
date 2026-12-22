@@ -293,11 +293,12 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .facts .conn > b { font-weight: 500; color: var(--ink2); }
 .facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
 .facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
-.frame.phone .facts { padding: 6px 4px; }
+.frame.phone .facts { padding: 6px 16px; }
 .frame.phone .facts .conn { display: block; }
 .frame.phone .facts .conn > b { margin-right: 8px; }
 .facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
-.frame.phone .facts .conn a { display: inline-block; line-height: 44px; margin-right: 10px; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
@@ -597,6 +598,7 @@ html .step>.frame.phone{order:-1}}
       <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>See whether our money is on track</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
       <div class="facts"><span>13 of 13 proven</span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Land on Overview, and look back at what we decided and why</a><a>See what's free to invest this month</a><a class="more">7 more</a></span></div>
       <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="pad col">
+    <div class="row"><b>Investments</b></div>
     <div class="row"><b>On plan</b><span class="grow"></span><span class="chip ok">within 2%</span></div>
     <div class="list-row"><span>Long-term stocks</span><span class="grow"></span><span class="tnum">61.4% of 60%</span></div>
     <div class="list-row"><span>Bonds</span><span class="grow"></span><span class="tnum">23.9% of 25%</span></div>
@@ -647,6 +649,7 @@ html .step>.frame.phone{order:-1}}
       <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Sort investments into buckets before acting</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
       <div class="facts"><span>Epic <a>Investments module</a></span><span>Issues <a>#123</a>, <a>#36</a></span><span class="conn"><b>Builds on</b><a>See whether our money is on track</a><a>Review our investments once a week</a></span><span class="conn"><b>Relates to</b><a>Outside the goal</a></span><span class="conn warn"><b>Conflicts with</b><a>Buy plans</a></span></div>
       <div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="pad col">
+    <div class="row"><b>Investments</b></div>
     <div class="alert warn"><svg class="i"><use href="#i-warn"/></svg><div><b>3 aren't in a bucket yet</b><div class="xs">Sort them first.</div></div></div>
     <div class="list-row"><span>US total market ETF</span><span class="grow"></span><span class="btn">Sort</span></div>
     <div class="list-row"><span>Bitcoin</span><span class="grow"></span><span class="btn">Sort</span></div>

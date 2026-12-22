@@ -289,11 +289,12 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .facts .conn > b { font-weight: 500; color: var(--ink2); }
 .facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
 .facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
-.frame.phone .facts { padding: 6px 4px; }
+.frame.phone .facts { padding: 6px 16px; }
 .frame.phone .facts .conn { display: block; }
 .frame.phone .facts .conn > b { margin-right: 8px; }
 .facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
-.frame.phone .facts .conn a { display: inline-block; line-height: 44px; margin-right: 10px; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
