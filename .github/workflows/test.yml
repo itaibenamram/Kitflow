@@ -80,6 +80,13 @@ jobs:
           node "$THREE_KIT/capture.mjs"
           git diff --exit-code -- "$THREE_KIT/shots"
 
+      - name: Keep the three.js shots CI drew, when they differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: three-shots
+          path: ${{ env.THREE_KIT }}/shots
+
       - name: Build the three.js example kit
         run: node "$THREE_KIT/build.mjs"
 
