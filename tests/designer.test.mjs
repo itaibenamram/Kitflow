@@ -190,7 +190,7 @@ test("a changed step is the writer's to check; the build names it and asks for n
   const { dir, page, screens, reviewed } = reviewedCopy();
   try {
     assert.doesNotMatch(run(dir).out, /design review/, "reviewed as it is");
-    edit(page, "<div class=\"hcard\">", "<div class=\"hcard\" title=\"x\">");
+    edit(page, /(class="num">3<\/span>\s*<div>\s*<h3>[^<]*<\/h3>\s*<p>)/, "$1Then: ");
     const { html, uses } = screens();
     const since = sinceReview(html, uses, reviewed);
     assert.equal(since.changed.length, 1);
@@ -207,10 +207,8 @@ test("a new step, and a base screen that looks different, ask for a fresh review
   try {
     const before = readFileSync(page, "utf8");
     const step = '<section class="step" data-no-screen="An API call"><div class="cap"><span class="num">6</span><div><h3>Brand new</h3><p>Words.</p><span class="check" data-check="H1.1">H1.1 x</span></div></div></section>';
-    const last = before.lastIndexOf("</section>", before.indexOf('id="open"') < 0 ? undefined : before.indexOf('id="open"'));
-    const steps = [...before.matchAll(/<section class="step/g)].at(-1).index;
-    writeFileSync(page, before.slice(0, steps) + step + before.slice(steps));
-    assert.ok(last > 0);
+    const at = [...before.matchAll(/<section class="step/g)].at(-1).index;
+    writeFileSync(page, before.slice(0, at) + step + before.slice(at));
     let now = screens();
     let since = sinceReview(now.html, now.uses, reviewed);
     assert.equal(since.fresh.length, 1);
@@ -230,7 +228,7 @@ test("a new step, and a base screen that looks different, ask for a fresh review
 test("before the code, what changed since the last review gets one fresh look", () => {
   const { dir, page, brief } = reviewedCopy();
   try {
-    edit(page, "<div class=\"hcard\">", "<div class=\"hcard\" title=\"x\">");
+    edit(page, /(class="num">3<\/span>\s*<div>\s*<h3>[^<]*<\/h3>\s*<p>)/, "$1Then: ");
     const status = readFileSync(brief, "utf8").match(/^status: .*$/m)[0];
     edit(brief, status, "status: approved");
     assert.match(run(dir).out, /^stories\/hand-off\.brief\.md: step \d changed[^\n]*Fresh reviewers look at them before the code starts/m);
@@ -245,7 +243,7 @@ test("shots.mjs --changed finds the changed steps without a browser, and takes n
     assert.ok(run(dir, "build.mjs").ok);
     let r = await shoot(dir, "hand-off", { playwright: null, changed: true });
     assert.equal(r.since.same, true);
-    edit(page, "<div class=\"hcard\">", "<div class=\"hcard\" title=\"x\">");
+    edit(page, /(class="num">3<\/span>\s*<div>\s*<h3>[^<]*<\/h3>\s*<p>)/, "$1Then: ");
     r = await shoot(dir, "hand-off", { playwright: null, changed: true });
     assert.equal(r.since.changed.length, 1);
     if (!playwright) return;

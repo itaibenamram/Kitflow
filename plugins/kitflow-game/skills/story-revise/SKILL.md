@@ -26,7 +26,7 @@ A story often goes round several times before it is approved, so keep each round
    **One comment, many flows.** A comment like "how did you get here?" or "apply the flow 9 rules everywhere" usually touches more than one flow. List every flow it applies to (search the pages for the pattern), say the list to the user, then revise each one: its own `#changed` row (and, where it was approved, its own new version), with the same Why quoting the comment and naming where it came from ("(Itai, on flow 10)").
 2. **Approval, with no changes to screens or checks:** keep the same version. Set `status: approved` in the brief; the build writes it on the page (delete a `kit:status` or `kit:version` an older page still has). If the approval also answers open questions (including "your call", which accepts your proposed answer), move them to `#decided` with `D-` numbers, as in step 5. Change the approval line in `#open` to "Approved." so the page doesn't ask again. On a version 1, delete `#changed` (unless the preset is `delta`): there is no earlier approved version to compare with. Rebuild. The approval is what the user says; it needs no merge. The code then goes in the same pull request, starting with the last fresh look (**kitflow:story-build**, When the code is built from a story).
 3. **Was this version ever approved?** Look at `status` in the brief.
-   - **No** (`draft`, `for approval`): edit in place. Keep the version number, copy nothing to history. Go to step 4.
+   - **No** (`draft`, `for approval`; or `changed`, `reopened`, whose approved version is already kept): edit in place. Keep the version number, copy nothing to history. Go to step 4.
    - **Yes** (`approved`, `in development`, `shipped`): keep it. Copy the built `kit/flow-<slug>.html` to `kit/history/flow-<slug>.v<N>.html` before editing anything, and add its row to the brief's `## History` table: `| vN | date | the status it had | why it's changing, in the user's words | its issues |`. The build fails on a row without a copy, and warns on a copy without a row (`node kit/build.mjs --adopt-history` writes rows for copies made before this rule).
 3a. **Reopen** (a settled flow meets new work):
    - Find the flow: by epic and issues when the tracker is on, else by the screens the request names.
@@ -50,7 +50,6 @@ A story often goes round several times before it is approved, so keep each round
    - Open them. Is each change there, on every device? Is the whole screen still there, with nothing cut off? Does it follow `STYLE.md`? Fix, rebuild and look again.
    - **Start fresh reviewers only when the command or the build says a step is new,** or drawn on a base screen that is new or looks different. Then the story reviewer and after it the Designer look at those steps only (story-build step 5, "Steps <n> only"). Otherwise don't: they look once more before the code is written, at everything that changed.
 7. **Hand over.** One line per change with the step's number, any new `STYLE.md` rule in full, what is still open, and "Approve, or tell me what to change."
-
 
 ## Quick reference
 
