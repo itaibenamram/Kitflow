@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -164,7 +164,7 @@ test("a standalone screen is built and listed under Screens without story rules"
   assert.match(html, /<a class="sb-srow link" href="#screen-dashboard"[^>]*><span class="t">Dashboard<\/span>/);
   assert.match(html, /href="#screen-dashboard"[^>]*aria-label="Dashboard"><span class="dot"><\/span>/);
   const data = JSON.parse(html.match(/id="sb-data">([\s\S]*?)<\/script>/)[1]);
-  assert.deepEqual(data.screens, [
+  assert.deepEqual(data.screens.filter((s) => !/^screen-(?:room|settings)$/.test(s.route)), [
     { file: "dashboard.html", route: "screen-dashboard", title: "Dashboard" },
     { file: name, route: "screen-overview", title: "Overview & activity" },
   ]);

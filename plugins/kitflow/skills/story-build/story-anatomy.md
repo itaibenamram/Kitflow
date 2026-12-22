@@ -43,7 +43,9 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 
 ```html
 <section class="step" data-from="Room › Export">   <!-- step 1 only: where the person starts -->
-  <div class="frame window desktop" style="height:520px"> …a screen drawn only with kit classes… </div>
+  <kit-screen use="room@1">
+    <kit-fill slot="over"> …only what this step changes, drawn with kit classes… </kit-fill>
+  </kit-screen>
   <div class="cap"><span class="num">2</span><div>
     <h3>Choose what goes in the file</h3>
     <p>The export sheet opens over the room. Side messages between agents are off by default; the file name is filled in as room-name-date.md.</p>
@@ -56,10 +58,51 @@ The body starts with `<!--KIT_ICONS-->`, then a `.kit-bar` holding a link back t
 
 - **Where it starts.** Step 1 carries `data-from="<screen> › <control>"`: the screen the person is on and what they press to get here. The build fails without it, and the markdown twin opens the screens with "Starts from: …". Every screen below a tab also shows where Back goes ("‹ Settings") in the frame itself.
 - **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`.
-- **Frame size comes from the kit.** Use the frame class unchanged and never set its width. You may set `style="height:…"` on a step's frame to crop a tall screen, as the examples do.
+- **Frame size comes from the kit.** Use the frame class unchanged and never set its width. A frame shows the screen's full height: `height-desktop="900"` or `height-phone="1100"` on `<kit-screen>` makes room for a long dialog, and a number smaller than the base is refused as a crop.
 - **Width toggle** (desktop and console frames): in the `.kit-bar`, next to the theme switch, put one button per width in the brief's `frames`, plus Full: `<span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1920">1920</button><button data-width-set="full" aria-pressed="true">Full</button></span>`. Don't set `data-width` in the HTML: the page opens at Full, and the build's script draws the frames at exactly the chosen width; wider than the page scrolls sideways.
 - **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no.
-- **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
+- **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), say so on the step, `data-no-screen="the API call an agent makes"`, and use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
+
+## Full screens
+
+Every step shows the whole screen a person would see. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
+
+A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
+
+```html
+<title>Room</title>
+<template data-frame="desktop">
+  <div class="frame window desktop" style="height:520px">
+    …the whole app, with real content…
+    <kit-slot name="messages"> …what shows when a step changes nothing here… </kit-slot>
+    <kit-slot name="over"></kit-slot>   <!-- dialogs, drawers, toasts -->
+  </div>
+</template>
+<template data-frame="phone"> <div class="frame phone"> … </div> </template>
+```
+
+| In a step | Does |
+|---|---|
+| `<kit-screen use="room@1"></kit-screen>` | the screen as it is, on every device it has |
+| `<kit-fill slot="over">…</kit-fill>` | replaces that slot, on every device that has it |
+| `<kit-fill slot="over" frame="phone">…</kit-fill>` | on the phone only |
+| `<kit-screen use="room@1" frame="phone">` | the phone frame only (a wrapper of your own around each frame, for example) |
+| `<kit-piece name="card">…</kit-piece>` | draws it here, and names it |
+| `<kit-piece use="card"></kit-piece>` | draws it again, in any step or device of this story. A piece may hold `<kit-slot>`s, filled the same way |
+
+- **A slot is a place, not a wrapper.** It leaves no element behind, so it can hold table rows or sit between flex items. Put one wherever stories differ: the open dialog, the list, the selected nav item.
+- **The version is part of the name.** Never edit a version an approved story uses: write the next one. The build keeps `src/screens/approved.json` to hold you to it (commit it, don't edit it), and tells a story still for approval when a newer version exists.
+- **The whole app, not a part.** A base screen's frame holds the kit's app layout: `.side` on desktop, `.tabbar` on a phone, or what `app_layout: { desktop: …, phone: … }` in `kit.brief.md` names. A screen outside the app (sign-in) says so: `<template data-frame="phone" data-bare="sign-in, before the app">`.
+
+**Reasons.** Three attributes let a step break the rule, and each one is printed in the caption for the owner to judge. Write why, not "n/a":
+
+| Attribute | On | When |
+|---|---|---|
+| `data-no-screen="…"` | the step | nothing on screen: an API call, a proof table |
+| `data-bare="…"` | a hand-drawn `.frame` | not one of the app's screens: the phone's lock screen, an email |
+| `data-only="phone: …"` | the step | the kit has phone and desktop frames and this step shows one |
+
+A story approved before this rule is counted in one line and its next version must pass.
 
 ## Modules (blueprint and delta)
 

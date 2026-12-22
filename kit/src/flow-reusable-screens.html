@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="in development">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="35">
+<meta name="kit:issues" content="36">
+<title>Flow · Draw a story from the app's full screens, and write only what changed</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.3 · flow 9</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Draw a story from the app's full screens, and write only what changed</h1><span class="grow"></span><span class="chip">kit v1.3 · flow 9</span><span class="chip acc">in development · v1</span></div>
+  <p class="story"><b>As a product owner,</b> I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it. <b>As a coding agent,</b> I name the screen the step happens on and write only what is different, so the honest screen is also the shortest one to write. A step that shows no screen, or only part of one, says why, or the build fails. Changing a screen later must never change a story that was already approved.</p>
+  <ul class="roles"><li><b>Product owner</b> sees whole screens, reads any reason in the caption, and finds the app's screens in one place.</li><li><b>Coding agent</b> writes fills and pieces, and is stopped by the build when a screen is missing or partial.</li></ul>
+  <p class="lede xs mute">Drawn with this feature: these screens are one base screen, <span class="mono">story.v1.html</span>, plus what each step changes. The screens inside are Sunup's Watchlist story, the first real story rewritten this way: its built page came out identical, and the code for its ten screens went from 64.6 to 10.5 thousand characters, plus 10.8 thousand once for the Watchlist screen itself.</p>
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Who puts it together</div><div class="v">The build. The page is plain HTML, no new script</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Versions</div><div class="v">Pinned, never "latest"</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>When it fails</div><div class="v">Every story drawn from now on. Older ones: one line</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-info"/></svg>Way out</div><div class="v">A reason, shown to the owner</div></div>
+  </div>
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+<section class="step" data-from="Storybook › Investments › Follow shares and funds we're watching">
+<kit-screen use="story@1"></kit-screen>
+<div class="cap"><span class="num">1</span><div><h3>A full screen in every step</h3><p>The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.</p><div class="checks"><span class="check" data-check="K9.1">K9.1 every step shows the full screen, and the built page is plain HTML that opens offline · done</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@1">
+  <kit-fill slot="sunup-over" frame="desktop"><div class="scrim"><kit-piece name="add-sheet"><div class="sheet"><div class="hd"><span class="grow">Add to watchlist</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><div class="field"><label>Symbol or TASE number</label><span class="input">NRGQ</span></div><b class="xs mute">From what you hold</b><div class="list-row"><span>US total market ETF</span><span class="grow"></span><span class="xs mute">Summit Trade</span></div><div class="list-row"><span>Bitcoin</span><span class="grow"></span><span class="xs mute">Coin wallet</span></div></div><div class="ft"><span class="btn">Cancel</span><span class="btn primary">Add</span></div></div></kit-piece></div></kit-fill>
+  <kit-fill slot="sunup-over" frame="phone"><div class="scrim"><kit-piece use="add-sheet"></kit-piece></div></kit-fill>
+  <kit-fill slot="caption"><div class="cap"><span class="num">2</span><div><h3>Add a symbol, or something we hold, in one tap</h3><p>A plus in the heading opens this over the list.</p></div></div></kit-fill>
+</kit-screen>
+<pre class="code">&lt;!-- everything the agent wrote for this step's two screens -->
+&lt;kit-screen use="watchlist@1">
+  &lt;kit-fill slot="over" frame="desktop">&lt;div class="scrim">
+    &lt;kit-piece name="add-symbol"> …the dialog… &lt;/kit-piece>&lt;/div>&lt;/kit-fill>
+  &lt;kit-fill slot="over" frame="phone">&lt;div class="scrim">
+    &lt;kit-piece use="add-symbol">&lt;/kit-piece>&lt;/div>&lt;/kit-fill>
+&lt;/kit-screen></pre>
+<div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · done</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@1">
+  <kit-fill slot="sunup-over" frame="desktop"><div class="scrim"><kit-piece name="news"><div class="sheet"><div class="hd"><span class="grow">Example Co</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><b class="tnum">$48.12</b><div class="list-row"><span>In your investments</span><span class="grow"></span><span class="tnum">₪38,900</span></div><b class="xs mute">News</b><div class="list-row"><span>Example Co opens a new office in Haifa</span></div><div class="list-row"><span>Chip makers rise after a strong quarter</span></div><div class="list-row"><span>Example Co to report results on Feb 4</span></div></div></div></kit-piece></div></kit-fill>
+  <kit-fill slot="sunup-over" frame="phone"><div class="scrim"><kit-piece use="news"></kit-piece></div></kit-fill>
+  <kit-fill slot="caption"><div class="cap"><span class="num">3</span><div><h3>Read a symbol's news</h3><p>A tap on a row opens the symbol, with its latest news.</p></div></div></kit-fill>
+</kit-screen>
+<pre class="code">step 3, desktop   &lt;kit-piece name="symbol-news"> …the price, what we hold, three news lines… &lt;/kit-piece>
+step 3, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece>
+step 5, desktop   &lt;kit-piece use="symbol-news">&lt;/kit-piece>
+step 5, phone     &lt;kit-piece use="symbol-news">&lt;/kit-piece></pre>
+<div class="cap"><span class="num">3</span><div><h3>Pieces used twice are written once</h3><p>The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.</p><div class="checks"><span class="check" data-check="K9.3">K9.3 a named piece is written once and placed again in another step or device · done</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@1">
+  <kit-fill slot="page" frame="desktop"><kit-piece name="no-screen-step"><kit-slot name="answer"><pre class="code">Claude asks    get_watchlist
+Sunup answers  Global index ETF    $118.92   last, 17:05
+               Example Co          $48.12    last, 17:05
+               TA-125 index fund   ₪58.24    close, Nov 30
+               World equity fund   ₪136.80   fund price, Nov 26
+               Cedar Bank shares   ₪31.42    close, Nov 30</pre></kit-slot><div class="cap"><span class="num">6</span><div><h3>The agent reads the watchlist</h3><p>Claude asks Sunup for the list and gets the same five symbols, with the time of each price.</p><p class="xs mute">No screen here: the call an agent makes, nothing on screen</p></div></div></kit-piece></kit-fill>
+  <kit-fill slot="page" frame="phone"><kit-piece use="no-screen-step"><kit-fill slot="answer"><pre class="code">Claude asks  get_watchlist
+
+Global index ETF    $118.92
+  last, 17:05
+Example Co          $48.12
+  last, 17:05
+TA-125 index fund   ₪58.24
+  close, Nov 30
+World equity fund   ₪136.80
+  fund price, Nov 26
+Cedar Bank shares   ₪31.42
+  close, Nov 30</pre></kit-fill></kit-piece></kit-fill>
+</kit-screen>
+<pre class="term"><b>node kit/build.mjs</b>
+<span class="bad">ERROR</span> src/flow-watchlist.html: step 2: class "add-box" is not in kit.css; use a kit part, or add the part to the kit first
+<span class="bad">ERROR</span> src/flow-watchlist.html: step 3: the desktop frame is not one of the app's full screens; draw it with &lt;kit-screen use="…"&gt;, or give the reason on the frame: data-bare="the phone's lock screen, outside the app"
+<span class="bad">ERROR</span> src/flow-watchlist.html: step 6: shows no screen; draw one with &lt;kit-screen use="…"&gt;, or give the reason on the step: data-no-screen="an API call, nothing on screen"
+
+3 error(s), 0 warning(s)</pre>
+<div class="cap"><span class="num">4</span><div><h3>What the build refuses</h3><p>Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.</p><div class="checks"><span class="check" data-check="K9.4">K9.4 a class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix · done</span><span class="check" data-check="K9.5">K9.5 a step may break the rule only with a reason, and the caption shows the reason · done</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@1">
+  <kit-fill slot="screens" frame="desktop"><kit-piece name="screens-open"><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Screens<span class="n">4</span></div><a class="srow link"><span class="t">Home</span><span class="n">v3</span></a><a class="srow link"><span class="t">Investments</span><span class="n">v2</span></a><a class="srow link"><span class="t">Spending</span><span class="n">v1</span></a><a class="srow link on"><span class="t">Watchlist</span><span class="n">v1</span></a></kit-piece></kit-fill>
+  <kit-fill slot="this-story" frame="desktop"><kit-piece name="story-off"><a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a></kit-piece></kit-fill>
+  <kit-fill slot="title" frame="desktop"><span class="shell-crumb">Screens ›</span><h3>Watchlist</h3><span class="xs mute">v1</span></kit-fill>
+  <kit-fill slot="title" frame="phone"><b>Watchlist</b><span class="xs mute">screen · v1</span></kit-fill>
+  <kit-fill slot="caption" frame="desktop"><table class="reg"><tr><th>Stories drawn with it</th><th class="fit">Drawn with</th><th class="fit">Status</th></tr><tr><td><a class="story">Follow shares and funds we're watching</a></td><td class="fit">v1</td><td class="fit">in development</td></tr></table></kit-fill>
+  <kit-fill slot="caption" frame="phone"><div class="stack-row"><div class="top-line">Stories drawn with it</div><div class="row"><a>Follow shares and funds we're watching</a><span class="grow"></span><span class="xs mute">v1 · in development</span></div></div></kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">5</span><div><h3>The app's screens in the storybook</h3><p>Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.</p><div class="checks"><span class="check" data-check="K9.6">K9.6 the storybook lists each base screen with its version and the stories that use it · done</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@1">
+  <kit-fill slot="screens" frame="desktop"><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Screens<span class="n">4</span></div><a class="srow link"><span class="t">Home</span><span class="n">v3</span></a><a class="srow link"><span class="t">Investments</span><span class="n">v2</span></a><a class="srow link"><span class="t">Spending</span><span class="n">v1</span></a><a class="srow link on"><span class="t">Watchlist</span><span class="n">v2</span></a></kit-fill>
+  <kit-fill slot="this-story" frame="desktop"><kit-piece use="story-off"></kit-piece></kit-fill>
+  <kit-fill slot="title" frame="desktop"><span class="shell-crumb">Screens ›</span><h3>Watchlist</h3><span class="xs mute">v2</span></kit-fill>
+  <kit-fill slot="title" frame="phone"><b>Watchlist</b><span class="xs mute">screen · v2</span></kit-fill>
+  <kit-fill slot="caption" frame="desktop"><table class="reg"><tr><th>Stories drawn with it</th><th class="fit">Drawn with</th><th class="fit">Status</th></tr><tr><td><a class="story">Follow shares and funds we're watching</a></td><td class="fit">v1</td><td class="fit">in development</td></tr><tr><td><a class="story">Plan each buy, and keep a record of what we actually bought</a></td><td class="fit">v1</td><td class="fit">for approval</td></tr></table></kit-fill>
+  <kit-fill slot="caption" frame="phone"><div class="stack-row"><div class="top-line">Stories drawn with it</div><a>Follow shares and funds we're watching</a><span class="xs mute">v1 · in development</span></div><div class="stack-row"><a>Plan each buy, and keep a record of what we actually bought</a><span class="xs mute">v1 · for approval</span></div></kit-fill>
+</kit-screen>
+<pre class="term"><b>node kit/build.mjs</b>
+<span class="warn">warn</span>  src/flow-planned-orders.html: uses watchlist@1, and watchlist@2 is newer; move to it, or keep it on purpose</pre>
+<div class="cap"><span class="num">6</span><div><h3>A screen changes</h3><p>The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.</p><div class="checks"><span class="check" data-check="K9.7">K9.7 a changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one · done</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the agent's brief and the build's answer, which the owner never opens">
+<div class="grid2"><pre class="term"><b>node kit/build.mjs</b>
+<span class="warn">warn</span>  stories/watchlist.brief.md: shipped with changes to watchlist@1; update the base (watchlist.v3.html) so the next story starts
+      from the app as it is, and say so in the brief: screens_after: { watchlist: 3 }, or { watchlist: same }</pre>
+<pre class="code"># stories/watchlist.brief.md
+status: shipped
+prs: [232]
+screens_after: { watchlist: 3 }</pre></div>
+<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><div class="checks"><span class="check" data-check="K9.8">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
+</section>
+</div>
+
+<section class="module" id="data-model">
+<h2 class="sec-hd">Data model</h2>
+<pre class="model">
+Story | status · version | 0,0
+Step | its caption or a reason | 1,0
+*Screen | name · version · desktop and phone | 2,0
+Fill | what one place shows here | 1,1
+Place | a named spot that may change | 2,1
+Piece | markup with a name | 0,1
+Story -> Step : is told in
+Story -> Piece : writes once
+Step -> Screen : happens on one version of
+Step -> Fill : changes
+Fill -> Place : goes in
+Screen -> Place : has
+</pre>
+<table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+<tr><td>Screen</td><td>One of the app's screens at one version: a whole frame per device, with real content</td><td>A version an approved story uses never changes; a change is the next version</td></tr>
+<tr><td>Place</td><td>A name, and what shows there when a step says nothing</td><td>Leaves no element behind in the page</td></tr>
+<tr><td>Fill</td><td>What one place shows in one step, on one device or both</td><td>Naming a place that isn't there is an error that lists the ones there are</td></tr>
+<tr><td>Piece</td><td>Markup used more than once in a story</td><td>Written once per story; it can't contain itself</td></tr>
+<tr><td>Step</td><td>One version of a screen and its fills, or a reason</td><td>The reason is printed in the caption</td></tr>
+</table>
+<p class="xs mute">In code: a base screen file <span class="mono">src/screens/&lt;name&gt;.v&lt;N&gt;.html</span>, <span class="mono">kit-slot</span>, <span class="mono">kit-fill</span>, <span class="mono">kit-piece</span>, <span class="mono">kit-screen</span>.</p>
+</section>
+
+<section class="module" id="contract">
+<h2 class="sec-hd">Data and contract</h2>
+<div class="grid2">
+<pre class="code">kit/src/screens/watchlist.v1.html
+
+&lt;title>Watchlist&lt;/title>
+&lt;template data-frame="desktop">
+  &lt;div class="frame desktop" style="height:760px">
+    …the whole app…
+    &lt;kit-slot name="title">5 you're watching&lt;/kit-slot>
+    &lt;kit-slot name="over">&lt;/kit-slot>
+  &lt;/div>
+&lt;/template>
+&lt;template data-frame="phone">…&lt;/template></pre>
+<pre class="code">kit-screen  use="name@version"  frame="desktop | phone" (both without it)
+            height-desktop="900"  height-phone="1100" (taller only, never a crop)
+kit-fill    slot="…"  frame="…"
+kit-piece   name="…" first, then use="…"
+
+reasons, at least 8 letters, printed in the caption
+  step   data-no-screen="…"    data-only="phone: …"
+  frame  data-bare="…"
+
+kit.brief.md         app_layout: { desktop: side, phone: tabbar }
+stories/x.brief.md   screens_after: { watchlist: 2 }   or  same
+src/screens/approved.json   written by the build: the fingerprint of
+                            each version an approved story uses</pre>
+</div>
+<p>A full screen, for the build, is a frame that comes from a base screen whose frame holds the kit's <span class="mono">app_layout</span>. Here that is <span class="mono">{ desktop: shell-side, phone: phone-body }</span>.</p>
+</section>
+
+<section class="module" id="edges">
+<h2 class="sec-hd">Edge cases</h2>
+<table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
+<tr><td>A place, piece or screen that doesn't exist</td><td>Error that lists the names there are</td></tr>
+<tr><td>A fill that shows what the screen already shows</td><td>Warning: leave it out</td></tr>
+<tr><td>A piece that contains itself</td><td>Error</td></tr>
+<tr><td>A lock screen, an email, sign-in</td><td><span class="mono">data-bare</span> with the reason</td></tr>
+<tr><td>A step about an API call</td><td><span class="mono">data-no-screen</span> with the reason</td></tr>
+<tr><td>A kit with no screens yet</td><td>The agent draws the first one before the story</td></tr>
+<tr><td>A thin screen inside a proper layout</td><td>The build can't tell. The story reviewer and the Designer look for it</td></tr>
+<tr><td>A base screen changes after a design review</td><td>The review of each story drawn with it is out of date; the build asks for a new one</td></tr>
+<tr><td>A game kit</td><td>Unchanged; its screen flows are built from engine shots</td></tr>
+<tr><td>A page that uses none of this</td><td>Builds byte for byte as before</td></tr>
+</table>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. One place expands screens, and every rule reads the expanded page. No schema change; no migration.</p>
+<pre class="code">NEW  core/assets/screens.mjs             reads base screens, expands steps, lists problems, draws the Screens pages
+NEW  tests/screens.test.mjs              K9.1 to K9.8
+NEW  examples/relay/src/screens/         room and settings, the worked example
+NEW  kit/src/screens/story.v1.html       the screen this page is drawn with
+core/assets/build.mjs                    expands every page once, before models, chips and proof; writes approved.json
+core/assets/shots.mjs                    a design review covers the finished screens, shared ones too
+core/assets/storybook.mjs                the Screens list shows each version
+core/assets/validate.mjs                 the three errors, reasons, versions, screens_after
+examples/relay/src/flow-*.html           rewritten on the base screens
+scripts/sync-core.mjs                    screens.mjs joins the kit scripts
+core/skills/story-revise                 keeps the version a story has, or moves the whole story
+plugins/kitflow/skills/story-build, kit-build, agents/story-reviewer.md, rules/kit-only.mdc
+plugins/kitflow-game/skills/             copies screens.mjs; nothing else changes
+README.md                                Full screens, written once
+REMOVED  the story-build line that let a step crop a tall screen</pre>
+<p>Tests: <span class="mono">tests/screens.test.mjs</span> has the three cheats failing, a base screen giving the same HTML as the hand-written page, a new version leaving an approved page as it was, and a page without base screens passing through unchanged.</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>The new story page and its phone layout (next in this epic). It can use the fills to show what changed on a screen.</li><li>Statuses written by the build (also next).</li><li>Reading base screens from the running app's own code or screenshots.</li><li>Converting Sunup's existing stories. They change when they get a new version.</li></ul>
+</section>
+
+<h2 class="sec-hd">What this flow needs</h2>
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K9.1–K9.5</td><td>Full screens, fills, pieces, the three errors and the reasons</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
+<tr><td class="mono">K9.6–K9.8</td><td>The Screens pages, versions that stay, and the update when a story ships</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
+<tr><td class="mono">K1.4</td><td>The storybook's sidebar, which the Screens list sits in (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+</table>
+
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-24</b> An approved story keeps the version of each screen it was approved with; a changed screen is a new version.</li>
+<li><b>D-25</b> A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass. A story drawn with base screens is held to it after approval too.</li>
+<li><b>D-26</b> When a kit draws both devices, a step that shows only one says why, in the caption.</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

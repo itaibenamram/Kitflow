@@ -6,9 +6,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, text, validate } from "./validate.mjs";
+import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
+import { expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "kit.css"), "utf8");
@@ -71,9 +72,13 @@ const fail = [];
 const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
 const names = storyNames();
+const screens = readScreens(here);
+const screenUsers = new Map(); // base screen name → the stories drawn with it
+const approvedScreens = [];
 
 for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html") && !(kitRender && n === "kit.html")).sort()) {
-  const raw = readFileSync(join(here, "src", name), "utf8");
+  // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
+  const { html: raw, uses } = expandScreens(readFileSync(join(here, "src", name), "utf8"), screens);
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
@@ -84,6 +89,11 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
+  if (meta(raw, "type") === "flow") for (const u of uses.values()) {
+    const slug = name.replace(/^flow-|\.html$/g, "");
+    screenUsers.set(u.name, [...(screenUsers.get(u.name) ?? []), { slug, title: parseFlow(raw).title.replace(/^Flow\s*·\s*/, ""), status: meta(raw, "status"), version: u.version }]);
+    if (SETTLED.includes(meta(raw, "status"))) approvedScreens.push(u);
+  }
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
@@ -123,6 +133,20 @@ for (const slug of briefOnly(here)) {
   built.push({ name, raw });
   console.log(`built ${name} from the brief (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
+
+// The app's own screens, one page each in the storybook.
+for (const base of new Set([...screens.values()].map((s) => s.name).filter(Boolean))) {
+  const name = `screen-${base}.html`;
+  if (existsSync(join(here, "src", name))) { fail.push(`src/${name}: a base screen in src/screens/ has the same name; rename one`); continue; }
+  const raw = screenPage(screens, base, screenUsers.get(base) ?? [], { kitTitle: product });
+  let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+  page = withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`);
+  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/screens/${base}: outside link, not built`); continue; }
+  writeFileSync(join(here, name), page);
+  built.push({ name, raw });
+  console.log(`built ${name} from src/screens (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+}
+noteApproved(here, approvedScreens);
 
 markPastVersions();
 

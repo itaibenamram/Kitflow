@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.23.0";
+export const KITFLOW_VERSION = "0.24.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -34,7 +34,8 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts } = {}) {
     .map(({ name, raw }) => {
       const slug = name.replace(/^screen-|\.html$/g, "");
       const title = text(raw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]) || text(raw.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
-      return { file: name, route: `screen-${slug}`, title: title || slug };
+      const version = meta(raw, "version");
+      return { file: name, route: `screen-${slug}`, title: title || slug, ...(version ? { version } : {}) };
     });
 
   const level = readProof(kitDir);
@@ -479,7 +480,7 @@ function show(){
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?'':kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':D.summary;
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -607,9 +608,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const legend = [["ok", "approved"], ["warn", "waits on you"], ["acc", "building"], ["", "draft"]];
   const storyTip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
   const navRoute = (path) => `href="#${esc(encodeURIComponent(path))}" data-route="${esc(path)}"`;
-  const navRow = (cls, path, label, tip = label) => `<a class="sb-srow ${cls}" ${navRoute(path)} title="${esc(tip)}"><span class="t">${esc(label)}</span></a>`;
+  const navRow = (cls, path, label, tip = label, n = "") => `<a class="sb-srow ${cls}" ${navRoute(path)} title="${esc(tip)}"><span class="t">${esc(label)}</span>${n ? `<span class="n">${esc(n)}</span>` : ""}</a>`;
   const storyRow = (s) => navRow(`s-${STRIP[s.status] ?? "none"}`, route(s), s.title, storyTip(s));
-  const screenRow = (screen) => navRow("link", screen.route, screen.title);
+  const screenRow = (screen) => navRow("link", screen.route, screen.title, screen.title, screen.version && `v${screen.version}`);
   const sideGroup = (title, id, rows) => `<div class="sb-sgroup" data-fold="${id}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(title)}</span><span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
   const railDot = (path, label, tip, tone) => `<a ${navRoute(path)} title="${esc(tip)}" aria-label="${esc(label)}"><span class="dot${tone ? ` ${tone}` : ""}"></span></a>`;
   const railDots = (dots) => dots.length ? `<div class="sb-rail-dots">${dots.join("")}</div>` : "";
