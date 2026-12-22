@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
+import { checkLinks, readLinks } from "./map.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems, thinBases, thinSteps } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
@@ -996,6 +997,19 @@ export function validate(kitDir) {
     if (failed.length) notes.push(`proof: ${failed.length === 1 ? "1 check failed" : `${failed.length} checks failed`}: ${failed.join(", ")}.`);
     if (builtNotProven.length && level === "show")
       notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.map((b) => `${b.slug}${b.prs.length ? ` (PR ${b.prs.map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.`);
+  }
+  // Links between stories (map.mjs): errors under ## Connects to, warnings in depends_on.
+  {
+    const storyDir = join(kitDir, "stories");
+    const briefs = existsSync(storyDir) ? readdirSync(storyDir).filter((n) => n.endsWith(".brief.md")).map((n) => n.replace(/\.brief\.md$/, "")) : [];
+    const pages = existsSync(srcDir) ? readdirSync(srcDir).filter((n) => /^flow-.+\.html$/.test(n)).map((n) => n.replace(/^flow-|\.html$/g, "")) : [];
+    // A story the registries name (its checks or decisions are there) is known, even with no brief or page here.
+    const checkRows = readChecks(kitDir);
+    const decisionRows = readDecisions(kitDir);
+    const named = [...[...checkRows.values()].map((c) => c.flow), ...decisionRows.map((d) => d.from)].filter((f) => /^flow-/.test(f ?? "")).map((f) => f.replace(/^flow-/, ""));
+    const linked = checkLinks(readLinks(kitDir), { stories: new Set([...briefs, ...pages, ...named]), checks: new Set(checkRows.keys()), decisions: new Set(decisionRows.map((d) => d.id)) });
+    errors.push(...linked.errors);
+    warnings.push(...linked.warnings);
   }
   if (drawnBefore.length) notes.push(`screens: ${drawnBefore.length === 1 ? "1 story was" : `${drawnBefore.length} stories were`} approved before every step had to show a full screen: ${drawnBefore.join(", ")}. The next version of each must.`);
   return { errors, warnings, notes };

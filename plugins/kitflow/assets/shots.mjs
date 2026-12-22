@@ -122,7 +122,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`shots: ${r.files.length} file(s) of ${slug}`);
       if (r.noFrame.length) console.log(`no screen drawn: step ${r.noFrame.join(", ")}`);
       if (r.noPhone.length) console.log(`no phone frame, and the kit covers phones: step ${r.noPhone.join(", ")}`);
-      if (r.cutOff.length) console.log(`content cut off below the frame: ${r.cutOff.join(", ")}; make room with height-desktop or height-phone on <kit-screen>, unless what is hidden is not what the step shows`);
+      if (r.cutOff.length) console.log(`content cut off below the frame: ${r.cutOff.join(", ")}; if the step needs it, bring it inside the frame (a toast, a dialog) or make room with height-desktop or height-phone on <kit-screen> (a long list)`);
       if (r.sideways) console.log(`the story page is ${r.sideways}px wide in a ${PHONE.width}px phone window, so it scrolls sideways`);
     }
     console.log(`screens: ${r.screens}`);

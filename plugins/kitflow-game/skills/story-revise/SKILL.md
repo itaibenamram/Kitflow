@@ -31,7 +31,7 @@ Feedback makes a **new version**, not an edited page. A reader of version 2 must
    - Add a `#changed` row whose Why quotes the request and names the issue.
    - If the flow is `in development` or `shipped`, say in the Why what the code must now change, so the story never contradicts the code.
    - Then continue at step 4: the next version is drawn, and goes back to `for approval`.
-4. **Update the brief first.** Change its screens, checks and open questions. For a large change (a new screen or a dropped screen) that you had to interpret, show the updated screen list and ask "Approve, or tell me what to change." before drawing. If the user spelled out the exact change, draw it directly.
+4. **Update the brief first.** Change its screens, checks and open questions. Keep its `depends_on` and `## Connects to` links, and add any the change brings; when the user settles a conflict, cite the decision on the link (`conflicts flow-x (D-12)`). For a large change (a new screen or a dropped screen) that you had to interpret, show the updated screen list and ask "Approve, or tell me what to change." before drawing. If the user spelled out the exact change, draw it directly.
 5. **Edit `kit/src/flow-<slug>.html`**, with `STYLE.md` read in full first (it may have new rules since the last version):
    - `kit:version` goes to N+1, and `kit:status` back to `for approval`. The brief's `version` and `status` always match the page.
    - Add or extend `<section id="changed">`: a `.tbl` with one row per change, in the columns **Was** (vN), **Now** (vN+1) and **Why** (the user's words). Changes from earlier versions stay below. Leave out "first version" rows.

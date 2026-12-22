@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="screen">
-<meta name="kit:version" content="1">
+<meta name="kit:version" content="2">
 <title>A story in the storybook</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -273,6 +273,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
 .shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -280,6 +281,20 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-body.page-in { padding: 0; display: block; }
 .shell-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: var(--fs-sm); white-space: nowrap; }
 .shell-crumb b { color: var(--ink); font-weight: 600; }
+
+/* Facts line under the bar on a story page: quiet facts, then the story's connections, each story by name. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.facts a { color: var(--acc); }
+.facts .conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.facts .conn > b { font-weight: 500; color: var(--ink2); }
+.facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
+.frame.phone .facts { padding: 6px 16px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
+.facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
@@ -459,12 +474,12 @@ html .step>.frame.phone{order:-1}}
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
 </svg>
 
-<div class="kit-bar"><a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">screen · v1</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="kit-bar"><a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">screen · v2</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
-  <div class="flow-head"><h1>A story in the storybook</h1><span class="grow"></span><span class="chip line">v1</span></div>
-  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: screens, this-story, title, page, sunup-over, caption.</p>
+  <div class="flow-head"><h1>A story in the storybook</h1><span class="grow"></span><span class="chip line">v2</span></div>
+  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: screens, plan-row, this-story, title, facts, page, sunup-over, caption.</p>
   <div class="steps">
-<div class="frame desktop" style="height:800px" data-screen="story@1"><div class="shell">
+<div class="frame desktop" style="height:800px" data-screen="story@2"><div class="shell">
     <nav class="shell-side">
       <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
       <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
@@ -473,8 +488,8 @@ html .step>.frame.phone{order:-1}}
       <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Screens<span class="n">4</span></div>
       <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Everyday app<span class="n">20</span></div>
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments<span class="n">11</span></div>
-      <a class="srow s-acc"><span class="t">See whether our money matches the plan</span></a>
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Investments module<span class="n">11</span></div>
+      <a class="srow s-acc"><span class="t">See whether our money is on track</span></a>
       <a class="srow s-ok"><span class="t">Review our investments once a week</span></a>
       <a class="srow s-ok"><span class="t">Know what each investment really holds and costs</span></a>
       <a class="srow s-acc on"><span class="t">Follow shares and funds we're watching</span></a>
@@ -482,7 +497,8 @@ html .step>.frame.phone{order:-1}}
       <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
     </nav>
     <div class="shell-main">
-      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments ›</span><h3>Follow shares and funds we're watching</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb">Investments module ›</span><h3>Follow shares and funds we're watching</h3><span class="strip acc"></span><span class="xs mute">in development · v1</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span></div>
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span></div>
       <div class="shell-body">
         
           <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="app">
@@ -501,9 +517,10 @@ html .step>.frame.phone{order:-1}}
       </div>
     </div>
   </div></div>
-<div class="frame phone" data-screen="story@1"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+<div class="frame phone" data-screen="story@2"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
     <div class="phone-body">
       <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Follow shares and funds we're watching</b><span class="strip acc"></span><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span></div>
       
         <div class="surface" style="height:560px;overflow:hidden;position:relative"><div class="pad col">
           <div class="row"><b>Investments</b></div>
@@ -521,7 +538,7 @@ html .step>.frame.phone{order:-1}}
   </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>
-  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-reusable-screens.html">Draw a story from the app's full screens, and write only what changed</a></td><td>v1</td><td>shipped</td></tr></table>
+  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-connected-stories.html">See which stories each story builds on, and which build on it</a></td><td>v2</td><td>in development</td></tr><tr><td><a href="flow-reusable-screens.html">Draw a story from the app's full screens, and write only what changed</a></td><td>v1</td><td>shipped</td></tr></table>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
