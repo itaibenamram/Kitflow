@@ -15,8 +15,9 @@ depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 28
 issues: [29]
-status: in development
+status: shipped
 prs: [45]
+screens_after: { story: same }
 version: 1
 ---
 
