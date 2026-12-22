@@ -37,6 +37,7 @@ kit/
   stories/decisions.md      D-numbers for answered questions
   stories/epics.md          the storybook's chapters: each epic's number (or a short name), title and what it's for
   history/flow-*.vN.html    past versions, each marked as past, linked from the brief's ## History
+  parts.md             the kit's parts in short: rules, markup, classes, for agents (generated)
   map/map.md           every story and every link between them, for agents (generated)
   index.html           storybook: every story, the approval queue, checks and decisions
 ```

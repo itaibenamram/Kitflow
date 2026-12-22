@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
-import { expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
+import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
 import { writeMap } from "./map.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -95,6 +95,7 @@ if (process.argv.includes("--adopt-history")) adoptHistory();
 const fail = [];
 const built = [];
 mkdirSync(join(here, "stories"), { recursive: true });
+registerChecks();
 const names = storyNames();
 const screens = readScreens(here);
 const screenUsers = new Map(); // base screen name → the stories drawn with it
@@ -180,11 +181,109 @@ console.log("built index.html");
 // kit/map/map.md: every story and every link, the one file an agent reads instead of every brief.
 if (index.stories.length && writeMap(here, index.stories.map((s) => ({ num: s.num, slug: s.slug, title: s.title, status: s.status, epicTitle: s.epicTitle })), index.links)) console.log("built map/map.md");
 
+const parts = partsList();
+if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built parts.md"); }
+
 const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings);
 report(result);
 process.exit(result.errors.length ? 1 : 0);
+
+// A new story's checks go into stories/checks.md by themselves: every check a step shows that has no row yet gets one,
+// "not started", with the page's words. Only a check the story's brief names, so a mistyped ID still fails the build.
+function registerChecks() {
+  const have = readChecks(here);
+  const rows = [];
+  for (const name of readdirSync(join(here, "src")).filter((n) => /^flow-.+\.html$/.test(n)).sort()) {
+    const slug = name.replace(/^flow-|\.html$/g, "");
+    const briefFile = join(here, "stories", `${slug}.brief.md`);
+    if (!existsSync(briefFile)) continue;
+    const named = new Set(readFileSync(briefFile, "utf8").match(/\b[A-Z]+\d+\.\d+\b/g));
+    for (const c of parseFlow(readFileSync(join(here, "src", name), "utf8")).steps.flatMap((s) => s.checks)) {
+      if (have.has(c.id) || !named.has(c.id)) continue;
+      const words = c.label.replace(new RegExp(`^${c.id.replace(".", "\\.")}\\s*`), "").replace(/\s*·\s*(?:not started|partly|done)\s*$/, "").trim();
+      if (!words) continue;
+      have.set(c.id, {});
+      rows.push([c.id, words.replaceAll("|", "\\|"), "not started", `flow-${slug}`]);
+    }
+  }
+  if (!rows.length) return;
+  const file = join(here, "stories", "checks.md");
+  const now = existsSync(file) ? readFileSync(file, "utf8") : "# Checks\n\n| ID | Check | Status | Flow |\n|---|---|---|---|\n";
+  const lines = now.replace(/\s*$/, "").split("\n");
+  const last = lines.findLastIndex((l) => l.trim().startsWith("|"));
+  const wide = lines.some((l) => /^\|\s*(?:id|#)\s*\|.*\bevidence\b/i.test(l));
+  lines.splice(last + 1, 0, ...rows.map((r) => `| ${r.join(" | ")} |${wide ? "  |  |" : ""}`));
+  writeFileSync(file, `${lines.join("\n")}\n`);
+  console.log(`added ${rows.length} new check${rows.length === 1 ? "" : "s"} to stories/checks.md: ${rows.map((r) => r[0]).join(", ")}`);
+}
+
+// kit/parts.md: the kit in short, what an agent reads before it draws, in place of all of kit.css and src/kit.html.
+// Per figure of the kit page: its caption (the rule) and its markup as a skeleton of tags and classes. Then the
+// classes kit.css has that no figure shows, and the icons. Only a kit with an HTML kit page has one.
+function partsList() {
+  const file = join(here, "src", "kit.html");
+  if (kitRender || !existsSync(file)) return "";
+  const kit = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, "");
+  const VOID = /^(?:area|br|col|hr|img|input|link|meta|source|use|wbr|path|circle|rect|line)$/;
+  const tree = (html) => {
+    const root = { kids: [] };
+    const open = [root];
+    for (const [, close, tag, attrs, self] of html.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*?)(\/?)>/gi)) {
+      const name = tag.toLowerCase();
+      if (close) { const at = open.findLastIndex((n) => n.name === name); if (at > 0) open.length = at; continue; }
+      const node = { name, classes: (attrs.match(/\bclass="([^"]*)"/)?.[1] ?? "").split(/\s+/).filter(Boolean), kids: [] };
+      open.at(-1).kids.push(node);
+      if (!self && !VOID.test(name)) open.push(node);
+    }
+    return root;
+  };
+  // Elements that carry no class and hold none are left out; the same shape several times in a row is written once, "×n".
+  const shape = (nodes) => {
+    const out = [];
+    for (const n of nodes) {
+      const inner = n.name === "svg" ? "" : shape(n.kids);
+      if (!n.classes.length && !inner) continue;
+      const line = `${n.name === "div" && n.classes.length ? "" : n.name}${n.classes.map((c) => `.${c}`).join("")}${inner ? `(${inner})` : ""}`;
+      if (out.at(-1)?.line === line) out.at(-1).n++;
+      else out.push({ line, n: 1 });
+    }
+    return out.map((o) => (o.n > 1 ? `${o.line} ×${o.n}` : o.line)).join(" + ");
+  };
+  const out = [];
+  const shown = new Set();
+  for (const m of kit.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>|<figure\b[^>]*>([\s\S]*?)<\/figure>/gi)) {
+    if (m[1] !== undefined) { out.push("", `## ${text(m[1])}`, ""); continue; }
+    const caption = text(m[2].match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] ?? "");
+    const body = m[2].replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "");
+    for (const c of body.matchAll(/\bclass="([^"]*)"/g)) c[1].split(/\s+/).forEach((x) => shown.add(x));
+    out.push(`- ${caption || "(no caption)"}`, `  \`${shape(tree(body).kids) || "tokens only"}\``);
+  }
+  // The other classes under the heading kit.css keeps them in, each once, where it comes first.
+  const rest = [];
+  for (const block of css.split(/(?=\/\* =====)/)) {
+    const mine = [...cssClasses(block)].filter((c) => !shown.has(c));
+    mine.forEach((c) => shown.add(c));
+    if (mine.length) rest.push(`- ${block.match(/^\/\* =+\s*(.*?)\s*=+/)?.[1] || "Other"}: ${mine.map((c) => `\`${c}\``).join(" ")}`);
+  }
+  const symbols = [...icons.matchAll(/<symbol\b[^>]*\bid="i-([^"]+)"/g)].map((m) => m[1]);
+  return `${[
+    "<!-- Generated by kit/build.mjs from src/kit.html, kit.css and icons.svg. Don't edit. -->",
+    `# ${product}: the kit's parts`,
+    "",
+    "Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class=\"b\">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.",
+    ...out,
+    "",
+    "## Classes in kit.css that no figure shows",
+    "",
+    ...(rest.length ? rest : ["None."]),
+    "",
+    "## Icons",
+    "",
+    `\`<svg class="i"><use href="#i-NAME"/></svg>\`: ${symbols.join(", ") || "none"}.`,
+  ].join("\n")}\n`;
+}
 
 // Past versions live in kit/history/flow-<slug>.v<N>.html. Each one gets a bar saying it is not the current
 // version, with a link to the one that is, so nobody builds from an old page.

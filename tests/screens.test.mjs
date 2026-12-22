@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
 
-const { baseProblems, expandScreens, readScreens, screenProblems, thinBases, thinSteps } = await import(join(webAssets, "screens.mjs"));
+const { approvedProblems, baseProblems, expandScreens, noteApproved, readApproved, readScreens, screenProblems, thinBases, thinSteps } = await import(join(webAssets, "screens.mjs"));
 const { parseFlow } = await import(join(webAssets, "validate.mjs"));
 
 function relayCopy(t) {
@@ -69,6 +69,17 @@ test("a fill goes to the devices it names, and a slot left alone shows its defau
   assert.match(phone, /<p>two<\/p>/);
   assert.doesNotMatch(phone, /sheet/);
   assert.doesNotMatch(expandScreens('<kit-screen use="home@1" frame="phone"></kit-screen>', HOME).html, /frame desktop/);
+});
+
+test("a fill can add to what a slot shows instead of replacing it (K9.2)", () => {
+  const add = expandScreens('<kit-screen use="home@1"><kit-fill slot="list" add="after"><b>button</b></kit-fill><kit-fill slot="list" add="before" frame="phone"><i>notice</i></kit-fill></kit-screen>', HOME);
+  assert.deepEqual([add.errors, add.warnings], [[], []]);
+  const [desktop, phone] = add.html.split("\n");
+  assert.match(desktop, /<div class="side"><\/div><p>one<\/p><b>button<\/b><\/div>/);
+  assert.match(phone, /<i>notice<\/i><p>one<\/p><b>button<\/b>/);
+  assert.match(expandScreens('<kit-screen use="home@1" frame="desktop"><kit-fill slot="list"><p>two</p></kit-fill><kit-fill slot="list" add="after"><b>x</b></kit-fill><kit-fill slot="list" add="after"><b>y</b></kit-fill></kit-screen>', HOME).html, /<p>two<\/p><b>x<\/b><b>y<\/b>/);
+  assert.match(expandScreens('<kit-piece name="row"><li><kit-slot name="who">Dana</kit-slot></li></kit-piece><kit-piece use="row"><kit-fill slot="who" add="after">, Sam</kit-fill></kit-piece>', HOME).html, /<li>Dana, Sam<\/li>/);
+  assert.match(expandScreens('<kit-screen use="home@1"><kit-fill slot="list" add="below">x</kit-fill></kit-screen>', HOME).errors.join(), /add="below" must be before or after/);
 });
 
 test("a wrong name says what there is, and a fill that changes nothing is a warning (K9.2)", () => {
@@ -220,6 +231,37 @@ test("an approved story keeps its screen, and one still for approval hears of a 
   assert.match(run.out, /room\.v1\.html: changed after a story drawn with it was approved; undo the edit and write the change as room\.v3\.html/);
 });
 
+test("an approved screen may gain a slot, never look different or move one (K9.7)", (t) => {
+  const dir = relayCopy(t);
+  const file = "src/screens/room.v1.html";
+  const problems = () => approvedProblems(readScreens(dir), readApproved(dir)).map((p) => p.message).join("\n");
+  noteApproved(dir, [readScreens(dir).get("room@1")]);
+  const source = read(dir, file);
+  assert.equal(problems(), "");
+  const slot = source.match(/<kit-slot name="messages">[\s\S]*?<\/kit-slot>/)[0];
+  const allowed = (what, to) => { writeFileSync(join(dir, file), source.replace(slot, () => to)); assert.equal(problems(), "", what); };
+  const refused = (what, to) => { writeFileSync(join(dir, file), source.replace(slot, () => to)); assert.match(problems(), /changed after a story drawn with it was approved/, what); };
+  allowed("an empty slot", `<kit-slot name="notice"></kit-slot>${slot}`);
+  allowed("a slot around another", `<kit-slot name="column">${slot}</kit-slot>`);
+  refused("something new on the screen", `${slot}<p>new</p>`);
+  refused("a slot renamed", slot.replace('name="messages"', 'name="chat"'));
+  refused("a slot moved off its content", `${slot.replace("</kit-slot>", "").replace('<kit-slot name="messages">', '<kit-slot name="messages"></kit-slot>')}`);
+  // A slot added later is held too, once an approved story is drawn with the screen again.
+  allowed("an empty slot", `<kit-slot name="notice"></kit-slot>${slot}`);
+  noteApproved(dir, [readScreens(dir).get("room@1")]);
+  refused("the added slot moved", `${slot}<kit-slot name="notice"></kit-slot>`);
+  // Entries from before hold the file's fingerprint.
+  writeFileSync(join(dir, file), source);
+  const sha = readScreens(dir).get("room@1").sha;
+  writeFileSync(join(dir, "src/screens/approved.json"), JSON.stringify({ "room@1": sha }));
+  assert.equal(problems(), "");
+  noteApproved(dir, [readScreens(dir).get("room@1")]);
+  assert.ok(readApproved(dir)["room@1"].look, "an old entry takes the look while the file still matches");
+  writeFileSync(join(dir, "src/screens/approved.json"), JSON.stringify({ "room@1": "000000000000" }));
+  noteApproved(dir, [readScreens(dir).get("room@1")]);
+  assert.match(problems(), /changed after/, "a file that no longer matches is never adopted");
+});
+
 test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
   const dir = relayCopy(t);
   setStatus(dir, "hand-off", "shipped");
@@ -273,4 +315,31 @@ test("reading screens: the file name carries the name and the version", (t) => {
   const s = readScreens(relayCopy(t));
   assert.deepEqual([...s.keys()], ["room@1", "settings@1"]);
   assert.equal(s.get("room@1").title, "Room");
+});
+
+test("the build writes the kit's parts list: rules, markup, every class and icon", (t) => {
+  const dir = relayCopy(t);
+  assert.ok(build(dir).ok);
+  const parts = read(dir, "parts.md");
+  assert.match(parts, /## Controls/);
+  assert.match(parts, /- Tabs switch a room's views[^\n]*\n {2}`\.tabs\(span\.tab\.on/);
+  for (const c of read(dir, "kit.css").replace(/\/\*[\s\S]*?\*\/|url\([^)]*\)|"[^"]*"/g, "").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)) assert.match(parts, new RegExp(`[.\`]${c[1]}(?![\\w-])`), `${c[1]} is missing`);
+  assert.ok(parts.length < (read(dir, "kit.css").length + read(dir, "src/kit.html").length) / 4, "much shorter than what it stands for");
+});
+
+test("the build registers a check the brief names, and refuses one it doesn't", (t) => {
+  const dir = relayCopy(t);
+  const rows = read(dir, "stories/checks.md");
+  const id = read(dir, "src/flow-hand-off.html").match(/data-check="([^"]+)"/)[1];
+  const mine = rows.split("\n").find((l) => l.startsWith(`| ${id} |`));
+  writeFileSync(join(dir, "stories/checks.md"), rows.replace(`${mine}\n`, ""));
+  let run = build(dir);
+  assert.ok(run.ok, run.out);
+  assert.match(run.out, new RegExp(`added 1 new check to stories/checks\\.md: ${id}`));
+  assert.match(read(dir, "stories/checks.md"), new RegExp(`\\| ${id} \\| \\S.* \\| not started \\| flow-hand-off \\|`));
+  assert.doesNotMatch(build(dir).out, /added \d+ new check/);
+  edit(dir, "src/flow-hand-off.html", `data-check="${id}"`, 'data-check="R99.9"');
+  run = build(dir);
+  assert.equal(run.ok, false);
+  assert.match(run.out, /check R99\.9 is not in stories\/checks\.md/);
 });

@@ -14,7 +14,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 1. **Read first.**
    - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules, and `tracker`.
    - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new. Read the issue with `gh` or `glab` when they're installed, as a source; the build itself never calls the tracker.
-   - The class names in `kit/kit.css`, `kit/STYLE.md` if there is one (screens you propose follow it), and the app's screens in `kit/src/screens/`, which steps start from.
+   - The kit's parts in `kit/parts.md` (the class names in `kit/kit.css` when that file is missing), `kit/STYLE.md` if there is one (screens you propose follow it), and the app's screens in `kit/src/screens/`, which steps start from.
    - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
    - Anything the user pointed at.

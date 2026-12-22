@@ -166,6 +166,7 @@ test("shots.mjs shows what a frame cuts off, and names steps with no phone frame
     const r = await shoot(dir, "hand-off", { playwright });
     const files = readdirSync(join(dir, ".shots/hand-off"));
     assert.ok(files.includes("step-1-desktop-full.png"), files.join());
+    assert.ok(!files.includes("step-1-desktop.png"), "one picture per frame: the full one replaces the cut one");
     assert.ok(!files.includes("step-3-desktop-full.png"), files.join());
     assert.deepEqual(r.noPhone, [1, 2, 3, 4]);
     assert.match(r.cutOff[0], /^step 1 desktop \(\d+px\)$/, "says which frame hides content, and how much");

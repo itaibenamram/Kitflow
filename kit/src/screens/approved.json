@@ -1,4 +1,26 @@
 {
-  "story@1": "29c3a6891b9e",
-  "story@2": "4ae874ffd297"
+  "story@1": {
+    "look": "bb18077e80df",
+    "slots": {
+      "caption": "a8bead439e95",
+      "page": "04b235c19a2f",
+      "screens": "a9a747228088",
+      "sunup-over": "dbc479052bfc",
+      "this-story": "8475b59841b3",
+      "title": "611f3f547450"
+    }
+  },
+  "story@2": {
+    "look": "75efd909b2dc",
+    "slots": {
+      "caption": "1d2781714d87",
+      "facts": "1d73c01d7ad6",
+      "page": "fe145beff410",
+      "plan-row": "fd53712bee60",
+      "screens": "265469df5490",
+      "sunup-over": "bf96996ee733",
+      "this-story": "a58852142839",
+      "title": "978fe1b701c2"
+    }
+  }
 }
