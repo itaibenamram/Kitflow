@@ -1,12 +1,13 @@
 // The three.js kit (#21), the example game (#22), proof with Node tests and the drift audit (#23).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { gameAssets, root, threeEngine, threeExample } from "./plugin-paths.mjs";
+import { matchShots } from "../scripts/shots-match.mjs";
 
 const V = await import(pathToFileURL(join(gameAssets, "validate.mjs")).href);
 const gen = await import(pathToFileURL(join(threeEngine, "gen.mjs")).href);
@@ -84,13 +85,29 @@ test("the kit page is built from the three.js shots and says what drew them", ()
   assert.deepEqual(manifest.frames.map((f) => f.platform), ["pc", "phone"]);
 });
 
-test("capture draws the same bytes as the committed shots (deterministic)", { skip: canCapture }, async () => {
+test("capture draws the committed shots again (pixel by pixel, a shade of software-GPU noise allowed)", { skip: canCapture }, async () => {
   const dir = copy();
   try {
     const r = await C.capture(join(dir, "kit"), { log: () => {} });
     assert.equal(r.failed, false);
+    const rows = await matchShots(join(dir, "kit"));
+    assert.deepEqual(rows.filter((row) => !row.ok), [], "every shot matches");
     const git = spawnSync("git", ["status", "--porcelain", "kit/shots"], { cwd: dir, encoding: "utf8" });
-    assert.equal(git.stdout, "", "no shot changed");
+    assert.equal(git.stdout, "", "no shot is left changed or added");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a shot that really changed fails the pixel match, and the committed file comes back", { skip: canCapture }, async () => {
+  const dir = copy();
+  try {
+    const shots = join(dir, "kit/shots/1920x1080");
+    copyFileSync(join(shots, "bag-grid.png"), join(shots, "button.png"));
+    const rows = await matchShots(join(dir, "kit"));
+    assert.deepEqual(rows.map((r) => [r.file, r.ok]), [["kit/shots/1920x1080/button.png", false]]);
+    const git = spawnSync("git", ["status", "--porcelain", "kit/shots"], { cwd: dir, encoding: "utf8" });
+    assert.equal(git.stdout, "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
