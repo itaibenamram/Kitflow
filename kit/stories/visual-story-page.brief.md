@@ -29,7 +29,7 @@ As a product owner, I open a story and see its screens at once, in order, on my 
 
 Starts from: Storybook › sidebar › a story (Sunup's "See every spending category and compare months")
 
-1. **The top of a story, desktop.** The name, one line of facts, the story in its own words, then a strip of small pictures of every screen, numbered and titled, each with its check count and how many are proven. The facts line reads "For approval, version 2 · 0 of 9 checks proven · Everyday app". (K11.1, K11.2)
+1. **The top of a story, desktop.** The name, one line of facts, the story in its own words, then a strip of small pictures of every screen, numbered and titled, each with its check count and how many are proven. The facts line reads "For approval, version 2 · 0 of 8 proven, 8 not started · Epic The everyday Sunup app". (K11.1, K11.2)
 2. **What needs me.** Under the strip, "For you" holds the open questions, and "Approve this story, or mark changes on it" while it waits for approval. With nothing to answer, the box isn't there. (K11.3)
 3. **From a small screen to the full one.** Pressing a picture goes to that step at full size, with its caption and checks as today. A small bar with the step numbers stays at the top while reading the steps, so going to another screen or back to the strip is one press. (K11.4)
 4. **After the screens.** What changed, what was decided and what was left out, then "For builders": one closed row for each technical part, such as "Edge cases, 6 cases" and "Code hygiene, 9 files". A link or a search result that points inside a closed row opens it. Printing opens them all. (K11.5)

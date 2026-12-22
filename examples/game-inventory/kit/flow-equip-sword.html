@@ -368,6 +368,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
@@ -507,7 +508,7 @@ html .step>.frame.phone{order:-1}}
   </ol></section>
 <section class="sp-builders" id="builders">
 <h2 class="sec-hd">For builders</h2>
-<details class="sp-row"><summary><b>Code hygiene</b><span>3 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>4 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
     <p>The bag screen only draws kit parts and turns input into calls on the Inventory from the mechanic (flow 1); it decides no rule itself. Input goes through named actions in the input map, so PC and phone share one code path.</p>
     <pre class="code">scenes/ui/bag_screen.tscn       NEW  bag grid + equipment slots + tooltip, theme from ui/kit/theme.tres

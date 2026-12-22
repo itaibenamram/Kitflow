@@ -105,7 +105,7 @@ REMOVED  the sidebar's version and status badges; the second theme control
 | K1.1–K1.5 | One-line sidebar, rail, KPI row, filters, folding epics, search palette | proven |
 | K1.6–K1.8 | One bar, pages at full height, names everywhere | proven |
 | K1.9–K1.13 | Checks and decisions that read cleanly, on desktop and phone | proven |
-| K1.14–K1.16 | Stories that are only a brief, in the chapter, Needs you and their own page | done in 0.9.0 |
+| K1.14–K1.16 | Stories that are only a brief, in the chapter, Needs you and their own page | proven · 0.9.0 |
 
 ## What changed
 

@@ -30,7 +30,7 @@ Starts from: Storybook › sidebar › The everyday Sunup app › See every spen
 4. **After the screens.** What changed, what was decided and what was left out stay open, because they matter for an approval. Everything only a builder needs is a closed row that says what it holds: 8 edge cases, 4 files. Here a search result pointed inside Edge cases, so that row is open. Printing opens them all.
    - [ ] `K11.5` parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all
 5. **The same page on a phone.** The strip swiped to the third and fourth screens: it moves sideways on its own, and the page never does. The one line under the facts is pressed open here, and shows the epic, the past version and the connected stories, each name tall enough to press. Only on phone: the desktop page is step 1
-   - [ ] `K11.6` on a phone the strip shows phone screens and swipes sideways, nothing else scrolls sideways, and everything pressed is 44px tall
+   - [ ] `K11.6` on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall
 6. **The status is always the true one.** The same story once it is built. Nobody edited the page: the build read "shipped" from the brief and each check's state from the checks list, and wrote them in the header, under the pictures, in the captions, in the table of needs and in the markdown twin. "For you" is gone. On Sunup today 17 of 35 headers and 95 of 266 check labels say something that stopped being true.
    - [ ] `K11.7` the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list
 

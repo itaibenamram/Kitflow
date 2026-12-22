@@ -427,6 +427,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
 .meter > i { display: block; height: 100%; background: var(--ok); }
 .frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
 .facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
 
 /* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
@@ -528,6 +529,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
@@ -784,7 +786,7 @@ held(check)    := every check, if the story is shipped (or any status
 </table>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Code hygiene</b><span>15 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>18 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
 <p>Plain Node ES modules, no dependencies, no runtime <span class="mono">typeof</span>, no outside links. The build reads git with <span class="mono">git cat-file</span> only, to see that a commit resolves, and never writes to it.</p>
 <pre class="code">v4 (#29)
@@ -822,11 +824,11 @@ not added: no hook; no stale detection</pre>
 <details class="sp-row"><summary><b>What this flow needs</b><span>5 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
-<tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">done in 0.8.0</span></td></tr>
-<tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
-<tr><td class="mono">K2.12</td><td>A story built across several PRs, held only to what shipped</td><td><span class="chip ok">done in 0.12.0</span></td></tr>
-<tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+<tr><td class="mono">K2.1–K2.4</td><td>Proof chips, the story sentence, the rolled-up Needs you line</td><td><span class="chip ok">proven · 0.8.0</span></td></tr>
+<tr><td class="mono">K2.5–K2.9</td><td>Verify on request, the dial, a quiet upgrade, the gate, real evidence</td><td><span class="chip ok">proven · 0.8.0</span></td></tr>
+<tr><td class="mono">K2.10–K2.11</td><td>Proof after a squash merge, and in a shallow CI clone</td><td><span class="chip ok">proven · 0.9.0</span></td></tr>
+<tr><td class="mono">K2.12</td><td>A story built across several PRs, held only to what shipped</td><td><span class="chip ok">proven · 0.12.0</span></td></tr>
+<tr><td class="mono">K1.9</td><td>Checks columns that don't wrap, which this builds on (story 1)</td><td><span class="chip ok">proven · 0.7.0</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>

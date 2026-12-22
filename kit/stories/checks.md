@@ -55,6 +55,6 @@
 | K11.3 | "For you" under the strip holds the open questions and the approval, and isn't there when nothing waits | not started | flow-visual-story-page |  |  |
 | K11.4 | a picture opens its step in full, and a bar with the step numbers stays at the top while the steps are read | not started | flow-visual-story-page |  |  |
 | K11.5 | parts only builders need are closed rows that say what they hold; a link into one opens it, and printing opens them all | not started | flow-visual-story-page |  |  |
-| K11.6 | on a phone the strip shows phone screens and swipes sideways, nothing else scrolls sideways, and everything pressed is 44px tall | not started | flow-visual-story-page |  |  |
+| K11.6 | on a phone the strip shows phone screens and swipes sideways, the page itself never does, and the pictures, step numbers, rows and links in the header are 44px tall | not started | flow-visual-story-page |  |  |
 | K11.7 | the build writes every status word, on the page, in the needs table and in the markdown twin, from the brief and the checks list | not started | flow-visual-story-page |  |  |
 | K11.8 | rebuilding a kit gives its stories the new page with no change to their source; nothing they said is lost | not started | flow-visual-story-page |  |  |

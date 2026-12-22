@@ -427,6 +427,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
 .meter > i { display: block; height: 100%; background: var(--ok); }
 .frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
 .facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
 
 /* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
@@ -528,6 +529,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
@@ -695,7 +697,7 @@ html .step>.frame.phone{order:-1}}
 <p class="xs mute">Read only. The two new brief fields, <span class="mono">short:</span> and <span class="mono">created:</span>, are optional; nothing else is stored.</p>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Code hygiene</b><span>10 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>11 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
 <p>Kitflow's assets are plain Node ES modules with no dependencies, copied into each project's <span class="mono">kit/</span>. They must stay free of runtime <span class="mono">typeof</span> checks (Sunup's oxlint bans them) and of any outside link.</p>
 <pre class="code">v2 (#15)
@@ -727,7 +729,7 @@ REMOVED  the sidebar's version and status badges; the second theme control</pre>
 <tr><td class="mono">K1.1–K1.5</td><td>One-line sidebar, rail, KPI row, filters, folding epics, search palette</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono">K1.6–K1.8</td><td>One bar, pages at full height, names everywhere</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono">K1.9–K1.13</td><td>Checks and decisions that read cleanly, on desktop and phone</td><td><span class="chip ok">proven</span></td></tr>
-<tr><td class="mono">K1.14–K1.16</td><td>Stories that are only a brief, in the chapter, Needs you and their own page</td><td><span class="chip ok">done in 0.9.0</span></td></tr>
+<tr><td class="mono">K1.14–K1.16</td><td>Stories that are only a brief, in the chapter, Needs you and their own page</td><td><span class="chip ok">proven · 0.9.0</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>

@@ -427,6 +427,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
 .meter > i { display: block; height: 100%; background: var(--ok); }
 .frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
 .facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
 
 /* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
@@ -528,6 +529,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
@@ -637,7 +639,7 @@ html .step>.frame.phone{order:-1}}
 </section>
 <section class="sp-builders" id="builders">
 <h2 class="sec-hd">For builders</h2>
-<details class="sp-row"><summary><b>Code hygiene</b><span>5 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>6 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
 <p>Kitflow's assets are plain Node ES modules with no dependencies, copied into each project's <span class="mono">kit/</span>. They must stay free of runtime <span class="mono">typeof</span> checks (Sunup's oxlint bans them) and of any outside link.</p>
 <pre class="code">assets/storybook.mjs   KITFLOW_VERSION, one constant per release; the tag ends .sb-top and,
@@ -656,8 +658,8 @@ README.md              one sentence in the storybook section</pre>
 <details class="sp-row"><summary><b>What this flow needs</b><span>2 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K3.1–K3.2</td><td>The version tag in the top bar and the phone drawer</td><td><span class="chip ok">done in 0.10.0</span></td></tr>
-<tr><td class="mono">K1.13</td><td>The phone drawer this builds on (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+<tr><td class="mono">K3.1–K3.2</td><td>The version tag in the top bar and the phone drawer</td><td><span class="chip ok">proven · 0.10.0</span></td></tr>
+<tr><td class="mono">K1.13</td><td>The phone drawer this builds on (story 1)</td><td><span class="chip ok">proven · 0.7.0</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>

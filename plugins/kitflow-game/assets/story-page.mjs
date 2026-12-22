@@ -111,7 +111,7 @@ function needsWords(html, word) {
     const words = [...new Set(row.replace(/<[^>]+>/g, " ").match(/\b[A-Z]{1,4}\d+\.\d+\b/g) ?? [])].map(word).filter((w) => w !== undefined);
     if (!words.length) return row;
     const now = new Set(words).size === 1 ? words[0] : words.includes("failed") ? "failed" : words.every((w) => ["proven", "unproven", "done"].includes(w)) ? "unproven" : "partly";
-    return row.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${WORDS})\\s*</span>(?![\\s\\S]*<span\\b[^>]*class="chip)`, "i"), () => `<span class="chip${WORD_TONE[now] ? ` ${WORD_TONE[now]}` : ""}">${now}</span>`);
+    return row.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${WORDS})(?:\\s+in\\s+([^<]*?))?\\s*</span>(?![\\s\\S]*<span\\b[^>]*class="chip)`, "i"), (_, since) => `<span class="chip${WORD_TONE[now] ? ` ${WORD_TONE[now]}` : ""}">${now}${since && ["done", "proven"].includes(now) ? ` · ${since}` : ""}</span>`);
   }));
 }
 
@@ -178,7 +178,10 @@ function forYou(open, status) {
   return `<section class="sp-you" id="open">\n<h2>For you</h2>\n${list.trim()}\n</section>`;
 }
 
-const PATH = /^\s*(?:(?:NEW|ADDED|CHANGED|REMOVED|MOVED|EDIT|[+~*-])\s+)?[\w@.*()[\]{}-]+(?:\/[\w@.*()[\]{}-]+)+/i;
+// The files a line of a file list starts with: "NEW core/a.mjs  why", "README.md", "kit/kit.css, kit/src/kit.html".
+const PART = "[\\w@.*()[\\]{}-]+";
+const FILE = `(?:${PART}(?:\\/${PART})+|[\\w@-][\\w@.-]*\\.[a-z]{1,8})(?![\\w/])`;
+const FILES = new RegExp(`^\\s*(?:(?:NEW|ADDED|CHANGED|REMOVED|MOVED|EDIT|[+~*-])\\s+)?(${FILE}(?:,\\s*${FILE})*)`, "i");
 
 // What a closed row holds, in a few words, so it can be skipped without opening it.
 function gist(part) {
@@ -193,7 +196,7 @@ function gist(part) {
   }
   if (part.things) return count(part.things, "thing", "things");
   if (part.id === "code-hygiene" || /^(?:code hygiene|files?\b)/i.test(part.title)) {
-    const files = [...html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi)].flatMap((m) => m[1].replace(/<[^>]+>/g, "").split("\n")).filter((l) => PATH.test(l)).length;
+    const files = [...html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi)].flatMap((m) => m[1].replace(/<[^>]+>/g, "").split("\n")).reduce((n, l) => n + (l.match(FILES)?.[1].split(",").length ?? 0), 0);
     return files ? count(files, "file", "files") : "";
   }
   return "";
@@ -333,6 +336,7 @@ const CSS = `<style>/* kitflow-story */
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}

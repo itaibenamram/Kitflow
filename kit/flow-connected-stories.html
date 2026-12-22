@@ -427,6 +427,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
 .meter > i { display: block; height: 100%; background: var(--ok); }
 .frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
 .facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
 
 /* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
@@ -528,6 +529,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
@@ -903,7 +905,7 @@ Needs you        one line per open conflict, on the story it starts from</pre>
 </table>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Code hygiene</b><span>10 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>12 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
 <p>Plain Node ES modules, no dependencies, no engine names, no outside links. One module reads links; the storybook and the build only ask it. No migration: every <span class="mono">depends_on</span> reads as it is written.</p>
 <pre class="code">NEW  core/assets/map.mjs               reads depends_on and ## Connects to, resolves, reverses, checks, writes map.md
@@ -923,9 +925,9 @@ kit/src/screens/story.v2.html          the story screen with its facts line</pre
 <details class="sp-row"><summary><b>What this flow needs</b><span>3 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip ok">done in 0.26.0</span></td></tr>
-<tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
-<tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+<tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip ok">proven · 0.26.0</span></td></tr>
+<tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">proven · 0.24.0</span></td></tr>
+<tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">proven · 0.7.0</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>

@@ -147,9 +147,9 @@ kit/src/screens/story.v2.html          the story screen with its facts line
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K5.1–K5.7 | Connections, cites, conflicts, the build's checks and map.md | done in 0.26.0 |
-| K9.1 | Full screens from the story screen (story 9) | done in 0.24.0 |
-| K1.4 | The storybook's sidebar and bar (story 1) | done in 0.7.0 |
+| K5.1–K5.7 | Connections, cites, conflicts, the build's checks and map.md | proven · 0.26.0 |
+| K9.1 | Full screens from the story screen (story 9) | proven · 0.24.0 |
+| K1.4 | The storybook's sidebar and bar (story 1) | proven · 0.7.0 |
 
 ## Decided
 

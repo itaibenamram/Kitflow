@@ -127,6 +127,9 @@ test("a page that names another status than its brief still fails the build (K11
 test("only a status word at the end of a check is replaced, and a check nobody registered is left alone (K11.7)", () => {
   const word = (id) => ({ "A1.1": "proven", "A1.2": "not started" })[id];
   const line = (s) => settle(s, { word });
+  const need = (id, chip) => `<table class="needs"><tr><td>${id}</td><td>It works</td><td>${chip}</td></tr></table>`;
+  assert.equal(line(need("A1.1", '<span class="chip ok">done in 0.26.0</span>')), need("A1.1", '<span class="chip ok">proven · 0.26.0</span>'), "the release someone wrote stays");
+  assert.equal(line(need("A1.2", '<span class="chip ok">done in 0.26.0</span>')), need("A1.2", '<span class="chip">not started</span>'));
   assert.equal(line('<span class="check" data-check="A1.1">A1.1 the job is done · not started</span>'), '<span class="check" data-check="A1.1">A1.1 the job is done · proven</span>');
   assert.equal(line('<span class="check" data-check="A1.2">A1.2 the <span>job</span> is done</span>'), '<span class="check" data-check="A1.2">A1.2 the <span>job</span> is done · not started</span>');
   assert.equal(line('<span class="check" data-check="A9.9">A9.9 x · done</span>'), '<span class="check" data-check="A9.9">A9.9 x · done</span>');
@@ -174,6 +177,12 @@ test("the screens are on the first view, on a desktop and on a phone, drawn from
     assert.deepEqual(r.ids, [], "the copies carry no ids");
     assert.equal(r.tabbable, 0, "the copies can't be tabbed into");
     assert.ok(r.wide <= width);
+    if (width < 640) {
+      const more = await page.$(".sp-more");
+      if (more) await more.click();
+      const low = await page.$$eval(".sp-facts a, .sp-card, .sp-bar a, .sp-row > summary", (els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+      assert.deepEqual(low, [], `${slug} ${width}: everything pressed is 44px tall`);
+    }
     await page.close();
   }
 });
