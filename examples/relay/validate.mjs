@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
-import { approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems } from "./screens.mjs";
+import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenProblems } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved → in development → shipped. A change request on an
 // approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
@@ -104,7 +104,7 @@ export function parseFlow(html) {
     .slice(1)
     .flatMap((part, i) => (i % 2 ? [] : [{ open: part, s: parts[i + 2].split(/<\/section>/i)[0] }]))
     .map(({ open, s }) => {
-      const cap = s.slice(Math.max(0, s.search(/class="cap"/i)));
+      const cap = s.slice(Math.max(0, captionAt(s)));
       return {
         num: text((cap.match(/class="num"[^>]*>([\s\S]*?)<\//i) || [])[1]),
         title: text((cap.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i) || [])[1]),
@@ -807,12 +807,13 @@ export function validate(kitDir) {
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
       }
 
-      // Full, real screens. A story approved before this rule is counted in one line below; its next version must pass.
+      // Full, real screens. An approved story whose page uses no base screen was drawn before this rule: it is counted
+      // in one line below, and its next version must pass. A page that does use one is held to it, approved or not.
       if (!game) {
         const partial = screenProblems(raw, { known, platform: kitBrief.platform });
-        if (settled && partial.length) drawnBefore.push(slug);
+        if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
-        for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(f, m);
+        for (const m of screenDebts(uses, screens, { status: flow.status, settled, after: brief?.screens_after })) warn(flow.status === "shipped" ? `stories/${slug}.brief.md` : f, m);
       }
 
       if (tracker || flow.epic !== undefined || flow.issues !== undefined || brief?.epic !== undefined || brief?.issues !== undefined) {

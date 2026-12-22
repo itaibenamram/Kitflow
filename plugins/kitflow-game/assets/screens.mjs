@@ -136,7 +136,7 @@ export function expandScreens(raw, screens) {
     const screen = screens.get(id);
     if (!screen) {
       const newest = latest(screens, id.replace(/@.*$/, ""));
-      errors.push(newest ? `<kit-screen use="${id}">: say which version, use="${newest.id}"` : `no screen "${id}" in src/screens/; ${namesIn([...screens.values()].map((s) => s.id))}`);
+      errors.push(newest ? id.includes("@") ? `no version ${id.split("@")[1]} of ${newest.name}; ${namesIn([...screens.values()].filter((s) => s.name === newest.name).map((s) => s.id))}` : `<kit-screen use="${id}">: say which version, use="${newest.id}"` : `no screen "${id}" in src/screens/; ${namesIn([...screens.values()].map((s) => s.id))}`);
       return "";
     }
     const wanted = n.attrs.frame ? [n.attrs.frame] : DEVICES.filter((d) => screen.frames[d]);
@@ -149,19 +149,19 @@ export function expandScreens(raw, screens) {
       const mine = new Map(own.filter((f) => !f.device || f.device === d).map((f) => [f.slot, f.html]));
       for (const s of slotsIn(base(screen, d), d)) if (mine.has(s.name) && same(mine.get(s.name), draw(s.node.kids, null, stack))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
       const html = draw(base(screen, d).kids, mine, stack);
-      return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`]));
+      return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare));
     }).join("\n");
   };
 
   // The frame says which screen it is. It may be taller than the base (a long dialog), never shorter: that is a crop.
-  const stamp = (tag, id, device, height) => {
+  const stamp = (tag, id, device, height, bare) => {
     let out = tag;
     if (height !== undefined) {
       const now = Number(tag.match(/\bheight:\s*(\d+)px/)?.[1] ?? FRAME_HEIGHT[device]);
       if (!/^\d+$/.test(height) || Number(height) < now) errors.push(`${id}, ${device}: height-${device}="${height}" would crop the screen; give a whole number of at least ${now}`);
       else out = /\bheight:\s*\d+px/.test(tag) ? tag.replace(/\bheight:\s*\d+px/, `height:${height}px`) : /\bstyle="/.test(tag) ? tag.replace(/\bstyle="/, `style="height:${height}px;`) : tag.replace(/>$/, ` style="height:${height}px">`);
     }
-    return out.replace(/>$/, ` data-screen="${id}">`);
+    return out.replace(/>$/, () => ` data-screen="${id}"${bare ? ` data-bare="${bare}"` : ""}>`);
   };
 
   return { html: showReasons(draw(page.kids, null, [])), errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses };
@@ -181,10 +181,17 @@ export function framesIn(html) {
     let end = html.length;
     for (let d; (d = div.exec(html)); ) { depth += d[1] ? -1 : 1; if (!depth) { end = div.lastIndex; break; } }
     const classes = classesOf(m[0]);
-    out.push({ tag: m[0], html: html.slice(m.index, end), device: classes.includes("phone") ? "phone" : "desktop", screen: m[0].match(/\bdata-screen="([^"]*)"/)?.[1], bare: m[0].match(/\bdata-bare="([^"]*)"/)?.[1] });
+    out.push({ tag: m[0], start: m.index, end, html: html.slice(m.index, end), device: classes.includes("phone") ? "phone" : "desktop", screen: m[0].match(/\bdata-screen="([^"]*)"/)?.[1], bare: m[0].match(/\bdata-bare="([^"]*)"/)?.[1] });
     open.lastIndex = end;
   }
   return out;
+}
+
+// Where a step's own caption starts: the first .cap outside its frames, since a screen may draw one of its own.
+export function captionAt(body) {
+  const caps = [...body.matchAll(/class="cap"/gi)].map((m) => m.index);
+  const frames = framesIn(body);
+  return caps.find((at) => !frames.some((f) => at > f.start && at < f.end)) ?? caps[0] ?? -1;
 }
 
 const stepFacts = (open, body) => {
@@ -203,7 +210,7 @@ export function showReasons(html) {
       ...new Set(s.frames.filter((f) => f.bare).map((f) => `Not a full app screen: ${f.bare}`)),
     ].filter(Boolean);
     if (!lines.length || body.includes("kit-reason")) return step;
-    const cap = body.search(/class="cap"/i);
+    const cap = captionAt(body);
     const at = cap < 0 ? -1 : body.indexOf("</p>", cap);
     if (at < 0) return step;
     return `${open}${body.slice(0, at + 4)}${lines.map((l) => `<p class="xs mute kit-reason">${l}</p>`).join("")}${body.slice(at + 4)}${close}`;

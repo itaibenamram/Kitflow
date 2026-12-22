@@ -20,9 +20,9 @@ As a product owner, I open any step of a story and see the whole screen a person
 
 Starts from: Storybook › Investments › Follow shares and funds we're watching
 
-1. **Follow what we watch, with where each price comes from.** Each symbol shows its price, the day's change, and a fund's fee or a share's next earnings date. Each symbol shows its price and the day's change. The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.
+1. **A full screen in every step.** The owner opens Sunup's Watchlist story and sees the whole app in each step: its sidebar on the desktop, its tab bar on the phone, its real rows. Nothing on the page tells that it was put together from a base screen. It is plain HTML in one file and opens offline, as before.
    - [ ] `K9.1` Every step shows the full screen, and the built page is plain HTML that opens offline (unproven)
-2. **Add a symbol, or something we hold, in one tap.** A plus in the heading opens this over the list. A plus in the heading opens this over the list. The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.
+2. **Writing a step.** The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.
    - [ ] `K9.2` An agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together (unproven)
 
    ```
@@ -30,12 +30,12 @@ Starts from: Storybook › Investments › Follow shares and funds we're watchin
    <kit-screen use="watchlist@1">
      <kit-fill slot="over" frame="desktop"><div class="scrim">
        <kit-piece name="add-symbol"> …the dialog… </kit-piece></div></kit-fill>
-     <kit-fill slot="over" frame="phone"><div class="phone-sheet">
+     <kit-fill slot="over" frame="phone"><div class="scrim">
        <kit-piece use="add-symbol"></kit-piece></div></kit-fill>
    </kit-screen>
    ```
 
-3. **Read a symbol's news.** A tap on a row opens the symbol, with its latest news. A tap on a row opens the symbol, with its latest news. The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.
+3. **Pieces used twice are written once.** The news panel shows in steps 3 and 5 of the Watchlist story, on both devices. It was written four times; now it is written on first use, given a name, and placed by that name after that. A piece can have places to fill too, so the same row can hold another name.
    - [ ] `K9.3` A named piece is written once and placed again in another step or device (unproven)
 
    ```
@@ -45,7 +45,7 @@ Starts from: Storybook › Investments › Follow shares and funds we're watchin
    step 5, phone     <kit-piece use="symbol-news"></kit-piece>
    ```
 
-6. **The agent reads the watchlist.** Claude asks Sunup for the list and gets the same five symbols, with the time of each price. No screen here: the call an agent makes, nothing on screen Claude asks Sunup for the list and gets the same five symbols, with the time of each price. No screen here: the call an agent makes, nothing on screen Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.
+4. **What the build refuses.** Three errors, each with its step and the fix: a class the kit does not have, a frame that is only a part of the app, a step with no screen. Some steps are right to have none. Then the agent gives the reason, and the owner reads it in the caption, as in this one, and can disagree.
    - [ ] `K9.4` A class not in the kit, a step with no screen and a frame that is not a full screen each fail the build, naming the step and the fix (unproven)
    - [ ] `K9.5` A step may break the rule only with a reason, and the caption shows the reason (unproven)
 
@@ -60,26 +60,32 @@ Starts from: Storybook › Investments › Follow shares and funds we're watchin
 
 
    ```
-   Claude asks    get_watchlist
-   Sunup answers  Global index ETF    $118.92   last, 17:05
-                  Example Co          $48.12    last, 17:05
-                  TA-125 index fund   ₪58.24    close, Nov 30
-                  World equity fund   ₪136.80   fund price, Nov 26
-                  Cedar Bank shares   ₪31.42    close, Nov 30
+   Claude asks  get_watchlist
+   
+   Global index ETF    $118.92
+     last, 17:05
+   Example Co          $48.12
+     last, 17:05
+   TA-125 index fund   ₪58.24
+     close, Nov 30
+   World equity fund   ₪136.80
+     fund price, Nov 26
+   Cedar Bank shares   ₪31.42
+     close, Nov 30
    ```
 
 5. **The app's screens in the storybook.** Under Screens, each of the app's screens has a page: the whole screen on desktop and phone as it is now, its version, and the stories drawn with it. It is the quickest way to see what the app looks like today.
    - [ ] `K9.6` The storybook lists each base screen with its version and the stories that use it (unproven)
 6. **A screen changes.** The Watchlist screen gets a second version. The story in development was approved with the first, so its page stays exactly as it was approved. Only a story still waiting for approval hears about the newer one, in one line. Editing a version that an approved story uses fails the build.
    - [ ] `K9.7` A changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one (unproven)
-7. **A story ships.** When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The build keeps asking until then. So the next story starts from the app as it is, not as it was. No screen here: the agent's brief and the build's answer, which the owner never opens
+7. **A story ships.** When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was. No screen here: the agent's brief and the build's answer, which the owner never opens
    - [ ] `K9.8` A shipped story says for each base screen it changed whether the base was updated or stays the same (unproven)
 
    ```
    # stories/watchlist.brief.md
    status: shipped
-   prs: [180]
-   screens_after: { watchlist: 2 }
+   prs: [232]
+   screens_after: { watchlist: 3 }
    ```
 
 
@@ -170,6 +176,7 @@ NEW  tests/screens.test.mjs              K9.1 to K9.8
 NEW  examples/relay/src/screens/         room and settings, the worked example
 NEW  kit/src/screens/story.v1.html       the screen this page is drawn with
 core/assets/build.mjs                    expands every page once, before models, chips and proof; writes approved.json
+core/assets/storybook.mjs                the Screens list shows each version
 core/assets/validate.mjs                 the three errors, reasons, versions, screens_after
 examples/relay/src/flow-*.html           rewritten on the base screens
 scripts/sync-core.mjs                    screens.mjs joins the kit scripts
@@ -198,5 +205,5 @@ REMOVED  the story-build line that let a step crop a tall screen
 ## Decided
 
 - D-24 An approved story keeps the version of each screen it was approved with; a changed screen is a new version.
-- D-25 A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass.
+- D-25 A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass. A story drawn with base screens is held to it after approval too.
 - D-26 When a kit draws both devices, a step that shows only one says why, in the caption.

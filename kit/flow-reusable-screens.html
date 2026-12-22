@@ -460,7 +460,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
   <div class="ops" id="decisions">
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Who puts it together</div><div class="v">The build. The page is plain HTML, no new script</div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-lock"/></svg>Versions</div><div class="v">Pinned, never "latest"</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>When it fails</div><div class="v">Stories not yet approved. Older ones: one line</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>When it fails</div><div class="v">Every story drawn from now on. Older ones: one line</div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-info"/></svg>Way out</div><div class="v">A reason, shown to the owner</div></div>
   </div>
 <h2 class="sec-hd">Screens</h2>
@@ -583,7 +583,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 &lt;kit-screen use="watchlist@1">
   &lt;kit-fill slot="over" frame="desktop">&lt;div class="scrim">
     &lt;kit-piece name="add-symbol"> …the dialog… &lt;/kit-piece>&lt;/div>&lt;/kit-fill>
-  &lt;kit-fill slot="over" frame="phone">&lt;div class="phone-sheet">
+  &lt;kit-fill slot="over" frame="phone">&lt;div class="scrim">
     &lt;kit-piece use="add-symbol">&lt;/kit-piece>&lt;/div>&lt;/kit-fill>
 &lt;/kit-screen></pre>
 <div class="cap"><span class="num">2</span><div><h3>Writing a step</h3><p>The agent names the screen the step happens on, with its version, and fills only the places that changed. Here that is one dialog. The build draws the sidebar, the table and the tab bar behind it, on both devices. A place nobody fills shows what the screen shows on its own.</p><div class="checks"><span class="check" data-check="K9.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.2 an agent names a base screen and writes only what changed; the build puts the full phone and desktop screens together · done</span></div></div></div>
@@ -620,7 +620,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
                   <tr><td>TA-125 index fund</td><td class="tnum">₪58.24</td><td class="tnum">+0.2%</td><td>Fee 0.60% a year</td></tr>
                   <tr><td>World equity fund</td><td class="tnum">₪136.80</td><td class="tnum">−0.3%</td><td>Fee 1.20% a year</td></tr>
                   <tr><td>Cedar Bank shares</td><td class="tnum">₪31.42</td><td class="tnum">−1.1%</td><td>Earnings Feb 25</td></tr></table></div></div>
-          </div><div class="scrim"><div class="sheet"><div class="hd"><span class="grow">Example Co</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><b class="tnum">$48.12</b><b class="xs mute">News</b><div class="list-row"><span>Example Co opens a new office in Haifa</span></div><div class="list-row"><span>Chip makers rise after a strong quarter</span></div><div class="list-row"><span>Example Co to report results on Feb 4</span></div></div></div></div></div>
+          </div><div class="scrim"><div class="sheet"><div class="hd"><span class="grow">Example Co</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><b class="tnum">$48.12</b><div class="list-row"><span>In your investments</span><span class="grow"></span><span class="tnum">₪38,900</span></div><b class="xs mute">News</b><div class="list-row"><span>Example Co opens a new office in Haifa</span></div><div class="list-row"><span>Chip makers rise after a strong quarter</span></div><div class="list-row"><span>Example Co to report results on Feb 4</span></div></div></div></div></div>
           <div class="cap"><span class="num">3</span><div><h3>Read a symbol's news</h3><p>A tap on a row opens the symbol, with its latest news.</p></div></div>
         
       </div>
@@ -638,7 +638,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
           <div class="list-row"><span>TA-125 index fund</span><span class="grow"></span><span class="tnum">₪58.24</span></div>
           <div class="list-row"><span>World equity fund</span><span class="grow"></span><span class="tnum">₪136.80</span></div>
           <div class="list-row"><span>Cedar Bank shares</span><span class="grow"></span><span class="tnum">₪31.42</span></div></div>
-          <div class="scrim"><div class="sheet"><div class="hd"><span class="grow">Example Co</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><b class="tnum">$48.12</b><b class="xs mute">News</b><div class="list-row"><span>Example Co opens a new office in Haifa</span></div><div class="list-row"><span>Chip makers rise after a strong quarter</span></div><div class="list-row"><span>Example Co to report results on Feb 4</span></div></div></div></div>
+          <div class="scrim"><div class="sheet"><div class="hd"><span class="grow">Example Co</span><span class="ib" title="Close"><svg class="i sm"><use href="#i-close"/></svg></span></div><div class="bd"><b class="tnum">$48.12</b><div class="list-row"><span>In your investments</span><span class="grow"></span><span class="tnum">₪38,900</span></div><b class="xs mute">News</b><div class="list-row"><span>Example Co opens a new office in Haifa</span></div><div class="list-row"><span>Chip makers rise after a strong quarter</span></div><div class="list-row"><span>Example Co to report results on Feb 4</span></div></div></div></div>
           <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
         <div class="cap"><span class="num">3</span><div><h3>Read a symbol's news</h3><p>A tap on a row opens the symbol, with its latest news.</p></div></div>
       
@@ -683,12 +683,18 @@ Sunup answers  Global index ETF    $118.92   last, 17:05
 <div class="frame phone" data-screen="story@1"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
     <div class="phone-body">
       <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Follow shares and funds we're watching</b><span class="strip acc"></span><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
-      <pre class="code">Claude asks    get_watchlist
-Sunup answers  Global index ETF    $118.92   last, 17:05
-               Example Co          $48.12    last, 17:05
-               TA-125 index fund   ₪58.24    close, Nov 30
-               World equity fund   ₪136.80   fund price, Nov 26
-               Cedar Bank shares   ₪31.42    close, Nov 30</pre><div class="cap"><span class="num">6</span><div><h3>The agent reads the watchlist</h3><p>Claude asks Sunup for the list and gets the same five symbols, with the time of each price.</p><p class="xs mute">No screen here: the call an agent makes, nothing on screen</p></div></div>
+      <pre class="code">Claude asks  get_watchlist
+
+Global index ETF    $118.92
+  last, 17:05
+Example Co          $48.12
+  last, 17:05
+TA-125 index fund   ₪58.24
+  close, Nov 30
+World equity fund   ₪136.80
+  fund price, Nov 26
+Cedar Bank shares   ₪31.42
+  close, Nov 30</pre><div class="cap"><span class="num">6</span><div><h3>The agent reads the watchlist</h3><p>Claude asks Sunup for the list and gets the same five symbols, with the time of each price.</p><p class="xs mute">No screen here: the call an agent makes, nothing on screen</p></div></div>
     </div>
   </div>
 <pre class="term"><b>node kit/build.mjs</b>
@@ -819,13 +825,13 @@ Sunup answers  Global index ETF    $118.92   last, 17:05
 </section>
 <section class="step" data-no-screen="the agent's brief and the build's answer, which the owner never opens">
 <div class="grid2"><pre class="term"><b>node kit/build.mjs</b>
-<span class="warn">warn</span>  stories/watchlist.brief.md: shipped with changes to watchlist@1; update the base (watchlist.v2.html) so the next story starts
-      from the app as it is, and say so in the brief: screens_after: { watchlist: 2 }, or { watchlist: same }</pre>
+<span class="warn">warn</span>  stories/watchlist.brief.md: shipped with changes to watchlist@1; update the base (watchlist.v3.html) so the next story starts
+      from the app as it is, and say so in the brief: screens_after: { watchlist: 3 }, or { watchlist: same }</pre>
 <pre class="code"># stories/watchlist.brief.md
 status: shipped
-prs: [180]
-screens_after: { watchlist: 2 }</pre></div>
-<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
+prs: [232]
+screens_after: { watchlist: 3 }</pre></div>
+<div class="cap"><span class="num">7</span><div><h3>A story ships</h3><p>When the story ships, the agent brings the app's screen up to date with what was built and says so in the brief, or says it is the same. The Watchlist screen has two versions by now, so this one is the third. The build keeps asking until then. So the next story starts from the app as it is, not as it was.</p><p class="xs mute kit-reason">No screen here: the agent's brief and the build's answer, which the owner never opens</p><div class="checks"><span class="check" data-check="K9.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify reusable-screens">K9.8 a shipped story says for each base screen it changed whether the base was updated or stays the same · done</span></div></div></div>
 </section>
 </div>
 
@@ -896,6 +902,7 @@ NEW  tests/screens.test.mjs              K9.1 to K9.8
 NEW  examples/relay/src/screens/         room and settings, the worked example
 NEW  kit/src/screens/story.v1.html       the screen this page is drawn with
 core/assets/build.mjs                    expands every page once, before models, chips and proof; writes approved.json
+core/assets/storybook.mjs                the Screens list shows each version
 core/assets/validate.mjs                 the three errors, reasons, versions, screens_after
 examples/relay/src/flow-*.html           rewritten on the base screens
 scripts/sync-core.mjs                    screens.mjs joins the kit scripts
@@ -924,7 +931,7 @@ REMOVED  the story-build line that let a step crop a tall screen</pre>
 <h2 class="sec-hd">Decided</h2>
 <ol class="decided">
 <li><b>D-24</b> An approved story keeps the version of each screen it was approved with; a changed screen is a new version.</li>
-<li><b>D-25</b> A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass.</li>
+<li><b>D-25</b> A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass. A story drawn with base screens is held to it after approval too.</li>
 <li><b>D-26</b> When a kit draws both devices, a step that shows only one says why, in the caption.</li>
 </ol>
 </section>

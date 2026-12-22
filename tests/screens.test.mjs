@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
 
 const { baseProblems, expandScreens, readScreens, screenProblems } = await import(join(webAssets, "screens.mjs"));
+const { parseFlow } = await import(join(webAssets, "validate.mjs"));
 
 function relayCopy(t) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-screens-"));
@@ -74,6 +75,7 @@ test("a wrong name says what there is, and a fill that changes nothing is a warn
   const errors = (html) => expandScreens(html, HOME).errors.join("\n");
   assert.match(errors('<kit-screen use="home@1"><kit-fill slot="lst">x</kit-fill></kit-screen>'), /home@1 has no slot "lst"; there is list, over/);
   assert.match(errors('<kit-screen use="hom@1"></kit-screen>'), /no screen "hom@1" in src\/screens\/; there is home@1/);
+  assert.match(errors('<kit-screen use="home@3"></kit-screen>'), /no version 3 of home; there is home@1/);
   assert.match(errors('<kit-screen use="home"></kit-screen>'), /say which version, use="home@1"/);
   assert.match(errors('<kit-screen use="home@1">loose</kit-screen>'), /"loose" is outside a <kit-fill>/);
   assert.match(errors('<kit-screen use="home@1"><kit-fill slot="list">x</kit-screen>'), /<\/kit-screen> closes nothing/);
@@ -172,7 +174,7 @@ test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
   const dir = relayCopy(t);
   setStatus(dir, "hand-off", "shipped");
   edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nprs: [9]");
-  assert.match(build(dir).out, /shipped with changes to room@1; update the base \(room\.v2\.html\).*screens_after: \{ room: 2 \}/);
+  assert.match(build(dir).out, /stories\/hand-off\.brief\.md: shipped with changes to room@1; update the base \(room\.v2\.html\).*screens_after: \{ room: 2 \}/);
   edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nscreens_after: { room: 2 }");
   assert.match(build(dir).out, /screens_after says room: 2, but src\/screens\/room\.v2\.html doesn't exist/);
   cpSync(join(dir, "src/screens/room.v1.html"), join(dir, "src/screens/room.v2.html"));
@@ -183,12 +185,38 @@ test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
 
 test("stories approved before this rule are one line, not one warning each (K9.4)", (t) => {
   const dir = relayCopy(t);
-  edit(dir, "src/flow-hand-off.html", /<kit-screen use="room@1">[\s\S]*?<\/kit-screen>/, '<kit-piece name="ask"></kit-piece><kit-piece name="card"></kit-piece><div class="frame window desktop"></div>');
+  edit(dir, "src/flow-hand-off.html", /<div class="steps">[\s\S]*?<\/div>\s*(?=<h2|<section class="module")/, (steps) => steps.replace(/<kit-screen[\s\S]*?<\/kit-screen>/g, '<div class="frame window desktop"></div>'));
   setStatus(dir, "hand-off", "approved");
   const { ok, out } = build(dir);
   assert.ok(ok, out);
   assert.match(out, /screens: 1 story was approved before every step had to show a full screen: hand-off\./);
   assert.match(out, /valid · 0 warning/);
+});
+
+test("a story drawn with base screens is held to the rule after its approval too (K9.4)", (t) => {
+  const dir = relayCopy(t);
+  setStatus(dir, "hand-off", "approved");
+  assert.ok(build(dir).ok);
+  edit(dir, "src/flow-hand-off.html", '<section class="step"', '<section class="step"><div class="frame window desktop">a card</div><div class="cap"><span class="num">0</span><div><h3>T</h3><p>P</p></div></div></section><section class="step"');
+  const { ok, out } = build(dir);
+  assert.equal(ok, false);
+  assert.match(out, /step 1: the desktop frame is not one of the app's full screens/);
+});
+
+test("a caption drawn inside a screen is not the step's caption, for the reason or the markdown twin (K9.5)", () => {
+  const screens = screensOf({ "story.v1": { phone: '<div class="frame phone"><div class="cap"><span class="num">9</span><h3>Inner</h3><p>Inside.</p></div></div>' } });
+  const { html } = expandScreens(step('<kit-screen use="story@1"></kit-screen>', ' data-only="phone: the share sheet is phone only"'), screens);
+  assert.match(html, /What happens\.<\/p><p class="xs mute kit-reason">Only on phone/);
+  assert.doesNotMatch(html, /Inside\.<\/p><p/);
+  const [s] = parseFlow(html).steps;
+  assert.deepEqual([s.num, s.title], ["1", "T"]);
+  assert.doesNotMatch(s.text, /Inside/);
+});
+
+test("a base screen outside the app brings its reason into the caption of each step (K9.5)", () => {
+  const screens = screensOf({ "sign-in.v1": { phone: '<div class="frame phone"></div>' } });
+  screens.get("sign-in@1").frames.phone.bare = "sign-in, before the app";
+  assert.match(expandScreens(step('<kit-screen use="sign-in@1"></kit-screen>'), screens).html, /Not a full app screen: sign-in, before the app/);
 });
 
 test("reading screens: the file name carries the name and the version", (t) => {
