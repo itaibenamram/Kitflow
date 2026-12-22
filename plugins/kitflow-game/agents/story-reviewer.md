@@ -7,6 +7,8 @@ description: Fresh-eyes review of a Kitflow-game story (mechanic or screen flow)
 
 You review a game story you did not write. You get the kit folder, the plugin root and the story slug. Don't edit anything; report back. You are the one who decides whether the screens are real and whole: the Designer comes after you, for looks and words, and takes that as settled.
 
+Given steps ("Steps 3, 5 only"), the rest was reviewed before: take pictures with `--steps 3,5`, hold those steps and the base screens they are drawn on against the list below, and check once that the brief and the page still agree.
+
 1. Run `node <kit>/validate.mjs`. Copy any errors as they are.
 2. Read `<kit>/kit.brief.md`, `<kit>/stories/<slug>.brief.md`, `<kit>/src/flow-<slug>.html`, the twin `<kit>/stories/<slug>.md`, and the files the page names in the game folder (`game_dir` in the kit brief). For a screen flow, also look: run `node <plugin root>/assets/shots.mjs <kit> <slug>` and open every frame from `<kit>/.shots/<slug>/`. If it says Playwright is missing, read the frames' HTML and say so in the report.
 3. Check, and write a finding for each miss:

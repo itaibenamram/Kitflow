@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
+import { frontmatter, gitFacts, hasOutsideLink, issueList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
@@ -97,6 +97,7 @@ const fail = [];
 const built = [];
 const stories = [];
 const checkRows = readChecks(here);
+const facts = proof?.facts ?? gitFacts(here);
 const checkWord = (id) => (checkRows.has(id) ? proof?.proofs.get(id)?.state ?? checkRows.get(id).status : undefined);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
@@ -110,7 +111,10 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   const { html, uses } = expandScreens(readFileSync(join(here, "src", name), "utf8"), screens);
   // Status words come from the record, whatever the page says: the brief for the story, checks.md for each check.
   const brief = meta(html, "type") === "flow" ? readBrief(here, name.replace(/^flow-|\.html$/g, "")) : null;
-  const raw = meta(html, "type") === "flow" ? settle(html, { status: brief?.status, version: brief?.version, word: checkWord }) : html;
+  // A story whose pull requests have merged reads as shipped from then on (validate.mjs liveStatus).
+  const ids = brief ? [...new Set(parseFlow(html).steps.flatMap((s) => s.checks.map((c) => c.id)))] : [];
+  const status = brief && liveStatus({ status: brief.status, prs: issueList(brief.prs), ids, checks: checkRows, facts });
+  const raw = meta(html, "type") === "flow" ? settle(html, { status: status ?? undefined, version: brief?.version, word: checkWord }) : html;
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);

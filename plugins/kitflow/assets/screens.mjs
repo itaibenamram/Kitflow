@@ -403,6 +403,8 @@ function lookOf(screen) {
   return { look: drawn(), slots: Object.fromEntries([...names].sort().map((n) => [n, drawn(`<kit-fill slot="${n}">\u0001</kit-fill>`)])) };
 }
 
+export const screenLook = (screen) => lookOf(screen).look;
+
 // A screen version that an approved story uses never looks different: the build notes its look in
 // src/screens/approved.json the first time, and an edit that shows is an error. A new slot that leaves the screen
 // looking the same is fine, so the next story can put something there without copying the screen to a new version.
@@ -432,16 +434,16 @@ export const approvedProblems = (screens, lock) =>
     return holds(s, was) ? [] : [{ file: `src/screens/${s.file}`, message: `changed after a story drawn with it was approved; undo the edit and write the change as ${s.name}.v${latest(screens, s.name).version + 1}.html (only a new slot around what is there, or an empty one, may be added in place)` }];
   });
 
-// What a story still owes its base screens. Before approval: is there a newer version? Once shipped: what is each
+// What a story still owes its base screens. Before approval: is there a newer version? Once it ships: what is each
 // screen it changed now, as screens_after: { room: 2 } in the brief ("same" when the base needs no change)?
-export function screenDebts(uses, screens, { status, settled, after = {} }) {
+export function screenDebts(uses, screens, { status, settled, shipping = status === "shipped", after = {} }) {
   const out = [];
   for (const u of uses.values()) {
     const newest = latest(screens, u.name);
     if (!settled && newest.version > u.version) out.push(`uses ${u.id}, and ${newest.id} is newer; move to it, or keep it on purpose`);
-    if (status !== "shipped" || !u.changed) continue;
+    if (!shipping || !u.changed) continue;
     const now = String(after[u.name] ?? "");
-    if (!now) out.push(`shipped with changes to ${u.id}; update the base (${u.name}.v${newest.version + 1}.html) so the next story starts from the app as it is, and say so in the brief: screens_after: { ${u.name}: ${newest.version + 1} }, or { ${u.name}: same }`);
+    if (!now) out.push(`${status === "shipped" ? "shipped" : "about to ship"} with changes to ${u.id}; update the base (${u.name}.v${newest.version + 1}.html) so the next story starts from the app as it is, and say so in the brief: screens_after: { ${u.name}: ${newest.version + 1} }, or { ${u.name}: same }`);
     else if (now !== "same" && !screens.has(`${u.name}@${now}`)) out.push(`screens_after says ${u.name}: ${now}, but src/screens/${u.name}.v${now}.html doesn't exist`);
   }
   return out;
