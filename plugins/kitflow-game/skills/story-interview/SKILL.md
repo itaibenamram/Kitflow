@@ -19,6 +19,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
    - The game's rules files (`scripts/rules/` or wherever the brief or repo keeps tuning values) and the logic they feed. Every number in a mechanic comes from a file there, or the story proposes the file and constant.
    - The kit's parts: `kit/shots/manifest.json` once captured, else `ui/kit/kit.tscn` (each part's `kit_part` and `kit_rule`).
    - The existing `kit/src/flow-*.html` files (the new flow number is the count plus one), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
+   - `kit/map/map.md`, every story and link: name in `depends_on` what this story builds on, and under `## Connects to` what it changes, relates to or conflicts with.
 2. **Pick the preset and say so.** Don't ask.
    - **mechanic:** the feature is rules first: sizes, limits, what happens when something can't fit. Numbers, states, edge cases.
    - **screen-flow:** what the player sees and presses, step by step, on each platform. Pair it with the mechanic it shows (`pairs_with`).
@@ -40,6 +41,7 @@ number: 1
 preset: mechanic             # mechanic | screen-flow
 rules_source: scripts/rules/inventory.gd   # mechanic: where the numbers live, from the game folder
 pairs_with: equip-sword      # optional: the other half (screen flow ↔ mechanic)
+depends_on: [flow-inventory-rules (G1.3)]   # the stories this one builds on; a check or decision it leans on in brackets
 epic: bag                    # tracker on: the epic's issue number; off: a short name from stories/epics.md
 stores_data: no
 status: for approval         # always the same as kit:status on the page
@@ -52,6 +54,7 @@ Starts from: <screen> › <what the player does>
 1. <what the player sees or does> (G1.1)
 ## Edge cases            (mechanic: each with the check that proves it)
 ## Code hygiene          (mechanic: files, where the logic lives, tests)
+## Connects to           (optional) - <changes | relates | conflicts> flow-<slug> [(D-n)]: why
 ## Left out
 ## Assumed
 ## Decided
