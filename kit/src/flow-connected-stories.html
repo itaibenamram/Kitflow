@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="approved">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="28">
+<meta name="kit:issues" content="29">
+<title>Flow · See which stories each story builds on, and which build on it</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.4 · flow 5</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · See which stories each story builds on, and which build on it</h1><span class="grow"></span><span class="chip">kit v1.4 · flow 5</span><span class="chip ok">approved · v1</span></div>
+  <p class="story"><b>As a product owner,</b> I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on. <b>As a coding agent</b> starting a story, I read one file that lists every story and every link, instead of opening thirty briefs. The build catches a link to a story, check or decision that doesn't exist, so the map never points at nothing.</p>
+  <ul class="roles"><li><b>Product owner</b> reads the connections on each story and settles conflicts under Needs you.</li><li><b>Coding agent</b> writes links in the brief, reads <span class="mono">kit/map/map.md</span>, and is stopped by the build when a link points at nothing.</li></ul>
+  <p class="lede xs mute">The screens are Sunup's storybook with its real links: 34 of its 35 briefs already name the stories they build on, and none of it shows today.</p>
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Written once</div><div class="v">In the brief a link starts from; the reverse is computed</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-link"/></svg>"Builds on"</div><div class="v"><span class="mono">depends_on</span>, as briefs write it today</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-warn"/></svg>When it fails</div><div class="v"><span class="mono">## Connects to</span>: error. <span class="mono">depends_on</span>: warning</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>For agents</div><div class="v">One generated file, <span class="mono">kit/map/map.md</span></div></div>
+  </div>
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+<section class="step" data-from="Storybook › Investments module › Follow shares and funds we're watching">
+<kit-screen use="story@2">
+  <kit-fill slot="facts" frame="desktop"><kit-piece name="watch-facts"><div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span>Issue <a>#37</a></span><span>Built in PR #232</span><span class="conn"><b>Builds on</b><a>See whether our money matches the plan</a></span><span class="conn"><b>Built on by</b><a>Plan each buy, and keep a record of what we actually bought</a></span></div></kit-piece></kit-fill>
+  <kit-fill slot="facts" frame="phone"><kit-piece use="watch-facts"></kit-piece></kit-fill>
+  <kit-fill slot="caption"><div class="cap"><span class="num">1</span><div><h3>What this story builds on, by name</h3><p>The facts line under the bar ends with "Builds on See whether our money matches the plan", a link that opens that story. The watchlist brief has said so since it was written; today the storybook drops it. On the phone the line wraps under the title and each name is tall enough to tap.</p></div></div></kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">1</span><div><h3>Builds on</h3><p>Each story a brief names in <span class="mono">depends_on</span> shows by its name, as Sunup's briefs write it today, with no change to them.</p><div class="checks"><span class="check" data-check="K5.1">K5.1 a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@2">
+  <kit-fill slot="this-story" frame="desktop"><a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a></kit-fill>
+  <kit-fill slot="title" frame="desktop"><span class="shell-crumb">Investments module ›</span><h3>See whether our money matches the plan</h3><span class="strip acc"></span><span class="xs mute">in development · v3</span></kit-fill>
+  <kit-fill slot="title" frame="phone"><b>See whether our money matches the plan</b><span class="strip acc"></span></kit-fill>
+  <kit-fill slot="facts" frame="desktop"><div class="facts"><span>Epic <a>Investments module</a></span><span>Issue <a>#64</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Know what each investment really holds and costs</a><a>Review our investments once a week</a><a>Follow shares and funds we're watching</a><a>Buy plans</a><a class="more">5 more</a></span></div></kit-fill>
+  <kit-fill slot="facts" frame="phone"><div class="facts"><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a>Know what each investment really holds and costs</a><a>Review our investments once a week</a><a class="more">7 more</a></span></div></kit-fill>
+  <kit-fill slot="page" frame="desktop"><kit-piece name="plan-page"><div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="app">
+    <div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav on"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div>
+    <div class="main"><div class="top"><h3>Investments</h3><span class="grow"></span><span class="xs mute">Prices Dec 1 · 17:05</span></div>
+      <div class="body"><div class="row"><b>On plan</b><span class="grow"></span><span class="chip ok">within 2% of the plan</span></div>
+        <table class="tbl"><tr><th>Bucket</th><th>Plan</th><th>Now</th><th>Off by</th></tr>
+          <tr><td>Long-term stocks</td><td class="tnum">60%</td><td class="tnum">61.4%</td><td class="tnum">+1.4%</td></tr>
+          <tr><td>Bonds</td><td class="tnum">25%</td><td class="tnum">23.9%</td><td class="tnum">−1.1%</td></tr>
+          <tr><td>Cash for the next two years</td><td class="tnum">10%</td><td class="tnum">10.2%</td><td class="tnum">+0.2%</td></tr>
+          <tr><td>Crypto</td><td class="tnum">5%</td><td class="tnum">4.5%</td><td class="tnum">−0.5%</td></tr></table></div></div>
+  </div></div><div class="cap"><span class="num">2</span><div><h3>The older story shows who built on it</h3><p>Ten stories name this one in their briefs. Its own brief says nothing about them: the build turns their links around. The first five show, then “5 more” opens the rest in place.</p></div></div></kit-piece></kit-fill>
+  <kit-fill slot="page" frame="phone"><div class="surface" style="height:520px;overflow:hidden;position:relative"><div class="pad col">
+    <div class="row"><b>On plan</b><span class="grow"></span><span class="chip ok">within 2%</span></div>
+    <div class="list-row"><span>Long-term stocks</span><span class="grow"></span><span class="tnum">61.4% of 60%</span></div>
+    <div class="list-row"><span>Bonds</span><span class="grow"></span><span class="tnum">23.9% of 25%</span></div>
+    <div class="list-row"><span>Cash for the next two years</span><span class="grow"></span><span class="tnum">10.2% of 10%</span></div>
+    <div class="list-row"><span>Crypto</span><span class="grow"></span><span class="tnum">4.5% of 5%</span></div></div>
+    <div class="tabbar"><span><svg class="i"><use href="#i-home"/></svg>Home</span><span><svg class="i"><use href="#i-list"/></svg>Spending</span><span class="on"><svg class="i"><use href="#i-calendar"/></svg>Investments</span><span><svg class="i"><use href="#i-lock"/></svg>Insurance</span></div></div>
+    <div class="cap"><span class="num">2</span><div><h3>The older story shows who built on it</h3><p>Three show on the phone, then “7 more”. Each name is a tap.</p></div></div></kit-fill>
+</kit-screen>
+<div class="cap"><span class="num">2</span><div><h3>Built on by, and what a link leans on</h3><p>"Built on by" is computed from the other briefs, never written twice. Agents through MCP names this story as <span class="mono">flow-investments-on-plan (D-53)</span>, so D-53 follows its name and opens the decision. A short name from the brief is used where there is one.</p><div class="checks"><span class="check" data-check="K5.2">K5.2 a check or decision a link cites shows after the story's name and opens it</span><span class="check" data-check="K5.3">K5.3 a story lists the stories that build on it, computed from their briefs</span></div></div></div>
+</section>
+<section class="step">
+<kit-screen use="story@2">
+  <kit-fill slot="this-story" frame="desktop"><a class="srow s-acc"><span class="t">Follow shares and funds we're watching</span></a></kit-fill>
+  <kit-fill slot="title" frame="desktop"><h3>Sunup storybook</h3></kit-fill>
+  <kit-fill slot="title" frame="phone"><b>Sunup storybook</b></kit-fill>
+  <kit-fill slot="facts"></kit-fill>
+  <kit-fill slot="page" frame="desktop"><div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">35</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">208 <small>of 341</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">12</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">3</span></div></div>
+    <div class="fold"><div class="fh"><b>Needs you</b><span class="meta">3</span></div>
+      <div class="need"><span class="strip warn"></span><span class="nm">Sort investments into buckets before acting</span><span class="why">conflicts with Buy plans: both say which bucket a buy goes into</span><span class="grow"></span><span class="btn">Open</span></div>
+      <div class="need"><span class="strip warn"></span><span class="nm">See what's free to invest this month</span><span class="why">waits for your approval · v3</span><span class="grow"></span><span class="btn">Open</span></div>
+      <div class="need"><span class="strip warn"></span><span class="nm">Know when our company shares vest</span><span class="why">built, not proven · PR #241</span><span class="grow"></span><span class="btn">Open</span></div></div></kit-fill>
+  <kit-fill slot="page" frame="phone"><div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">35</span></div><div class="kpi"><span class="k">Checks proven</span><span class="v">208 <small>of 341</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">12</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">3</span></div></div>
+    <div class="fold"><div class="fh"><b>Needs you</b><span class="meta">3</span></div>
+      <div class="stack-row"><div class="top-line"><span class="strip warn"></span>conflicts with Buy plans: both say which bucket a buy goes into</div><b>Sort investments into buckets before acting</b></div>
+      <div class="stack-row"><div class="top-line"><span class="strip warn"></span>waits for your approval · v3</div><b>See what's free to invest this month</b></div>
+      <div class="stack-row"><div class="top-line"><span class="strip warn"></span>built, not proven · PR #241</div><b>Know when our company shares vest</b></div></div></kit-fill>
+</kit-screen>
+<pre class="code"># stories/unsorted-investments.brief.md
+depends_on: [flow-investments-on-plan, flow-investments-weekly-review]
+
+## Connects to
+- conflicts flow-planned-orders: both say which bucket a buy goes into
+- relates flow-outside-the-goal: employer shares never get a bucket</pre>
+<div class="cap"><span class="num">3</span><div><h3>Other links, and a conflict under Needs you</h3><p><span class="mono">depends_on</span> stays the one way to say "builds on". Anything else goes in a <span class="mono">## Connects to</span> list in the brief: changes, relates or conflicts, the story and why. A conflict is one line under Needs you until a decision is cited on it, <span class="mono">conflicts flow-planned-orders (D-61)</span>, which settles it. The two links here are an example; Sunup's briefs have none yet.</p><div class="checks"><span class="check" data-check="K5.4">K5.4 a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories</span><span class="check" data-check="K5.5">K5.5 a conflicts link with no decision cited is one line under Needs you; citing a decision settles it</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the build's answer in the terminal, which the agent reads">
+<pre class="term"><b>node kit/build.mjs</b>
+<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 2: "flow-planed-orders" is not a story; did you mean flow-planned-orders?
+<span class="bad">ERROR</span> stories/unsorted-investments.brief.md: ## Connects to, line 3: "blocks" is not a link type; use changes, relates or conflicts
+<span class="warn">warn</span>  stories/close-gate.brief.md: depends_on names flow-finance-close, which is not a story here
+<span class="warn">warn</span>  stories/sunup-logo.brief.md: depends_on cites H4.12, which is not a check
+
+2 error(s), 2 warning(s)</pre>
+<div class="cap"><span class="num">4</span><div><h3>The build holds links to account</h3><p>A wrong story, check, decision or type under <span class="mono">## Connects to</span> fails the build and names the line. In <span class="mono">depends_on</span> the same mistakes only warn, because older briefs name stories that were never written down. A name in brackets that isn't an ID, like <span class="mono">(Reader role)</span>, is kept as the why. A story with no links and no epic is a warning.</p><div class="checks"><span class="check" data-check="K5.6">K5.6 a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line</span></div></div></div>
+</section>
+<section class="step" data-no-screen="a file only agents read">
+<pre class="code"># Story map. Written by node kit/build.mjs: don't edit, change the briefs.
+# Stories: number · name (slug) · status · epic · the story's first sentence
+
+9   See whether our money matches the plan (investments-on-plan) · in development · Investments module
+    As a household, we see each bucket against the plan and how far it has drifted.
+16  Follow shares and funds we're watching (watchlist) · in development · Investments module
+    As an investor, I follow symbols we don't hold yet, with where each price comes from.
+34  Plan each buy, and keep a record of what we actually bought (planned-orders) · in development · Investments module
+    As a household, we plan each buy before we make it, and record what we actually bought.
+
+# Links: from → type → to (cites): why
+watchlist → builds on → investments-on-plan
+agent-mcp-server → builds on → investments-on-plan (D-53)
+planned-orders → builds on → watchlist
+unsorted-investments → conflicts → planned-orders: both say which bucket a buy goes into</pre>
+<div class="cap"><span class="num">5</span><div><h3>One file for agents</h3><p>The build writes <span class="mono">kit/map/map.md</span>: every story in two lines and every link in one. An agent starting a story reads it instead of opening every brief. It says at the top that it is generated; the story scout (story 7) reads it first.</p><div class="checks"><span class="check" data-check="K5.7">K5.7 the build writes kit/map/map.md with every story and every link, marked as generated</span></div></div></div>
+</section>
+</div>
+
+<section class="module" id="data-model">
+<h2 class="sec-hd">Data model</h2>
+<pre class="model">
+*Story | a brief and its page | 0,0
+Link | type · why | 1,0
+Story -> Link : starts
+Link -> Target : points at
+Target | another story | 2,0
+Link -> Cite : leans on
+Cite | a check or decision | 1,1
+Story -> Map : two lines in
+Map | kit/map/map.md | 0,1
+</pre>
+<table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+<tr><td>Link</td><td>A type (builds on, changes, relates, conflicts), the story it points at, a why</td><td>Written once, in the brief it starts from; the reverse is computed</td></tr>
+<tr><td>Cite</td><td>A check or decision ID in brackets after the story</td><td>Must exist; a name that isn't an ID is kept as the why</td></tr>
+<tr><td>Conflict</td><td>A conflicts link</td><td>Open until a decision is cited on it</td></tr>
+<tr><td>Map</td><td>Every story and every link, as text</td><td>Generated by the build, never edited</td></tr>
+</table>
+</section>
+
+<section class="module" id="contract">
+<h2 class="sec-hd">Data and contract</h2>
+<div class="grid2">
+<pre class="code">depends_on: [flow-a, flow-b (H8.6, D-53), flow-c (Reader role)]
+            split on the commas outside brackets
+            each one is "builds on"
+
+## Connects to
+- &lt;changes | relates | conflicts> flow-&lt;slug> [(&lt;ID>, &lt;ID>)][: why]</pre>
+<pre class="code">story.links  { out: [{ type, slug, title, cites, why }],
+               in:  [{ type, slug, title, cites, why }] }
+kit/map/map.md   generated; one line per link
+Needs you        one line per open conflict, on the story it starts from</pre>
+</div>
+</section>
+
+<section class="module" id="edges">
+<h2 class="sec-hd">Edge cases</h2>
+<table class="tbl"><tr><th>Case</th><th>What happens</th></tr>
+<tr><td>A name in brackets that isn't an ID, <span class="mono">(Reader role)</span></td><td>Kept as the why</td></tr>
+<tr><td>A story that names itself</td><td>Error</td></tr>
+<tr><td>A link to a brief with no screens yet, or one still for approval</td><td>Fine, planning ahead is the point (D-27)</td></tr>
+<tr><td>A story in Relay or an old kit that names a story never written</td><td>Warning, in depends_on only</td></tr>
+<tr><td>The same story named twice</td><td>Shown once; the cites are joined</td></tr>
+<tr><td>A brief with no <span class="mono">## Connects to</span></td><td>Nothing changes</td></tr>
+</table>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Plain Node ES modules, no dependencies, no engine names, no outside links. One module reads links; the storybook and the build only ask it. No migration: every <span class="mono">depends_on</span> reads as it is written.</p>
+<pre class="code">NEW  core/assets/map.mjs               reads depends_on and ## Connects to, resolves, reverses, checks, writes map.md
+NEW  tests/map.test.mjs                K5.1 to K5.7, with Sunup's depends_on shapes
+core/assets/storybook.mjs              the Connections in the facts line (replaces the dead "Depends on"), Needs you conflicts
+core/assets/validate.mjs               asks map.mjs for errors and warnings
+core/assets/build.mjs                  writes kit/map/map.md
+scripts/sync-core.mjs                  map.mjs joins the kit scripts
+core/skills/story-revise               keeps links across versions
+plugins/*/skills/story-interview       the ## Connects to list
+README.md                              Connected stories
+kit/kit.css, kit/src/kit.html          the facts line part (kit 1.4)
+kit/src/screens/story.v2.html          the story screen with its facts line</pre>
+<p>Tests: <span class="mono">tests/map.test.mjs</span> builds a small kit with the six shapes Sunup writes, a reverse link, a cite, a conflict settled and open, each error and warning, and checks map.md; the web-output fixture changes only by the Connections line.</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>The map page (story 6), cards and ideas (story 8).</li><li>The agent that proposes links (story 7).</li><li>Adding <span class="mono">## Connects to</span> lists to Sunup's briefs; that happens when each gets a new version.</li></ul>
+</section>
+
+<h2 class="sec-hd">What this flow needs</h2>
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono">K5.1–K5.7</td><td>Connections, cites, conflicts, the build's checks and map.md</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K9.1</td><td>Full screens from the story screen (story 9)</td><td><span class="chip ok">done in 0.24.0</span></td></tr>
+<tr><td class="mono">K1.4</td><td>The storybook's sidebar and bar (story 1)</td><td><span class="chip ok">done in 0.7.0</span></td></tr>
+</table>
+
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-27</b> A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point.</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

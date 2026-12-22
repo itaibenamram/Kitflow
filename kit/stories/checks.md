@@ -43,3 +43,10 @@
 | K9.6 | The storybook lists each base screen with its version and the stories that use it | done | flow-reusable-screens | tests/screens.test.mjs › the storybook lists each of the app's screens with its version and its stories (K9.6) | pass 2026-12-22 @7b6e41f by agent |
 | K9.7 | A changed base screen is a new version; approved stories keep theirs, and one still for approval gets one line about the newer one | done | flow-reusable-screens | tests/screens.test.mjs › an approved story keeps its screen, and one still for approval hears of a newer version (K9.7) | pass 2026-12-22 @7b6e41f by agent |
 | K9.8 | A shipped story says for each base screen it changed whether the base was updated or stays the same | done | flow-reusable-screens | tests/screens.test.mjs › a shipped story says what each screen it changed is now (K9.8) | pass 2026-12-22 @7b6e41f by agent |
+| K5.1 | a story's facts line lists, by name and as links, the stories its brief depends on; on a phone they wrap and each can be tapped | not started | flow-connected-stories |  |  |
+| K5.2 | a check or decision a link cites shows after the story's name and opens it | not started | flow-connected-stories |  |  |
+| K5.3 | a story lists the stories that build on it, computed from their briefs | not started | flow-connected-stories |  |  |
+| K5.4 | a brief's ## Connects to list adds changes, relates and conflicts links, shown on both stories | not started | flow-connected-stories |  |  |
+| K5.5 | a conflicts link with no decision cited is one line under Needs you; citing a decision settles it | not started | flow-connected-stories |  |  |
+| K5.6 | a link to a missing story, check or decision, or an unknown type, fails the build in ## Connects to and warns in depends_on, naming the brief and the line | not started | flow-connected-stories |  |  |
+| K5.7 | the build writes kit/map/map.md with every story and every link, marked as generated | not started | flow-connected-stories |  |  |
