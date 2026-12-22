@@ -16,8 +16,9 @@ depends_on: [flow-storybook-shell, flow-verified-checks, flow-reusable-screens]
 stores_data: no
 epic: 35
 issues: [43]
-status: in development
+status: shipped
 prs: [44]
+screens_after: { story: same }
 version: 1
 ---
 
