@@ -273,6 +273,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
 .shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -280,6 +281,20 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-body.page-in { padding: 0; display: block; }
 .shell-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: var(--fs-sm); white-space: nowrap; }
 .shell-crumb b { color: var(--ink); font-weight: 600; }
+
+/* Facts line under the bar on a story page: quiet facts, then the story's connections, each story by name. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.facts a { color: var(--acc); }
+.facts .conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.facts .conn > b { font-weight: 500; color: var(--ink2); }
+.facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
+.frame.phone .facts { padding: 6px 16px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
+.facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }

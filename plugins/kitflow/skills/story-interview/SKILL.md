@@ -18,6 +18,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
    - Anything the user pointed at.
+   - `kit/map/map.md`: every story in two lines and every link. Name in `depends_on` the stories this one builds on, with any check or decision it leans on in brackets. A story it changes, relates to or conflicts with goes under `## Connects to`; a conflict stays under Needs you until a decision is cited on it, `conflicts flow-x (D-12)`.
 2. **Pick the preset and say so.** Don't ask.
    - **ux:** a person moves through screens.
    - **blueprint:** the hard part is under the screens (an API, data, permissions, keys, jobs). Add modules.
@@ -42,7 +43,7 @@ number: 9                    # existing flows + 1
 preset: ux                   # ux | blueprint | delta
 roles: [developer]
 sources: [what the user said, files read]
-depends_on: []
+depends_on: [flow-open-room (L1.13)]   # the stories this one builds on; a check or decision it leans on goes in brackets
 stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
 epic: 32                     # tracker on: the epic's issue number (required); off: optional, a short name from stories/epics.md
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
@@ -59,6 +60,7 @@ Starts from: <screen> › <control>             # where the person is before ste
 2. … (L9.2, L9.3)
 ## Data model         (when stores_data: yes) the things and how they link, in the screens' words
 ## Code hygiene       (blueprint/delta) files added, changed, removed; migration; tests
+## Connects to        (optional) other links: - <changes | relates | conflicts> flow-<slug> [(D-n)]: why
 ## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges)
 ## Left out
 ## Assumed            (your calls on "your call" answers; each one line)

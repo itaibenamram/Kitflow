@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.3">
-<title>Kitflow design kit · v1.3</title>
+<meta name="kit:version" content="1.4">
+<title>Kitflow design kit · v1.4</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.3 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.4 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.3</h1>
+  <h1>Kitflow design kit · v1.4</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -93,6 +93,10 @@
         </div>
       </div>
       <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>, whether or not a facts line is showing. <span class="new">new</span>Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
+    </figure>
+    <figure class="surface pad full">
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
+      <figcaption><span class="new">new</span>The <b>facts line</b> under the bar ends with the story's connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
     </figure>
   </div>
 

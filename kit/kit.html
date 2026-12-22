@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.3">
-<title>Kitflow design kit · v1.3</title>
+<meta name="kit:version" content="1.4">
+<title>Kitflow design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -273,6 +273,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
 .shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
 .shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
 .shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
 .shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
 .shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -280,6 +281,20 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-body.page-in { padding: 0; display: block; }
 .shell-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: var(--fs-sm); white-space: nowrap; }
 .shell-crumb b { color: var(--ink); font-weight: 600; }
+
+/* Facts line under the bar on a story page: quiet facts, then the story's connections, each story by name. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.facts a { color: var(--acc); }
+.facts .conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.facts .conn > b { font-weight: 500; color: var(--ink2); }
+.facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
+.frame.phone .facts { padding: 6px 16px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
+.facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
 
 /* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
 .side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
@@ -462,14 +477,14 @@ html .step>.frame.phone{order:-1}}
 </svg>
 
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.3 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.4 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#shell">Shell</a><a class="chip line" href="#sidebar">Sidebar</a><a class="chip line" href="#search">Search</a><a class="chip line" href="#home">Home</a><a class="chip line" href="#registries">Checks and decisions</a><a class="chip line" href="#proof">Proof</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error</a><a class="chip line" href="#frames">Frames</a><a class="chip line" href="#drift">Drift</a></nav>
-  <h1>Kitflow design kit · v1.3</h1>
+  <h1>Kitflow design kit · v1.4</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -544,6 +559,10 @@ html .step>.frame.phone{order:-1}}
         </div>
       </div>
       <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>, whether or not a facts line is showing. <span class="new">new</span>Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
+    </figure>
+    <figure class="surface pad full">
+      <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
+      <figcaption><span class="new">new</span>The <b>facts line</b> under the bar ends with the story's connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
     </figure>
   </div>
 
