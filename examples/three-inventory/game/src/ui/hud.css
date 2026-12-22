@@ -1,0 +1,5 @@
+/* The HUD's place on the screen. Colours, fonts and sizes come from ui/kit/theme.css; this file only anchors. */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+#world { position: fixed; inset: 0; margin: auto; image-rendering: pixelated; }
+#hud { position: fixed; inset: 0; zoom: var(--ui-zoom, 1); pointer-events: none; }
+.hud-bag { position: absolute; right: max(var(--kit-pad), env(safe-area-inset-right)); bottom: max(var(--kit-pad), env(safe-area-inset-bottom)); pointer-events: auto; align-items: flex-start; }
