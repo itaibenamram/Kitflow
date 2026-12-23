@@ -480,6 +480,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:437px){html .page .frame.phone{zoom:.88}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 <style>/* kitflow-story */
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
@@ -596,19 +597,19 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Read the rules my comments made, and where each story bent them</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 9 proven · 9 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><span class="sp-x">Built in PR #50</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 2 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><span class="sp-x">Built in PR #50</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 2 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span></span></div>
 <div class="sp-facts"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">6 fixed</span><span class="chip">1 deviation</span><span class="chip line mono">STYLE @fbdb371</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li><span class="mono">S4</span> steps 1, 2, 6: a bent rule's chip squeezed its text into a narrow column; text and source now run under the chip (kit.css `.dec`)</li><li><span class="mono">S5</span> step 6: the phone page had a filter but no sort; By group / Most bent now sits beside the filter</li><li><span class="mono">S1</span> step 4: S-numbers in the review panel are small mono tags, as on the Style page</li><li>step 6: folded group headers were 40px tall on the phone, now 44px</li><li>step 7: the decision hit cut its own match (&quot;draw…&quot;); the story name now gives way first</li><li>step 2: the retired S6 was &quot;rewritten as S6&quot;, reusing its number; now S30</li></ul><b>Deviations</b><ul><li><span class="mono">S6</span> steps 1, 2, 6: &quot;bent in N stories&quot; is a chip in a list row, because it is a count that opens the deviations, not a status</li></ul></div></details></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them. I see which stories bent a rule and why, and when the Designer has a question only I can answer, it waits for me under Needs you, so I never have to dig through PR comments to find it.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
-<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Style sits under Decisions, and lists every rule your comments made</b></span><span class="sp-c">0 of 2 checks proven</span></a>
-<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>A rule a story bent says so, and why</b></span><span class="sp-c">0 of 2 checks proven</span></a>
-<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>The Designer's question waits for you under Needs you</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Each story says what the Designer found</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>A review older than the screens says so, quietly</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>On a phone, the same rules in one column</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-7"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">7</span><b>Search finds a rule from anywhere</b></span><span class="sp-c">0 of 1 check proven</span></a>
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Style sits under Decisions, and lists every rule your comments made</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>A rule a story bent says so, and why</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>The Designer's question waits for you under Needs you</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Each story says what the Designer found</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>A review older than the screens says so, quietly</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>On a phone, the same rules in one column</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-7"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">7</span><b>Search finds a rule from anywhere</b></span><span class="sp-c">1 of 1 check proven</span></a>
 </nav>
 <div class="sp-steps">
 <nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="Style sits under Decisions, and lists every rule your comments made">1</a><a href="#step-2" title="A rule a story bent says so, and why">2</a><a href="#step-3" title="The Designer's question waits for you under Needs you">3</a><a href="#step-4" title="Each story says what the Designer found">4</a><a href="#step-5" title="A review older than the screens says so, quietly">5</a><a href="#step-6" title="On a phone, the same rules in one column">6</a><a href="#step-7" title="Search finds a rule from anywhere">7</a></nav>
@@ -656,7 +657,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       </div>
     </div>
   </div></div>
-<div class="cap"><span class="num">1</span><div><h3>Style sits under Decisions, and lists every rule your comments made</h3><p>The head says what the page is in one line: how many rules, how many retired, and the <span class="mono">STYLE.md</span> commit they come from. Rules follow in the file's own groups, each group folding. A rule is one row: its S-number as a small mono tag, its title in bold, its full text, and your words with the date under it. A story the source names is a link by that story's name.</p><p class="xs mute kit-reason">Only on desktop: the same page on a phone is step 5</p><div class="checks"><span class="check" data-check="K10.1">K10.1 the Style page lists every active rule in its STYLE.md group, with its S-number, title and full text · not started</span><span class="check" data-check="K10.2">K10.2 each rule shows its source under it, and a story the source names links to that story by name · not started</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>Style sits under Decisions, and lists every rule your comments made</h3><p>The head says what the page is in one line: how many rules, how many retired, and the <span class="mono">STYLE.md</span> commit they come from. Rules follow in the file's own groups, each group folding. A rule is one row: its S-number as a small mono tag, its title in bold, its full text, and your words with the date under it. A story the source names is a link by that story's name.</p><p class="xs mute kit-reason">Only on desktop: the same page on a phone is step 5</p><div class="checks"><span class="check" data-check="K10.1" data-proof="proven" title="proven">K10.1 the Style page lists every active rule in its STYLE.md group, with its S-number, title and full text · proven</span><span class="check" data-check="K10.2" data-proof="proven" title="proven">K10.2 each rule shows its source under it, and a story the source names links to that story by name · proven</span></div></div></div>
 </section>
 
 <section id="step-2" class="step" data-only="desktop: the same rows on a phone are step 5">
@@ -702,7 +703,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       </div>
     </div>
   </div></div>
-<div class="cap"><span class="num">2</span><div><h3>A rule a story bent says so, and why</h3><p>"bent in 2 stories" ends the rule's row and opens one line per deviation: the story by name, its version, and the Designer's reason. Only each story's newest review counts, so a deviation a later version fixed is gone. Retired rules sit last, folded until opened (open here), struck through, each naming what replaced it.</p><p class="xs mute kit-reason">Only on desktop: the same rows on a phone are step 5</p><div class="checks"><span class="check" data-check="K10.3">K10.3 a rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason · not started</span><span class="check" data-check="K10.9">K10.9 retired rules sit folded at the end, struck through, each with what replaced it · not started</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>A rule a story bent says so, and why</h3><p>"bent in 2 stories" ends the rule's row and opens one line per deviation: the story by name, its version, and the Designer's reason. Only each story's newest review counts, so a deviation a later version fixed is gone. Retired rules sit last, folded until opened (open here), struck through, each naming what replaced it.</p><p class="xs mute kit-reason">Only on desktop: the same rows on a phone are step 5</p><div class="checks"><span class="check" data-check="K10.3" data-proof="proven" title="proven">K10.3 a rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason · proven</span><span class="check" data-check="K10.9" data-proof="proven" title="proven">K10.9 retired rules sit folded at the end, struck through, each with what replaced it · proven</span></div></div></div>
 </section>
 
 <section id="step-3" class="step" data-only="desktop: Needs you on a phone is the same list, already in the storybook">
@@ -748,7 +749,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       </div>
     </div>
   </div></div>
-<div class="cap"><span class="num">3</span><div><h3>The Designer's question waits for you under Needs you</h3><p>A story's line in Needs you adds the Designer's open question from its newest design review, in plain words; Open goes to the story. A story still waits once, so "Waiting on you" stays a count of stories. Once a newer review of that story is recorded, the question is gone from the line.</p><p class="xs mute kit-reason">Only on desktop: Needs you on a phone is the same list, already in the storybook</p><div class="checks"><span class="check" data-check="K10.4">K10.4 each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded · not started</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>The Designer's question waits for you under Needs you</h3><p>A story's line in Needs you adds the Designer's open question from its newest design review, in plain words; Open goes to the story. A story still waits once, so "Waiting on you" stays a count of stories. Once a newer review of that story is recorded, the question is gone from the line.</p><p class="xs mute kit-reason">Only on desktop: Needs you on a phone is the same list, already in the storybook</p><div class="checks"><span class="check" data-check="K10.4" data-proof="proven" title="proven">K10.4 each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded · proven</span></div></div></div>
 </section>
 
 <section id="step-4" class="step" data-only="desktop: step 5 shows a story page on a phone">
@@ -796,7 +797,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       </div>
     </div>
   </div></div>
-<div class="cap"><span class="num">4</span><div><h3>Each story says what the Designer found</h3><p>Under the story's title, before the story itself, one chip row: Designer, how many it fixed, how many deviations, how many questions for you, and the <span class="mono">STYLE.md</span> commit it judged against. The row opens a panel with the three lists, shown open here; the story and its steps follow as today.</p><p class="xs mute kit-reason">Only on desktop: step 5 shows a story page on a phone</p><div class="checks"><span class="check" data-check="K10.5">K10.5 a story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists · not started</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Each story says what the Designer found</h3><p>Under the story's title, before the story itself, one chip row: Designer, how many it fixed, how many deviations, how many questions for you, and the <span class="mono">STYLE.md</span> commit it judged against. The row opens a panel with the three lists, shown open here; the story and its steps follow as today.</p><p class="xs mute kit-reason">Only on desktop: step 5 shows a story page on a phone</p><div class="checks"><span class="check" data-check="K10.5" data-proof="proven" title="proven">K10.5 a story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists · proven</span></div></div></div>
 </section>
 
 <section id="step-5" class="step" data-only="phone: step 4 shows a story page on desktop">
@@ -812,7 +813,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       
     </div>
   </div>
-<div class="cap"><span class="num">5</span><div><h3>A review older than the screens says so, quietly</h3><p>This story was redrawn after its last design review, so its row reads "Designer · review out of date" in grey, never as a warning, and opens nothing. The build already asks for a new review.</p><p class="xs mute kit-reason">Only on phone: step 4 shows a story page on desktop</p><div class="checks"><span class="check" data-check="K10.8">K10.8 a story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts · not started</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>A review older than the screens says so, quietly</h3><p>This story was redrawn after its last design review, so its row reads "Designer · review out of date" in grey, never as a warning, and opens nothing. The build already asks for a new review.</p><p class="xs mute kit-reason">Only on phone: step 4 shows a story page on desktop</p><div class="checks"><span class="check" data-check="K10.8" data-proof="proven" title="proven">K10.8 a story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts · proven</span></div></div></div>
 </section>
 
 <section id="step-6" class="step" data-only="phone: steps 1 and 2 show the same page on desktop">
@@ -834,7 +835,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       
     </div>
   </div>
-<div class="cap"><span class="num">6</span><div><h3>On a phone, the same rules in one column</h3><p>The filter on top, every group folded but the first, the rule's text under its title. A bent rule's whole row is the tap target that opens its lines, so the small "bent in" chip never has to be hit on its own.</p><p class="xs mute kit-reason">Only on phone: steps 1 and 2 show the same page on desktop</p><div class="checks"><span class="check" data-check="K10.6">K10.6 at 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines · not started</span></div></div></div>
+<div class="cap"><span class="num">6</span><div><h3>On a phone, the same rules in one column</h3><p>The filter on top, every group folded but the first, the rule's text under its title. A bent rule's whole row is the tap target that opens its lines, so the small "bent in" chip never has to be hit on its own.</p><p class="xs mute kit-reason">Only on phone: steps 1 and 2 show the same page on desktop</p><div class="checks"><span class="check" data-check="K10.6" data-proof="proven" title="proven">K10.6 at 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines · proven</span></div></div></div>
 </section>
 
 <section id="step-7" class="step" data-only="desktop: search on a phone is the palette the storybook already has">
@@ -879,7 +880,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
       </div>
     </div>
   </div></div>
-<div class="cap"><span class="num">7</span><div><h3>Search finds a rule from anywhere</h3><p>/ or ⌘K searches rules next to stories, checks and decisions, by S-number ("S15") or by words. Rules come first when a rule matches; Enter opens the Style page at that rule.</p><p class="xs mute kit-reason">Only on desktop: search on a phone is the palette the storybook already has</p><div class="checks"><span class="check" data-check="K10.7">K10.7 search finds a rule by its S-number or words and opens the Style page at that rule · not started</span></div></div></div>
+<div class="cap"><span class="num">7</span><div><h3>Search finds a rule from anywhere</h3><p>/ or ⌘K searches rules next to stories, checks and decisions, by S-number ("S15") or by words. Rules come first when a rule matches; Enter opens the Style page at that rule.</p><p class="xs mute kit-reason">Only on desktop: search on a phone is the palette the storybook already has</p><div class="checks"><span class="check" data-check="K10.7" data-proof="proven" title="proven">K10.7 search finds a rule by its S-number or words and opens the Style page at that rule · proven</span></div></div></div>
 </section>
 </div>
 </div>
@@ -936,11 +937,11 @@ README.md                       the Style page in one paragraph</pre>
 <details class="sp-row"><summary><b>What the screens need</b><span>5 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono">K10.1–K10.2</td><td>The Style page: rules by group, full text, sources linked by story name</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono">K10.3, K10.9</td><td>Bent rules, and retired rules folded at the end</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono">K10.4</td><td>The Designer's question on the story's Needs you line</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono">K10.5, K10.8</td><td>The review chip row on a story, and "review out of date"</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono">K10.6–K10.7</td><td>The phone page and search</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono">K10.1–K10.2</td><td>The Style page: rules by group, full text, sources linked by story name</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K10.3, K10.9</td><td>Bent rules, and retired rules folded at the end</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K10.4</td><td>The Designer's question on the story's Needs you line</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K10.5, K10.8</td><td>The review chip row on a story, and "review out of date"</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono">K10.6–K10.7</td><td>The phone page and search</td><td><span class="chip ok">proven</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>

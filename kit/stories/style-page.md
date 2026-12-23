@@ -5,7 +5,7 @@ Status: in development · version 1 · preset delta
 
 Epic: [#39](https://github.com/itaibenamram/kitflow/issues/39) · Issues: [#38](https://github.com/itaibenamram/kitflow/issues/38)
 
-Proof: 0 of 9 proven · 9 not started
+Proof: 9 of 9 proven
 
 ## Story
 
@@ -16,21 +16,21 @@ As a product owner, I open the storybook and read the rules my comments made, gr
 Starts from: Storybook › sidebar › Decisions
 
 1. **Style sits under Decisions, and lists every rule your comments made.** The head says what the page is in one line: how many rules, how many retired, and the STYLE.md commit they come from. Rules follow in the file's own groups, each group folding. A rule is one row: its S-number as a small mono tag, its title in bold, its full text, and your words with the date under it. A story the source names is a link by that story's name. Only on desktop: the same page on a phone is step 5
-   - [ ] `K10.1` The Style page lists every active rule in its STYLE.md group, with its S-number, title and full text
-   - [ ] `K10.2` Each rule shows its source under it, and a story the source names links to that story by name
+   - [x] `K10.1` The Style page lists every active rule in its STYLE.md group, with its S-number, title and full text
+   - [x] `K10.2` Each rule shows its source under it, and a story the source names links to that story by name
 2. **A rule a story bent says so, and why.** "bent in 2 stories" ends the rule's row and opens one line per deviation: the story by name, its version, and the Designer's reason. Only each story's newest review counts, so a deviation a later version fixed is gone. Retired rules sit last, folded until opened (open here), struck through, each naming what replaced it. Only on desktop: the same rows on a phone are step 5
-   - [ ] `K10.3` A rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason
-   - [ ] `K10.9` Retired rules sit folded at the end of the Style page, struck through, each with what replaced it
+   - [x] `K10.3` A rule bent in a story's newest design review shows "bent in N stories", opening to each story, its version and the reason
+   - [x] `K10.9` Retired rules sit folded at the end of the Style page, struck through, each with what replaced it
 3. **The Designer's question waits for you under Needs you.** A story's line in Needs you adds the Designer's open question from its newest design review, in plain words; Open goes to the story. A story still waits once, so "Waiting on you" stays a count of stories. Once a newer review of that story is recorded, the question is gone from the line. Only on desktop: Needs you on a phone is the same list, already in the storybook
-   - [ ] `K10.4` Each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded
+   - [x] `K10.4` Each "for owner" question in a story's newest design review shows on that story's Needs you line, which opens the story, and leaves once a newer review is recorded
 4. **Each story says what the Designer found.** Under the story's title, before the story itself, one chip row: Designer, how many it fixed, how many deviations, how many questions for you, and the STYLE.md commit it judged against. The row opens a panel with the three lists, shown open here; the story and its steps follow as today. Only on desktop: step 5 shows a story page on a phone
-   - [ ] `K10.5` A story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists
+   - [x] `K10.5` A story page shows its newest design review as a chip row (fixed, deviations, for you, STYLE commit) that opens the three lists
 5. **A review older than the screens says so, quietly.** This story was redrawn after its last design review, so its row reads "Designer · review out of date" in grey, never as a warning, and opens nothing. The build already asks for a new review. Only on phone: step 4 shows a story page on desktop
-   - [ ] `K10.8` A story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts
+   - [x] `K10.8` A story whose screens changed after its newest design review shows "review out of date" in grey in place of the counts
 6. **On a phone, the same rules in one column.** The filter on top, every group folded but the first, the rule's text under its title. A bent rule's whole row is the tap target that opens its lines, so the small "bent in" chip never has to be hit on its own. Only on phone: steps 1 and 2 show the same page on desktop
-   - [ ] `K10.6` At 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines
+   - [x] `K10.6` At 390px wide the Style page is one column with the filter on top and every group but the first folded, nothing cut off, and a bent rule's whole row opens its lines
 7. **Search finds a rule from anywhere.** / or ⌘K searches rules next to stories, checks and decisions, by S-number ("S15") or by words. Rules come first when a rule matches; Enter opens the Style page at that rule. Only on desktop: search on a phone is the palette the storybook already has
-   - [ ] `K10.7` Search finds a rule by its S-number or words and opens the Style page at that rule
+   - [x] `K10.7` Search finds a rule by its S-number or words and opens the Style page at that rule
 
 ## Data model
 
@@ -84,11 +84,11 @@ README.md                       the Style page in one paragraph
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K10.1–K10.2 | The Style page: rules by group, full text, sources linked by story name | not started |
-| K10.3, K10.9 | Bent rules, and retired rules folded at the end | not started |
-| K10.4 | The Designer's question on the story's Needs you line | not started |
-| K10.5, K10.8 | The review chip row on a story, and "review out of date" | not started |
-| K10.6–K10.7 | The phone page and search | not started |
+| K10.1–K10.2 | The Style page: rules by group, full text, sources linked by story name | proven |
+| K10.3, K10.9 | Bent rules, and retired rules folded at the end | proven |
+| K10.4 | The Designer's question on the story's Needs you line | proven |
+| K10.5, K10.8 | The review chip row on a story, and "review out of date" | proven |
+| K10.6–K10.7 | The phone page and search | proven |
 
 ## What changed
 
