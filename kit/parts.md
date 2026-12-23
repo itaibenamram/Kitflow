@@ -71,7 +71,7 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - newThe map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
   `.map.picked(.map-lane(h4(span.n) + .map-cards(a.mcard.s-ok.on-to(span.t + span.by) + a.mcard.s-acc.on(span.t + span.by) + a.mcard.s-ok.on-from(span.t + span.by) + a.mcard.s-ok(span.t + span.by))) + svg.map-lines + .map-key(span(i.from)))`
 - newThe picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
-  `.map-panel(span.xs.mute + span.btn)`
+  `.map-panel(span.xs.mute(i.strip.acc) + span.btn)`
 - newOn a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
   `.col(.tl-epics(span.fchip(span.n) + span.fchip.on(span.n)) + .tl(a.tl-item.s-ok(span.t + span.by) + .tl-item.open.s-acc(span.t + span.by + span.h + a.tl-row(span.t + span.xs + svg.i.sm) + span.btn)))`
 

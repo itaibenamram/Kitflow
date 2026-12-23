@@ -49,3 +49,9 @@ Steps 1 to 3 have a desktop and a phone frame; step 4 is phone only.
 - Step 4 is phone only: on desktop, step 2's lines and panel show the same links.
 - On a phone the epic chips are the epic filter, and search sits behind the search icon in the bar.
 - Left out: changes, relates and conflicts links; the map draws builds-on only, the story page lists the rest.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-23 | fbdb371 | 7cba406d 3dc4:8271 41c8:dbba cf8e:433d 011e:5911 storybook@1=1c1a | S6 step 2: the panel said "In development" while the filter, key and sidebar say "building"; it now reads "Building" after the status strip (also in the kit figure) · steps 1–3 desktop: the key spelled out the status colours in a sentence the sidebar legend already shows; it now keys only the two lines · step 2 desktop: the picked card turned bold and cut its own name ("…matches the…"); the ring alone marks it now, so the name wraps as in step 1 · steps 1–4 phone: epic chips were 34px tall to tap and would push sideways with a fourth epic; a hit area takes them to 44px and they wrap (kit.css `.tl-epics`) | none | Most desktop cards end in "…" after two lines because Sunup's stories have no `short:` name (S1 says use it where space is tight). Add short names to Sunup's briefs, or accept the cut (full name on hover and in the panel)? |
