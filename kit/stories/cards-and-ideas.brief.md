@@ -56,6 +56,7 @@ Starts from: Storybook (XPedition Quest) › sidebar › Cast
 
 ## Left out
 
+- The character page itself, if Design pages (story 12) is approved: it takes over the character card (steps 2 to 4), and this story keeps places, factions, items and the ideas inbox. To be redrawn before approval.
 - Portraits and concept art on cards.
 
 ## Open

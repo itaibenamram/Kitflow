@@ -23,12 +23,16 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
+12  Design a whole character on one page, with its stories underneath (design-pages) · for approval · Context map
+    As a game designer, I design a whole character on one page before any story is written: who it is, its path from the first level to the last, its skills, and what is still open.
 
 # Links: from → type → to (cites): why
 cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
+design-pages → builds on → connected-stories
+design-pages → changes → cards-and-ideas: the character card becomes this page; that story keeps places, factions, items and the ideas inbox
 kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
