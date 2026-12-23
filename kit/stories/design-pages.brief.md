@@ -10,6 +10,7 @@ sources:
   - Itai (2026-12-23): "Kitflow is designed for user stories ... but this is a whole system. I want to be able to design a whole character in Kitflow, right? So it might be built of different stories."
   - Itai (2026-12-23): "class advancements and how a class has different directions and different vibes"
   - XPedition Quest class thread (2026-12-23): Kitflow has no step for comparing ideas, so that page was made by hand
+  - The Fighter's path made by hand in the class thread (2026-12-23): a level rail, branches on the same rows, branches that join, first build or later
   - Sketch shown to Itai: the Fighter's page and How heroes grow, with the game's own numbers
 depends_on: [flow-connected-stories]
 stores_data: yes
@@ -29,7 +30,7 @@ Starts from: Storybook (XPedition Quest) › sidebar › Characters
 
 1. **Starting one.** `/design the Fighter` asks one round of at most three questions, reads the game's files for everything already there, and writes the page. What nobody answered is an open question on the page, never a guess. (K12.1)
 2. **The character page.** Who it is, what a player brags about, what it is bad at, then "Waiting on you". (K12.2)
-3. **The path.** One stop per level or range. A stop can branch into directions, and an undecided stop stays visible as open. (K12.3)
+3. **The path.** One stop per level or range, each with what the player brags about there and whether it is in the first build or later. A stop can branch into directions that answer the same questions side by side (its rule, weak spot, what must be made), two branches can join again at a later stop, and an undecided stop stays visible as open. (K12.3)
 4. **The skills.** Each skill with its numbers read from the game at build time, and the jobs no skill does yet. When the page and the game disagree, it says so under Waiting on you: "The game says 30, you said 60 or 80". (K12.4, K12.5)
 5. **The system page.** How heroes grow: the shared rules, and ideas side by side, each answering the same questions. A picked idea becomes a D-numbered decision; the others stay with the reason they were turned down. Every character that follows the system shows its rules. (K12.6, K12.7)
 6. **The stories underneath.** Each piece links to the story that builds it, and its state comes from that story. A decided piece with no story is listed as one to write, and `/story` starts from it. (K12.8)
@@ -38,7 +39,7 @@ Starts from: Storybook (XPedition Quest) › sidebar › Characters
 ## Data model
 
 - A **Design** is one file, `kit/designs/<slug>.md`, with a kind: `character` or `system`.
-- A **Piece** is a row in it (a path stop, a direction, a skill, a rule) with a state: open, decided, or the state of the story that builds it.
+- A **Piece** is a row in it (a path stop, a direction, a skill, a rule) with a state: open, proposed, decided, or the state of the story that builds it.
 - An **Idea** belongs to a system's question and answers the same questions as its neighbours; at most one is picked, by a decision.
 - A character **follows** a system, so a shared rule is written once.
 - A number names the file and key that owns it (`scripts/rules/warrior_stats.tres › max_level`). The page never owns a number the game owns.
@@ -68,6 +69,7 @@ Starts from: Storybook (XPedition Quest) › sidebar › Characters
 
 ## Assumed
 
+- A stop can link to a playable sketch of its fight. Kitflow does not draw the fight itself.
 - It does not wait for the map page. Once both exist, characters get their lanes on the map.
 
 ## Open
