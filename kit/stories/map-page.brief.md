@@ -31,7 +31,7 @@ Starts from: Storybook › sidebar › Map
 3. **Find and filter.** Status and epic filters fade what doesn't match; `/` finds a story by name and picks it. (K6.4)
 4. **On the phone.** A vertical timeline: epics as chips on top, that epic's stories down one line in order, each with "builds on 2 · built on by 10". Tap one and it opens in place with its links as rows; tap a row to jump to that story, in another epic too. Nothing scrolls sideways. (K6.5, K6.6)
 
-Every step has a desktop frame and a phone frame.
+Steps 1 to 3 have a desktop and a phone frame; step 4 is phone only.
 
 ## Left out
 
@@ -47,4 +47,5 @@ Every step has a desktop frame and a phone frame.
 ## Changed while drawing
 
 - Step 4 is phone only: on desktop, step 2's lines and panel show the same links.
+- On a phone the epic chips are the epic filter, and search sits behind the search icon in the bar.
 - Left out: changes, relates and conflicts links; the map draws builds-on only, the story page lists the rest.
