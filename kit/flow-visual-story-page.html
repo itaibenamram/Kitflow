@@ -491,6 +491,12 @@ html .step>.frame.phone{order:-1}}
 .sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
 .sp-meter>i{display:block;height:100%;background:var(--ok)}
 .sp-more{display:none}
+.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
+.sp-review>summary:hover .chip{border-color:var(--acc)}
+.sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.sp-review-in b{color:var(--ink);font-weight:600}.sp-review-in ul{margin:0 0 6px;padding-left:18px}.sp-review-in li{margin:2px 0}
+.sp-review-in .mono{font-size:var(--fs-xs);color:var(--faint)}
 .sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
 .sb-conn>b{font-weight:500;color:var(--ink2)}
 .sb-cn{display:inline-flex;align-items:center;gap:4px}
@@ -532,6 +538,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-review>summary,span.sp-review{min-height:44px}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
@@ -592,6 +599,7 @@ html .step>.frame.phone{order:-1}}
 <h1>Open a story on its screens, with what needs me first and the builder's parts folded</h1>
 <div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>8 of 8 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/43" target="_blank" rel="noopener">#43</a></span><span class="sp-x">Built in PR #44</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 3 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn"><a href="flow-reusable-screens.html">Reusable screens</a></span></span></div>
+<div class="sp-facts"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below. I can judge a story in a minute, and I open the technical parts only when I want them. <b>As a coding agent,</b> I write the story's content and never its status labels, so the page can't say "approved" about something that shipped.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">

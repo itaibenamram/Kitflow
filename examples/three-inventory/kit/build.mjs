@@ -6,12 +6,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, gitFacts, hasOutsideLink, issueList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, text, validate } from "./validate.mjs";
+import { frontmatter, gitFacts, hasOutsideLink, issueList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
 import { writeMap } from "./map.mjs";
-import { arrange, arrangeBrief, settle } from "./story-page.mjs";
+import { arrange, arrangeBrief, reviewRow, settle } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "kit.css"), "utf8");
@@ -125,7 +125,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   if (meta(raw, "type") === "flow") stories.push({ name, raw, page });
   else writeFileSync(join(here, name), page);
-  built.push({ name, raw });
+  built.push({ name, raw, uses });
   if (meta(raw, "type") === "flow") for (const u of uses.values()) {
     const slug = name.replace(/^flow-|\.html$/g, "");
     screenUsers.set(u.name, [...(screenUsers.get(u.name) ?? []), { slug, title: parseFlow(raw).title.replace(/^Flow\s*·\s*/, ""), status: meta(raw, "status"), version: u.version }]);
@@ -187,14 +187,14 @@ noteApproved(here, approvedScreens);
 
 markPastVersions();
 
-const index = storyIndex(here, built, { dates: gitDates() });
+const index = storyIndex(here, built, { dates: gitDates(), styleCommit: styleCommit() });
 // Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
 // because its rule and its numbers are what the owner reads.
 const layout = [];
 for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
-  const opts = { story, raw, state: (id) => states.get(id) ?? "not started" };
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", rows: [reviewRow(story.review)] };
   const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);
@@ -412,6 +412,15 @@ function gitDates() {
     const created = shallow ? null : (added(brief) || added(page) || (pending ? today : "")).split("\n").pop() || null;
     return { created, changed };
   };
+}
+
+// The short sha of the last commit that changed STYLE.md, shown on the Style page; null outside git or before its
+// first commit.
+function styleCommit() {
+  const file = stylePath(here);
+  if (!existsSync(file)) return null;
+  const r = spawnSync("git", ["log", "-1", "--format=%h", "--", file], { cwd: here, encoding: "utf8" });
+  return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null;
 }
 
 // The flow's epic and issues as chips at the end of its header: links when the tracker is on, plain numbers when it isn't.

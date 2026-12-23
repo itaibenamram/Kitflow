@@ -14,8 +14,10 @@ depends_on: [flow-storybook-shell, flow-verified-checks]
 stores_data: yes
 epic: 39
 issues: [38]
-status: for approval
+status: in development
+prs: [50]
 version: 1
+screens_after: { storybook: same }
 ---
 
 ## Story

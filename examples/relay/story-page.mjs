@@ -139,6 +139,28 @@ export function storyHead(story, { rows = [] } = {}) {
   return `<header class="sp-head">\n<h1>${esc(story.title)}</h1>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
 }
 
+// The story's newest design review as one row of chips under its facts: Designer, what it fixed, the rules it let
+// the story bend, its questions for the owner and the STYLE.md commit it judged against. The row opens the three
+// lists. Once the screens changed after the review, the row only says the review is out of date, in grey. review is
+// a story's entry from the storybook's index (storybook.mjs designReview); none, and there is no row.
+export function reviewRow(review) {
+  if (!review) return "";
+  if (review.stale) return `<span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span>`;
+  const { fixed, deviations, forOwner } = review;
+  const steps = (s) => (s ? `step${/\D/.test(s) ? "s" : ""} ${esc(s)}: ` : "");
+  const item = (d) => `<li>${d.rule ? `<span class="mono">${esc(d.rule)}</span> ` : ""}${steps(d.steps)}${esc(d.text)}</li>`;
+  const list = (title, items) => (items.length ? `<b>${title}</b><ul>${items.map(item).join("")}</ul>` : "");
+  const chips = [
+    `<span class="chip">Designer</span>`,
+    `<span class="chip">${fixed.length} fixed</span>`,
+    `<span class="chip">${count(deviations.length, "deviation", "deviations")}</span>`,
+    forOwner.length ? `<span class="chip warn">${forOwner.length} for you</span>` : "",
+    /^[0-9a-f]{4,40}$/i.test(review.style) ? `<span class="chip line mono">STYLE @${esc(review.style)}</span>` : "",
+  ].join("");
+  const body = list("Fixed", fixed) + list("Deviations", deviations) + list("For you", forOwner);
+  return body ? `<details class="sp-review"><summary>${chips}</summary><div class="sp-review-in">${body}</div></details>` : `<span class="sp-review">${chips}</span>`;
+}
+
 const STEP = /<section\b[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>/gi;
 
 // One card for each step: its number, title and checks, linked to the step. The page's script draws the step's own
@@ -295,6 +317,12 @@ const CSS = `<style>/* kitflow-story */
 .sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
 .sp-meter>i{display:block;height:100%;background:var(--ok)}
 .sp-more{display:none}
+.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
+.sp-review>summary:hover .chip{border-color:var(--acc)}
+.sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.sp-review-in b{color:var(--ink);font-weight:600}.sp-review-in ul{margin:0 0 6px;padding-left:18px}.sp-review-in li{margin:2px 0}
+.sp-review-in .mono{font-size:var(--fs-xs);color:var(--faint)}
 .sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
 .sb-conn>b{font-weight:500;color:var(--ink2)}
 .sb-cn{display:inline-flex;align-items:center;gap:4px}
@@ -336,6 +364,7 @@ const CSS = `<style>/* kitflow-story */
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-review>summary,span.sp-review{min-height:44px}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}

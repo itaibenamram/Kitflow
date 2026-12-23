@@ -360,7 +360,7 @@ test("one search index holds stories by name and short name, checks with their s
   assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", state: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
   assert.deepEqual(d.decisions, [{ id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", from: "flow-first-launch", file: null }]);
   assert.match(html, /<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog"/);
-  assert.match(html, /data-find aria-label="Search stories, checks and decisions">[\s\S]*?<span class="kbd">⌘K<\/span>/);
+  assert.match(html, /data-find aria-label="Search stories, checks, decisions and rules">[\s\S]*?<span class="kbd">⌘K<\/span>/);
   // In the checks view a story named by short: reads by that name.
   assert.match(rowOf(view(html, "checks").split('data-by="status"')[1], "L6.3"), />Room status API · step 3</);
   rmSync(dir, { recursive: true });
@@ -627,4 +627,119 @@ test("a story edited, built and then committed builds the same page again; dates
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// The Style page (story 10): STYLE.md's rules, the stories that bent them, and the Designer's review on each story.
+const ruleOf = (html, id) => html.split('<div class="sb-dec sb-rule').find((r) => r.includes(`data-rule-id="${id}"`))?.split(/<\/div><div class="sb-fold|<\/div><\/div>/)[0] ?? "";
+
+test("the Style page lists every active rule in its STYLE.md group, with its number, title and full text (K10.1)", () => {
+  const dir = relayCopy();
+  try {
+    const html = storybookHtml(dir);
+    assert.match(html, /<a class="sb-srow link" href="#decisions"[\s\S]*?<\/a>\s*<a class="sb-srow link" href="#style" data-route="style">[\s\S]*?<span class="t">Style<\/span><span class="n">5<\/span>/);
+    const style = view(html, "style");
+    const groups = [...style.matchAll(/data-sby="group">[\s\S]*?(?=<div class="sb-groups" data-sby="bent")/g)][0][0];
+    assert.deepEqual([...groups.matchAll(/<b>([^<]+)<\/b><span class="sb-meta">/g)].map((m) => m[1]), ["Words", "Layout", "Look", "Retired"], "the file's groups in order; an empty group is left out");
+    assert.deepEqual([...groups.matchAll(/data-rule-id="(S\d+)"/g)].map((m) => m[1]), ["S1", "S6", "S3", "S5", "S4", "S2"]);
+    const s5 = ruleOf(style, "S5");
+    assert.match(s5, /<span class="id">S5<\/span><span class="hl">Three word buttons only<\/span>/);
+    assert.match(s5, /<span class="why">primary \(one per screen\), plain, ghost\. A small action on an item is an icon button with its name in a tooltip, 26px on desktop\.<\/span>/, "the full text, without its source");
+    assert.match(html, /"style":\{"meta":"5 rules from your comments · 1 retired · STYLE\.md"/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a kit with no STYLE.md has no Style entry at all", () => {
+  const dir = relayCopy();
+  try {
+    rmSync(join(dir, "STYLE.md"));
+    const html = storybookHtml(dir);
+    assert.doesNotMatch(html, /data-route="style"|<section data-view="style"/);
+    assert.match(html, /"style":null/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("each rule shows its source under it, and a story the source names links to it by name (K10.2)", () => {
+  const dir = relayCopy();
+  try {
+    const style = view(storybookHtml(dir), "style");
+    assert.match(ruleOf(style, "S6"), /<span class="by">kit interview, Nov 28\. Owner, Nov 30, on hand-off step 2: &quot;one thing at a time, please&quot; · <a href="#flow-hand-off">Hand off from planning to a worker room<\/a><\/span>/);
+    assert.match(ruleOf(style, "S4"), /<span class="by">kit interview, Nov 28<\/span>/);
+    assert.doesNotMatch(ruleOf(style, "S4"), /<a /, "a source that names no story links nothing");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a rule bent in a story's newest design review says so and opens to each story, its version and why (K10.3)", () => {
+  const dir = relayCopy();
+  try {
+    let style = view(storybookHtml(dir), "style");
+    const s5 = ruleOf(style, "S5");
+    assert.match(s5, /<button type="button" class="chip" data-bent aria-expanded="false">bent in 1 story<\/button>/);
+    assert.match(s5, /<div class="sb-bents" hidden><span class="by"><a href="#flow-hand-off">Hand off from planning to a worker room<\/a> · v1 · two primaries show, because the card stays as it was behind the sheet and only the sheet can be used<\/span>/);
+    assert.doesNotMatch(ruleOf(style, "S1"), /bent in/);
+    // Most bent first lists the same rules, the bent ones first.
+    const bent = style.split('data-sby="bent"')[1];
+    assert.deepEqual([...bent.matchAll(/data-rule-id="(S\d+)"/g)].map((m) => m[1]).slice(0, 2), ["S5", "S6"]);
+    // A newer review that bends nothing: only the newest review counts.
+    const brief = join(dir, "stories/hand-off.brief.md");
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-22 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-23 | fbdb371 | $2 | none | none | none |\n"));
+    style = view(storybookHtml(dir), "style");
+    assert.doesNotMatch(style, /bent in/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("retired rules sit folded at the end, struck through, each with what replaced it (K10.9)", () => {
+  const dir = relayCopy();
+  try {
+    const style = view(storybookHtml(dir), "style");
+    const groups = style.split('data-sby="bent"')[0];
+    const retired = groups.split('<div class="sb-fold" data-fold="style-retired" data-fold-default="shut">')[1] ?? "";
+    assert.ok(retired, "a Retired group that starts folded");
+    assert.match(retired, /<div class="sb-dec sb-rule old" data-rule-id="S2"[^>]*><span class="id">S2<\/span><span class="hl">icon buttons<\/span><span class="dt">to Nov 30<\/span><span class="why">&quot;icon buttons are 26px with the name in a tooltip&quot;\. Merged into S5/);
+    assert.doesNotMatch(retired, /data-fold="style-/, "after every active group");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the Designer's question rides on the story's Needs you line, and leaves with a newer review (K10.4)", () => {
+  const dir = relayCopy();
+  try {
+    let home = view(storybookHtml(dir), "home");
+    const line = (h) => h.match(/<a class="sb-need" href="#flow-hand-off">[\s\S]*?<\/a>/)?.[0] ?? "";
+    assert.match(line(home), /<span class="sb-why">waits for your approval · v1 · Designer asks: Cancel and Not now both close the sheet, but only Not now drops the handoff\. Keep both, or leave Not now on the card only\?<\/span>/);
+    assert.match(home, /Waiting on you<\/span><span class="v">2</, "a story still waits once");
+    const brief = join(dir, "stories/hand-off.brief.md");
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-22 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-23 | fbdb371 | $2 | none | none | none |\n"));
+    home = view(storybookHtml(dir), "home");
+    assert.doesNotMatch(line(home), /Designer asks/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a story page shows its newest design review as one chip row that opens the three lists (K10.5)", () => {
+  const dir = relayCopy();
+  try {
+    storybookHtml(dir);
+    const page = readFileSync(join(dir, "flow-hand-off.html"), "utf8");
+    const head = page.match(/<header class="sp-head">[\s\S]*?<\/header>/)[0];
+    assert.match(head, /<details class="sp-review"><summary><span class="chip">Designer<\/span><span class="chip">6 fixed<\/span><span class="chip">2 deviations<\/span><span class="chip warn">1 for you<\/span><span class="chip line mono">STYLE @fbdb371<\/span><\/summary>/);
+    assert.match(head, /<b>Fixed<\/b><ul><li><span class="mono">S1<\/span> steps 1–4: work item, model, money and MR ids are mono<\/li>/);
+    assert.match(head, /<b>Deviations<\/b><ul><li><span class="mono">S5<\/span> step 2: two primaries show/);
+    assert.match(head, /<b>For you<\/b><ul><li>step 2: Cancel and Not now both close the sheet/);
+    // designer: off shows no row.
+    const kb = join(dir, "kit.brief.md");
+    writeFileSync(kb, readFileSync(kb, "utf8").replace(/^---\n/, "---\ndesigner: off\n"));
+    storybookHtml(dir);
+    assert.doesNotMatch(readFileSync(join(dir, "flow-hand-off.html"), "utf8").match(/<header class="sp-head">[\s\S]*?<\/header>/)[0], /sp-review/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a story redrawn after its newest design review says only that the review is out of date, in grey (K10.8)", () => {
+  const dir = relayCopy();
+  try {
+    const src = join(dir, "src/flow-hand-off.html");
+    writeFileSync(src, readFileSync(src, "utf8").replace(/<div class="hcard">[\s\S]*?<\/ul>/, '<div class="hcard">'));
+    const run = build(dir);
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    const head = readFileSync(join(dir, "flow-hand-off.html"), "utf8").match(/<header class="sp-head">[\s\S]*?<\/header>/)[0];
+    assert.match(head, /<span class="sp-review"><span class="chip">Designer<\/span><span class="chip line">review out of date<\/span><\/span>/);
+    assert.doesNotMatch(head, /fixed|deviation|warn">1 for you/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

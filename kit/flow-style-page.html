@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="delta">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="39">
 <meta name="kit:issues" content="38">
@@ -490,6 +490,12 @@ html .step>.frame.phone{order:-1}}
 .sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
 .sp-meter>i{display:block;height:100%;background:var(--ok)}
 .sp-more{display:none}
+.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
+.sp-review>summary:hover .chip{border-color:var(--acc)}
+.sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.sp-review-in b{color:var(--ink);font-weight:600}.sp-review-in ul{margin:0 0 6px;padding-left:18px}.sp-review-in li{margin:2px 0}
+.sp-review-in .mono{font-size:var(--fs-xs);color:var(--faint)}
 .sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
 .sb-conn>b{font-weight:500;color:var(--ink2)}
 .sb-cn{display:inline-flex;align-items:center;gap:4px}
@@ -531,6 +537,7 @@ html .step>.frame.phone{order:-1}}
 .sp-bar a{min-width:44px;height:44px}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-review>summary,span.sp-review{min-height:44px}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
@@ -589,23 +596,20 @@ html .step>.frame.phone{order:-1}}
 <div class="page">
 <header class="sp-head">
 <h1>Read the rules my comments made, and where each story bent them</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 9 proven · 9 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 2 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 9 proven · 9 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><span class="sp-x">Built in PR #50</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 2 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span></span></div>
+<div class="sp-facts"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">6 fixed</span><span class="chip">1 deviation</span><span class="chip line mono">STYLE @fbdb371</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li><span class="mono">S4</span> steps 1, 2, 6: a bent rule's chip squeezed its text into a narrow column; text and source now run under the chip (kit.css `.dec`)</li><li><span class="mono">S5</span> step 6: the phone page had a filter but no sort; By group / Most bent now sits beside the filter</li><li><span class="mono">S1</span> step 4: S-numbers in the review panel are small mono tags, as on the Style page</li><li>step 6: folded group headers were 40px tall on the phone, now 44px</li><li>step 7: the decision hit cut its own match (&quot;draw…&quot;); the story name now gives way first</li><li>step 2: the retired S6 was &quot;rewritten as S6&quot;, reusing its number; now S30</li></ul><b>Deviations</b><ul><li><span class="mono">S6</span> steps 1, 2, 6: &quot;bent in N stories&quot; is a chip in a list row, because it is a count that opens the deviations, not a status</li></ul></div></details></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them. I see which stories bent a rule and why, and when the Designer has a question only I can answer, it waits for me under Needs you, so I never have to dig through PR comments to find it.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
-<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Style sits under Decisions, and lists every rule your comments made</b></span><span class="sp-c">2 checks</span></a>
-<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>A rule a story bent says so, and why</b></span><span class="sp-c">2 checks</span></a>
-<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>The Designer's question waits for you under Needs you</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Each story says what the Designer found</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>A review older than the screens says so, quietly</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>On a phone, the same rules in one column</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-7"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">7</span><b>Search finds a rule from anywhere</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Style sits under Decisions, and lists every rule your comments made</b></span><span class="sp-c">0 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>A rule a story bent says so, and why</b></span><span class="sp-c">0 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>The Designer's question waits for you under Needs you</b></span><span class="sp-c">0 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Each story says what the Designer found</b></span><span class="sp-c">0 of 1 check proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">5</span><b>A review older than the screens says so, quietly</b></span><span class="sp-c">0 of 1 check proven</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>On a phone, the same rules in one column</b></span><span class="sp-c">0 of 1 check proven</span></a>
+<a class="sp-card" href="#step-7"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">7</span><b>Search finds a rule from anywhere</b></span><span class="sp-c">0 of 1 check proven</span></a>
 </nav>
-<section class="sp-you" id="open">
-<h2>For you</h2>
-<ol class="open-q"><li>Approve this story, or mark changes on it.</li></ol>
-</section>
 <div class="sp-steps">
 <nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="Style sits under Decisions, and lists every rule your comments made">1</a><a href="#step-2" title="A rule a story bent says so, and why">2</a><a href="#step-3" title="The Designer's question waits for you under Needs you">3</a><a href="#step-4" title="Each story says what the Designer found">4</a><a href="#step-5" title="A review older than the screens says so, quietly">5</a><a href="#step-6" title="On a phone, the same rules in one column">6</a><a href="#step-7" title="Search finds a rule from anywhere">7</a></nav>
 <div class="steps">
