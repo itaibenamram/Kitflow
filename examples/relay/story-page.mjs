@@ -118,9 +118,10 @@ function needsWords(html, word) {
 // ---- the page's parts ----
 
 // The name and the facts under it. story is an entry of the storybook's index, with its connections in story.conn;
-// rows are extra lines a story may have (its design review). A line with nothing to say isn't drawn. On a phone only
-// the status, the proof and the rows show, and one button opens the rest, so the screens stay on the first view.
-export function storyHead(story, { rows = [] } = {}) {
+// rows are extra lines a story may have. A line with nothing to say isn't drawn. facts are extra facts, { what, html },
+// that end the facts line (the design review, reviewRow). On a phone only the status, the proof and the rows show,
+// and one button opens the rest, so the screens stay on the first view.
+export function storyHead(story, { rows = [], facts: extra = [] } = {}) {
   const link = (href, label) => (href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label));
   const facts = [`<span class="sp-state"><i class="sp-tone ${TONE[story.status] ?? ""}" aria-hidden="true"></i><b>${esc(story.status.replace(/^./, (c) => c.toUpperCase()))}</b>, version ${esc(story.version)}</span>`];
   if (story.brief) facts.push(`<span>Brief, no screens yet${story.planned?.screens ? ` · ${count(story.planned.screens, "screen", "screens")} planned` : ""}</span>`);
@@ -133,6 +134,7 @@ export function storyHead(story, { rows = [] } = {}) {
   if (story.issueLinks?.length) say(story.issueLinks.length === 1 ? "issue" : "issues", `${story.issueLinks.length === 1 ? "Issue" : "Issues"} ${story.issueLinks.map((i) => link(i.url, `#${i.n}`)).join(", ")}`);
   if (story.prs?.length) say(story.prs.length === 1 ? "pull request" : "pull requests", `Built in ${story.prs.map((n) => `PR #${esc(n)}`).join(", ")}`);
   if (story.history?.length) say("past versions", `Past versions ${story.history.map((h) => `<a href="${esc(h.file)}" target="_blank" title="${esc(h.status + (h.why ? ` · ${h.why}` : ""))}">v${esc(h.version)}</a>`).join(" ")}`);
+  for (const f of extra) if (f?.html) say(f.what, f.html);
   const linked = [...(story.conn ?? "").matchAll(/class="sb-cn\b/g)].length;
   if (linked) about.push(count(linked, "connected story", "connected stories"));
   const button = about.length ? `<button type="button" class="sp-more" aria-expanded="false">${about.join(", ").replace(/^./, (c) => c.toUpperCase())}</button>` : "";
@@ -248,7 +250,7 @@ const thingsIn = (raw, id) => {
 
 // The page in its owner's order. story is its entry in the storybook's index, state(id) how a check stands, and rows
 // the extra lines under its facts. A page this can't read (no .page, story or steps) comes back as it was, with why.
-export function arrange(page, { story, state, raw = page, rows = [] }) {
+export function arrange(page, { story, state, raw = page, rows = [], facts = [] }) {
   const open = page.match(/<(?:div|main)\b[^>]*class="(?:[^"]*\s)?page(?:\s[^"]*)?"[^>]*>/i);
   if (!open) return { page, problem: 'has no <div class="page">, so it keeps its old layout' };
   const from = open.index + open[0].length;
@@ -286,7 +288,7 @@ export function arrange(page, { story, state, raw = page, rows = [] }) {
   if (notes.length) closed.push(row({ kind: "other", title: "", id: "", html: notes.map((n) => n.html).join("\n") }));
 
   const body = [
-    storyHead(story, { rows }),
+    storyHead(story, { rows, facts }),
     said.html,
     stripOf(steps.html, story, state),
     forYou(all("open")[0], story.status),
@@ -317,7 +319,7 @@ const CSS = `<style>/* kitflow-story */
 .sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
 .sp-meter>i{display:block;height:100%;background:var(--ok)}
 .sp-more{display:none}
-.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+.sp-x:has(>.sp-review[open]){flex-basis:100%}.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
 span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
 .sp-review>summary:hover .chip{border-color:var(--acc)}
 .sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}

@@ -194,7 +194,7 @@ const layout = [];
 for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
-  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", rows: [reviewRow(story.review)] };
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }] };
   const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);

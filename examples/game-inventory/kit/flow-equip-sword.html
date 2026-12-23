@@ -329,7 +329,7 @@ html .step>.frame.phone{order:-1}}
 .sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
 .sp-meter>i{display:block;height:100%;background:var(--ok)}
 .sp-more{display:none}
-.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+.sp-x:has(>.sp-review[open]){flex-basis:100%}.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
 span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
 .sp-review>summary:hover .chip{border-color:var(--acc)}
 .sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
@@ -435,8 +435,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Equip a better sword from the bag</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 5 proven · 5 not started</span><span class="sp-x">Epic The hero's bag</span><button type="button" class="sp-more" aria-expanded="false">Epic</button></div>
-<div class="sp-facts"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 5 proven · 5 not started</span><span class="sp-x">Epic The hero's bag</span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, design review</button></div>
 </header>
 <p class="story">As a player, I open the bag, see that the oak greatsword hits harder than the sword I wear, and equip it in one move, so the old sword is still there if I change my mind.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
