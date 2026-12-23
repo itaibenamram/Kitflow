@@ -231,3 +231,48 @@ export function connectionsHtml(conn, { names, checkStory = new Map() }) {
   group(LABELS.conflicts[0], both("conflicts"), true);
   return groups.join("");
 }
+
+// The storybook's Map view, as HTML (story 6). Desktop: one lane per epic, every story a card in number order with
+// its status strip and "built on by N"; the runtime draws a picked story's lines. Phone: the same stories as a
+// timeline per epic, each opening in place to its links as rows. Only "builds on" links are drawn.
+// groups: [{ id, title, stories: [{ slug, title, short, tone, buildsOn, builtOnBy }] }], the last two lists of slugs.
+const STATUS_WORD = { "in development": "Building" };
+export const statusWord = (status) => STATUS_WORD[status] ?? (status ? status.charAt(0).toUpperCase() + status.slice(1) : "Draft");
+export const TONE_LABEL = [["ok", "Approved or shipped"], ["acc", "Building"], ["warn", "Waits on you"], ["", "Draft"]];
+
+export function mapHtml(groups) {
+  const name = (s) => s.short || s.title;
+  const builds = (s) => s.buildsOn ?? [];
+  const builtBy = (s) => s.builtOnBy ?? [];
+  const all = new Map(groups.flatMap((g) => g.stories.map((s) => [s.slug, { ...s, epic: g.id ?? "" }])));
+  const counts = (s) => [builds(s).length ? `builds on ${builds(s).length}` : "", builtBy(s).length ? `built on by ${builtBy(s).length}` : ""].filter(Boolean).join(" · ");
+  const lanes = groups.filter((g) => g.stories.length);
+  const tones = TONE_LABEL.filter(([t]) => [...all.values()].some((s) => s.tone === t));
+  const select = (key, label, options) => (options.length > 1 ? `<label class="sb-fchip sb-msel" data-msel="${key}"><select data-mf="${key}" aria-label="${label}"><option value="">${label}</option>${options.map(([v, l]) => `<option value="${esc(v || "none")}">${label}: ${esc(l)}</option>`).join("")}</select><svg class="i sm"><use href="#i-down"/></svg></label>` : "");
+  const card = (s) => {
+    const n = builtBy(s).length;
+    return `<a class="sb-mcard s-${s.tone || "none"}" href="#map/${esc(s.slug)}" data-story="${esc(s.slug)}" data-tone="${esc(s.tone || "none")}" data-epic="${esc(s.epic || "none")}" title="${esc(s.title)}"><span class="t">${esc(name(s))}</span>${n ? `<span class="by">built on by ${n}</span>` : ""}</a>`;
+  };
+  const desk = [
+    `<div class="sb-map-top">${select("tone", "Status", tones)}${select("epic", "Epic", lanes.map((g) => [g.id ?? "", g.title]))}<span class="grow"></span><button class="sb-map-find" type="button" data-find><svg class="i sm"><use href="#i-search"/></svg><span>Find a story</span><span class="kbd">/</span></button></div>`,
+    `<div class="sb-map-key"><span><i></i>builds on</span><span><i class="from"></i>built on by</span></div>`,
+    `<div class="sb-map" id="sb-map"><svg class="sb-map-lines" aria-hidden="true"></svg>${lanes.map((g) => `<div class="sb-lane" data-epic="${esc(g.id ?? "")}"><h4>${esc(g.title)}<span class="n">${g.stories.length}</span></h4><div class="sb-mcards">${g.stories.map((s) => card(all.get(s.slug))).join("")}</div></div>`).join("")}</div>`,
+    `<div class="sb-map-panel" id="sb-map-panel" hidden></div>`,
+  ].join("\n");
+  const rows = (list, epic) =>
+    list
+      .map((slug, i) => {
+        const t = all.get(slug);
+        return `<a class="sb-tl-row${i >= FOLD.phone ? " sb-x3" : ""}" href="#map/${esc(slug)}"><span class="t">${esc(name(t))}</span>${t.epic !== epic ? `<span class="xs">${esc(lanes.find((g) => (g.id ?? "") === t.epic)?.title ?? "")}</span>` : ""}<svg class="i sm"><use href="#i-right"/></svg></a>`;
+      })
+      .join("") + (list.length > FOLD.phone ? `<button type="button" class="sb-tl-row sb-tl-more"><span class="t">${list.length - FOLD.phone} more</span><svg class="i sm"><use href="#i-down"/></svg></button>` : "");
+  const item = (s) => {
+    const to = builds(s), by = builtBy(s);
+    return `<div class="sb-tl-item s-${s.tone || "none"}" data-story="${esc(s.slug)}"><a class="sb-tl-head" href="#map/${esc(s.slug)}"><span class="t">${esc(name(s))}</span>${counts(s) ? `<span class="by">${counts(s)}</span>` : ""}</a><div class="sb-tl-links">${to.length ? `<div class="sb-tl-grp"><span class="h">Builds on</span>${rows(to, s.epic)}</div>` : ""}${by.length ? `<div class="sb-tl-grp"><span class="h">Built on by</span>${rows(by, s.epic)}</div>` : ""}<a class="btn" href="#flow-${esc(s.slug)}">Open story</a></div></div>`;
+  };
+  const phone = [
+    `<div class="sb-tl-epics">${lanes.map((g) => `<button class="sb-fchip" type="button" data-tl-epic="${esc(g.id ?? "")}" aria-pressed="false">${esc(g.title)} <span class="n">${g.stories.length}</span></button>`).join("")}</div>`,
+    ...lanes.map((g) => `<div class="sb-tl" data-tl="${esc(g.id ?? "")}" hidden>${g.stories.map((s) => item(all.get(s.slug))).join("")}</div>`),
+  ].join("\n");
+  return `<div class="sb-map-desk">${desk}</div><div class="sb-map-phone">${phone}</div>`;
+}
