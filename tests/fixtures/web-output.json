@@ -13,9 +13,10 @@
     "stories/local-api.md": "2afb42bf96b52f5ee37f99daf23f69d60e6f27198d22d8c4bcd0fcb245bab630"
   },
   "kitflow": {
-    "flow-cards-and-ideas.html": "9c9e8e428d996c6df5907a330766869f37923d9ff0d8f7a5103a36307e5b76b9",
-    "flow-connected-stories.html": "0c265826b5d992ad157a7674ae80eb3d8812204f81578a5172cfc1a6cb005ada",
+    "flow-cards-and-ideas.html": "f4977913275f83adae0f6b231a4e02fed8e897ff3334a3c9e101682e80ef05f7",
+    "flow-connected-stories.html": "e12c312f5ea8e49dda6890ea0e4d624e9d8953c1b6f891c1d5540156e4eecbfa",
     "flow-context-scout.html": "6e943ebfc13efa99798f255167c4625e509e68631c30c2d73bee7a2a0cf556a0",
+    "flow-design-pages.html": "3bf2f8cf61998305b4e752b247f2c79514e3852862689d858701369b322f9249",
     "flow-kitflow-logo.html": "9273a1d32f0bac395a750fe1949fa16a3deb53b58b88bd92137baa60a7dac556",
     "flow-kitflow-version.html": "17998e7751a51d29c85b80ef650414af27dbfca98f7f737d798a6bf76b752115",
     "flow-map-page.html": "4b07500e3c961422d44b3081f5398b1c324ae18a28bc1f8d12636bfa67c5bafa",
@@ -24,7 +25,7 @@
     "flow-style-page.html": "4800d94937e37aa6fe40eff42bdb3709e4ee00ec4c0b115b3a396343cf63334a",
     "flow-verified-checks.html": "26d6267eb0c3f9fccb10fe1e236571f96a78907940a7061e04a31d863cc7ee73",
     "flow-visual-story-page.html": "4f214ad6899fab5c01724d80e615011f8b71370a71be78e8a8dd25273d089cad",
-    "index.html": "c46ce29f4e9dd69df2cf8edcbe7e062e747a8e783ce45ae038e6f24c128a41f3",
+    "index.html": "eca339456eff8cb6b1e9ed0060b990d936374b5dce421a0d7e7263d83430ccc6",
     "kit.html": "096a8b8d898ddece5edd965f13429f943978d38a4b8913cd3855a666ffb24233",
     "screen-story.html": "c99c0d5ae1268cd2f44742800a77da1d25723007ec697125e62bdddfa5571498",
     "screen-storybook.html": "2b08af52294a5fc0cb438fe256271a3867474fc3f719471ebc0ffb51aa7a0e48",
