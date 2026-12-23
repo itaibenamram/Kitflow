@@ -38,7 +38,13 @@ Every step has a desktop frame and a phone frame.
 - Characters, places and growth on the map: they arrive with the cards (story 8), as lanes under the epics.
 - Dragging cards and saving positions.
 - Editing a story or a link from the map.
+- Changes, relates and conflicts links: the map draws builds-on only; the story page lists the rest.
 
-## Open
+## Decided
 
-- Should the map also be the storybook's first page? Proposed: not yet; it is one click in the sidebar until you have used it for a while.
+- D-31: the map is one click away in the sidebar, under Home; home stays the storybook's first page. (Itai, Dec 23: "Approved.")
+
+## Changed while drawing
+
+- Step 4 is phone only: on desktop, step 2's lines and panel show the same links.
+- Left out: changes, relates and conflicts links; the map draws builds-on only, the story page lists the rest.

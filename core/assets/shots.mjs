@@ -29,7 +29,7 @@ const PAGE_SHOT_HEIGHT = 2400;
 // Makes a frame taller until nothing inside it is cut off, and says how many pixels it hid. Runs in the page.
 function uncrop(frame) {
   const cut = () => Math.max(0, ...[frame, ...frame.querySelectorAll("*")]
-    .filter((e) => e.clientHeight && /hidden|auto|scroll|clip/.test(getComputedStyle(e).overflowY))
+    .filter((e) => { const s = getComputedStyle(e); return e.clientHeight && /hidden|auto|scroll|clip/.test(s.overflowY) && s.webkitLineClamp === "none"; })
     .map((e) => e.scrollHeight - e.clientHeight));
   const edge = frame.offsetHeight;
   let hidden = 0;
