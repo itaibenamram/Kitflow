@@ -1,0 +1,57 @@
+<title>The storybook shell, on one of its own pages</title>
+<template data-frame="desktop">
+  <div class="frame desktop" style="height:800px"><div class="shell">
+    <nav class="shell-side" data-region="stories">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <kit-slot name="nav">
+        <a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">35</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+      </kit-slot>
+      <kit-slot name="group">
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      </kit-slot>
+      <kit-slot name="stories">
+        <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
+        <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
+        <a class="srow s-warn"><span class="t">Sort new movements like an inbox</span></a>
+        <a class="srow s-warn"><span class="t">Connect the phone with one button</span></a>
+      </kit-slot>
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Investments<span class="n">11</span></div>
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top" data-region="top bar"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><kit-slot name="title"><h3>Sunup</h3><span class="xs mute">20 stories · 196 checks · 74 decisions</span></kit-slot><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.25.0</span></div>
+      <div class="shell-body" data-region="page" style="position:relative">
+        <kit-slot name="page">
+          <div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">20 <small>2 epics</small></span></div><div class="kpi"><span class="k">Checks verified</span><span class="v">131 <small>of 196</small></span></div><div class="kpi"><span class="k">Open questions</span><span class="v">4</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">2</span></div></div>
+          <div class="fold"><div class="fh"><b>Needs you</b><span class="chip warn">2</span></div>
+            <kit-slot name="needs"><div class="need"><span class="strip warn"></span><span class="nm">Sort new movements like an inbox</span><span class="why">waits for your approval · v2</span><span class="grow"></span><span class="btn">Open</span></div><div class="need"><span class="strip warn"></span><span class="nm">Connect the phone with one button</span><span class="why">waits for your approval · v1</span><span class="grow"></span><span class="btn">Open</span></div></kit-slot>
+          </div>
+          <div class="fold"><div class="fh"><b>Being built</b><span class="chip acc">1</span></div><div class="need"><span class="strip acc"></span><span class="nm">Plan each buy, and record what we bought</span><span class="why">PR #307 · 4 of 9 checks proven</span><span class="grow"></span><span class="btn">Open</span></div></div>
+          <div class="filters"><span class="fchip">For approval <span class="n">2</span></span><span class="fchip">Approved <span class="n">16</span></span><span class="fchip">Everyday app <span class="n">9</span></span><span class="fchip">Investments <span class="n">11</span></span><span class="grow"></span><span class="xs mute">Sort</span><span class="seg"><button aria-pressed="true">Changed</button><button>Created</button><button>Number</button></span></div>
+          <div class="fold"><div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="mono xs faint">#58</span><span class="meta">9 stories · 61 of 88 checks verified</span></div>
+            <div class="sline"><span class="strip warn"></span><div><div class="nm">Sort new movements like an inbox</div><div class="fx"><span>delta · v2</span><span>0 of 7 checks</span></div></div><div class="dt">changed Dec 21<br>created Dec 3</div></div>
+            <div class="sline"><span class="strip warn"></span><div><div class="nm">Connect the phone with one button</div><div class="fx"><span>ux · v1</span><span>0 of 5 checks</span></div></div><div class="dt">changed Dec 21<br>created Dec 20</div></div>
+          </div>
+        </kit-slot>
+        <kit-slot name="over"></kit-slot>
+      </div>
+    </div>
+  </div></div>
+</template>
+<template data-frame="phone" data-without="stories: on a phone the list opens from the menu button">
+  <div class="frame phone"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body" data-region="page">
+      <div class="row" data-region="top bar"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><kit-slot name="title"><b>Sunup</b></kit-slot><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <kit-slot name="page">
+        <div class="kpis"><div class="kpi"><span class="k">Stories</span><span class="v">20</span></div><div class="kpi warn"><span class="k">Waiting on you</span><span class="v">1</span></div></div>
+        <div class="fold"><div class="need"><span class="strip warn"></span><span class="nm">Sort new movements like an inbox</span><span class="why">waits for your approval · v2</span></div></div>
+      </kit-slot>
+      <kit-slot name="over"></kit-slot>
+    </div>
+  </div>
+</template>

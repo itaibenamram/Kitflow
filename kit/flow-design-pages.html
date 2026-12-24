@@ -464,6 +464,56 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .crow .i { margin-left: auto; }
 .crow.open .i { transform: rotate(180deg); }
 .crow-in { padding: 2px 0 14px; }
+
+/* Map (kit 1.6): every story on one page, one lane per epic, cards in number order. Lines only for the picked story, over the cards, from edge to edge:
+   what it builds on in ink, what was built on it in the accent; the rest fades. Five columns, a fixed card height and a gap in % keep every card where the lines expect it at any width. */
+.map { position: relative; display: grid; gap: 14px; min-width: 0; }
+.map-lane { display: grid; gap: 8px; }
+.map-lane > h4 { font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }
+.map-lane > h4 .n { margin-left: 6px; font-family: var(--mono); font-weight: 400; color: var(--faint); }
+.map-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 2.4%; }
+.mcard { position: relative; display: grid; align-content: start; gap: 2px; height: 62px; padding: 6px 9px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; transition: opacity .15s; }
+.mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line2); }
+.mcard.s-ok::before { background: var(--ok); } .mcard.s-acc::before { background: var(--acc); } .mcard.s-warn::before { background: var(--warn); }
+.mcard > .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mcard > .by { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.mcard.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.mcard.on-to { border-color: var(--ink2); }
+.mcard.on-from { border-color: var(--acc); }
+.map.picked .mcard:not(.on, .on-to, .on-from), .map .mcard.fade { opacity: .35; }
+.map-lines { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.map-lines path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.map-lines .to { stroke: var(--ink2); } .map-lines .from { stroke: var(--acc); }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--fs-xs); color: var(--mute); }
+.map-key i { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--ink2); }
+.map-key i.from { background: var(--acc); }
+.map-panel { position: absolute; right: 20px; bottom: 18px; width: 340px; display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); }
+.map-panel b { font-size: var(--fs); text-wrap: balance; }
+.map-panel .strip { margin-right: 6px; vertical-align: -2px; }
+.map-panel .btn { justify-self: start; margin-top: 4px; }
+
+/* Map on a phone: a timeline. Epics are chips on top; the epic's stories run down one line in number order, the
+   dot is the status. A tapped story opens in place with its links as rows, each a 44px tap target. */
+.tl-epics { display: flex; flex-wrap: wrap; gap: 10px 6px; }
+.tl-epics .fchip { position: relative; height: 34px; padding: 0 12px; }
+.tl-epics .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.tl { position: relative; display: grid; gap: 8px; padding-left: 20px; }
+.tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.tl-item { position: relative; color: var(--ink); display: grid; gap: 2px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.tl-item::before { content: ""; position: absolute; left: -19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); box-shadow: 0 0 0 3px var(--bg); }
+.tl-item.s-ok::before { background: var(--ok); } .tl-item.s-acc::before { background: var(--acc); } .tl-item.s-warn::before { background: var(--warn); }
+.tl-item > .t { font-weight: 500; }
+.tl-item > .by { font-size: var(--fs-xs); color: var(--mute); }
+.tl-item.open { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.tl-item.open > .t { font-weight: 600; }
+.tl-item > .h { margin-top: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.tl-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); color: var(--ink); }
+.tl-row > .t { flex: 1; min-width: 0; }
+.tl-row > .xs { color: var(--mute); white-space: nowrap; }
+.tl-item > .btn { justify-self: start; margin-top: 8px; min-height: 44px; }
+
+/* A long check wraps inside its step instead of pushing the page sideways. */
+.cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}

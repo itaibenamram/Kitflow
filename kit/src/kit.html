@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.5">
-<title>Kitflow design kit · v1.5</title>
+<meta name="kit:version" content="1.6">
+<title>Kitflow design kit · v1.6</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.5 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.6 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.5</h1>
+  <h1>Kitflow design kit · v1.6</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -218,6 +218,22 @@
     <figure class="surface pad">
       <div class="crows"><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>8 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div>
       <figcaption><span class="new">new</span>A <b>closed row</b> for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="map">Map</h2>
+  <div class="spec">
+    <figure class="surface pad full">
+      <div class="map picked" style="height:220px"><div class="map-lane"><h4>Investments module<span class="n">11</span></h4><div class="map-cards"><a class="mcard s-ok on-to"><span class="t">Share the household with people and agents</span><span class="by">built on by 10</span></a><a class="mcard s-acc on"><span class="t">See whether our money matches the plan</span><span class="by">built on by 10</span></a><a class="mcard s-ok on-from"><span class="t">Know what each investment really holds and costs</span><span class="by">built on by 3</span></a><a class="mcard s-ok"><span class="t">Review our investments once a week</span><span class="by">built on by 4</span></a></div></div><svg class="map-lines" aria-hidden="true"><path class="to" d="M158 56 L166 56"/><path class="from" d="M324 56 L332 56"/></svg><div class="map-key"><span><i></i>builds on</span><span><i class="from"></i>built on by</span></div></div>
+      <figcaption><span class="new">new</span>The <b>map</b>: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the <b>picked</b> story: what it builds on in ink, what was built on it in the accent; every other card fades.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="map-panel" style="position:static;width:auto"><b>See whether our money matches the plan</b><span class="xs mute"><i class="strip acc"></i>Building · builds on 2 · built on by 10</span><span class="btn">Open story</span></div>
+      <figcaption><span class="new">new</span>The <b>picked story's panel</b> floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col" style="gap:10px;max-width:390px"><div class="tl-epics"><span class="fchip">Everyday app <span class="n">20</span></span><span class="fchip on">Investments <span class="n">11</span></span></div><div class="tl"><a class="tl-item s-ok"><span class="t">Share the household with people and agents</span><span class="by">builds on 2 · built on by 10</span></a><div class="tl-item open s-acc"><span class="t">See whether our money matches the plan</span><span class="by">builds on 2 · built on by 10</span><span class="h">Builds on</span><a class="tl-row"><span class="t">Read the dashboard at a glance</span><span class="xs">Everyday app</span><svg class="i sm"><use href="#i-right"/></svg></a><span class="btn">Open story</span></div></div></div>
+      <figcaption><span class="new">new</span>On a phone the map is a <b>timeline</b>: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.</figcaption>
     </figure>
   </div>
 
