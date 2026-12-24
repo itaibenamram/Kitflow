@@ -14,7 +14,8 @@ depends_on: [flow-connected-stories]
 stores_data: no
 epic: 28
 issues: [32]
-status: for approval
+status: in development
+prs: [51]
 version: 1
 ---
 
@@ -43,6 +44,7 @@ Steps 1 to 3 have a desktop and a phone frame; step 4 is phone only.
 ## Decided
 
 - D-31: the map is one click away in the sidebar, under Home; home stays the storybook's first page. (Itai, Dec 23: "Approved.")
+- D-32: a card shows the story's short name, else its title cut after two lines; the full title shows on hover and in the panel. (Designer's question; Itai approved the drawing Dec 24 without changing it.)
 
 ## Changed while drawing
 

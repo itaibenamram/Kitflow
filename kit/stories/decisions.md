@@ -33,3 +33,4 @@
 | D-29 | A link to a story that is only for approval, or only a brief, does not warn: planning ahead is the point | 2026-12-22 | flow-connected-stories |
 | D-30 | The full-size screens stay on the story page under the strip: one scroll reads the whole story, and the strip is the shortcut | 2026-12-22 | flow-visual-story-page |
 | D-31 | The map is one click away in the sidebar, under Home; home stays the storybook's first page | 2026-12-23 | flow-map-page |
+| D-32 | A map card shows the story's short name, else its title cut after two lines; the full title shows on hover and in the panel | 2026-12-24 | flow-map-page |
