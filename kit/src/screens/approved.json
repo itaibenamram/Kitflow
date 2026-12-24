@@ -35,5 +35,17 @@
       "title": "64a19bd3d24d",
       "top": "d65a16d89873"
     }
+  },
+  "storybook@1": {
+    "look": "cce40071d87b",
+    "slots": {
+      "group": "086e8b3feeb6",
+      "nav": "f99e172c5659",
+      "needs": "e37a774ed8ad",
+      "over": "bd47542ac4b6",
+      "page": "102104f3e94b",
+      "stories": "807c93318c14",
+      "title": "e392c6c8494b"
+    }
   }
 }

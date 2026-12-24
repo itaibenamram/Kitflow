@@ -112,3 +112,15 @@ test("the style template parses, and both kit-build skills start the rulebook fr
     assert.ok(readFileSync(join(root, "plugins", p, "references/style-template.md")));
   }
 });
+
+test("readDeviations reads each item of a design review's cell: its rule, its steps and its words", async () => {
+  const { readDeviations } = await import(join(root, "core/assets/validate.mjs"));
+  assert.deepEqual(readDeviations("S5 step 2: two primaries show · Steps 1, 2, 4: plainer words · S6: no step · Ask about L6.1–L6.4: or not?"), [
+    { rule: "S5", steps: "2", text: "two primaries show" },
+    { rule: null, steps: "1, 2, 4", text: "plainer words" },
+    { rule: "S6", steps: "", text: "no step" },
+    { rule: null, steps: "", text: "Ask about L6.1–L6.4: or not?" },
+  ]);
+  assert.deepEqual(readDeviations("none"), []);
+  assert.deepEqual(readDeviations(""), []);
+});

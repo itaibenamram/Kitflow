@@ -44,7 +44,7 @@ Steps 1 to 3 have a desktop and a phone frame; step 4 is phone only.
 ## Decided
 
 - D-31: the map is one click away in the sidebar, under Home; home stays the storybook's first page. (Itai, Dec 23: "Approved.")
-- D-32: a card shows the story's short name, else its title cut after two lines; the full title shows on hover and in the panel. (Designer's question; Itai approved the drawing Dec 24 without changing it.)
+- D-32: a name too long for a card's two lines is cut in the middle at word breaks, so its start and end both show; the full name shows on hover and in the panel. (Itai, Dec 24: "it cuts in the middle and not in the end, so the user kind of gets the idea, and on hover we can see the full name.")
 
 ## Changed while drawing
 
@@ -57,3 +57,4 @@ Steps 1 to 3 have a desktop and a phone frame; step 4 is phone only.
 | v | date | STYLE | screens | fixed | deviations | for owner |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-23 | fbdb371 | 7cba406d 3dc4:8271 41c8:dbba cf8e:433d 011e:5911 storybook@1=1c1a | S6 step 2: the panel said "In development" while the filter, key and sidebar say "building"; it now reads "Building" after the status strip (also in the kit figure) · steps 1–3 desktop: the key spelled out the status colours in a sentence the sidebar legend already shows; it now keys only the two lines · step 2 desktop: the picked card turned bold and cut its own name ("…matches the…"); the ring alone marks it now, so the name wraps as in step 1 · steps 1–4 phone: epic chips were 34px tall to tap and would push sideways with a fourth epic; a hit area takes them to 44px and they wrap (kit.css `.tl-epics`) | none | Most desktop cards end in "…" after two lines because Sunup's stories have no `short:` name (S1 says use it where space is tight). Add short names to Sunup's briefs, or accept the cut (full name on hover and in the panel)? |
+| 1 | 2026-12-24 | fbdb371 | 5ff8d8fa 3dc4:7d8d 41c8:f5c5 cf8e:ae29 011e:5911 storybook@1=cce4 | Itai's answer to the cut names (D-32): long names now cut in the middle at word breaks, full name on hover; the sidebar's group head became a slot so its count matches the rows drawn (storybook@1 stays as approved). Check K6.7 added. Looked at by the builder: names fit two lines at 1280, short names stay whole, nothing scrolls sideways | none | none |

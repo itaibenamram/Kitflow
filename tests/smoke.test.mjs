@@ -290,3 +290,54 @@ test("every story of this repo's kits opens on its screens at 1280, 390 and 360 
     await browser.close();
   }
 });
+
+test("phone: the Style page is one column, filter on top, groups folded but the first, and a bent rule's whole row opens it (K10.6)", { skip }, () =>
+  open({ width: 390, height: 844 }, async (page) => {
+    await page.goto(page.url().replace(/#.*$/, "#style"));
+    await page.waitForSelector('[data-view="style"]:not([hidden])');
+    const shape = await page.evaluate(() => {
+      const view = document.querySelector('[data-view="style"]');
+      const folds = [...view.querySelectorAll('[data-sby="group"] > .sb-fold')];
+      return {
+        wide: document.scrollingElement.scrollWidth,
+        filterTop: document.getElementById("sb-sq").getBoundingClientRect().top,
+        firstFold: folds[0].getBoundingClientRect().top,
+        shut: folds.map((f) => f.classList.contains("shut")),
+        cut: [...view.querySelectorAll(".sb-rule:not(.old) .why")].filter((e) => e.offsetParent && e.getBoundingClientRect().right > 390).length,
+      };
+    });
+    assert.ok(shape.wide <= 390, `scrolls sideways: ${shape.wide}`);
+    assert.ok(shape.filterTop < shape.firstFold, "the filter sits above the rules");
+    assert.deepEqual(shape.shut, [false, true, true, true]);
+    assert.equal(shape.cut, 0);
+    // S6 is in Words, the open group; a tap on its text opens what bent it.
+    await page.click('[data-sby="group"] [data-rule-id="S6"] .why');
+    assert.equal(await page.isVisible('[data-sby="group"] [data-rule-id="S6"] .sb-bents'), true);
+    assert.equal(await page.getAttribute('[data-sby="group"] [data-rule-id="S6"] [data-bent]', "aria-expanded"), "true");
+    // A group the reader opens stays open.
+    await page.click('[data-sby="group"] [data-fold="style-layout"] .sb-fh');
+    await page.reload();
+    await page.waitForSelector('[data-view="style"]:not([hidden])');
+    assert.equal(await page.evaluate(() => document.querySelector('[data-fold="style-layout"]').classList.contains("shut")), false);
+  }));
+
+test("desktop: search finds a rule by its number or its words, and Enter opens the Style page at that rule (K10.7)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    await page.keyboard.type("S5");
+    assert.match(await page.textContent("#sb-hits .sb-grp:first-child .h"), /Rules/);
+    assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /S5\s*Three word buttons only/);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#style");
+    assert.equal(await page.isVisible('[data-view="style"]'), true);
+    assert.equal(await page.textContent("#sb-title"), "Style");
+    await page.waitForSelector('[data-sby="group"] [data-rule-id="S5"].sb-flash');
+    // By words, from a story page, and the retired fold opens for a rule inside it.
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("tooltip");
+    assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /S5[\s\S]*tooltip/);
+    await page.keyboard.press("Escape");
+    await page.goto(page.url().replace(/#.*$/, "#style-S2"));
+    await page.waitForSelector('[data-rule-id="S2"].sb-flash');
+    assert.equal(await page.isVisible('[data-rule-id="S2"]'), true);
+  }));

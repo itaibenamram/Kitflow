@@ -235,6 +235,20 @@ browserTest("picking a story draws a line to each story it builds on in ink and 
   assert.equal(await page.$eval('.sb-mcard[data-story="local-api"]', (c) => getComputedStyle(c).opacity), "1");
 });
 
+browserTest("a name too long for its card's two lines is cut in the middle at word breaks, and the card's hover title holds it whole (K6.7)", async (t) => {
+  const dir = linked(t);
+  const long = "Keep shared notes on every room so the next person who walks in knows what was said and decided there last week";
+  writeFileSync(join(dir, "stories/notes.brief.md"), read(dir, "stories/local-api.brief.md").replace(/^depends_on: .*\n/m, "").replace(/^flow: local-api$/m, "flow: notes").replace(/^number: 6$/m, "number: 7").replace(/^title: .*$/m, `title: ${long}`));
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map");
+  const card = await page.$eval('.sb-mcard[data-story="notes"]', (c) => { const t = c.querySelector(".t"); return { text: t.textContent, title: c.title, lines: t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight) }; });
+  assert.equal(card.title, long);
+  assert.ok(card.lines <= 2.1, `the name takes ${card.lines} lines`);
+  const [head, tail] = card.text.split(" … ");
+  assert.ok(head && tail && long.startsWith(head) && long.endsWith(tail), card.text);
+  assert.ok(long.split(" ").includes(head.split(" ").at(-1)) && long.split(" ").includes(tail.split(" ")[0]), "cut at word breaks");
+});
+
 browserTest("the picked story's panel shows its name, status, both counts and Open story; Esc or a click on empty space unpicks it (K6.3)", async (t) => {
   const dir = linked(t);
   assert.ok(build(dir).ok);
