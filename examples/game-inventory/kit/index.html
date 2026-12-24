@@ -468,6 +468,64 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-hits .sb-none { padding: 14px 16px; }
 .sb-ft { display: flex; gap: 14px; flex: none; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
 
+/* Map (story 6): lanes of cards on desktop, a timeline per epic on a phone. Kit reference: kit.css, Map. */
+.sb-map-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.sb-msel { position: relative; width: auto; padding-right: 7px; }
+.sb-msel select { appearance: none; width: auto; min-width: 0; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: inherit; font: inherit; padding: 0 2px 0 0; cursor: pointer; outline: none; }
+.sb-msel:focus-within { box-shadow: 0 0 0 3px var(--selb); }
+.sb-map-find { display: inline-flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 30px; padding: 0 8px 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--faint); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.sb-map-find .kbd { margin-left: auto; }
+.sb-map-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-map-key i { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--ink2); }
+.sb-map-key i.from { background: var(--acc); }
+.sb-map { position: relative; display: grid; gap: 14px; padding-bottom: 120px; }
+.sb-lane { display: grid; gap: 8px; }
+.sb-lane > h4 { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }
+.sb-lane > h4 .n { margin-left: 6px; font-family: var(--mono); font-weight: 400; color: var(--faint); }
+.sb-mcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 2.4%; }
+.sb-mcard { position: relative; display: grid; align-content: start; gap: 2px; height: 62px; padding: 6px 9px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; text-decoration: none; transition: opacity .15s; }
+.sb-mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line2); }
+.sb-mcard.s-ok::before { background: var(--ok); } .sb-mcard.s-acc::before { background: var(--acc); } .sb-mcard.s-warn::before { background: var(--warn); }
+.sb-mcard > .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sb-mcard > .by { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.sb-mcard:hover { border-color: var(--line2); }
+.sb-mcard.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.sb-mcard.on-to { border-color: var(--ink2); }
+.sb-mcard.on-from { border-color: var(--acc); }
+.sb-map.picked .sb-mcard:not(.on, .on-to, .on-from), .sb-mcard.fade { opacity: .35; }
+.sb-map-lines { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sb-map-lines path { fill: none; stroke-width: 1.5; }
+.sb-map-lines .to { stroke: var(--ink2); } .sb-map-lines .from { stroke: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .sb-mcard { transition: none; } }
+.sb-map-panel { position: fixed; right: 24px; bottom: 20px; z-index: 5; width: 340px; display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); }
+.sb-map-panel b { font-size: var(--fs); }
+.sb-map-panel .sb-strip { margin-right: 7px; vertical-align: -2px; }
+.sb-map-panel .btn { justify-self: start; margin-top: 4px; }
+.sb-map-phone, .sb-topfind, .sb-map-panel[hidden], .sb-tl[hidden] { display: none; }
+.sb-tl-epics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.sb-tl-epics .sb-fchip { height: 34px; padding: 0 12px; position: relative; }
+.sb-tl-epics .sb-fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.sb-tl { position: relative; display: grid; gap: 8px; padding-left: 20px; }
+.sb-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.sb-tl-item { position: relative; display: grid; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.sb-tl-item::before { content: ""; position: absolute; left: -19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); box-shadow: 0 0 0 3px var(--bg); }
+.sb-tl-item.s-ok::before { background: var(--ok); } .sb-tl-item.s-acc::before { background: var(--acc); } .sb-tl-item.s-warn::before { background: var(--warn); }
+.sb-tl-head { display: grid; gap: 2px; min-height: 44px; padding: 9px 12px; color: var(--ink); text-decoration: none; }
+.sb-tl-head > .t { font-weight: 500; }
+.sb-tl-head > .by { font-size: var(--fs-xs); color: var(--mute); }
+.sb-tl-links { display: none; padding: 0 12px 12px; }
+.sb-tl-item.open { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.sb-tl-item.open .sb-tl-head > .t { font-weight: 600; }
+.sb-tl-item.open .sb-tl-links { display: grid; }
+.sb-tl-grp { display: grid; }
+.sb-tl-grp > .h { margin-top: 4px; padding-bottom: 4px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-tl-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sb-tl-row > .t { flex: 1; min-width: 0; }
+.sb-tl-row > .xs { color: var(--mute); white-space: nowrap; }
+.sb-tl-more > .t { color: var(--mute); }
+.sb-tl-grp:not(.more) .sb-x3, .sb-tl-grp.more .sb-tl-more { display: none; }
+.sb-tl-links > .btn { justify-self: start; margin-top: 8px; min-height: 44px; }
+
 @media (max-width: 720px) {
   .sb-app, body.sb-folded .sb-app { grid-template-columns: minmax(0, 1fr); }
   .sb-navcol { display: contents; }
@@ -505,6 +563,9 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-dec { grid-template-columns: auto minmax(0, 1fr); }
   .sb-dec .dt { grid-column: 2; }
   .sb-pal-wrap { padding: 8px; }
+  .sb-map-desk { display: none; }
+  .sb-map-phone { display: block; }
+  .sb-topfind { display: inline-grid; }
 }
 </style>
 </head>
@@ -555,16 +616,18 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 <nav class="sb-side" aria-label="Storybook">
 <button class="sb-find" type="button" data-find aria-label="Search stories, checks, decisions and rules"><svg class="i sm"><use href="#i-search"/></svg><span>Search</span><span class="kbd">⌘K</span></button>
 <a class="sb-srow link" href="#home" data-route="home"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
+<a class="sb-srow link" href="#map" data-route="map"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">2</span></a>
 <a class="sb-srow link" href="#kit" data-route="kit"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Lantern Keep</span><span class="n">v1.0</span></a>
 <a class="sb-srow link" href="#checks" data-route="checks"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">15</span></a>
 <a class="sb-srow link" href="#decisions" data-route="decisions"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">3</span></a>
 <a class="sb-srow link" href="#style" data-route="style"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">7</span></a>
 <div class="sb-sgroup" data-fold="side-bag"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true"><svg class="i sm"><use href="#i-down"/></svg><span class="t">The hero's bag</span><span class="n">2</span></button><div class="sb-sgroup-body"><a class="sb-srow s-ok" href="#flow-inventory-rules" data-route="flow-inventory-rules" title="The hero's bag holds, stacks and swaps items by fixed numbers · approved"><span class="t">The hero's bag holds, stacks and swaps items by fixed numbers</span></a><a class="sb-srow s-warn" href="#flow-equip-sword" data-route="flow-equip-sword" title="Equip a better sword from the bag · for approval"><span class="t">Equip a better sword from the bag</span></a></div></div>
-<div class="sb-side-foot"><span><span class="sb-strip ok"></span>approved</span><span><span class="sb-strip warn"></span>waits on you</span><span><span class="sb-strip acc"></span>building</span><span><span class="sb-strip "></span>draft</span><span class="sb-kitflow" title="Built with Kitflow 0.30.0"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%228%25%22%20y1%3D%226%25%22%20x2%3D%2294%25%22%20y2%3D%2296%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23191B24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230D0E12%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23B8A6FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2212%25%22%20y1%3D%228%25%22%20x2%3D%2290%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235A57D6%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%236D69EF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFB38A%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22u%22%20x1%3D%2290%25%22%20y1%3D%225%25%22%20x2%3D%2210%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23C8BAFF%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%239B92FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%22488%22%20height%3D%22488%22%20rx%3D%22122%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%23282934%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22108%22%20width%3D%2272%22%20height%3D%22296%22%20rx%3D%2224%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M232%20235C258%20226%20288%20236%20306%20256L394%20372A20%2020%200%200%201%20378%20404L342%20404A28%2028%200%200%201%20320%20393L226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M320%20119A28%2028%200%200%201%20342%20108L378%20108A20%2020%200%200%201%20394%20140L306%20256C278%20282%20244%20286%20226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23u)%22%2F%3E%3C%2Fsvg%3E" alt="" width="14" height="14">Kitflow 0.30.0</span></div>
+<div class="sb-side-foot"><span><span class="sb-strip ok"></span>approved</span><span><span class="sb-strip warn"></span>waits on you</span><span><span class="sb-strip acc"></span>building</span><span><span class="sb-strip "></span>draft</span><span class="sb-kitflow" title="Built with Kitflow 0.31.0"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%228%25%22%20y1%3D%226%25%22%20x2%3D%2294%25%22%20y2%3D%2296%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23191B24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230D0E12%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23B8A6FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2212%25%22%20y1%3D%228%25%22%20x2%3D%2290%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235A57D6%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%236D69EF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFB38A%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22u%22%20x1%3D%2290%25%22%20y1%3D%225%25%22%20x2%3D%2210%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23C8BAFF%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%239B92FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%22488%22%20height%3D%22488%22%20rx%3D%22122%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%23282934%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22108%22%20width%3D%2272%22%20height%3D%22296%22%20rx%3D%2224%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M232%20235C258%20226%20288%20236%20306%20256L394%20372A20%2020%200%200%201%20378%20404L342%20404A28%2028%200%200%201%20320%20393L226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M320%20119A28%2028%200%200%201%20342%20108L378%20108A20%2020%200%200%201%20394%20140L306%20256C278%20282%20244%20286%20226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23u)%22%2F%3E%3C%2Fsvg%3E" alt="" width="14" height="14">Kitflow 0.31.0</span></div>
 </nav>
 <nav class="sb-rail" aria-label="Storybook, folded">
 <button class="sb-rail-btn" type="button" data-find title="Search (/ or ⌘K)" aria-label="Search"><svg class="i "><use href="#i-search"/></svg></button>
 <a class="sb-rail-btn" href="#home" data-route="home" title="Home" aria-label="Home"><svg class="i "><use href="#i-home"/></svg></a>
+<a class="sb-rail-btn" href="#map" data-route="map" title="Map" aria-label="Map"><svg class="i "><use href="#i-link"/></svg></a>
 <a class="sb-rail-btn" href="#kit" data-route="kit" title="Lantern Keep" aria-label="Lantern Keep"><svg class="i "><use href="#i-list"/></svg></a>
 <a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks"><svg class="i "><use href="#i-check"/></svg></a>
 <a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions"><svg class="i "><use href="#i-info"/></svg></a>
@@ -573,7 +636,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false"><svg class="i "><use href="#i-menu"/></svg></button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )"><svg class="i "><use href="#i-left"/></svg></button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">Lantern Keep storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">2 stories · 15 checks · 3 decisions</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous"><svg class="i "><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next"><svg class="i "><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i "><use href="#i-external"/></svg></a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span><span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow 0.30.0"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%228%25%22%20y1%3D%226%25%22%20x2%3D%2294%25%22%20y2%3D%2296%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23191B24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230D0E12%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23B8A6FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2212%25%22%20y1%3D%228%25%22%20x2%3D%2290%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235A57D6%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%236D69EF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFB38A%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22u%22%20x1%3D%2290%25%22%20y1%3D%225%25%22%20x2%3D%2210%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23C8BAFF%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%239B92FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%22488%22%20height%3D%22488%22%20rx%3D%22122%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%23282934%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22108%22%20width%3D%2272%22%20height%3D%22296%22%20rx%3D%2224%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M232%20235C258%20226%20288%20236%20306%20256L394%20372A20%2020%200%200%201%20378%20404L342%20404A28%2028%200%200%201%20320%20393L226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M320%20119A28%2028%200%200%201%20342%20108L378%20108A20%2020%200%200%201%20394%20140L306%20256C278%20282%20244%20286%20226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23u)%22%2F%3E%3C%2Fsvg%3E" alt="" width="14" height="14">Kitflow 0.30.0</span></div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false"><svg class="i "><use href="#i-menu"/></svg></button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )"><svg class="i "><use href="#i-left"/></svg></button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">Lantern Keep storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">2 stories · 15 checks · 3 decisions</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous"><svg class="i "><use href="#i-arrow-left"/></svg></a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next"><svg class="i "><use href="#i-arrow-right"/></svg></a><a id="sb-own" class="ib" title="Open on its own" target="_blank"><svg class="i "><use href="#i-external"/></svg></a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search"><svg class="i "><use href="#i-search"/></svg></button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span><span id="sb-kitflow" class="sb-kitflow" title="Built with Kitflow 0.31.0"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22t%22%20x1%3D%228%25%22%20y1%3D%226%25%22%20x2%3D%2294%25%22%20y2%3D%2296%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23191B24%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230D0E12%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23B8A6FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2212%25%22%20y1%3D%228%25%22%20x2%3D%2290%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235A57D6%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%236D69EF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFB38A%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22u%22%20x1%3D%2290%25%22%20y1%3D%225%25%22%20x2%3D%2210%25%22%20y2%3D%2295%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23C8BAFF%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%239B92FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236D69EF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%22488%22%20height%3D%22488%22%20rx%3D%22122%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%23282934%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22108%22%20width%3D%2272%22%20height%3D%22296%22%20rx%3D%2224%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M232%20235C258%20226%20288%20236%20306%20256L394%20372A20%2020%200%200%201%20378%20404L342%20404A28%2028%200%200%201%20320%20393L226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23l)%22%2F%3E%3Cpath%20d%3D%22M320%20119A28%2028%200%200%201%20342%20108L378%20108A20%2020%200%200%201%20394%20140L306%20256C278%20282%20244%20286%20226%20269A22%2022%200%200%201%20226%20243Z%22%20fill%3D%22url(%23u)%22%2F%3E%3C%2Fsvg%3E" alt="" width="14" height="14">Kitflow 0.31.0</span></div>
 <div class="sb-body">
 <section data-view="home">
 <div class="sb-kpis"><div class="sb-kpi"><span class="k">Stories</span><span class="v">2 <small>1 epic</small></span></div><div class="sb-kpi"><span class="k">Checks proven</span><span class="v">10 <small>of 15</small></span></div><div class="sb-kpi"><span class="k">Open questions</span><span class="v">2</span></div><div class="sb-kpi warn"><span class="k">Waiting on you</span><span class="v">1</span></div></div>
@@ -582,6 +645,13 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 <div class="sb-bar" id="sb-filters"><button class="sb-fchip" type="button" data-f="status" data-v="approved" aria-pressed="false">Approved <span class="n">1</span></button><button class="sb-fchip" type="button" data-f="status" data-v="for approval" aria-pressed="false">For approval <span class="n">1</span></button><button class="sb-fchip" type="button" data-f="preset" data-v="mechanic" aria-pressed="false">mechanic <span class="n">1</span></button><button class="sb-fchip" type="button" data-f="preset" data-v="screen-flow" aria-pressed="false">screen-flow <span class="n">1</span></button><span class="lbl">Sort</span><span class="seg"><button type="button" data-sort="changed" aria-pressed="true">Changed</button><button type="button" data-sort="created" aria-pressed="false">Created</button><button type="button" data-sort="number" aria-pressed="false">Number</button></span></div>
 <div class="sb-fold sb-chapter" data-epic="bag" data-fold="epic-bag"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true"><svg class="i sm sb-chev"><use href="#i-down"/></svg><b>The hero's bag</b><span class="sb-meta" title="2 stories · Picking up loot, carrying it, wearing it and letting it go"><span class="sb-count">2 stories</span><span class="sb-purpose"> · Picking up loot, carrying it, wearing it and letting it go</span></span></div><div class="sb-fold-body"><a class="sb-sline" href="#flow-inventory-rules" data-status="approved" data-epic="bag" data-preset="mechanic" data-platform="" data-num="1" data-changed="2026-12-22" data-created="2026-12-15"><span class="sb-strip ok"></span><span class="sb-sl"><span class="sb-nm">The hero's bag holds, stacks and swaps items by fixed numbers</span><span class="sb-fx"><span>approved</span><span>mechanic · v1</span><span>10 of 10 proven</span></span></span><span class="sb-dt"><span>changed Dec 22</span><span>created Dec 15</span></span></a><a class="sb-sline" href="#flow-equip-sword" data-status="for approval" data-epic="bag" data-preset="screen-flow" data-platform="" data-num="2" data-changed="2026-12-22" data-created="2026-12-15"><span class="sb-strip warn"></span><span class="sb-sl"><span class="sb-nm">Equip a better sword from the bag</span><span class="sb-fx"><span>for approval</span><span>screen-flow · v1</span><span>0 of 5 proven</span><span>2 open questions</span></span></span><span class="sb-dt"><span>changed Dec 22</span><span>created Dec 15</span></span></a></div></div>
 <p class="xs faint">Built by kit/build.mjs. The next build replaces this page; edit the stories, not this file.</p>
+</section>
+<section data-view="map" hidden>
+<div class="sb-map-desk"><div class="sb-map-top"><label class="sb-fchip sb-msel" data-msel="tone"><select data-mf="tone" aria-label="Status"><option value="">Status</option><option value="ok">Status: Approved or shipped</option><option value="warn">Status: Waits on you</option></select><svg class="i sm"><use href="#i-down"/></svg></label><span class="grow"></span><button class="sb-map-find" type="button" data-find><svg class="i sm"><use href="#i-search"/></svg><span>Find a story</span><span class="kbd">/</span></button></div>
+<div class="sb-map-key"><span><i></i>builds on</span><span><i class="from"></i>built on by</span></div>
+<div class="sb-map" id="sb-map"><svg class="sb-map-lines" aria-hidden="true"></svg><div class="sb-lane" data-epic="bag"><h4>The hero's bag<span class="n">2</span></h4><div class="sb-mcards"><a class="sb-mcard s-ok" href="#map/inventory-rules" data-story="inventory-rules" data-tone="ok" data-epic="bag" title="The hero's bag holds, stacks and swaps items by fixed numbers"><span class="t">The hero's bag holds, stacks and swaps items by fixed numbers</span></a><a class="sb-mcard s-warn" href="#map/equip-sword" data-story="equip-sword" data-tone="warn" data-epic="bag" title="Equip a better sword from the bag"><span class="t">Equip a better sword from the bag</span></a></div></div></div>
+<div class="sb-map-panel" id="sb-map-panel" hidden></div></div><div class="sb-map-phone"><div class="sb-tl-epics"><button class="sb-fchip" type="button" data-tl-epic="bag" aria-pressed="false">The hero's bag <span class="n">2</span></button></div>
+<div class="sb-tl" data-tl="bag" hidden><div class="sb-tl-item s-ok" data-story="inventory-rules"><a class="sb-tl-head" href="#map/inventory-rules"><span class="t">The hero's bag holds, stacks and swaps items by fixed numbers</span></a><div class="sb-tl-links"><a class="btn" href="#flow-inventory-rules">Open story</a></div></div><div class="sb-tl-item s-warn" data-story="equip-sword"><a class="sb-tl-head" href="#map/equip-sword"><span class="t">Equip a better sword from the bag</span></a><div class="sb-tl-links"><a class="btn" href="#flow-equip-sword">Open story</a></div></div></div></div>
 </section>
 <section data-view="checks" hidden>
 <div class="sb-bar"><button class="sb-fchip" type="button" data-cf="proven" aria-pressed="false">Proven <span class="n">10</span></button><button class="sb-fchip" type="button" data-cf="not started" aria-pressed="false">Not started <span class="n">5</span></button><span class="lbl">Group by</span><span class="seg"><button type="button" data-gb="story" aria-pressed="true">Story</button><button type="button" data-gb="status" aria-pressed="false">Status</button></span></div>
@@ -611,7 +681,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 </div>
 <div class="sb-scrim"></div>
 <div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog" aria-modal="true" aria-label="Search"><label class="sb-q"><svg class="i "><use href="#i-search"/></svg><input id="sb-q" type="text" placeholder="Search stories, checks, decisions and rules" autocomplete="off" aria-label="Search stories, checks, decisions and rules"><span class="kbd">esc</span></label><div id="sb-hits" class="sb-hits"></div><div class="sb-ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div></div>
-<script type="application/json" id="sb-data">{"kitName":"Lantern Keep","summary":"2 stories · 15 checks · 3 decisions","proof":"show","sort":"changed","kit":{"title":"Lantern Keep","version":"1.0"},"screens":[],"stories":[{"slug":"inventory-rules","file":"flow-inventory-rules.html","num":1,"title":"The hero's bag holds, stacks and swaps items by fixed numbers","short":"","status":"approved","version":"1","preset":"mechanic","platform":"","epic":"bag","epicTitle":"The hero's bag","epicUrl":null,"issues":[],"created":"2026-12-15","changed":"2026-12-22","widths":[],"screens":8,"checkCount":10,"checksDone":10,"open":0,"prs":[],"history":[],"brief":false,"proof":{"total":10,"proven":10,"unproven":0,"failed":0,"partly":0,"todo":0,"sentence":"10 of 10 proven"},"builtNotProven":false,"mergedPrs":[],"conflicts":[],"tone":"ok"},{"slug":"equip-sword","file":"flow-equip-sword.html","num":2,"title":"Equip a better sword from the bag","short":"","status":"for approval","version":"1","preset":"screen-flow","platform":"","epic":"bag","epicTitle":"The hero's bag","epicUrl":null,"issues":[],"created":"2026-12-15","changed":"2026-12-22","widths":[],"screens":5,"checkCount":5,"checksDone":0,"open":2,"prs":[],"history":[],"brief":false,"proof":{"total":5,"proven":0,"unproven":0,"failed":0,"partly":0,"todo":5,"sentence":"0 of 5 proven · 5 not started"},"builtNotProven":false,"mergedPrs":[],"conflicts":[],"tone":"warn"}],"checks":[{"id":"G1.1","check":"the bag holds 6 × 4 slots","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"1","stepTitle":"Pick up loot"},{"id":"G1.2","check":"a stack of one item holds up to 20; the rest starts a new stack","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"1","stepTitle":"Pick up loot"},{"id":"G1.3","check":"moving a stack onto the same item merges up to 20 and leaves the rest; onto anything else, the two swap","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"3","stepTitle":"Move and merge stacks"},{"id":"G1.4","check":"a full bag refuses what doesn't fit, adds nothing by halves, and says how many didn't fit","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"2","stepTitle":"The bag is full"},{"id":"G1.5","check":"equipping puts what was worn back in the bag slot the new item came from","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"4","stepTitle":"Equip from the bag"},{"id":"G1.6","check":"a two-handed weapon takes off the off hand and puts it in the bag","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"5","stepTitle":"A two-handed weapon"},{"id":"G1.7","check":"a two-handed weapon is refused when the off hand has no free bag slot to go to","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"5","stepTitle":"A two-handed weapon"},{"id":"G1.8","check":"taking gear off into a full bag is refused, and the gear stays on","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"6","stepTitle":"Take gear off"},{"id":"G1.9","check":"dropping is refused during a fight","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"7","stepTitle":"Drop during a fight"},{"id":"G1.10","check":"sort puts equipment first, then higher tiers, and merges stacks","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"8","stepTitle":"Sort"},{"id":"G2.1","check":"the bag opens with the equipment beside it","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"1","stepTitle":"Open the bag"},{"id":"G2.2","check":"hover on PC and tap on phone open the same tooltip","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"2","stepTitle":"Look at the sword"},{"id":"G2.3","check":"the tooltip compares against the item worn in the same slot","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"3","stepTitle":"Compare to what is worn"},{"id":"G2.4","check":"right-click on PC and long-press on phone equip; a drag onto the slot does too","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"4","stepTitle":"Equip"},{"id":"G2.5","check":"the old sword is in the bag slot the new one left, and the bag closes the way it opened","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"5","stepTitle":"The old sword waits in the bag"}],"decisions":[{"id":"D-1","decision":"Dropping is refused during a fight; the bag stays open but Drop is greyed","headline":"Dropping is refused during a fight","from":"flow-inventory-rules","file":"flow-inventory-rules.html"},{"id":"D-2","decision":"A two-handed weapon that would leave the off hand nowhere to go is refused, never dropped on the ground","headline":"A two-handed weapon that would leave the off hand nowhere to go is refused, never dropped on the ground","from":"flow-inventory-rules","file":"flow-inventory-rules.html"},{"id":"D-3","decision":"Inspect is hover on PC and tap on phone; equip is right-click on PC and long-press on phone","headline":"Inspect is hover on PC and tap on phone","from":"flow-equip-sword","file":"flow-equip-sword.html"}],"style":{"meta":"7 rules from your comments · STYLE.md @fbdb371","rules":[{"id":"S1","title":"Numbers right-aligned, never wrapped","text":"stack counts and stats line up and keep one line."},{"id":"S2","title":"Whole base pixels","text":"Every size is in base pixels and a whole number; nothing sits at a fractional pixel."},{"id":"S3","title":"The HUD hugs the edges","text":"and stays inside the phone's safe area."},{"id":"S4","title":"A tier is never colour alone","text":"the slot also shows its pip count."},{"id":"S5","title":"Colours and sizes come from the theme,","text":"never from `Color(...)` literals in UI scripts."},{"id":"S6","title":"One way per input","text":"PC uses left-click, right-click and drag; phone uses tap, long-press and drag."},{"id":"S7","title":"44 points to tap,","text":"counting the gap around it."}]}}</script>
+<script type="application/json" id="sb-data">{"kitName":"Lantern Keep","summary":"2 stories · 15 checks · 3 decisions","mapMeta":"2 stories · 0 links","proof":"show","sort":"changed","kit":{"title":"Lantern Keep","version":"1.0"},"screens":[],"stories":[{"slug":"inventory-rules","file":"flow-inventory-rules.html","num":1,"title":"The hero's bag holds, stacks and swaps items by fixed numbers","short":"","status":"approved","version":"1","preset":"mechanic","platform":"","epic":"bag","epicTitle":"The hero's bag","epicUrl":null,"issues":[],"created":"2026-12-15","changed":"2026-12-22","widths":[],"screens":8,"checkCount":10,"checksDone":10,"open":0,"prs":[],"history":[],"brief":false,"proof":{"total":10,"proven":10,"unproven":0,"failed":0,"partly":0,"todo":0,"sentence":"10 of 10 proven"},"builtNotProven":false,"mergedPrs":[],"buildsOn":[],"builtOnBy":[],"conflicts":[],"tone":"ok","word":"Approved"},{"slug":"equip-sword","file":"flow-equip-sword.html","num":2,"title":"Equip a better sword from the bag","short":"","status":"for approval","version":"1","preset":"screen-flow","platform":"","epic":"bag","epicTitle":"The hero's bag","epicUrl":null,"issues":[],"created":"2026-12-15","changed":"2026-12-22","widths":[],"screens":5,"checkCount":5,"checksDone":0,"open":2,"prs":[],"history":[],"brief":false,"proof":{"total":5,"proven":0,"unproven":0,"failed":0,"partly":0,"todo":5,"sentence":"0 of 5 proven · 5 not started"},"builtNotProven":false,"mergedPrs":[],"buildsOn":[],"builtOnBy":[],"conflicts":[],"tone":"warn","word":"For approval"}],"checks":[{"id":"G1.1","check":"the bag holds 6 × 4 slots","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"1","stepTitle":"Pick up loot"},{"id":"G1.2","check":"a stack of one item holds up to 20; the rest starts a new stack","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"1","stepTitle":"Pick up loot"},{"id":"G1.3","check":"moving a stack onto the same item merges up to 20 and leaves the rest; onto anything else, the two swap","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"3","stepTitle":"Move and merge stacks"},{"id":"G1.4","check":"a full bag refuses what doesn't fit, adds nothing by halves, and says how many didn't fit","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"2","stepTitle":"The bag is full"},{"id":"G1.5","check":"equipping puts what was worn back in the bag slot the new item came from","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"4","stepTitle":"Equip from the bag"},{"id":"G1.6","check":"a two-handed weapon takes off the off hand and puts it in the bag","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"5","stepTitle":"A two-handed weapon"},{"id":"G1.7","check":"a two-handed weapon is refused when the off hand has no free bag slot to go to","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"5","stepTitle":"A two-handed weapon"},{"id":"G1.8","check":"taking gear off into a full bag is refused, and the gear stays on","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"6","stepTitle":"Take gear off"},{"id":"G1.9","check":"dropping is refused during a fight","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"7","stepTitle":"Drop during a fight"},{"id":"G1.10","check":"sort puts equipment first, then higher tiers, and merges stacks","status":"done","state":"proven","flow":"flow-inventory-rules","file":"flow-inventory-rules.html","num":1,"step":"8","stepTitle":"Sort"},{"id":"G2.1","check":"the bag opens with the equipment beside it","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"1","stepTitle":"Open the bag"},{"id":"G2.2","check":"hover on PC and tap on phone open the same tooltip","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"2","stepTitle":"Look at the sword"},{"id":"G2.3","check":"the tooltip compares against the item worn in the same slot","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"3","stepTitle":"Compare to what is worn"},{"id":"G2.4","check":"right-click on PC and long-press on phone equip; a drag onto the slot does too","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"4","stepTitle":"Equip"},{"id":"G2.5","check":"the old sword is in the bag slot the new one left, and the bag closes the way it opened","status":"not started","state":"not started","flow":"flow-equip-sword","file":"flow-equip-sword.html","num":2,"step":"5","stepTitle":"The old sword waits in the bag"}],"decisions":[{"id":"D-1","decision":"Dropping is refused during a fight; the bag stays open but Drop is greyed","headline":"Dropping is refused during a fight","from":"flow-inventory-rules","file":"flow-inventory-rules.html"},{"id":"D-2","decision":"A two-handed weapon that would leave the off hand nowhere to go is refused, never dropped on the ground","headline":"A two-handed weapon that would leave the off hand nowhere to go is refused, never dropped on the ground","from":"flow-inventory-rules","file":"flow-inventory-rules.html"},{"id":"D-3","decision":"Inspect is hover on PC and tap on phone; equip is right-click on PC and long-press on phone","headline":"Inspect is hover on PC and tap on phone","from":"flow-equip-sword","file":"flow-equip-sword.html"}],"style":{"meta":"7 rules from your comments · STYLE.md @fbdb371","rules":[{"id":"S1","title":"Numbers right-aligned, never wrapped","text":"stack counts and stats line up and keep one line."},{"id":"S2","title":"Whole base pixels","text":"Every size is in base pixels and a whole number; nothing sits at a fractional pixel."},{"id":"S3","title":"The HUD hugs the edges","text":"and stays inside the phone's safe area."},{"id":"S4","title":"A tier is never colour alone","text":"the slot also shows its pip count."},{"id":"S5","title":"Colours and sizes come from the theme,","text":"never from `Color(...)` literals in UI scripts."},{"id":"S6","title":"One way per input","text":"PC uses left-click, right-click and drag; phone uses tap, long-press and drag."},{"id":"S7","title":"44 points to tap,","text":"counting the gap around it."}]}}</script>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
 const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
@@ -645,7 +715,7 @@ const views=[...document.querySelectorAll('[data-view]')],navs=[...document.quer
 const strip=t=>'<span class="sb-strip '+esc(t||'')+'"></span>';
 const nameOf=s=>s.short||s.title;
 const SCHEMES=['light dark','light','dark'];
-let scheme='light dark',cur='',jump=null,decJump=null,ruleJump=null,width=null,lastFocus=null;
+let scheme='light dark',cur='',route='home',jump=null,decJump=null,ruleJump=null,width=null,lastFocus=null;
 try{scheme=localStorage.getItem('kit-scheme')||'light dark'}catch{}
 const toFrame=m=>{try{frame.contentWindow.postMessage(m,'*')}catch{}};
 frame.addEventListener('load',()=>{toFrame({kitScheme:scheme});if(width)toFrame({kitWidth:width})});
@@ -711,6 +781,66 @@ function filterDecisions(){
 filterDecisions();
 if(dq)dq.addEventListener('input',filterDecisions);
 
+// Map: #map/<slug> picks a story and draws its builds-on links in the gaps between cards; filters fade the rest.
+// On a phone the same pick opens the story in place in its epic's timeline.
+const map=$('sb-map'),mapPanel=$('sb-map-panel'),mapLines=map?map.querySelector('.sb-map-lines'):null;
+const bySlug={};D.stories.forEach(s=>{bySlug[s.slug]=s});
+const M=load('kit-sb-map',{tone:'',epic:''});
+let picked='',tlEpic=null;
+const sel=k=>'[data-story="'+CSS.escape(k)+'"]';
+function filterMap(){
+  if(!map)return;
+  document.querySelectorAll('[data-mf]').forEach(s=>{s.value=M[s.dataset.mf]||'';if(s.value!==(M[s.dataset.mf]||''))M[s.dataset.mf]='';s.closest('.sb-msel').classList.toggle('on',!!s.value)});
+  map.querySelectorAll('.sb-mcard').forEach(c=>c.classList.toggle('fade',!!((M.tone&&c.dataset.tone!==M.tone)||(M.epic&&c.dataset.epic!==M.epic))));
+}
+function drawLines(){
+  if(!mapLines)return;
+  mapLines.innerHTML='';
+  const s=bySlug[picked],a=s&&map.querySelector(sel(picked));
+  if(!a||!a.offsetParent)return;
+  const o=map.getBoundingClientRect(),g=getComputedStyle(a.parentNode),cg=parseFloat(g.columnGap)||8,rg=parseFloat(g.rowGap)||8;
+  const box=el=>{const r=el.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+  const A=box(a),n=v=>Math.round(v*10)/10;
+  const line=(k,cls)=>{const el=map.querySelector(sel(k));if(!el)return'';const B=box(el),up=B.y<A.y-2,x1=A.x+A.w/2,y1=up?A.y:A.y+A.h,gy=up?y1-rg/2:y1+rg/2,gx=B.x-cg/2,ym=B.y+B.h/2;return'<path class="'+cls+'" d="M'+n(x1)+' '+n(y1)+'L'+n(x1)+' '+n(gy)+'L'+n(gx)+' '+n(gy)+'L'+n(gx)+' '+n(ym)+'L'+n(B.x)+' '+n(ym)+'"/>'};
+  mapLines.innerHTML=(s.buildsOn||[]).map(k=>line(k,'to')).join('')+(s.builtOnBy||[]).map(k=>line(k,'from')).join('');
+}
+function showEpic(){
+  const tls=[...document.querySelectorAll('[data-tl]')];if(!tls.length)return;
+  if(tlEpic===null||!tls.some(t=>t.dataset.tl===tlEpic))tlEpic=tls[0].dataset.tl;
+  tls.forEach(t=>{t.hidden=t.dataset.tl!==tlEpic});
+  document.querySelectorAll('[data-tl-epic]').forEach(b=>{const on=b.dataset.tlEpic===tlEpic;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+}
+// A name too long for its card's two lines is cut in the middle at word breaks, so its start and end both show; the card's title holds it whole.
+const midCut=(f,k)=>{const h=Math.ceil(k*.6),zi=f.length-(k-h);let a=f.slice(0,h),z=f.slice(zi);if(f[h]!==' '&&a.includes(' '))a=a.slice(0,a.lastIndexOf(' '));if(f[zi-1]!==' '&&z.includes(' '))z=z.slice(z.indexOf(' ')+1);return a.trimEnd()+' … '+z.trimStart()};
+function fitNames(){
+  if(!map||!map.offsetParent)return;
+  map.querySelectorAll('.sb-mcard > .t').forEach(t=>{
+    const f=t.dataset.full||(t.dataset.full=t.textContent),max=parseFloat(getComputedStyle(t).lineHeight)*2+1,fits=()=>t.scrollHeight<=max;
+    t.textContent=f;if(fits())return;
+    let lo=2,hi=f.length-1;
+    while(lo<hi){const k=(lo+hi+1)>>1;t.textContent=midCut(f,k);if(fits())lo=k;else hi=k-1}
+    t.textContent=midCut(f,lo);
+  });
+}
+function pickMap(slug){
+  if(!map)return;
+  picked=bySlug[slug]?slug:'';
+  const s=bySlug[picked],to=s?s.buildsOn||[]:[],by=s?s.builtOnBy||[]:[];
+  map.classList.toggle('picked',!!s);
+  map.querySelectorAll('.sb-mcard').forEach(c=>{const k=c.dataset.story;c.classList.toggle('on',k===picked);c.classList.toggle('on-to',to.includes(k));c.classList.toggle('on-from',by.includes(k))});
+  mapPanel.hidden=!s;
+  if(s)mapPanel.innerHTML='<b>'+esc(s.title)+'</b><span class="xs mute">'+strip(s.tone)+esc([s.word,to.length?'builds on '+to.length:'',by.length?'built on by '+by.length:''].filter(Boolean).join(' · '))+'</span><a class="btn" href="#flow-'+esc(s.slug)+'">Open story</a>';
+  const item=s&&document.querySelector('.sb-tl-item'+sel(picked));
+  document.querySelectorAll('.sb-tl-item').forEach(it=>it.classList.toggle('open',it===item));
+  if(item)tlEpic=item.closest('[data-tl]').dataset.tl;
+  showEpic();drawLines();
+  const el=item&&item.offsetParent?item:s?map.querySelector(sel(picked)):null;
+  if(el&&el.offsetParent)el.scrollIntoView({block:'nearest'});
+}
+filterMap();
+addEventListener('resize',()=>{if(route==='map'){fitNames();drawLines()}});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-mf]');if(s){M[s.dataset.mf]=s.value;save('kit-sb-map',M);filterMap()}});
+
 // Style: by group or most bent first, and a filter over each rule's number, words and source.
 const SS=load('kit-sb-style',{by:'group'});
 const sq=$('sb-sq');
@@ -736,17 +866,20 @@ function widths(s){
 }
 function show(){
   closeNav();closePal(true);
-  let r=decodeURIComponent(location.hash.slice(1))||'home';
+  let r=decodeURIComponent(location.hash.slice(1))||'home',mp='';
+  if(r.startsWith('map/')){mp=r.slice(4);r='map'}
   if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(null,'','#decisions')}
   if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(null,'','#style')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
   const page=s||kit||screen;
-  if(!page&&!['home','checks','decisions'].concat(D.style?['style']:[]).includes(r)){r='home';history.replaceState(null,'','#home')}
+  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(null,'','#home')}
+  route=page?'page':r;
   navs.forEach(n=>n.classList.toggle('on',n.dataset.route===r));
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
   body.classList.toggle('framed',!!page);
+  if(r==='map'){fitNames();pickMap(mp)}
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
@@ -766,8 +899,8 @@ function show(){
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
-    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -794,7 +927,7 @@ function find(){
   const exact=r=>Number(r.id.toLowerCase()===ql);
   const rs=ql&&D.style?D.style.rules.filter(r=>has(r.id)||has(r.title)||has(r.text)).sort((a,b)=>exact(b)-exact(a)).slice(0,6):[];
   const grp=(h,items)=>items.length?'<div class="sb-grp"><div class="h">'+h+'</div>'+items.join('')+'</div>':'';
-  const si=s=>'<a class="sb-hit" href="#flow-'+esc(s.slug)+'">'+strip(s.tone)+'<span class="t">'+mk(s.title)+(s.short&&ql&&has(s.short)&&!has(s.title)?' · '+mk(s.short):'')+'</span><span class="w">'+esc(s.status)+'</span></a>';
+  const si=s=>'<a class="sb-hit" href="#'+(route==='map'?'map/':'flow-')+esc(s.slug)+'">'+strip(s.tone)+'<span class="t">'+mk(s.title)+(s.short&&ql&&has(s.short)&&!has(s.title)?' · '+mk(s.short):'')+'</span><span class="w">'+esc(s.status)+'</span></a>';
   const ci=c=>{const s=D.stories.find(x=>x.file===c.file);const where=s?nameOf(s)+(c.step?' · step '+c.step:''):c.flow+' · not in this kit';const inner='<span class="id">'+mk(c.id)+'</span><span class="t">'+mk(c.check)+'</span><span class="w">'+esc(where)+'</span>';return s?'<a class="sb-hit" href="#flow-'+esc(s.slug)+'" data-jump="'+esc(c.id)+'">'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>'};
   const di=d=>{const s=D.stories.find(x=>x.file===d.file);return '<a class="sb-hit" href="#decisions" data-dec="'+esc(d.id)+'"><span class="id">'+mk(d.id)+'</span><span class="t">'+mk(d.headline)+'</span><span class="w">'+esc(s?nameOf(s):d.from)+'</span></a>'};
   // A rule found by words in its text shows those words after its title.
@@ -820,7 +953,7 @@ document.addEventListener('keydown',e=>{
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();openPal()}
   else if(e.key==='['){e.preventDefault();fold(!document.body.classList.contains('sb-folded'))}
-  else if(e.key==='Escape')closeNav();
+  else if(e.key==='Escape'){if(document.body.classList.contains('sb-nav'))closeNav();else if(route==='map'&&picked)location.hash='#map'}
 });
 
 document.addEventListener('click',e=>{
@@ -841,6 +974,13 @@ document.addEventListener('click',e=>{
   if(gb){C.by=gb.dataset.gb;save('kit-sb-checks',C);filterChecks();return}
   const df=el.closest('[data-df]');
   if(df){if(df.dataset.df==='hide')R.hide=!R.hide;else R.epic=df.dataset.df||'';save('kit-sb-decisions',R);filterDecisions();return}
+  const te=el.closest('[data-tl-epic]');
+  if(te){tlEpic=te.dataset.tlEpic;showEpic();return}
+  const more=el.closest('.sb-tl-more');
+  if(more){more.closest('.sb-tl-grp').classList.add('more');return}
+  const th=el.closest('.sb-tl-head');
+  if(th&&th.closest('.sb-tl-item').classList.contains('open')){e.preventDefault();location.hash='#map';return}
+  if(route==='map'&&picked&&el.closest('[data-view="map"]')&&!el.closest('a,button,select,label,.sb-map-panel,.sb-tl-item')){location.hash='#map';return}
   const ss=el.closest('[data-ss]');
   if(ss){SS.by=ss.dataset.ss;save('kit-sb-style',SS);filterStyle();return}
   // A bent rule's whole row opens the stories that bent it, so a phone needn't hit the small chip.

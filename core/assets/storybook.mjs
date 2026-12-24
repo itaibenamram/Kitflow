@@ -5,14 +5,14 @@
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { connections, connectionsHtml, openConflict, readLinks } from "./map.mjs";
+import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
 import { frontmatter, issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.30.0";
+export const KITFLOW_VERSION = "0.31.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -126,6 +126,8 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   for (const s of stories) {
     const c = conn.get(s.slug);
     s.conn = connectionsHtml(c, { names, checkStory });
+    s.buildsOn = c.out.filter((l) => l.type === "depends_on").map((l) => l.slug);
+    s.builtOnBy = c.in.filter((l) => l.type === "depends_on").map((l) => l.slug);
     s.conflicts = c.out.filter(openConflict).map((l) => ({ slug: l.slug, name: names.get(l.slug), why: l.why }));
   }
 
@@ -362,6 +364,64 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-hits .sb-none { padding: 14px 16px; }
 .sb-ft { display: flex; gap: 14px; flex: none; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
 
+/* Map (story 6): lanes of cards on desktop, a timeline per epic on a phone. Kit reference: kit.css, Map. */
+.sb-map-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.sb-msel { position: relative; width: auto; padding-right: 7px; }
+.sb-msel select { appearance: none; width: auto; min-width: 0; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: inherit; font: inherit; padding: 0 2px 0 0; cursor: pointer; outline: none; }
+.sb-msel:focus-within { box-shadow: 0 0 0 3px var(--selb); }
+.sb-map-find { display: inline-flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 30px; padding: 0 8px 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--faint); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.sb-map-find .kbd { margin-left: auto; }
+.sb-map-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-map-key i { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--ink2); }
+.sb-map-key i.from { background: var(--acc); }
+.sb-map { position: relative; display: grid; gap: 14px; padding-bottom: 120px; }
+.sb-lane { display: grid; gap: 8px; }
+.sb-lane > h4 { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }
+.sb-lane > h4 .n { margin-left: 6px; font-family: var(--mono); font-weight: 400; color: var(--faint); }
+.sb-mcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 2.4%; }
+.sb-mcard { position: relative; display: grid; align-content: start; gap: 2px; height: 62px; padding: 6px 9px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; text-decoration: none; transition: opacity .15s; }
+.sb-mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line2); }
+.sb-mcard.s-ok::before { background: var(--ok); } .sb-mcard.s-acc::before { background: var(--acc); } .sb-mcard.s-warn::before { background: var(--warn); }
+.sb-mcard > .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sb-mcard > .by { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.sb-mcard:hover { border-color: var(--line2); }
+.sb-mcard.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.sb-mcard.on-to { border-color: var(--ink2); }
+.sb-mcard.on-from { border-color: var(--acc); }
+.sb-map.picked .sb-mcard:not(.on, .on-to, .on-from), .sb-mcard.fade { opacity: .35; }
+.sb-map-lines { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sb-map-lines path { fill: none; stroke-width: 1.5; }
+.sb-map-lines .to { stroke: var(--ink2); } .sb-map-lines .from { stroke: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .sb-mcard { transition: none; } }
+.sb-map-panel { position: fixed; right: 24px; bottom: 20px; z-index: 5; width: 340px; display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); }
+.sb-map-panel b { font-size: var(--fs); }
+.sb-map-panel .sb-strip { margin-right: 7px; vertical-align: -2px; }
+.sb-map-panel .btn { justify-self: start; margin-top: 4px; }
+.sb-map-phone, .sb-topfind, .sb-map-panel[hidden], .sb-tl[hidden] { display: none; }
+.sb-tl-epics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.sb-tl-epics .sb-fchip { height: 34px; padding: 0 12px; position: relative; }
+.sb-tl-epics .sb-fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.sb-tl { position: relative; display: grid; gap: 8px; padding-left: 20px; }
+.sb-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.sb-tl-item { position: relative; display: grid; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.sb-tl-item::before { content: ""; position: absolute; left: -19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); box-shadow: 0 0 0 3px var(--bg); }
+.sb-tl-item.s-ok::before { background: var(--ok); } .sb-tl-item.s-acc::before { background: var(--acc); } .sb-tl-item.s-warn::before { background: var(--warn); }
+.sb-tl-head { display: grid; gap: 2px; min-height: 44px; padding: 9px 12px; color: var(--ink); text-decoration: none; }
+.sb-tl-head > .t { font-weight: 500; }
+.sb-tl-head > .by { font-size: var(--fs-xs); color: var(--mute); }
+.sb-tl-links { display: none; padding: 0 12px 12px; }
+.sb-tl-item.open { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.sb-tl-item.open .sb-tl-head > .t { font-weight: 600; }
+.sb-tl-item.open .sb-tl-links { display: grid; }
+.sb-tl-grp { display: grid; }
+.sb-tl-grp > .h { margin-top: 4px; padding-bottom: 4px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-tl-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sb-tl-row > .t { flex: 1; min-width: 0; }
+.sb-tl-row > .xs { color: var(--mute); white-space: nowrap; }
+.sb-tl-more > .t { color: var(--mute); }
+.sb-tl-grp:not(.more) .sb-x3, .sb-tl-grp.more .sb-tl-more { display: none; }
+.sb-tl-links > .btn { justify-self: start; margin-top: 8px; min-height: 44px; }
+
 @media (max-width: 720px) {
   .sb-app, body.sb-folded .sb-app { grid-template-columns: minmax(0, 1fr); }
   .sb-navcol { display: contents; }
@@ -399,6 +459,9 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-dec { grid-template-columns: auto minmax(0, 1fr); }
   .sb-dec .dt { grid-column: 2; }
   .sb-pal-wrap { padding: 8px; }
+  .sb-map-desk { display: none; }
+  .sb-map-phone { display: block; }
+  .sb-topfind { display: inline-grid; }
 }
 `;
 
@@ -413,7 +476,7 @@ const views=[...document.querySelectorAll('[data-view]')],navs=[...document.quer
 const strip=t=>'<span class="sb-strip '+esc(t||'')+'"></span>';
 const nameOf=s=>s.short||s.title;
 const SCHEMES=['light dark','light','dark'];
-let scheme='light dark',cur='',jump=null,decJump=null,ruleJump=null,width=null,lastFocus=null;
+let scheme='light dark',cur='',route='home',jump=null,decJump=null,ruleJump=null,width=null,lastFocus=null;
 try{scheme=localStorage.getItem('kit-scheme')||'light dark'}catch{}
 const toFrame=m=>{try{frame.contentWindow.postMessage(m,'*')}catch{}};
 frame.addEventListener('load',()=>{toFrame({kitScheme:scheme});if(width)toFrame({kitWidth:width})});
@@ -479,6 +542,66 @@ function filterDecisions(){
 filterDecisions();
 if(dq)dq.addEventListener('input',filterDecisions);
 
+// Map: #map/<slug> picks a story and draws its builds-on links in the gaps between cards; filters fade the rest.
+// On a phone the same pick opens the story in place in its epic's timeline.
+const map=$('sb-map'),mapPanel=$('sb-map-panel'),mapLines=map?map.querySelector('.sb-map-lines'):null;
+const bySlug={};D.stories.forEach(s=>{bySlug[s.slug]=s});
+const M=load('kit-sb-map',{tone:'',epic:''});
+let picked='',tlEpic=null;
+const sel=k=>'[data-story="'+CSS.escape(k)+'"]';
+function filterMap(){
+  if(!map)return;
+  document.querySelectorAll('[data-mf]').forEach(s=>{s.value=M[s.dataset.mf]||'';if(s.value!==(M[s.dataset.mf]||''))M[s.dataset.mf]='';s.closest('.sb-msel').classList.toggle('on',!!s.value)});
+  map.querySelectorAll('.sb-mcard').forEach(c=>c.classList.toggle('fade',!!((M.tone&&c.dataset.tone!==M.tone)||(M.epic&&c.dataset.epic!==M.epic))));
+}
+function drawLines(){
+  if(!mapLines)return;
+  mapLines.innerHTML='';
+  const s=bySlug[picked],a=s&&map.querySelector(sel(picked));
+  if(!a||!a.offsetParent)return;
+  const o=map.getBoundingClientRect(),g=getComputedStyle(a.parentNode),cg=parseFloat(g.columnGap)||8,rg=parseFloat(g.rowGap)||8;
+  const box=el=>{const r=el.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+  const A=box(a),n=v=>Math.round(v*10)/10;
+  const line=(k,cls)=>{const el=map.querySelector(sel(k));if(!el)return'';const B=box(el),up=B.y<A.y-2,x1=A.x+A.w/2,y1=up?A.y:A.y+A.h,gy=up?y1-rg/2:y1+rg/2,gx=B.x-cg/2,ym=B.y+B.h/2;return'<path class="'+cls+'" d="M'+n(x1)+' '+n(y1)+'L'+n(x1)+' '+n(gy)+'L'+n(gx)+' '+n(gy)+'L'+n(gx)+' '+n(ym)+'L'+n(B.x)+' '+n(ym)+'"/>'};
+  mapLines.innerHTML=(s.buildsOn||[]).map(k=>line(k,'to')).join('')+(s.builtOnBy||[]).map(k=>line(k,'from')).join('');
+}
+function showEpic(){
+  const tls=[...document.querySelectorAll('[data-tl]')];if(!tls.length)return;
+  if(tlEpic===null||!tls.some(t=>t.dataset.tl===tlEpic))tlEpic=tls[0].dataset.tl;
+  tls.forEach(t=>{t.hidden=t.dataset.tl!==tlEpic});
+  document.querySelectorAll('[data-tl-epic]').forEach(b=>{const on=b.dataset.tlEpic===tlEpic;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+}
+// A name too long for its card's two lines is cut in the middle at word breaks, so its start and end both show; the card's title holds it whole.
+const midCut=(f,k)=>{const h=Math.ceil(k*.6),zi=f.length-(k-h);let a=f.slice(0,h),z=f.slice(zi);if(f[h]!==' '&&a.includes(' '))a=a.slice(0,a.lastIndexOf(' '));if(f[zi-1]!==' '&&z.includes(' '))z=z.slice(z.indexOf(' ')+1);return a.trimEnd()+' … '+z.trimStart()};
+function fitNames(){
+  if(!map||!map.offsetParent)return;
+  map.querySelectorAll('.sb-mcard > .t').forEach(t=>{
+    const f=t.dataset.full||(t.dataset.full=t.textContent),max=parseFloat(getComputedStyle(t).lineHeight)*2+1,fits=()=>t.scrollHeight<=max;
+    t.textContent=f;if(fits())return;
+    let lo=2,hi=f.length-1;
+    while(lo<hi){const k=(lo+hi+1)>>1;t.textContent=midCut(f,k);if(fits())lo=k;else hi=k-1}
+    t.textContent=midCut(f,lo);
+  });
+}
+function pickMap(slug){
+  if(!map)return;
+  picked=bySlug[slug]?slug:'';
+  const s=bySlug[picked],to=s?s.buildsOn||[]:[],by=s?s.builtOnBy||[]:[];
+  map.classList.toggle('picked',!!s);
+  map.querySelectorAll('.sb-mcard').forEach(c=>{const k=c.dataset.story;c.classList.toggle('on',k===picked);c.classList.toggle('on-to',to.includes(k));c.classList.toggle('on-from',by.includes(k))});
+  mapPanel.hidden=!s;
+  if(s)mapPanel.innerHTML='<b>'+esc(s.title)+'</b><span class="xs mute">'+strip(s.tone)+esc([s.word,to.length?'builds on '+to.length:'',by.length?'built on by '+by.length:''].filter(Boolean).join(' · '))+'</span><a class="btn" href="#flow-'+esc(s.slug)+'">Open story</a>';
+  const item=s&&document.querySelector('.sb-tl-item'+sel(picked));
+  document.querySelectorAll('.sb-tl-item').forEach(it=>it.classList.toggle('open',it===item));
+  if(item)tlEpic=item.closest('[data-tl]').dataset.tl;
+  showEpic();drawLines();
+  const el=item&&item.offsetParent?item:s?map.querySelector(sel(picked)):null;
+  if(el&&el.offsetParent)el.scrollIntoView({block:'nearest'});
+}
+filterMap();
+addEventListener('resize',()=>{if(route==='map'){fitNames();drawLines()}});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-mf]');if(s){M[s.dataset.mf]=s.value;save('kit-sb-map',M);filterMap()}});
+
 // Style: by group or most bent first, and a filter over each rule's number, words and source.
 const SS=load('kit-sb-style',{by:'group'});
 const sq=$('sb-sq');
@@ -504,17 +627,20 @@ function widths(s){
 }
 function show(){
   closeNav();closePal(true);
-  let r=decodeURIComponent(location.hash.slice(1))||'home';
+  let r=decodeURIComponent(location.hash.slice(1))||'home',mp='';
+  if(r.startsWith('map/')){mp=r.slice(4);r='map'}
   if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(null,'','#decisions')}
   if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(null,'','#style')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
   const page=s||kit||screen;
-  if(!page&&!['home','checks','decisions'].concat(D.style?['style']:[]).includes(r)){r='home';history.replaceState(null,'','#home')}
+  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(null,'','#home')}
+  route=page?'page':r;
   navs.forEach(n=>n.classList.toggle('on',n.dataset.route===r));
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
   body.classList.toggle('framed',!!page);
+  if(r==='map'){fitNames();pickMap(mp)}
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
@@ -534,8 +660,8 @@ function show(){
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
-    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -562,7 +688,7 @@ function find(){
   const exact=r=>Number(r.id.toLowerCase()===ql);
   const rs=ql&&D.style?D.style.rules.filter(r=>has(r.id)||has(r.title)||has(r.text)).sort((a,b)=>exact(b)-exact(a)).slice(0,6):[];
   const grp=(h,items)=>items.length?'<div class="sb-grp"><div class="h">'+h+'</div>'+items.join('')+'</div>':'';
-  const si=s=>'<a class="sb-hit" href="#flow-'+esc(s.slug)+'">'+strip(s.tone)+'<span class="t">'+mk(s.title)+(s.short&&ql&&has(s.short)&&!has(s.title)?' · '+mk(s.short):'')+'</span><span class="w">'+esc(s.status)+'</span></a>';
+  const si=s=>'<a class="sb-hit" href="#'+(route==='map'?'map/':'flow-')+esc(s.slug)+'">'+strip(s.tone)+'<span class="t">'+mk(s.title)+(s.short&&ql&&has(s.short)&&!has(s.title)?' · '+mk(s.short):'')+'</span><span class="w">'+esc(s.status)+'</span></a>';
   const ci=c=>{const s=D.stories.find(x=>x.file===c.file);const where=s?nameOf(s)+(c.step?' · step '+c.step:''):c.flow+' · not in this kit';const inner='<span class="id">'+mk(c.id)+'</span><span class="t">'+mk(c.check)+'</span><span class="w">'+esc(where)+'</span>';return s?'<a class="sb-hit" href="#flow-'+esc(s.slug)+'" data-jump="'+esc(c.id)+'">'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>'};
   const di=d=>{const s=D.stories.find(x=>x.file===d.file);return '<a class="sb-hit" href="#decisions" data-dec="'+esc(d.id)+'"><span class="id">'+mk(d.id)+'</span><span class="t">'+mk(d.headline)+'</span><span class="w">'+esc(s?nameOf(s):d.from)+'</span></a>'};
   // A rule found by words in its text shows those words after its title.
@@ -588,7 +714,7 @@ document.addEventListener('keydown',e=>{
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();openPal()}
   else if(e.key==='['){e.preventDefault();fold(!document.body.classList.contains('sb-folded'))}
-  else if(e.key==='Escape')closeNav();
+  else if(e.key==='Escape'){if(document.body.classList.contains('sb-nav'))closeNav();else if(route==='map'&&picked)location.hash='#map'}
 });
 
 document.addEventListener('click',e=>{
@@ -609,6 +735,13 @@ document.addEventListener('click',e=>{
   if(gb){C.by=gb.dataset.gb;save('kit-sb-checks',C);filterChecks();return}
   const df=el.closest('[data-df]');
   if(df){if(df.dataset.df==='hide')R.hide=!R.hide;else R.epic=df.dataset.df||'';save('kit-sb-decisions',R);filterDecisions();return}
+  const te=el.closest('[data-tl-epic]');
+  if(te){tlEpic=te.dataset.tlEpic;showEpic();return}
+  const more=el.closest('.sb-tl-more');
+  if(more){more.closest('.sb-tl-grp').classList.add('more');return}
+  const th=el.closest('.sb-tl-head');
+  if(th&&th.closest('.sb-tl-item').classList.contains('open')){e.preventDefault();location.hash='#map';return}
+  if(route==='map'&&picked&&el.closest('[data-view="map"]')&&!el.closest('a,button,select,label,.sb-map-panel,.sb-tl-item')){location.hash='#map';return}
   const ss=el.closest('[data-ss]');
   if(ss){SS.by=ss.dataset.ss;save('kit-sb-style',SS);filterStyle();return}
   // A bent rule's whole row opens the stories that bent it, so a phone needn't hit the small chip.
@@ -690,6 +823,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const side = [
     `<button class="sb-find" type="button" data-find aria-label="Search ${style ? "stories, checks, decisions and rules" : "stories, checks and decisions"}">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
+    stories.length ? `<a class="sb-srow link" href="#map" data-route="map">${icon("link")}<span class="t">Map</span><span class="n">${stories.length}</span></a>` : "",
     kit ? `<a class="sb-srow link" href="#kit" data-route="kit">${icon("list")}<span class="t">${esc(kit.title)}</span><span class="n">v${esc(kit.version)}</span></a>` : `<div class="sb-none">No kit page</div>`,
     `<a class="sb-srow link" href="#checks" data-route="checks">${icon("check")}<span class="t">Checks</span><span class="n">${checks.length}</span></a>`,
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
@@ -703,6 +837,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const rail = [
     `<button class="sb-rail-btn" type="button" data-find title="Search (/ or ⌘K)" aria-label="Search">${icon("search", "")}</button>`,
     `<a class="sb-rail-btn" href="#home" data-route="home" title="Home" aria-label="Home">${icon("home", "")}</a>`,
+    stories.length ? `<a class="sb-rail-btn" href="#map" data-route="map" title="Map" aria-label="Map">${icon("link", "")}</a>` : "",
     kit ? `<a class="sb-rail-btn" href="#kit" data-route="kit" title="${esc(kit.title)}" aria-label="${esc(kit.title)}">${icon("list", "")}</a>` : "",
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
@@ -764,6 +899,10 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
         ...groups.map(chapter),
       ].join("\n")
     : `${kitNeeds.length ? `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${kitNeeds.length}</span></div>${kitNeeds.map(kitNeed).join("")}</div>` : ""}<div class="empty">${icon("list")}<b>No stories yet</b><span>${kitNeeds.length ? "Fix what the kit needs above, then write" : "The kit is ready. Write"} the first story with <span class="mono">/story &lt;what a user does&gt;</span>.</span>${kit ? `<a class="btn" href="#kit">Open the kit</a>` : ""}</div>`;
+
+  // Map: every story by epic, its builds-on links drawn when picked (map.mjs draws the markup, the client the lines).
+  const mapView = stories.length ? mapHtml(groups.map((g) => ({ ...g, stories: g.stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })) }))) : "";
+  const linkCount = stories.reduce((n, s) => n + (s.buildsOn?.length ?? 0), 0);
 
   // Checks: grouped by story (or by status); ID, status and where never wrap.
   const problemBox = problems.length
@@ -858,11 +997,12 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const data = JSON.stringify({
     kitName,
     summary,
+    mapMeta: `${count(stories.length, "story", "stories")} · ${count(linkCount, "link", "links")}`,
     proof,
     sort,
     kit,
     screens,
-    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "" })),
+    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
     style: style ? { meta: styleMeta, rules: rules.map(({ id, title, text }) => ({ id, title, text })) } : null,
@@ -890,11 +1030,14 @@ ${rail}
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
 <div class="sb-body">
 <section data-view="home">
 ${home}
 <p class="xs faint">Built by kit/build.mjs. The next build replaces this page; edit the stories, not this file.</p>
+</section>
+<section data-view="map" hidden>
+${mapView}
 </section>
 <section data-view="checks" hidden>
 ${checksView}

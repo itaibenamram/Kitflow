@@ -166,3 +166,174 @@ test("the build writes kit/map/map.md with every story and every link, marked as
   assert.doesNotMatch(again.out, /built map\/map\.md/, "an unchanged map is not rewritten");
   assert.ok(existsSync(join(dir, "map/map.md")));
 });
+
+// The map page (K6): every story by epic; a picked story's builds-on links drawn; a timeline on a phone.
+const { mapHtml } = await import(join(webAssets, "map.mjs"));
+const browserTest = (name, fn) => test(name, { skip: !chromium && "playwright is not installed" }, fn);
+// The hash changes before the storybook's hashchange handler runs; wait for both.
+const at = async (page, hash) => {
+  await page.waitForFunction((h) => location.hash === h, hash);
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+};
+async function open(t, dir, hash, viewport = { width: 1280, height: 800 }) {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${pathToFileURL(join(dir, "index.html")).href}${hash}`);
+  t.after(() => assert.deepEqual(errors, []));
+  return page;
+}
+
+test("the map shows every story in one lane per epic, in number order, with its status edge and 'built on by N', and no lines (K6.1)", (t) => {
+  const groups = [
+    { id: "2", title: "Rooms", stories: [{ slug: "a", title: "First story", tone: "ok", buildsOn: [], builtOnBy: ["b", "c"] }, { slug: "b", title: "Second story", short: "Second", tone: "acc", buildsOn: ["a"], builtOnBy: [] }] },
+    { id: "5", title: "Scripts", stories: [{ slug: "c", title: "Third story", tone: "warn", buildsOn: ["a"], builtOnBy: [] }] },
+  ];
+  const html = mapHtml(groups);
+  const lanes = [...html.matchAll(/<div class="sb-lane" data-epic="(\w*)"><h4>([^<]*)<span class="n">(\d+)<\/span><\/h4><div class="sb-mcards">([\s\S]*?)<\/div><\/div>/g)];
+  assert.deepEqual(lanes.map((l) => [l[1], l[2], l[3]]), [["2", "Rooms", "2"], ["5", "Scripts", "1"]]);
+  const cards = [...lanes[0][4].matchAll(/<a class="sb-mcard s-(\w+)"[^>]*data-story="(\w+)"[^>]*><span class="t">([^<]*)<\/span>(?:<span class="by">([^<]*)<\/span>)?<\/a>/g)].map((m) => [m[2], m[1], m[3], m[4] ?? ""]);
+  assert.deepEqual(cards, [["a", "ok", "First story", "built on by 2"], ["b", "acc", "Second", ""]]);
+  assert.match(html, /<svg class="sb-map-lines" aria-hidden="true"><\/svg>/, "no line is drawn until a story is picked");
+
+  const dir = linked(t);
+  assert.ok(build(dir).ok);
+  const index = read(dir, "index.html");
+  assert.match(index, /<a class="sb-srow link" href="#map" data-route="map">[\s\S]*?<span class="t">Map<\/span><span class="n">2<\/span><\/a>/);
+  assert.match(index, /<div class="sb-lane" data-epic="2"><h4>Rooms that work together<span class="n">1<\/span><\/h4><div class="sb-mcards"><a class="sb-mcard s-warn"[^>]*data-story="hand-off"[^>]*><span class="t">[^<]+<\/span><span class="by">built on by 1<\/span><\/a>/);
+  assert.match(index, /data-story="local-api"[^>]*><span class="t">[^<]+<\/span><\/a>/);
+  assert.equal(data(dir).mapMeta, "2 stories · 1 link");
+});
+
+browserTest("picking a story draws a line to each story it builds on in ink and each built on it in the accent, and fades the rest (K6.2)", async (t) => {
+  const dir = linked(t);
+  // A third story, linked to neither, to fade.
+  writeFileSync(join(dir, "stories/notes.brief.md"), read(dir, "stories/local-api.brief.md").replace(/^depends_on: .*\n/m, "").replace(/^flow: local-api$/m, "flow: notes").replace(/^number: 6$/m, "number: 7").replace(/^title: .*$/m, "title: Keep notes on a room"));
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map");
+  assert.equal(await page.locator(".sb-mcard").count(), 3);
+  assert.equal(await page.locator(".sb-map-lines path").count(), 0);
+  await page.click('.sb-mcard[data-story="local-api"]');
+  await at(page, "#map/local-api");
+  assert.deepEqual(await page.$$eval(".sb-map-lines path", (ps) => ps.map((p) => p.getAttribute("class"))), ["to"]);
+  assert.match(await page.getAttribute('.sb-mcard[data-story="hand-off"]', "class"), /\bon-to\b/);
+  await page.click('.sb-mcard[data-story="hand-off"]');
+  await at(page, "#map/hand-off");
+  assert.deepEqual(await page.$$eval(".sb-map-lines path", (ps) => ps.map((p) => p.getAttribute("class"))), ["from"]);
+  assert.match(await page.getAttribute('.sb-mcard[data-story="local-api"]', "class"), /\bon-from\b/);
+  // The line ends at the linked card's left edge, and starts at the picked card.
+  const ends = await page.evaluate(() => {
+    const m = document.getElementById("sb-map").getBoundingClientRect(), d = document.querySelector(".sb-map-lines path").getAttribute("d").match(/-?[\d.]+/g).map(Number);
+    const a = document.querySelector('[data-story="hand-off"]').getBoundingClientRect(), b = document.querySelector('[data-story="local-api"]').getBoundingClientRect();
+    return { start: [d[0] + m.left, d[1] + m.top], end: [d.at(-2) + m.left, d.at(-1) + m.top], a: [a.left, a.right, a.top, a.bottom], b: [b.left, (b.top + b.bottom) / 2] };
+  });
+  assert.ok(ends.start[0] > ends.a[0] && ends.start[0] < ends.a[1] && [ends.a[2], ends.a[3]].some((y) => Math.abs(y - ends.start[1]) < 1));
+  assert.ok(Math.abs(ends.end[0] - ends.b[0]) < 1 && Math.abs(ends.end[1] - ends.b[1]) < 1);
+  assert.equal(await page.$eval('.sb-mcard[data-story="notes"]', (c) => getComputedStyle(c).opacity), "0.35");
+  assert.equal(await page.$eval('.sb-mcard[data-story="local-api"]', (c) => getComputedStyle(c).opacity), "1");
+});
+
+browserTest("a name too long for its card's two lines is cut in the middle at word breaks, and the card's hover title holds it whole (K6.7)", async (t) => {
+  const dir = linked(t);
+  const long = "Keep shared notes on every room so the next person who walks in knows what was said and decided there last week";
+  writeFileSync(join(dir, "stories/notes.brief.md"), read(dir, "stories/local-api.brief.md").replace(/^depends_on: .*\n/m, "").replace(/^flow: local-api$/m, "flow: notes").replace(/^number: 6$/m, "number: 7").replace(/^title: .*$/m, `title: ${long}`));
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map");
+  const card = await page.$eval('.sb-mcard[data-story="notes"]', (c) => { const t = c.querySelector(".t"); return { text: t.textContent, title: c.title, lines: t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight) }; });
+  assert.equal(card.title, long);
+  assert.ok(card.lines <= 2.1, `the name takes ${card.lines} lines`);
+  const [head, tail] = card.text.split(" … ");
+  assert.ok(head && tail && long.startsWith(head) && long.endsWith(tail), card.text);
+  assert.ok(long.split(" ").includes(head.split(" ").at(-1)) && long.split(" ").includes(tail.split(" ")[0]), "cut at word breaks");
+});
+
+browserTest("the picked story's panel shows its name, status, both counts and Open story; Esc or a click on empty space unpicks it (K6.3)", async (t) => {
+  const dir = linked(t);
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map/hand-off");
+  const panel = page.locator("#sb-map-panel");
+  assert.ok(await panel.isVisible());
+  const s = data(dir).stories.find((x) => x.slug === "hand-off");
+  assert.match(await panel.innerText(), new RegExp(`${s.title}\\s+For approval · built on by 1`));
+  assert.equal(await panel.locator("a.btn").getAttribute("href"), "#flow-hand-off");
+  await page.keyboard.press("Escape");
+  await at(page, "#map");
+  assert.ok(await panel.isHidden());
+  assert.equal(await page.locator(".sb-map-lines path").count(), 0);
+  await page.click('.sb-mcard[data-story="local-api"]');
+  await at(page, "#map/local-api");
+  assert.ok(await panel.isVisible());
+  await page.mouse.click(700, 420);
+  await at(page, "#map");
+  assert.ok(await panel.isHidden());
+  // Back from the story page returns to the map with the story still picked.
+  await page.click('.sb-mcard[data-story="local-api"]');
+  await at(page, "#map/local-api");
+  await page.click("#sb-map-panel a.btn");
+  await at(page, "#flow-local-api");
+  await page.goBack();
+  await at(page, "#map/local-api");
+  assert.ok(await panel.isVisible());
+});
+
+browserTest("status and epic filters fade the stories that don't match without moving a card, and / finds a story and picks it (K6.4)", async (t) => {
+  const dir = linked(t);
+  edit(dir, "stories/hand-off.brief.md", /^status: for approval$/m, "status: approved");
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map");
+  const boxes = () => page.$$eval(".sb-mcard", (cs) => cs.map((c) => JSON.stringify(c.getBoundingClientRect())));
+  const before = await boxes();
+  const faded = () => page.$$eval(".sb-mcard.fade", (cs) => cs.map((c) => c.dataset.story));
+  await page.selectOption('[data-mf="tone"]', "warn");
+  assert.deepEqual(await faded(), ["hand-off"]);
+  await page.selectOption('[data-mf="tone"]', "");
+  await page.selectOption('[data-mf="epic"]', "2");
+  assert.deepEqual(await faded(), ["local-api"]);
+  assert.deepEqual(await boxes(), before, "no card moves");
+  await page.selectOption('[data-mf="epic"]', "");
+  assert.deepEqual(await faded(), []);
+  await page.click(".sb-map-key");
+  await page.keyboard.press("/");
+  await page.keyboard.type("API key");
+  await page.keyboard.press("Enter");
+  await at(page, "#map/local-api");
+  assert.equal(await page.locator(".sb-map-lines path").count(), 1);
+});
+
+browserTest("at 390px the map is a timeline: epic chips on top, the epic's stories in order with their counts, nothing sideways (K6.5)", async (t) => {
+  const dir = linked(t);
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map", { width: 390, height: 844 });
+  assert.ok(await page.locator("#sb-map").isHidden());
+  assert.deepEqual(await page.$$eval("[data-tl-epic]", (bs) => bs.map((b) => [b.dataset.tlEpic, b.getAttribute("aria-pressed")])), [["2", "true"], ["5", "false"]]);
+  const items = page.locator(".sb-tl:not([hidden]) .sb-tl-item");
+  assert.equal(await items.count(), 1);
+  assert.equal(await items.first().locator(".by").innerText(), "built on by 1");
+  for (const el of await page.$$("[data-tl-epic], .sb-tl:not([hidden]) .sb-tl-head")) assert.ok((await el.boundingBox()).height >= 34);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+});
+
+browserTest("on a phone a tapped story opens in place with its links as rows, and a row opens that story in its own epic (K6.6)", async (t) => {
+  const dir = linked(t);
+  assert.ok(build(dir).ok);
+  const page = await open(t, dir, "#map", { width: 390, height: 844 });
+  await page.click('.sb-tl-item[data-story="hand-off"] .sb-tl-head');
+  await at(page, "#map/hand-off");
+  const item = page.locator('.sb-tl-item[data-story="hand-off"]');
+  assert.match(await item.getAttribute("class"), /\bopen\b/);
+  const row = item.locator(".sb-tl-row").first();
+  assert.ok((await row.boundingBox()).height >= 44);
+  assert.match(await row.innerText(), /Relay from your own scripts/);
+  await row.click();
+  await at(page, "#map/local-api");
+  assert.equal(await page.getAttribute('[data-tl-epic="5"]', "aria-pressed"), "true");
+  const there = page.locator('.sb-tl-item[data-story="local-api"]');
+  assert.ok(await there.isVisible());
+  assert.match(await there.getAttribute("class"), /\bopen\b/);
+  // Tapping the open story closes it.
+  await there.locator(".sb-tl-head").click();
+  await at(page, "#map");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+});

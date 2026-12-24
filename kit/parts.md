@@ -66,6 +66,15 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - newA closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
   `.crows(.crow(svg.i.sm) ×3)`
 
+## Map
+
+- newThe map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
+  `.map.picked(.map-lane(h4(span.n) + .map-cards(a.mcard.s-ok.on-to(span.t + span.by) + a.mcard.s-acc.on(span.t + span.by) + a.mcard.s-ok.on-from(span.t + span.by) + a.mcard.s-ok(span.t + span.by))) + svg.map-lines + .map-key(span(i.from)))`
+- newThe picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
+  `.map-panel(span.xs.mute(i.strip.acc) + span.btn)`
+- newOn a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
+  `.col(.tl-epics(span.fchip(span.n) + span.fchip.on(span.n)) + .tl(a.tl-item.s-ok(span.t + span.by) + .tl-item.open.s-acc(span.t + span.by + span.h + a.tl-row(span.t + span.xs + svg.i.sm) + span.btn)))`
+
 ## Checks and decisions
 
 - ID, status and story never wrap and shrink to their content; the check text takes the rest. The story is named ("Money movements · step 3"), never "Flow 11".
@@ -120,7 +129,7 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `say` `rest` `open` `crow-in`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `say` `rest` `crow-in` `fade`
 
 ## Icons
 

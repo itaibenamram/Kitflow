@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="delta">
-<meta name="kit:status" content="in development">
+<meta name="kit:status" content="shipped">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="39">
 <meta name="kit:issues" content="38">
@@ -461,6 +461,56 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .crow .i { margin-left: auto; }
 .crow.open .i { transform: rotate(180deg); }
 .crow-in { padding: 2px 0 14px; }
+
+/* Map (kit 1.6): every story on one page, one lane per epic, cards in number order. Lines only for the picked story, over the cards, from edge to edge:
+   what it builds on in ink, what was built on it in the accent; the rest fades. Five columns, a fixed card height and a gap in % keep every card where the lines expect it at any width. */
+.map { position: relative; display: grid; gap: 14px; min-width: 0; }
+.map-lane { display: grid; gap: 8px; }
+.map-lane > h4 { font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }
+.map-lane > h4 .n { margin-left: 6px; font-family: var(--mono); font-weight: 400; color: var(--faint); }
+.map-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 2.4%; }
+.mcard { position: relative; display: grid; align-content: start; gap: 2px; height: 62px; padding: 6px 9px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; transition: opacity .15s; }
+.mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line2); }
+.mcard.s-ok::before { background: var(--ok); } .mcard.s-acc::before { background: var(--acc); } .mcard.s-warn::before { background: var(--warn); }
+.mcard > .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mcard > .by { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.mcard.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.mcard.on-to { border-color: var(--ink2); }
+.mcard.on-from { border-color: var(--acc); }
+.map.picked .mcard:not(.on, .on-to, .on-from), .map .mcard.fade { opacity: .35; }
+.map-lines { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.map-lines path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.map-lines .to { stroke: var(--ink2); } .map-lines .from { stroke: var(--acc); }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--fs-xs); color: var(--mute); }
+.map-key i { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--ink2); }
+.map-key i.from { background: var(--acc); }
+.map-panel { position: absolute; right: 20px; bottom: 18px; width: 340px; display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); }
+.map-panel b { font-size: var(--fs); text-wrap: balance; }
+.map-panel .strip { margin-right: 6px; vertical-align: -2px; }
+.map-panel .btn { justify-self: start; margin-top: 4px; }
+
+/* Map on a phone: a timeline. Epics are chips on top; the epic's stories run down one line in number order, the
+   dot is the status. A tapped story opens in place with its links as rows, each a 44px tap target. */
+.tl-epics { display: flex; flex-wrap: wrap; gap: 10px 6px; }
+.tl-epics .fchip { position: relative; height: 34px; padding: 0 12px; }
+.tl-epics .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.tl { position: relative; display: grid; gap: 8px; padding-left: 20px; }
+.tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.tl-item { position: relative; color: var(--ink); display: grid; gap: 2px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.tl-item::before { content: ""; position: absolute; left: -19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); box-shadow: 0 0 0 3px var(--bg); }
+.tl-item.s-ok::before { background: var(--ok); } .tl-item.s-acc::before { background: var(--acc); } .tl-item.s-warn::before { background: var(--warn); }
+.tl-item > .t { font-weight: 500; }
+.tl-item > .by { font-size: var(--fs-xs); color: var(--mute); }
+.tl-item.open { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.tl-item.open > .t { font-weight: 600; }
+.tl-item > .h { margin-top: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.tl-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); color: var(--ink); }
+.tl-row > .t { flex: 1; min-width: 0; }
+.tl-row > .xs { color: var(--mute); white-space: nowrap; }
+.tl-item > .btn { justify-self: start; margin-top: 8px; min-height: 44px; }
+
+/* A long check wraps inside its step instead of pushing the page sideways. */
+.cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -597,7 +647,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Read the rules my comments made, and where each story bent them</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><span class="sp-x">Built in PR #50</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">6 fixed</span><span class="chip">1 deviation</span><span class="chip line mono">STYLE @fbdb371</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li><span class="mono">S4</span> steps 1, 2, 6: a bent rule's chip squeezed its text into a narrow column; text and source now run under the chip (kit.css `.dec`)</li><li><span class="mono">S5</span> step 6: the phone page had a filter but no sort; By group / Most bent now sits beside the filter</li><li><span class="mono">S1</span> step 4: S-numbers in the review panel are small mono tags, as on the Style page</li><li>step 6: folded group headers were 40px tall on the phone, now 44px</li><li>step 7: the decision hit cut its own match (&quot;draw…&quot;); the story name now gives way first</li><li>step 2: the retired S6 was &quot;rewritten as S6&quot;, reusing its number; now S30</li></ul><b>Deviations</b><ul><li><span class="mono">S6</span> steps 1, 2, 6: &quot;bent in N stories&quot; is a chip in a list row, because it is a count that opens the deviations, not a status</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 2 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/39" target="_blank" rel="noopener">Designer and rulebook</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/38" target="_blank" rel="noopener">#38</a></span><span class="sp-x">Built in PR #50</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">6 fixed</span><span class="chip">1 deviation</span><span class="chip line mono">STYLE @fbdb371</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li><span class="mono">S4</span> steps 1, 2, 6: a bent rule's chip squeezed its text into a narrow column; text and source now run under the chip (kit.css `.dec`)</li><li><span class="mono">S5</span> step 6: the phone page had a filter but no sort; By group / Most bent now sits beside the filter</li><li><span class="mono">S1</span> step 4: S-numbers in the review panel are small mono tags, as on the Style page</li><li>step 6: folded group headers were 40px tall on the phone, now 44px</li><li>step 7: the decision hit cut its own match (&quot;draw…&quot;); the story name now gives way first</li><li>step 2: the retired S6 was &quot;rewritten as S6&quot;, reusing its number; now S30</li></ul><b>Deviations</b><ul><li><span class="mono">S6</span> steps 1, 2, 6: &quot;bent in N stories&quot; is a chip in a list row, because it is a count that opens the deviations, not a status</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 2 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them. I see which stories bent a rule and why, and when the Designer has a question only I can answer, it waits for me under Needs you, so I never have to dig through PR comments to find it.</p>
@@ -625,7 +675,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
     <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
     <a class="srow link on"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
   
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
       
         <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
         <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
@@ -670,7 +722,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
     <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
     <a class="srow link on"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
   
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
       
         <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
         <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
@@ -716,7 +770,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
         <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
         <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
       
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
       
         <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
         <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
@@ -762,7 +818,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
     <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
     <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
   
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
       
     <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
     <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
@@ -848,7 +906,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
     <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
     <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
   
-      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="n">9</span></div>
+      
       
         <a class="srow s-ok"><span class="t">Read the dashboard at a glance</span></a>
         <a class="srow s-ok"><span class="t">See every spending category and compare months</span></a>
