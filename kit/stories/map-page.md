@@ -5,7 +5,7 @@ Status: in development · version 1 · preset ux
 
 Epic: [#28](https://github.com/itaibenamram/kitflow/issues/28) · Issues: [#32](https://github.com/itaibenamram/kitflow/issues/32)
 
-Proof: 0 of 7 proven · 7 unproven
+Proof: 7 of 7 proven
 
 ## Story
 
@@ -16,16 +16,16 @@ As a product owner, I open one page and see every story of the product, grouped 
 Starts from: Storybook › sidebar › Map
 
 1. **The whole product on one page.** Map sits under Home in the sidebar. One lane per epic, its stories as small cards in the order they were made, so the newest is always last. The left edge is the status; "built on by 10" says which stories everything leans on. No lines yet: Sunup's 78 links drawn at once are a tangle. On a phone, Map is in the ☰ menu and opens on the first epic as a timeline.
-   - [ ] `K6.1` the map shows every story in one lane per epic, in number order, each card with its status on the left edge and "built on by N" when another story builds on it, and no lines until a story is picked (unproven)
-   - [ ] `K6.7` a story name too long for its card's two lines is cut in the middle at word breaks, so its start and end both show, and hovering the card shows it whole (unproven)
+   - [x] `K6.1` the map shows every story in one lane per epic, in number order, each card with its status on the left edge and "built on by N" when another story builds on it, and no lines until a story is picked
+   - [x] `K6.7` a story name too long for its card's two lines is cut in the middle at word breaks, so its start and end both show, and hovering the card shows it whole
 2. **Pick a story to see what it stands on.** A click on "See whether our money matches the plan" draws its links: the 2 stories it builds on in ink, the 10 built on it in the accent, across epics too. Every other story fades. The panel gives its name, status, both counts and Open story. Esc or a click on empty space goes back to step 1; Back from the story page returns here with the story still picked. On a phone the tap opens the story in place: its links are rows, 3 of each and "7 more", as on the story page.
-   - [ ] `K6.2` picking a story draws one line to each story it builds on, in ink, and to each story built on it, in the accent, and fades every other story (unproven)
-   - [ ] `K6.3` the picked story's panel shows its name, status, both counts and Open story, and Esc or a click on empty space unpicks it (unproven)
+   - [x] `K6.2` picking a story draws one line to each story it builds on, in ink, and to each story built on it, in the accent, and fades every other story
+   - [x] `K6.3` the picked story's panel shows its name, status, both counts and Open story, and Esc or a click on empty space unpicks it
 3. **Filter and find.** Status and Epic filter the map without moving it: "Building" leaves Sunup's 6 stories being built at full strength and fades the rest, so the cards stay where you know them; Epic works the same way. "/" finds a story by its name on the card; Enter picks it, as in step 2. On a phone the epic chips are the filter, and the search icon in the bar opens the same box (added while drawing).
-   - [ ] `K6.4` the status and epic filters fade the stories that don't match without moving any card, and "/" finds a story by name and picks it (unproven)
+   - [x] `K6.4` the status and epic filters fade the stories that don't match without moving any card, and "/" finds a story by name and picks it
 4. **Jump to a linked story in another epic.** On a phone the map is a timeline. Epics are chips on top; the chosen epic's stories run down one line in the order they were made, each with "builds on 2 · built on by 10". Tapping "Read the dashboard at a glance" in step 2's rows jumped here: the Everyday app chip is on and the story is open where it sits. Nothing scrolls sideways. Only on phone: on desktop the lines and panel of step 2 show the same links, and a click on a linked card picks it
-   - [ ] `K6.5` at 390px wide the map is a timeline: epic chips on top, the chosen epic's stories in number order with "builds on N · built on by N", and nothing scrolls sideways (unproven)
-   - [ ] `K6.6` on a phone a tapped story opens in place with its links as rows, and a tapped row opens that story, switching epic when it is in another one (unproven)
+   - [x] `K6.5` at 390px wide the map is a timeline: epic chips on top, the chosen epic's stories in number order with "builds on N · built on by N", and nothing scrolls sideways
+   - [x] `K6.6` on a phone a tapped story opens in place with its links as rows, and a tapped row opens that story, switching epic when it is in another one
 
 ## Code hygiene
 
@@ -46,11 +46,11 @@ README.md                    the map in the Connected stories paragraph
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K6.1 | Every story in epic lanes, in order, with status and "built on by" | unproven |
-| K6.7 | Long names cut in the middle, whole on hover | unproven |
-| K6.2–K6.3 | A picked story's lines and its panel | unproven |
-| K6.4 | Filters that fade, and "/" to find a story | unproven |
-| K6.5–K6.6 | The phone timeline and its rows | unproven |
+| K6.1 | Every story in epic lanes, in order, with status and "built on by" | proven |
+| K6.7 | Long names cut in the middle, whole on hover | proven |
+| K6.2–K6.3 | A picked story's lines and its panel | proven |
+| K6.4 | Filters that fade, and "/" to find a story | proven |
+| K6.5–K6.6 | The phone timeline and its rows | proven |
 
 ## Decided
 
