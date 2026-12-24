@@ -260,6 +260,21 @@ export function readDesignReviews(kitDir, slug) {
     .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], screens: none(c[4]), fixed: none(c[5]), deviations: none(c[6]), forOwner: none(c[7]) }));
 }
 
+// One item per entry of a design review's fixed, deviations or for-owner cell. Entries are joined by " · " and start
+// with the rule they are about and the steps they are on, when they name them: "S5 step 2: two primaries show"
+// reads as { rule: "S5", steps: "2", text: "two primaries show" }; "Steps 1, 2: plainer words" has no rule.
+export function readDeviations(cell = "") {
+  return String(cell ?? "")
+    .split(/\s+·\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s && !/^(none|—|-)$/i.test(s))
+    .map((item) => {
+      const m = item.match(/^(?:(S\d+)\b[\s,]*)?(?:steps?\s+(\d[\d\s,–-]*?(?:\s+and\s+\d+)?))?\s*:\s+([\s\S]+)$/i);
+      if (!m || (!m[1] && !m[2])) return { rule: null, steps: "", text: item };
+      return { rule: m[1] ? m[1].toUpperCase() : null, steps: (m[2] ?? "").trim(), text: m[3].trim() };
+    });
+}
+
 // A short fingerprint of a flow page's steps (screens, captions, checks), whitespace aside. A design review names the
 // one it looked at, so redrawing a screen makes the review out of date. html is the finished page (screens.mjs
 // expandScreens), so a change in a shared base screen counts too; which version drew it does not. shots.mjs prints it
