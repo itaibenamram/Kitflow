@@ -16,6 +16,7 @@ epic: 28
 issues: [32]
 status: in development
 prs: [51]
+screens_after: { storybook: 2 }
 version: 1
 ---
 
