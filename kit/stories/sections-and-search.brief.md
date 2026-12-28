@@ -11,6 +11,7 @@ sources:
   - Sunup's storybook (2026-12-28), 36 stories in 3 epics, 21 of them in one epic
   - Today's search on the same 36 stories; "watchlist", "tax" and "vesting" find no story, though Sunup has one about each, because only names are read and the words must match as typed
   - Itai (2026-12-28), "don't plan it only for Sunup - this is a tool used to develop any web system/game"
+  - Itai (2026-12-28), "as always --> agentic. This needs to be agent natives. Meaning we want agents to want to use it more than users. So outputs by scripts, tools, reusable stuff"
   - A trial with 180 stories in 14 sections; a search takes under 30 ms, but the sidebar with every section open is 6,500 pixels long
   - The data model story (13, issue 63), agreed with its thread on 2026-12-28; one search box, colors belong to data areas, a result never moves the reader off a story
 depends_on: [flow-storybook-shell, flow-map-page]
@@ -23,7 +24,7 @@ version: 1
 
 ## Story
 
-As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come. When I don't remember where a story is, I type any words from it and get the story, the step that says them, and everything else that matches. As a coding agent, I read one section and know which stories touch the part I'm about to change.
+As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come. When I don't remember where a story is, I type any words from it and get the story, the step that says them, and everything else that matches. As a coding agent, I ask one command instead of opening pages: the stories of a section, or every place that says a word, in a few lines.
 
 ## Screens
 
@@ -36,6 +37,8 @@ Starts from: Storybook › sidebar
 5. **Narrow it down.** Chips under the box give the count for each kind (stories, checks, decisions, rules, kit parts, and tables and fields once the data model is in) and keep to one. Before typing, the stories opened last are on top. No result says so, and offers to search everything. (K14.8)
 6. **Phone.** The same sections in the drawer, the same search from the bar's icon, results in one column with the matched line under the name. (K14.9)
 
+7. **The same answers for an agent.** `node kit/ask.mjs section spending` prints the section's stories, each with its status and file. `node kit/ask.mjs find "buy watchlist"` prints the hits of the search box in the same order, one a line, with the kind, the name, where it is and the line that matched. (K14.10, K14.11)
+
 ## Data model
 
 - A **Section** has a short id, a title, one line on what it's for, an icon and its place in the list. It has many **Stories**.
@@ -44,12 +47,19 @@ Starts from: Storybook › sidebar
 
 ## Code hygiene
 
-- Added: `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
+- Added: `core/assets/ask.mjs` (only sends each verb to the file that owns it), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
 - Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
 - Kit: new parts for the section head with its bar, the story row with an icon, and the search result with its matched line.
-- Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
+- Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8, K14.10, K14.11), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
 - Games: the storybook is shared, so a game kit can use `sections.md` and gets the search. Kitflow-game's own instructions stay as they are while it is frozen.
 - Migration: none. A kit with no `sections.md` groups by epic as today, and gets the better search at once. For an existing kit the agent proposes the sections and each story's place in one change, for the owner to correct.
+
+## For agents
+
+- The command and the search box use the same functions, so they can't give different answers.
+- `kit/ask.mjs` is one entry point for the whole storybook, shared with the data model story and the plan for the next version. This story adds `find <words> [--kind part]` and `section <name>`. Whichever story is built first adds the file.
+- It only reads. The first line is the answer, about 60 lines at most, then how many were left out (`--all` shows them). `--json` gives the same content to a tool. An unknown name lists the closest ones and exits 1.
+- The story interview runs `find` before it writes a brief, so a new story meets the ones that already say the same.
 
 ## Any size of product
 
