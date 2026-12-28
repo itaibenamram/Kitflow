@@ -23,16 +23,24 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
+14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · for approval · Storybook v2
+    As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
+15  Use the UI kit inside the storybook, and always find the way back (kit-in-storybook) · for approval · Storybook v2
+    As a product owner, I open the kit and I'm still in the storybook: its sections are in the sidebar, its parts are in search, and one press takes me back to the story I was reading, where I left it.
 
 # Links: from → type → to (cites): why
 cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
+kit-in-storybook → builds on → storybook-shell
+kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
 reusable-screens → builds on → storybook-shell
+sections-and-search → builds on → storybook-shell
+sections-and-search → builds on → map-page
 style-page → builds on → storybook-shell
 style-page → builds on → verified-checks
 verified-checks → builds on → storybook-shell
