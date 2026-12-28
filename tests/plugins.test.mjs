@@ -109,3 +109,16 @@ test("the Cursor rule allows the reasons the build accepts, so it never contradi
   }
   assert.match(rule, /drift:start/);
 });
+
+test("work that stops halfway is picked up where it stopped: approvals are in the briefs and the commands read them", () => {
+  for (const { name, source } of market.plugins) {
+    const read = (f) => readFileSync(join(root, source, f), "utf8");
+    assert.match(read("skills/kit-interview/SKILL.md"), /^status: for approval/m, `${name}: a new kit brief starts unapproved`);
+    assert.match(read("skills/kit-interview/SKILL.md"), /set `status: approved` in the brief/);
+    assert.match(read("skills/kit-build/SKILL.md"), /`status: for approval` hasn't been approved/);
+    assert.match(read("commands/kit.md"), new RegExp(`status: for approval[^\\n]*${name}:kit-interview`));
+    const story = read("commands/story.md");
+    assert.match(story, /\*\*A kit brief, but no kit yet\*\*/);
+    assert.match(story, new RegExp(`no page yet[^\\n]*\`status: approved\`: use \\*\\*${name}:story-build`));
+  }
+});
