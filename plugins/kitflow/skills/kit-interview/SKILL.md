@@ -13,6 +13,8 @@ The user is a product person, not a designer. Find out everything you can from t
 
 ## Steps
 
+**A brief that is only missing answers:** keep everything it says and ask only for what is missing, in the rounds of step 2. Add the answers, set `status: for approval`, and go on from the playback in step 3. When the kit is already built, **kitflow:kit-build** then runs in update mode.
+
 1. **Look first.** Read the README, `package.json` / `pubspec.yaml` / `Podfile`, the theme or tokens (`tailwind.config.*`, `theme.*`, `*.css` variables), and 3–5 of the main components. Note the product, the platform, the colors, the radius, the fonts and any **drift** (code that ignores its own tokens). No code at all means `starting_point: fresh`.
 2. **Ask in rounds.** Use [question-bank.md](question-bank.md). Each round is **one message with at most 3 questions on one topic**. Every question has 2–4 options (a multi-select may have up to 6), **the recommended option first and marked "(Recommended)"** (in a multi-select, mark each recommended one), and the answer you found in the repo when there is one. Skip any question the repo or the user already answered. Instead, start the next round with one line: "From the repo: indigo `#5a57d6`, 6px controls."
    - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).

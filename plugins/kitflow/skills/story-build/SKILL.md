@@ -14,7 +14,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 1. **Read.**
    - The story brief.
    - [story-anatomy.md](story-anatomy.md), the page contract.
-   - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `../../examples/relay/src/flow-local-api.html` (blueprint).
+   - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `../../examples/relay/src/flow-local-api.html` (blueprint; a delta follows it too, plus `#changed`).
    - `kit/parts.md`, the kit in short: every part's rule, markup and classes. Read it in place of `kit/kit.css` and `kit/src/kit.html`, which are several times longer; search those two for one class when you need its exact markup or size. (No `parts.md`? The kit's scripts are behind: update them as step 4 says and build first.)
    - `kit/src/screens/`, the app's full screens this story starts from.
    - `kit/STYLE.md` (or the brief's `style:` path), in full: the owner's hard rules for every screen. Draw by them from the start; where a screen is better going against one, keep it and say `deviation: S<n>, because …`. **No `STYLE.md` yet** (the build notes it)? Start it now, from the house rules in `kit/kit.brief.md`, as **kitflow:kit-build** step 5 says, and mention it at the hand-over.
@@ -46,6 +46,8 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 ## One pull request per story
 
 Everything about a story shares one branch and one pull request: the brief, the drawing, each round of feedback, the `STYLE.md` rules it taught, and the code. The owner approves the brief and the drawing **by saying so**, in chat or in a comment, and merges once, when the code is done. Open the pull request with the first thing the owner should look at, as a draft until the code is ready, and keep its description to what is next for them. Never ask for a merge to record an approval, and never open a second pull request for a rule or a status.
+
+**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is. With no merge to read, the story can't mark itself shipped: once every check is done and the owner says it is released, set `status: shipped` in the brief.
 
 Split only for a reason: the owner asks, the code is too big to review in one go, or another story needs this one's screens now. Then the first pull request carries the story and its first part.
 

@@ -13,7 +13,7 @@ Kit (Control, kit.gd, theme = theme.tres)
       └─ Inventory  (same shape)
 ```
 
-- One family block per `include` flag that is true, in this order: base, items, inventory (later: hud, touch, menus). A family that is off has no block and no parts.
+- One family block per `include` flag that is true, in this order: base, items, inventory (then hud, touch, menus, with parts you write: kit-build step 3). A family that is off has no block and no parts.
 - Parts sit in the family's `Parts` HFlowContainer with `size_flags_vertical = 0`, so a short part never stretches to the row's height.
 - `kit.gd` fills the parts with sample data in `_ready()` and is the only place the scene touches game code (the catalog, the rules constants). On phone (`platform = "phone"`, set by `capture.gd`) it switches tappable parts to touch size and keeps `safe_inset` clear at both sides.
 

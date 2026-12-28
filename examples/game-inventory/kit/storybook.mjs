@@ -6,13 +6,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
-import { frontmatter, issueList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
+import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.31.4";
+export const KITFLOW_VERSION = "0.31.5";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -85,7 +85,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         checkCount: ids.length,
         checksDone: ids.filter((id) => checkRows.get(id)?.status === "done").length,
         open: f.open.filter((q) => !/^approve|^approved\.?$/i.test(q)).length,
-        prs: issueList(brief.prs),
+        prs: prList(brief.prs),
         history: readHistory(kitDir, slug).map((h) => ({ version: h.version, status: h.status, why: h.why, file: `history/flow-${slug}.v${h.version}.html` })),
         steps,
         brief: isBrief,
@@ -95,7 +95,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         story.planned = { screens: Number(meta(raw, "screens")) || 0, checks: Number(meta(raw, "checks")) || 0 };
         story.open = Number(meta(raw, "open")) || 0;
       }
-      if (proofOn && !isBrief) Object.assign(story, storyProof({ slug, status: f.status, prs: issueList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
+      if (proofOn && !isBrief) Object.assign(story, storyProof({ slug, status: f.status, prs: prList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
       return story;
     })
     .sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity) || a.file.localeCompare(b.file));

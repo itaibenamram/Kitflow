@@ -570,6 +570,10 @@ export function liveStatus({ status, prs, ids, checks, facts }) {
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
 export const issueList = (v) => (v === undefined || v === "" ? [] : (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().replace(/^#/, "")).filter(Boolean));
 
+// A story's pull requests. "prs: none" says the project doesn't use them: an empty list, but a stated one.
+export const noPrs = (v) => String(v ?? "").trim().toLowerCase() === "none";
+export const prList = (v) => (noPrs(v) ? [] : issueList(v));
+
 export function readEpics(kitDir) {
   return new Map(
     existsSync(join(kitDir, "stories", "epics.md"))
@@ -718,7 +722,9 @@ export const GAME = {
   motions: ["none", "state", "juicy"],
   starting_points: ["fresh", "existing"],
   families: ["base", "items", "inventory", "hud", "touch", "menus", "drift_audit"],
-  required: ["product", "one_liner", "engine", "starting_point", "platform", "base", "scale", "ui_scale", "frames", "orientation", "input", "brand", "accent_means", "tiers", "motion", "include", "stories"],
+  required: ["product", "one_liner", "engine", "starting_point", "platform", "base", "scale", "ui_scale", "frames", "orientation", "input", "brand", "accent_means", "palette", "tiers", "motion", "include", "stories"],
+  // The colours every engine's generator draws the parts with; each tier adds its own.
+  palette: ["sheet", "panel", "slot", "edge", "ink", "mute", "accent", "good", "bad"],
 };
 const SIZE = /^(\d+)\s*[x×]\s*(\d+)$/;
 export const size = (v) => { const m = String(v ?? "").trim().match(SIZE); return m ? [Number(m[1]), Number(m[2])] : null; };
@@ -818,11 +824,13 @@ export function gameBriefProblems(b = {}) {
   const palette = typeof b.palette === "object" && b.palette ? b.palette : null;
   if (palette) {
     for (const [k, v] of Object.entries(palette)) if (!/^[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(String(v))) errors.push(`palette.${k}: "${v}" must be hex without # (e8b04a), so the brief's parser doesn't read it as a comment`);
+    for (const k of GAME.palette) if (!palette[k]) errors.push(`palette.${k} is missing; kit-gen draws the parts with it`);
     for (const t of list(b.tiers)) if (!palette[t]) errors.push(`palette has no colour for the tier ${t}`);
   }
   if (b.sizes !== undefined) for (const [k, v] of Object.entries(typeof b.sizes === "object" && b.sizes ? b.sizes : {})) if (!/^\d+$/.test(String(v))) errors.push(`sizes.${k}: "${v}" must be a whole number of base pixels`);
   const brand = typeof b.brand === "object" && b.brand ? b.brand : {};
   if (b.brand !== undefined) for (const k of ["font", "panel"]) if (!brand[k]) errors.push(`brand.${k} is missing (brand: { font: <file>, panel: wood | stone | flat | <file>, accent: <color> })`);
+  if (brand.panel && String(brand.panel) !== "flat" && !brand.panel_art) errors.push(`brand.panel is "${brand.panel}": give brand.panel_art (the artist's 9-slice PNG), or set panel: flat until there is one`);
   const st = typeof b.stories === "object" && b.stories ? b.stories : {};
   if (b.stories !== undefined && !/^[A-Z]$/.test(String(st.check_prefix ?? ""))) errors.push("stories.check_prefix must be one capital letter");
   return { errors, warnings };
@@ -953,7 +961,7 @@ export function validate(kitDir) {
         }
         // Fresh reviewers look at the first drawing, at a screen nobody reviewed, and once more before the code. What
         // changes in between is the writer's to check, so a story revised many times isn't reviewed in full each time.
-        flow.status = liveStatus({ status: flow.status, prs: issueList(brief.prs), ids: [...new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)))], checks, facts });
+        flow.status = liveStatus({ status: flow.status, prs: prList(brief.prs), ids: [...new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)))], checks, facts });
         if (designer === "on" && style && ["for approval", "approved", "in development"].includes(flow.status)) {
           const last = reviews.at(-1);
           const now = last && sinceReview(raw, uses, last.screens);
@@ -1016,7 +1024,7 @@ export function validate(kitDir) {
           if (!fresh.length) err(f, `reopened, but every issue in kit:issues was already in v${before?.version ?? "?"}; add the issue that reopens it`);
         }
       }
-      if (["in development", "shipped"].includes(flow.status) && !issueList(brief?.prs).length) err(b, `a flow that is ${flow.status} names its pull requests: prs: [<number>, …]`);
+      if (["in development", "shipped"].includes(flow.status) && !noPrs(brief?.prs) && !prList(brief?.prs).length) err(b, `a flow that is ${flow.status} names its pull requests: prs: [<number>, …] (or prs: none when the project has no pull requests)`);
 
       const storesData = brief?.stores_data;
       const contractData = flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c)));
@@ -1064,7 +1072,7 @@ export function validate(kitDir) {
       }
 
       if (proof) {
-        const gate = storyGate({ slug, status: flow.status, prs: issueList(brief?.prs), ids: [...ids], checks, proofs: proof.proofs, facts: proof.facts });
+        const gate = storyGate({ slug, status: flow.status, prs: prList(brief?.prs), ids: [...ids], checks, proofs: proof.proofs, facts: proof.facts });
         if (gate.notProven) {
           builtNotProven.push({ slug, prs: gate.merged, failed: gate.open.filter((id) => proof.proofs.get(id)?.state === "failed").length });
           if (level === "require" && !proof.facts.shallow) {

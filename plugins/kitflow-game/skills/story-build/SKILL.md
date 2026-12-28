@@ -26,6 +26,8 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`. The build checks th
 
 Everything about a story shares one branch and one pull request: the brief, the drawing, each round of feedback, the `STYLE.md` rules it taught, and the code. The owner approves the brief and the drawing **by saying so**, in chat or in a comment, and merges once, when the code is done. Open the pull request with the first thing the owner should look at, as a draft until the code is ready, and keep its description to what is next for them. Never ask for a merge to record an approval, and never open a second pull request for a rule or a status.
 
+**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is. With no merge to read, the story can't mark itself shipped: once every check is done and the owner says it is released, set `status: shipped` in the brief.
+
 Split only for a reason: the owner asks, the code is too big to review in one go, or another story needs this one's screens now. Then the first pull request carries the story and its first part.
 
 ## When the game is built from a story

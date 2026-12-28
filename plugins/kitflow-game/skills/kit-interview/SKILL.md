@@ -13,11 +13,13 @@ The user is a game owner, not a UI designer. Find out everything you can from th
 
 ## Steps
 
+**A brief that is only missing answers:** keep everything it says and ask only for what is missing, in the rounds of step 2. Add the answers, set `status: for approval`, and go on from the playback in step 3. When the kit is already built, **kitflow-game:kit-build** then runs in update mode.
+
 1. **Look first.** Run `node <plugin root>/assets/scan.mjs <game folder>` (the plugin root is two folders above this skill). Its first line names the engine (`engine: godot` or `engine: three`). For three.js the second line says whether it looks like a game. When it says "No sign of a game", ask one question before round 1: "Is this a game, or a website or app that shows a 3D scene?" For a website or app, stop and use **kitflow:kit-interview** (the web plugin); write no game brief. For Godot it reads `project.godot` (`window/size/viewport_width` and `_height`, `window/stretch/mode`, `scale_mode`, `aspect`, `window/handheld/orientation`, `gui/theme/custom`, `gui/theme/custom_font`), finds Theme resources, fonts and UI scripts, and lists raw `Color(...)` in UI code as drift. For three.js it reads `package.json` (three's version, the bundler, React Three Fiber, UI libraries), the renderer setup (`setSize`, `setPixelRatio`, `antialias`, a pixelated canvas), `index.html`'s viewport (`viewport-fit=cover`), CSS custom properties, fonts and UI files, and lists typed colours in UI code as drift. It prints the "From the repo" lines you open rounds 2 and 4 with. Also read the README and the game's rules or design notes for the genre, the loop and the nouns. When it finds no engine, stop and say Kitflow-game knows Godot and three.js games (a web app takes kitflow:kit-interview).
 2. **Ask in rounds.** Use [question-bank.md](question-bank.md). Each round is **one message with at most 3 questions on one topic**. Every question has 2–4 options (a multi-select may have up to 6), **the recommended option first and marked "(Recommended)"**, and the answer you found in the repo when there is one. Skip any question the repo or the user already answered; instead open the round with the scan's line, e.g. "From the repo: 960×540, whole-number scaling."
    - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).
    - Round 1, about the game, is the only open-ended round.
-3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below and run `node <plugin root>/assets/validate.mjs --brief kit/kit.brief.md`; fix every error. Then show the user a short playback: platforms and frames with their whole-number scale, base size and UI scale, input per platform, the design idea in two sentences with its numbers, the accent and what it means, tiers and their second signal, which part families are in. End with **"Approve, or tell me what to change."**
+3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below and run `node <plugin root>/assets/validate.mjs --brief kit/kit.brief.md`; fix every error. Then show the user a short playback: platforms and frames with their whole-number scale, base size and UI scale, input per platform, the design idea in two sentences with its numbers, the palette and where it came from, the accent and what it means, tiers and their second signal, which part families are in. End with **"Approve, or tell me what to change."**
 4. **Gate.** Change the file and replay it until the user approves. Then set `status: approved` in the brief, so a later session knows, and use **kitflow-game:kit-build**. Don't build anything in this skill.
 
 ## Brief shape
@@ -40,7 +42,9 @@ frames: [1920x1080, 2400x1080]    # derived: PC and phone landscape, each base x
 orientation: landscape | portrait | both
 phone: { dpr: 2.625, safe_inset: 48, min_tap_pt: 44 }   # optional; these are the defaults
 input: { pc: mouse+keyboard, phone: touch, gamepad: later }
-brand: { font: <file>, panel: wood | stone | flat | <file>, accent: <color name> }
+brand: { font: <file>, panel: flat, accent: <color name> }   # panel: wood | stone | custom also needs panel_art: <9-slice PNG, from the game folder> (and panel_slice, default 4)
+palette: { sheet: 14121a, panel: 1f1c27, slot: 2a2633, edge: 4b4459, ink: efe6d2, mute: 9c94a6, accent: e8b04a, good: 7cc46e, bad: d0563f, common: b9b3a8, uncommon: 72c06a, rare: 5d9fe0, epic: b57ae6, legendary: ee9a3a }   # all nine, plus one per tier; hex without #
+sizes: { font: 8, title: 16, border: 1, pad: 4, gap: 4, icon: 16, slot: 24, touch: 58, pip: 2 }   # optional, in base pixels; these are the defaults
 accent_means: <one meaning>
 tiers: [common, uncommon, rare, epic, legendary]   # rarity, lowest first; each gets a colour AND a second signal
 motion: none | state | juicy
@@ -60,17 +64,18 @@ proof: show                       # off | show (default) | require
 ## Story conventions
 ```
 
-Write colours as names in the frontmatter (`lantern gold`), not `#hex`: the brief's parser reads ` #` as a comment. A full example is `../../examples/game-inventory/kit/kit.brief.md`.
+Colour values go only in `palette`, as hex without `#` (the brief's parser reads ` #` as a comment); everywhere else use names (`lantern gold`). Take the palette from the repo's theme, or propose one that fits the design idea; the values above are an example, not a default. A full example is `../../examples/game-inventory/kit/kit.brief.md`.
 
 ## What the build checks in the brief
 
 `kit/validate.mjs` holds a game brief to these rules (a brief without `engine:` goes through the web rules unchanged):
 
-- Every key in the shape above is present (`ui_layer` and `render` only for `engine: three`); `engine` (an engine Kitflow-game has an adapter for), `platform`, `scale`, `ui_scale`, `orientation`, `motion`, `starting_point`, `ui_layer` and `render` take only the listed values. `ui_layer: canvas` or `both` warns that v1 draws kit parts as HTML over the canvas.
+- Every key in the shape above is present, except the optional ones (`ui_layer` and `render` only for `engine: three`); `engine` (an engine Kitflow-game has an adapter for), `platform`, `scale`, `ui_scale`, `orientation`, `motion`, `starting_point`, `ui_layer` and `render` take only the listed values. `ui_layer: canvas` or `both` warns that v1 draws kit parts as HTML over the canvas.
 - With `scale: integer`, every frame is the base times a whole number. In landscape the height decides and the frame may be wider (a 20:9 phone shows more world at the sides); in portrait the width decides. `frames: [1366x768]` on a 960×540 base fails and names the frame. With `scale: fractional` it only warns.
 - `pc+phone` needs two frames and both `input.pc` and `input.phone`.
 - `include.base` is always true; `inventory` needs `items`; only the six families and `drift_audit` are allowed.
-- At least two `tiers`; `brand.font` and `brand.panel`; one capital `check_prefix`.
+- `palette` has all nine colours and one per tier.
+- At least two `tiers`; `brand.font` and `brand.panel`, with `brand.panel_art` unless the panel is `flat`; one capital `check_prefix`.
 
 ## Quick reference
 
