@@ -1,5 +1,6 @@
 ---
 product: Relay
+status: approved
 one_liner: A desktop app where coding agents work together in rooms, and you stay in charge
 starting_point: fresh
 platform: desktop-app

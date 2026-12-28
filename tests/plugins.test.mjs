@@ -99,3 +99,26 @@ test("every worked example a skill names in its instructions exists at that path
     }
   }
 });
+
+test("the Cursor rule allows the reasons the build accepts, so it never contradicts the story contract", () => {
+  const rule = readFileSync(join(root, "plugins/kitflow/rules/kit-only.mdc"), "utf8");
+  const anatomy = readFileSync(join(root, "plugins/kitflow/skills/story-build/story-anatomy.md"), "utf8");
+  for (const reason of ["data-no-screen", "data-bare"]) {
+    assert.ok(anatomy.includes(reason), `story-anatomy.md documents ${reason}`);
+    assert.ok(rule.includes(reason), `kit-only.mdc allows ${reason}`);
+  }
+  assert.match(rule, /drift:start/);
+});
+
+test("work that stops halfway is picked up where it stopped: approvals are in the briefs and the commands read them", () => {
+  for (const { name, source } of market.plugins) {
+    const read = (f) => readFileSync(join(root, source, f), "utf8");
+    assert.match(read("skills/kit-interview/SKILL.md"), /^status: for approval/m, `${name}: a new kit brief starts unapproved`);
+    assert.match(read("skills/kit-interview/SKILL.md"), /set `status: approved` in the brief/);
+    assert.match(read("skills/kit-build/SKILL.md"), /`status: for approval` hasn't been approved/);
+    assert.match(read("commands/kit.md"), new RegExp(`status: for approval[^\\n]*${name}:kit-interview`));
+    const story = read("commands/story.md");
+    assert.match(story, /\*\*A kit brief, but no kit yet\*\*/);
+    assert.match(story, new RegExp(`no page yet[^\\n]*\`status: approved\`: use \\*\\*${name}:story-build`));
+  }
+});

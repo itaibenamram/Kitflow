@@ -1,5 +1,6 @@
 ---
 product: Lantern Keep (three.js)
+status: approved
 one_liner: The same small pixel dungeon crawler on three.js, built to show Kitflow-game's three.js kit and stories
 engine: three
 engine_version: "0.187"

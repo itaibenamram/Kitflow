@@ -1,5 +1,6 @@
 ---
 product: Kitflow storybook
+status: approved
 one_liner: The page a product owner opens to see every user story of their app, what needs them, and whether what was built matches what was agreed
 starting_point: existing
 platform: responsive

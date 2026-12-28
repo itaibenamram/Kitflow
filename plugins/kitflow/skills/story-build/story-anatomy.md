@@ -69,7 +69,7 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 ```
 
 - **Where it starts.** Step 1 carries `data-from="<screen> › <control>"`: the screen the person is on and what they press to get here. The build fails without it, and the markdown twin opens the screens with "Starts from: …". Every screen below a tab also shows where Back goes ("‹ Settings") in the frame itself.
-- **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`; `responsive` uses `.frame.desktop` and `.frame.phone` in every step.
+- **Frame per platform:** `desktop-app` uses `.frame.window.desktop`; `saas-console` uses `.frame.desktop`; `mobile-first` uses `.frame.phone`, with the steps in `<div class="steps row">`; `responsive` uses `.frame.desktop` and `.frame.phone` in every step that shows a screen, unless `data-only` gives the reason for one (see Reasons).
 - **Frame size comes from the kit.** Use the frame class unchanged and never set its width. A frame shows the screen's full height: `height-desktop="900"` or `height-phone="1100"` on `<kit-screen>` makes room for a long dialog or list (`shots.mjs` names each frame that cuts its content off), and a number smaller than the base is refused as a crop.
 - **Width toggle** (desktop and console frames): in the `.kit-bar`, next to the theme switch, put one button per width in the brief's `frames`, plus Full: `<span class="seg"><button data-width-set="1280">1280</button><button data-width-set="1920">1920</button><button data-width-set="full" aria-pressed="true">Full</button></span>`. Don't set `data-width` in the HTML: the page opens at Full, and the build's script draws the frames at exactly the chosen width; wider than the page scrolls sideways.
 - **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no, with no status after it: the build adds that.
@@ -77,7 +77,7 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 
 ## Full screens
 
-Every step shows the whole screen a person would see. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
+Every step shows the whole screen a person would see, unless it gives one of the reasons at the end of this section. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
 
 A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 

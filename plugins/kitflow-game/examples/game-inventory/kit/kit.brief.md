@@ -1,5 +1,6 @@
 ---
 product: Lantern Keep
+status: approved
 one_liner: A small 2.5D pixel dungeon crawler for PC and phone, built to show Kitflow-game's inventory kit and stories
 engine: godot
 engine_version: "4.8"
