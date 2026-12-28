@@ -57,23 +57,36 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 
 ## Story page
 
-- newThe top of a story: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.
+- The top of a story: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.
   `.story-top(.facts.in(span.now(span.strip.warn) + span(span.meter)) + .facts.in(span.conn ×2))`
-- newThe screen strip: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. The last one is cut, so it reads as a row that moves sideways. A step with no screen says why.
+- The screen strip: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. The last one is cut, so it reads as a row that moves sideways. A step with no screen says why.
   `.shots(a.shot.on(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.chip.line ×2) + .body(.row(span.grow + span.btn) + .col(.row(span.grow + span.tnum) + .progress) ×6))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.tnum.mute + span.btn) + .body(table.tbl(tr(th.num ×5) + tr(td.num ×5) ×10)))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.xs.mute) + .body(div(.surface.pad.metric(.k + .v) ×4) + .surface.pad.col(.row(.col(span.xs.mute) ×6) + span.xs.mute) + .surface.pad(.list-row(span.grow + span.tnum) ×4)))))) + .nm(span.n) + .ck) + a.shot(.pic(.words) + .nm(span.n) + .ck))`
-- newThe step bar stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.
+- The step bar stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.
   `.stepbar(a.on)`
-- newA closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
+- A closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
   `.crows(.crow(svg.i.sm) ×3)`
 
 ## Map
 
-- newThe map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
+- The map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
   `.map.picked(.map-lane(h4(span.n) + .map-cards(a.mcard.s-ok.on-to(span.t + span.by) + a.mcard.s-acc.on(span.t + span.by) + a.mcard.s-ok.on-from(span.t + span.by) + a.mcard.s-ok(span.t + span.by))) + svg.map-lines + .map-key(span(i.from)))`
-- newThe picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
+- The picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
   `.map-panel(span.xs.mute(i.strip.acc) + span.btn)`
-- newOn a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
+- On a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
   `.col(.tl-epics(span.fchip(span.n) + span.fchip.on(span.n)) + .tl(a.tl-item.s-ok(span.t + span.by) + .tl-item.open.s-acc(span.t + span.by + span.h + a.tl-row(span.t + span.xs + svg.i.sm) + span.btn)))`
+
+## Data model
+
+- newThe chain: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.
+  `.col(.dm-head(span.dm-count ×2) + .dm-chain.dm-c5.lit(svg.dm-lines + a.dm-node.dm-1.hit(span.t(span.dm-sq.dm-1(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.hit(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.on(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-5(span.t(span.dm-sq.dm-5(svg.i.sm) + span.nm) + span.by)) + .dm-list(a.dm-node.dm-3(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by)))`
+- newAn area is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.
+  `.dm-map(a.dm-area.dm-1(span.h(span.dm-sq.dm-1.big(svg.i.sm) + span.n) + span.w) + a.dm-area.dm-3.to(span.h(span.dm-sq.dm-3.big(svg.i.sm) + span.n) + span.w + span.by) + a.dm-area.dm-6.mid(span.h(span.dm-sq.dm-6.big(svg.i.sm) + span.n) + span.w))`
+- newThe panel opens over the page and never moves it. On a phone it is a sheet from the bottom.
+  `div(.dm-panel.dm-3(.dm-ph(.row(span.dm-sq.dm-3.big(svg.i.sm) + div(span.mono.xs.mute) + span.grow + span.ib(svg.i)) + .dm-tabs(span.on)) + .dm-pb(.dm-q(.dm-path(a.dm-tag.dm-3(span.dm-sq.dm-3(svg.i.sm)))) + .dm-q(.dm-dep(a(span.dm-sq.dm-5(svg.i.sm) + span.say) + a(span.no))))))`
+- newFields: the number on the row is the number on the screen. No lines between them.
+  `.dm-two(.dm-shot.ph(.pad(.dm-pin.dm-3.on(span.input + span.dm-num))) + .dm-fields.dm-3(.h(span.dm-sq.dm-3(svg.i.sm) + span.new.r) + .dm-f.on(span.mono + span.dm-num)))`
+- newA column in the technical view. Amber means it came out different from what you approved.
+  `div(.dm-col(span.n + span.ty + span.x) + .dm-col.diff(span.n + span.ty + span.x))`
 
 ## Checks and decisions
 
@@ -84,11 +97,11 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 
 ## Proof
 
-- newOnly a proven check is green. "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.
+- Only a proven check is green. "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.
   `.row.wrap(span.cst.verified(svg.i.sm) + span.cst + span.cst.failed + span.cst ×2)`
 - Evidence is a test, a PR or a screenshot, written as a path or number and linked. A check with no evidence says so in plain words.
   `.col(span.evid(svg.i.sm) ×3 + span.evid.none)`
-- newA story's proof is one bar and one sentence: proven in green, the rest empty.
+- A story's proof is one bar and one sentence: proven in green, the rest empty.
   `.col(.row.xs(span.grow + span.mute) + .vbar(i.v))`
 - A verify run prints one line per check: result, evidence, commit. It writes the same lines to checks.md, so the page and the file agree.
   `pre.term(span.ok ×2 + span.bad)`
@@ -122,14 +135,14 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 ## Classes in kit.css that no figure shows
 
 - Base: `sep`
-- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `src` `new`
+- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `src`
 - Foundations: `logo`
-- Controls: `strong` `danger` `block` `lbl` `err` `ph` `check-box` `switch` `tabs` `tab` `hot`
+- Controls: `strong` `danger` `block` `lbl` `err` `check-box` `switch` `tabs` `tab`
 - Data: `hover`
 - Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `say` `rest` `crow-in` `fade`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6`
 
 ## Icons
 

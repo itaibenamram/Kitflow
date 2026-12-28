@@ -5,7 +5,7 @@ short: Data model
 number: 13
 preset: blueprint
 roles: [product owner, coding agent]
-modules: [key decisions, contract, edge cases]
+modules: [key decisions, contract, moving old stories, edge cases]
 sources:
   - Itai (2026-12-28), "I should also have the system's/game's data model/schema as an explorable component. this makes the kit show the complete flow"
   - Itai (2026-12-28), "Currently, the agent needs to do a lot of verifications to ensure that the implementation is as the kit approved... but why?"
@@ -20,6 +20,9 @@ sources:
   - An independent review by Fable (2026-12-28), which also put the shared model first
   - Sunup's 27 stories with a data model, read by a throwaway script; 94 things drawn 152 times. 25 things are drawn in more than one story, and 23 of those are described differently from story to story
   - The same stories against Sunup's code; of 61 code names the stories give, 13 are nowhere in the code, 5 of them in stories marked shipped
+  - A trial in Sunup's own storybook (2026-12-28), all 36 stories built with the data model inside; 22 got their data picture, 14 name no table and stayed as they were. It showed that lines from fields to a table don't fit real screens, that a closed row near the bottom of a story is never seen, and that a page must not carry the whole model
+  - Itai (2026-12-28), "add it to the brief in pr64. then draw the real story and screens for me to approve", on the list of use cases
+  - Itai (2026-12-28), on leaving the rename and remove simulation and the schema picture in a PR for later, "I agree with your recommendation. don't plan it only for Sunup - this is a tool used to develop any web system/game"
 depends_on: [flow-map-page, flow-connected-stories, flow-visual-story-page, flow-verified-checks]
 stores_data: yes
 epic: 62
@@ -30,62 +33,88 @@ version: 1
 
 ## Story
 
-As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema. For any table I can ask where it started, what drives it, and which tables, stories and screens depend on it. When I want the detail, one switch shows the same thing as columns, types, keys, rules and SQL, and I never lose my place in the story. As a coding agent, I check what depends on a table before I change it, plan a new one with the same fields, and once it is in the code the storybook shows the real one and what came out differently.
+As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema. For any table I see where it started, what drives it, and which tables, stories and screens depend on it, before I ask to change it. One switch shows the same thing as columns, types, keys, rules and SQL, and I never lose my place in the story. As a coding agent, I read only the tables my story needs, and once they are in the code the storybook shows the real ones and what came out differently.
 
 ## Screens
 
-Starts from: Storybook › a story › Data model
+Starts from: Storybook › a story
 
-1. **Inside a story.** The story's Data model is a chain read from left to right: what drives what among the tables it uses, with the new and changed ones marked, "5 new, 3 changed, 8 used as is". Pointing at a table follows its lines both ways. (K13.1, K13.2)
-2. **One screen and its fields.** Picking a step shows that screen with a numbered mark on each field, and a line from it to its field in the table beside it. Pointing at either end lights up the pair, and the light moves from field to field without blinking. The step's checks stay with it. (K13.3)
-3. **Why a table is here.** A table opens in a panel over the story and answers four things first: where it started (the story, with the check or decision that asked for it), what drives it (the chain back to its start), what depends on it (tables, stories and screens, counted and listed), and which screens show it. Every name opens in the same panel, with one press back. A table no story explains says so. (K13.4)
-4. **The whole product.** "Data model" in the sidebar starts with areas, not tables: a few cards in plain words, top down, with arrows to the areas they feed. Opening an area shows its tables from left to right, with the tables outside it that drive them. 130 tables look the same as 60, because the first page grows with areas. The storybook's own search (/ or ⌘K) finds a table or a field by its plain or its real name and opens it in the panel, over the page you are on. Coming from a story, "Back to Buy plans" returns to the same scroll, step and table; the browser's back does the same. (K13.5, K13.6)
-5. **Simple and Technical.** Simple shows plain names, one sentence, and an example of what one row could hold, with values marked as made up. Technical shows the same tables with columns, types, null, keys, defaults, rules, SQL, the code files that read or write them, and what proves each link. The switch is remembered and keeps your place.
-6. **What a story did to the schema.** A table names the stories that created it, changed it or use it, "adds currency, price_native, fx_rate". Tables that no story mentions have their own filter. (K13.7)
-7. **Before there is code.** A planned table has the same columns, types and keys, marked planned. Once the code has it, the real one takes its place and any difference shows on the column, "planned bigint, built integer". (K13.8)
-8. **Phone.** One column of cards, each saying what drives it. The numbers tie a field to its column, with no lines, and a table opens as a sheet from the bottom. Each column is a row with its type at the end and its key and rule under it. (K13.9)
+The product drawn is made up: an online shop with 84 tables, and its story "Send something back and get the money".
+
+1. **What data drives this story.** Right under the story's screens, never in a closed row: the tables it uses, read from left to right, each marked new, changed or used as is, with the counts. (K13.1)
+2. **One screen and its fields.** Each step lists the fields its screen shows or fills in, beside the phone. A number on the row is the number on the screen, and pointing at one lights the other. (K13.3)
+3. **Why a table is here.** A table opens in a panel over the story: where it started (the story, and the check that asked for it), what drives it, what depends on it (tables, stories and screens, listed). This is also the answer to "what breaks if I change it". Every name opens in the same panel, with one press back. (K13.4)
+4. **The whole product.** "Data model" in the sidebar starts with areas, not tables: a few cards in plain words, top down, with arrows to the areas they feed. (K13.5, K13.12)
+5. **Inside an area.** Its tables read the same way, with the tables outside it that drive them. Pointing at a table follows its lines to the start and to the end. (K13.2, K13.7)
+6. **Find a table or a field.** The storybook's one search finds it by its plain or its real name and opens it over the page you are on. Going to another story and back returns to the same scroll, step and open table. (K13.6)
+7. **Technical.** The same panel with columns, types, null, keys, defaults, rules, the SQL, the code that reads and writes, and what proves each link. The switch is remembered and keeps your place. (K13.13)
+8. **Planned, then built.** A planned table has the same columns and types. Once the code has it, the real one takes its place and any difference shows on the column. (K13.8)
+9. **What agents and old stories get.** Not a screen: the command that prints one story's tables, and what the build says about stories written before this. (K13.10, K13.11)
+
+Every screen has its phone version: one column in the same order, a table opens as a sheet from the bottom. (K13.9)
+
+## Checks
+
+- K13.1 a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
+- K13.2 pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
+- K13.3 a step lists the fields its screen shows or fills in, and each row has the same number as its mark on the screen
+- K13.4 a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
+- K13.5 the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest
+- K13.6 the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table
+- K13.7 a table says which stories created, changed and use it, and tables no story explains have their own filter
+- K13.8 a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint"
+- K13.9 at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
+- K13.10 `node kit/model.mjs <story>` prints that story's tables with their columns and the names of the tables one link away, and nothing else
+- K13.11 an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
+- K13.12 the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
+- K13.13 one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
 
 ## Data model
 
-- A **Link** says that one table drives another, with a verb ("bucket is bought over a schedule") and its proof: a foreign key, a story's diagram, or code that touches both. A link without proof stops the build.
-- An **Area** has a plain name, one sentence and an icon. Its place on the page comes from the links, never from the writer.
-- A **Table** has its real name, a plain name, an area, one line about it, and the file and line it comes from. A JSON record kept in a column counts as one, and says which column holds it.
+- A **Table** has its real name, a plain name, an area, one line about it, and the file and line it comes from. A collection, a save file's section or a JSON record kept in a column counts as one.
 - A **Column** has a name, a type, null or not, a key (primary, foreign, unique), a default, a rule, and a note from the code's own comment.
+- A **Link** says that one table drives another, with its proof: a foreign key, a reference the reader declares, a story's diagram, or code that touches both. A link without proof stops the build.
+- An **Area** has a plain name, one sentence and an icon. Its place on the page comes from the links, never from the writer.
 - A **Change** ties a table to the story that created or changed it, and lists the columns it added.
 - A **Step** of a story names the tables behind its screen, and the columns it reads or fills in.
 
 ## Code hygiene
 
-- Added: `core/assets/model.mjs` (checks the schema file, compares planned with built, renders the map, the story picture and the table panel), `core/references/schema-reader.md` with one worked reader for SQL migrations, `tests/model.test.mjs` (K13.1 to K13.8), a schema for the Relay example.
-- Changed: `core/assets/build.mjs`, `core/assets/storybook.mjs` (the page, the sidebar row, back to where you were), `core/assets/story-page.mjs` (the block inside a story), `core/assets/erd.mjs` (a diagram's thing can name its table), `core/assets/validate.mjs`, `scripts/sync-core.mjs` (the new kit script), `story-anatomy.md`, story-interview, story-build and story-revise (name the tables, never redraw them), kit-build (writes the reader), `agents/story-reviewer.md`, `README.md`.
-- Tests: `tests/smoke.test.mjs` opens a story and the page at 1280 and 390 wide, follows a key and comes back (K13.4, K13.6, K13.9).
-- Migration: none. A kit with no schema file keeps its stories as they are. No new package in Kitflow, no server; the page opens offline.
+- Added: `core/assets/model.mjs` (reads the schema file, finds a story's tables, compares planned with built, draws the chain, the panel and the page, prints one story for an agent), `core/references/schema-reader.md` (how an agent writes the project's reader, with three worked ones: SQL migrations, a store with no foreign keys, a save file), `tests/model.test.mjs`, a schema for the Relay example.
+- Changed: `core/assets/build.mjs`, `core/assets/storybook.mjs` (the page, the sidebar row, search entries, back to where you were), `core/assets/story-page.mjs` (the block under the strip, the list in each step), `core/assets/validate.mjs`, `scripts/sync-core.mjs`, `story-anatomy.md`, the story skills (name the tables, never redraw them), kit-build (writes the reader), `agents/story-reviewer.md`, `README.md`.
+- Kept as it is: `core/assets/erd.mjs`. A story with a hand-drawn diagram keeps it until its tables are found.
+- Tests: `tests/model.test.mjs` (K13.1, K13.3 to K13.5, K13.7, K13.8, K13.10 to K13.13) and `tests/smoke.test.mjs` at 1280 and 390 wide (K13.2, K13.6, K13.9).
+- Migration: none. No new package, no server; the pages open offline.
 
 ## Modules
 
-- **Why the storybook can answer this:** stories already name their tables and draw how they connect, migrations cite the check or decision they were written for, and the code shows who reads and writes. The build joins the three.
-- **The look:** color says which area a table belongs to, the same on the map, in a story and on a screen's marks. It never stands alone: areas have a name and an icon, types a small mark, screen fields a number. Text stays in the kit's ink colors. Lines are measured from the page, so they follow any layout. Motion is off when the reader asks for less.
-- **Key decisions:** the code owns the schema, so types and keys are read, never retyped. Kitflow doesn't learn every framework. The agent writes one small reader for the project (`kit/schema.mjs`), whether that is SQL migrations, Prisma, Drizzle or a Godot resource, and it writes one common file. The table panel is one component, the same in a story and on the page.
-- **Contract:** the reader writes `kit/map/schema.json` (tables, columns, keys, rules, indexes, source line) with a fingerprint of the files it read; the build says when those files changed since. Planned tables are written in `kit/src/model/<area>.md`, one line a column, `price_native real null`. A step names what is behind it with `data-tables="investment_entries(date, units), step_plans"`. The build never connects to a database.
-- **Search:** the page has no search box of its own. It hands the storybook's search a list of entries, each with a real name, a plain name, a kind (table or field), an area, and the table to open. The sections and search story owns the box, the order of results and the story results.
-- **Which story changed what:** taken from the story's own list of tables, and from migrations that name a story.
-- **What it leads to:** the same for the code behind a screen, so a step also opens its component's file; and comments that stick to a column or a screen instead of a spot on the page. Each is its own story.
-- **Edge cases:** a table rebuilt under a temporary name (shown once, under its real name); a renamed column (planned and built both shown until the story is revised); a table over 40 columns (the panel scrolls, the story doesn't); a product with no database (saved files and JSON records are tables too); no reader yet (planned tables only, and the page says so).
+- **Why the storybook can answer this:** stories already name their tables, migrations cite the check or decision they were written for, and the code shows who reads and writes. The build joins the three.
+- **Any product:** Kitflow doesn't learn databases. The agent writes one small reader for the project, `kit/schema.mjs`, and it writes one common file, whether the source is SQL migrations, Prisma, Drizzle, a document store or a Godot save. Where there are no foreign keys, the reader declares the references. Nothing connects to a live database.
+- **Any size:** pages grow with areas, not tables. Areas come from the reader (schemas, folders or name prefixes), at most twelve, and a long area folds the tables nothing depends on.
+- **The look:** color says which area a table belongs to and nothing else, and the area's icon always stands with it. Text stays in the kit's ink. No motion when the reader asks for less.
+- **Page weight:** a story page carries only its own tables. The rest is one file next to the pages, `kit/data-model.js`, that every page shares. In the trial each page carried everything and Buy plans went from 314 to 577 KB.
+- **Contract:** the reader writes `kit/map/schema.json` (tables, columns, keys, rules, references, source line) with a fingerprint of the files it read; the build says when those files changed since. Planned tables are written in `kit/src/model/<area>.md`, one line a column, `quantity integer not null`. A step names what is behind it with `data-tables`, and a field on a screen with `data-col="return_items.quantity"`.
+- **Search:** the page has no search box of its own. It hands the storybook's search a list of entries, each with a real name, a plain name, a kind (table or field), an area, and the table to open. A story's own tables come first while you read it.
+- **For agents:** `node kit/model.mjs <story>` replaces reading every migration. In the trial, Buy plans' 16 tables print as 7 KB, where Sunup's migrations are 97 KB.
+- **Moving old stories:** the build does the first part alone: it finds a story's tables from migrations that name the story and from real table names in its text. An agent does the second part when a story is next changed: adds the tables the build missed and marks the fields on its screens. The owner checks the areas and plain names once per product. A story nobody touches keeps its page and its hand-drawn diagram; nothing fails. In the trial 21 stories got their picture with no edit, and the build found 56 of 105 tables that could be checked by hand.
+- **Edge cases:** a table rebuilt under a temporary name (shown once, under its real name); a renamed column (planned and built both shown until the story is revised); a table over 40 columns (the panel scrolls, the page doesn't); two tables that drive each other (drawn once, with an arrow at both ends); no reader yet (planned tables only, and the page says so).
 
 ## Left out
 
-- Editing the schema in the browser.
-- Writing migrations, types or app code from the model. The agent still writes them, from an approved plan that names exact columns.
-- Rows from a real database.
+- Later: trying a rename or a removal and seeing what it would hit; the schema change of a pull request as a picture with the story that asked for it.
+- Later: how data moves and who writes it; private fields and who can see them; a column's history; cleaning up tables with no story and no use.
+- Lines from a field on a screen to its column. Real screens are too tall for them; the numbers do the job.
+- Made-up example rows. Someone would have to keep them true.
+- Running queries, showing real rows, editing the schema in the browser, and writing migrations from the model.
 
 ## Assumed
 
-- The picture of real tables takes the place of the hand-drawn diagram once a story names its tables; older stories keep their diagram.
+- The picture of real tables takes the place of the hand-drawn diagram once a story's tables are found.
 - The page is on once a kit has a schema file or a planned table; there is no new setting.
+- A table with no plain name shows its real name made readable, `order_items` as "Order items".
 
 ## Open
 
-- Who writes the plain names, sentences and example values? Proposed: the agent, in the same change that adds the table; the build says which tables have none.
-- Who picks the areas and their colors? Proposed: the reader groups tables into areas, at most twelve, and the kit hands out the colors in a fixed order, so an area never changes color.
-- Should a shipped story fail the build when a planned column isn't in the code? Proposed: only under `proof: require`; otherwise the difference shows on the column.
-- Who says which tables are behind a screen? Proposed: the agent, when it draws the step; the build checks that each table and column exists, planned or built.
+- Who writes the plain names, the one-line sentences and the areas? Proposed: the agent proposes them once, you check them once, and the build lists tables added since with none.
+- Should a shipped story fail the build when a planned column isn't in the code? Proposed: no, the difference shows on the column and in the build's list.
+- Should the reader for games ship now? Proposed: only the written example of a save file, since the game bundle is frozen.
