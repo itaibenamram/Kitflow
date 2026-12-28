@@ -165,6 +165,14 @@ function currentVersion(dir) {
   return existsSync(f) ? (readFileSync(f, "utf8").match(/^metadata\/kit_version = "([^"]+)"/m) || [])[1] ?? "1.0" : "1.0";
 }
 
+// The kit scene without the families the brief switches off, so a new kit builds whichever the user picked. A
+// family is the node of its name under Sheet/Families, and every node below it.
+export function withFamilies(scene, brief) {
+  const off = ["base", "items", "inventory"].filter((f) => String(brief.include?.[f]) !== "true").map(cap);
+  const inOff = (block) => off.some((f) => new RegExp(`^\\[node name="${f}" [^\\n]*parent="Sheet/Families"|^\\[node [^\\n]*parent="Sheet/Families/${f}["/]`).test(block));
+  return scene.split(/(?=^\[node )/m).filter((block) => !inOff(block)).join("");
+}
+
 export async function generate(kitDir, { version } = {}) {
   const brief = await readBrief(kitDir);
   const dir = engineDir(kitDir, brief);
@@ -186,6 +194,6 @@ export async function generate(kitDir, { version } = {}) {
   }
   if (!existsSync(join(dir, "kit.gd"))) { copyFileSync(join(T, "kit.gd"), join(dir, "kit.gd")); wrote.push("kit.gd"); }
   const ek = String(brief.engine_kit_dir ?? "ui/kit").replace(/^\/+|\/+$/g, "");
-  if (!existsSync(join(dir, "kit.tscn"))) { writeFileSync(join(dir, "kit.tscn"), readFileSync(join(T, "kit.tscn.tmpl"), "utf8").replaceAll("res://ui/kit/", `res://${ek}/`)); wrote.push("kit.tscn"); }
+  if (!existsSync(join(dir, "kit.tscn"))) { writeFileSync(join(dir, "kit.tscn"), withFamilies(readFileSync(join(T, "kit.tscn.tmpl"), "utf8"), brief).replaceAll("res://ui/kit/", `res://${ek}/`)); wrote.push("kit.tscn"); }
   return { dir, version: v, wrote };
 }

@@ -42,6 +42,9 @@ const part = (id) => {
 };
 const fill = (id, ...children) => part(id)?.replaceChildren(...children);
 
+// A family the brief switches off has no section in kit.html, so its parts are not filled.
+const has = (family) => Boolean(document.querySelector(`[data-family="${family}"]`));
+
 const { items, columns, slots, inv } = sample();
 const ofTier = (t) => Object.values(items).find((i) => i.tier === t) ?? items.iron_sword;
 fill("panel-frame", el("div", "kit-panel", "A panel"));
@@ -50,16 +53,20 @@ fill("type-scale", el("div", "kit-col", el("span", "kit-title", "Title 16"), el(
 fill("icon-slot", itemSlot(null, { hint: "-" }));
 fill("tier-row", tierRow(ofTier));
 fill("tooltip", el("div", "kit-tooltip", "Esc closes"));
-fill("item-icon", itemSlot(items.iron_sword));
-fill("stack-count", itemSlot(items.potion, { count: 20 }));
-fill("item-tooltip", itemTooltip(items.greatsword, inv.worn.main_hand));
-fill("loot-on-ground", lootLabel(items.greatsword));
-fill("bag-grid", bagGrid(inv, columns));
-fill("equipment-slots", equipmentSlots(inv.worn, slots));
-fill("drag-and-drop", el("div", "kit-row", itemSlot(items.gem, { count: 3, state: "dragging" }), el("span", "", "->"), itemSlot(items.gem, { count: 2, state: "drop" })));
-fill("sort-button", message("", [{ label: "Sort" }]).querySelector("button"));
-fill("bag-full", message("Bag full: 3 potions left behind"));
-fill("drop-confirm", message("Drop the gem?", [{ label: "Keep" }, { label: "Drop", kind: "danger" }]));
+if (has("items")) {
+  fill("item-icon", itemSlot(items.iron_sword));
+  fill("stack-count", itemSlot(items.potion, { count: 20 }));
+  fill("item-tooltip", itemTooltip(items.greatsword, inv.worn.main_hand));
+  fill("loot-on-ground", lootLabel(items.greatsword));
+}
+if (has("inventory")) {
+  fill("bag-grid", bagGrid(inv, columns));
+  fill("equipment-slots", equipmentSlots(inv.worn, slots));
+  fill("drag-and-drop", el("div", "kit-row", itemSlot(items.gem, { count: 3, state: "dragging" }), el("span", "", "->"), itemSlot(items.gem, { count: 2, state: "drop" })));
+  fill("sort-button", message("", [{ label: "Sort" }]).querySelector("button"));
+  fill("bag-full", message("Bag full: 3 potions left behind"));
+  fill("drop-confirm", message("Drop the gem?", [{ label: "Keep" }, { label: "Drop", kind: "danger" }]));
+}
 
 // The world: drawn once (no render loop), at the base size and scaled up pixelated, so every shot is the same.
 const canvas = document.querySelector("#kit-world");

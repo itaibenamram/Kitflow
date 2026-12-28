@@ -50,6 +50,7 @@ jobs:
 
       - name: Import the example game (no errors)
         run: |
+          set -o pipefail # or tee's exit code hides Godot's
           godot --headless --path "$GAME" --import 2>&1 | tee /tmp/import.log
           ! grep -E '^(ERROR|SCRIPT ERROR)' /tmp/import.log
 
@@ -88,5 +89,9 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
 
-      - name: Node tests
-        run: node --test tests/*.test.mjs
+      # Everything a test may need is installed above, so a skipped test here is a check that silently stopped running.
+      - name: Node tests, none skipped
+        run: |
+          set -o pipefail
+          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=/tmp/tests.tap tests/*.test.mjs
+          grep -E '^# skipped 0$' /tmp/tests.tap || { grep -E '# SKIP' /tmp/tests.tap; exit 1; }

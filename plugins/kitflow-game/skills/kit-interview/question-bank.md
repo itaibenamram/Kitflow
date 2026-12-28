@@ -35,13 +35,12 @@ Frames follow the platforms: PC 1920×1080, phone landscape 2400×1080 (20:9). S
 
 ## Round 3: Input
 
-Mouse and keyboard on PC is a given: state it. Ask the touch questions only when a phone is in the platforms.
+Mouse and keyboard on PC is a given, and Kitflow-game v1 has no gamepad support: state both, and write `input.gamepad: later`. Ask the touch questions only when a phone is in the platforms.
 
 | Question | Options | Brief key |
 |---|---|---|
 | How does the hero move on phone? | Floating thumb stick where the thumb lands (Recommended) · Fixed thumb stick, bottom left · Tap to move | `input.phone`, House rules |
 | How are items inspected on phone? | Long-press shows the tooltip, tap selects (Recommended) · Tap shows the tooltip, second tap selects | House rules |
-| Gamepad? | Later: not in v1 (Recommended) · Now (not supported by Kitflow-game v1) | `input.gamepad` |
 
 ## Round 4: Look
 

@@ -18,7 +18,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expandScreens, readScreens } from "./screens.mjs";
-import { coversPhone, frontmatter, readDesignReviews, reviewedAs, sinceReview } from "./validate.mjs";
+import { coversPhone, frontmatter, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
 export const VIEWPORT = { width: 1600, height: 1000 };
@@ -123,6 +123,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  refuseUnknownOptions(args, ["--steps", "--changed", "--dark"]);
   const at = args.indexOf("--steps");
   const only = at < 0 ? null : args.splice(at, 2)[1]?.split(",").map(Number) ?? [NaN];
   const [kitDir, slug] = args.filter((a) => !a.startsWith("--"));

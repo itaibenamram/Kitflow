@@ -19,19 +19,22 @@ func _ready() -> void:
 		if "touch" in n:
 			n.touch = touch
 	_part("tier-row").show_tiers(func(t): return _item_of_tier(t))
-	_part("loot-on-ground").show_loot(Catalog.item(&"oak_greatsword"))
-	_part("stack-count").show_item(Catalog.item(&"red_potion"), 20)
-	_part("item-icon").show_item(Catalog.item(&"buckler"))
-	_part("item-tooltip").show_tip(Catalog.item(&"oak_greatsword"), bag.worn[&"main_hand"])
-	_part("bag-grid").show_bag(bag, InventoryRules.BAG_COLUMNS)
-	_part("equipment-slots").show_worn(bag.worn, InventoryRules.SLOTS)
-	_part("bag-full").show_message("Bag full: 3 red potions left behind")
-	_part("drop-confirm").show_message("Drop the lantern gem?", [["Keep", &"Button"], ["Drop", &"ButtonDanger"]])
-	var drag := _part("drag-and-drop")
-	drag.get_node("From").state = "dragging"
-	drag.get_node("From").show_item(Catalog.item(&"lantern_gem"), 3)
-	drag.get_node("To").state = "drop"
-	drag.get_node("To").show_item(Catalog.item(&"lantern_gem"), 2)
+	# A family the brief switches off has no node in the scene, so its parts are not filled.
+	if has_node("Sheet/Families/Items"):
+		_part("loot-on-ground").show_loot(Catalog.item(&"oak_greatsword"))
+		_part("stack-count").show_item(Catalog.item(&"red_potion"), 20)
+		_part("item-icon").show_item(Catalog.item(&"buckler"))
+		_part("item-tooltip").show_tip(Catalog.item(&"oak_greatsword"), bag.worn[&"main_hand"])
+	if has_node("Sheet/Families/Inventory"):
+		_part("bag-grid").show_bag(bag, InventoryRules.BAG_COLUMNS)
+		_part("equipment-slots").show_worn(bag.worn, InventoryRules.SLOTS)
+		_part("bag-full").show_message("Bag full: 3 red potions left behind")
+		_part("drop-confirm").show_message("Drop the lantern gem?", [["Keep", &"Button"], ["Drop", &"ButtonDanger"]])
+		var drag := _part("drag-and-drop")
+		drag.get_node("From").state = "dragging"
+		drag.get_node("From").show_item(Catalog.item(&"lantern_gem"), 3)
+		drag.get_node("To").state = "drop"
+		drag.get_node("To").show_item(Catalog.item(&"lantern_gem"), 2)
 	if touch:
 		var t := get_theme_constant("touch", "Slot")
 		for n in get_tree().get_nodes_in_group("kit_tap"):

@@ -5,7 +5,7 @@
 // MAX_SHARE of its pixels differ by more than TOLERANCE in any channel.
 //   node scripts/shots-match.mjs <kit dir>      (needs Playwright, which the capture already needs)
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,7 @@ export async function matchShots(kitDir, { from = process.cwd() } = {}) {
     const p = join(dir, n);
     return statSync(p).isDirectory() ? pngs(p) : n.endsWith(".png") ? [p] : [];
   });
+  if (!existsSync(shots) || !pngs(shots).length) throw new Error(`no shots in ${shots}, so nothing was compared`);
   const { chromium } = createRequire(join(from, "package.json"))("playwright");
   const browser = await chromium.launch();
   const rows = [];

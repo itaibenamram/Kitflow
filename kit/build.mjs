@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, gitFacts, hasOutsideLink, issueList, prList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
+import { frontmatter, gitFacts, hasOutsideLink, issueList, prList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
@@ -14,6 +14,7 @@ import { writeMap } from "./map.mjs";
 import { arrange, arrangeBrief, reviewRow, settle } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+refuseUnknownOptions(process.argv.slice(2), ["--adopt-history"]);
 const css = readFileSync(join(here, "kit.css"), "utf8");
 const icons = readFileSync(join(here, "icons.svg"), "utf8");
 const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.svg"), "utf8") : "";

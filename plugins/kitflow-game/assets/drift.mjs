@@ -8,7 +8,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
-import { frontmatter } from "./validate.mjs";
+import { frontmatter, refuseUnknownOptions } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -47,6 +47,7 @@ export async function audit(kitDir) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  refuseUnknownOptions(process.argv.slice(2), ["--json"]);
   const r = await audit(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? here);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
   else {

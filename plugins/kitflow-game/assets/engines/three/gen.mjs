@@ -36,12 +36,12 @@ function paletteOf(brief) {
 
 // The theme: every look a part may take, from the brief. Sizes are base pixels: the page is drawn at the base size
 // and scaled by a whole number (the capture's device scale, the game's own canvas scale), so 1px is one base pixel.
-export function themeText(brief, version = "1.0", fontUrl = "") {
+export function themeText(brief, version = "1.0", fontUrl = "", artUrl = brief.brand?.panel_art) {
   const p = paletteOf(brief);
   const s = sizesOf(brief);
   const tiers = tiersOf(brief);
   const panel = String(brief.brand?.panel ?? "flat");
-  const art = brief.brand?.panel_art ? String(brief.brand.panel_art) : "";
+  const art = artUrl ? String(artUrl) : "";
   if (panel !== "flat" && !art) throw new Error(`brand.panel is "${panel}": give brand.panel_art (the artist's 9-slice PNG) or set panel: flat`);
   const slice = Number(brief.brand?.panel_slice ?? 4);
   const pixel = String(brief.render ?? "pixel") === "pixel";
@@ -116,6 +116,9 @@ export function currentVersion(dir) {
   return existsSync(f) ? (readFileSync(f, "utf8").match(/^\/\* kit:version ([^ ]+) \*\//m) || [])[1] ?? "1.0" : "1.0";
 }
 
+// The kit page without the families the brief switches off, so a new kit builds whichever the user picked.
+export const withFamilies = (html, brief) => html.replace(/  <section class="kit-family" data-family="(\w+)">[\s\S]*?<\/section>\n/g, (block, f) => (String(brief.include?.[f]) === "true" ? block : ""));
+
 export async function generate(kitDir, { version } = {}) {
   const brief = await readBrief(kitDir);
   const dir = engineDir(kitDir, brief);
@@ -125,10 +128,15 @@ export async function generate(kitDir, { version } = {}) {
   const wrote = [];
   const write = (name, text) => { writeFileSync(join(dir, name), text); wrote.push(name); };
   const font = String(brief.brand?.font ?? "");
-  const fontUrl = font ? relative(dir, join(game, font)).split("\\").join("/") : "";
-  write("theme.css", themeText(brief, v, fontUrl));
+  // The brief names files from the game folder; the stylesheet reaches them from its own.
+  const url = (file) => (file ? relative(dir, join(game, String(file))).split("\\").join("/") : "");
+  write("theme.css", themeText(brief, v, url(font), url(brief.brand?.panel_art)));
   write("tokens.js", tokensText(brief, v));
   for (const f of readdirSync(join(T, "parts")).sort()) { copyFileSync(join(T, "parts", f), join(dir, "parts", f)); wrote.push(`parts/${f}`); }
-  for (const f of ["kit.html", "kit.css", "kit.js"]) if (!existsSync(join(dir, f))) { copyFileSync(join(T, f), join(dir, f)); wrote.push(f); }
+  for (const f of ["kit.html", "kit.css", "kit.js"]) if (!existsSync(join(dir, f))) {
+    if (f === "kit.html") writeFileSync(join(dir, f), withFamilies(readFileSync(join(T, f), "utf8"), brief));
+    else copyFileSync(join(T, f), join(dir, f));
+    wrote.push(f);
+  }
   return { dir, version: v, wrote };
 }
