@@ -194,13 +194,21 @@ export { drift } from "./drift.mjs";
 
 // --- Tests ----------------------------------------------------------------------------------------------------
 // Evidence "tests/inventory.test.js › stacks merge up to 20" names a Node test. verify runs that one test: with
-// Vitest when the game depends on it (npx vitest run <file> -t "<name>"), else with Node's own runner
+// the game's own Vitest when it depends on it (npx --no-install vitest run <file> -t "<name>"), else with Node's own runner
 // (node --test --test-name-pattern="^<name>$" <file>). kit.brief.md's verify: { three: "<template>" } overrides
 // it, with {game}, {file} (absolute) and {name} filled in, one argument per word. A run where no test matched is
 // never a pass.
 export const NODE_COMMAND = "node --test --test-reporter=tap --test-name-pattern={pattern} {file}";
-export const VITEST_COMMAND = "npx vitest run {file} -t {pattern} --reporter=verbose";
+export const VITEST_COMMAND = "npx --no-install vitest run {file} -t {pattern} --reporter=verbose";
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Whether a package is in node_modules of dir or a folder above it (a monorepo's root), where npx finds it too.
+function hasModule(dir, name) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, "node_modules", name))) return true;
+    if (d === dirname(d)) return false;
+  }
+}
 
 export function threeCommand(kitDir, e, brief = {}) {
   const game = gameDir(kitDir, brief);
@@ -213,7 +221,8 @@ export function threeCommand(kitDir, e, brief = {}) {
   // Run from inside a test runner (as Kitflow's own tests do), node --test would report to that runner instead of
   // printing TAP: the test gets an environment of its own.
   const { NODE_TEST_CONTEXT: _ctx, ...env } = process.env;
-  return { bin: argv[0], args: argv.slice(1), file, game, func: e.name, ambiguous: [], env };
+  const tool = template === VITEST_COMMAND ? { name: "vitest", installed: hasModule(game, "vitest") } : undefined;
+  return { bin: argv[0], args: argv.slice(1), file, game, func: e.name, ambiguous: [], env, tool };
 }
 
 const runs = (bin) => spawnSync(bin, ["--version"], { encoding: "utf8", shell: process.platform === "win32" }).status === 0;

@@ -79,3 +79,23 @@ test("every Playwright install hint names the version CI tests with", () => {
   assert.ok(hints.length >= 4);
   for (const [f, version] of hints) assert.equal(version, `@${tested}`, f);
 });
+
+test("the game plugin's instructions name its own skills and agents, never the web plugin's", () => {
+  const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  for (const part of ["skills", "commands", "agents", "references"]) for (const f of walk(join("plugins/kitflow-game", part)).filter((n) => n.endsWith(".md"))) {
+    // Naming the web plugin is right only to send a web project there, which the interview and "instead of" do.
+    const text = readFileSync(join(root, f), "utf8").replace(/instead of kitflow:[a-z-]+/g, "").replace(/kitflow:kit-interview/g, "");
+    assert.doesNotMatch(text, /(?<![-\w])kitflow:[a-z]/, f);
+  }
+});
+
+test("every worked example a skill names in its instructions exists at that path", () => {
+  for (const p of market.plugins) for (const s of readdirSync(join(root, p.source, "skills"))) {
+    const dir = join(root, p.source, "skills", s);
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+      const text = readFileSync(join(dir, f), "utf8");
+      for (const [, path] of text.matchAll(/`(\.\.\/\.\.\/examples\/[^`]+)`/g)) assert.ok(existsSync(join(dir, path)), `${s}/${f}: ${path}`);
+      for (const [, page] of text.matchAll(/`(flow-[\w-]+\.html)`/g)) assert.fail(`${s}/${f}: ${page} is named without its folder`);
+    }
+  }
+});

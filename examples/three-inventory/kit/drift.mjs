@@ -50,7 +50,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const r = await audit(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? here);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
   else {
+    if (!r.files.length) console.log("ERROR nothing was checked: no UI files found. Name the game's UI folders in kit.brief.md, drift: { ui: [<folders>] }");
     for (const f of r.findings) console.log(`${f.impact.padEnd(6)} ${f.rule.padEnd(14)} ${f.message}`);
-    console.log(`${r.files.length} UI file(s), ${r.findings.length} finding(s): ${RULES.map((x) => `${x} ${r.counts[x]}`).join(", ")}`);
+    if (r.files.length) console.log(`${r.files.length} UI file(s), ${r.findings.length} finding(s): ${RULES.map((x) => `${x} ${r.counts[x]}`).join(", ")}`);
   }
+  // Findings are a report, not a failure; an audit that read nothing is.
+  if (!r.files.length) process.exit(1);
 }

@@ -114,7 +114,9 @@ async function driftSection(here, warnings) {
   const { audit, RULES } = await import(pathToFileURL(join(here, "drift.mjs")).href);
   const r = await audit(here);
   const counts = RULES.map((x) => `<span class="chip${r.counts[x] ? " warn" : ""}">${esc(RULE_NAMES[x] ?? x)} ${r.counts[x]}</span>`).join(" ");
-  const where = r.files.length ? `${r.files.length} UI file(s)` : "no UI files yet";
+  // A game with no UI yet is fine, but it was not checked, and the page must not call that "no drift".
+  if (!r.files.length) return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2><p class="sm mute">Nothing was checked: no UI files found outside the kit's own folder. If the game has some, name their folders in the brief, drift: { ui: [folders] }.</p></section>`;
+  const where = `${r.files.length} UI file(s)`;
   if (!r.findings.length) return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2><p class="sm mute">Audited ${where} outside the kit's own folder: no drift. ${counts}</p></section>`;
   const top = r.findings.slice(0, 3).map((f) => `<li><span class="mono">${esc(f.file)}:${f.line}</span> ${esc(f.message.replace(/^\S+:\d+ /, ""))} → ${esc(f.fix)}</li>`).join("");
   const rows = r.findings.map((f, i) => `<tr><td class="num">${i + 1}</td><td>${esc(RULE_NAMES[f.rule] ?? f.rule)}</td><td class="mono">${esc(f.file)}:${f.line}</td><td class="mono">${esc(f.today)}</td><td>${esc(f.fix)}</td><td>${esc(f.impact)}</td></tr>`).join("");

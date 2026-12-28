@@ -6,7 +6,7 @@
 //   node scripts/sync-core.mjs --check   list copies that differ from core/ and exit 1 (the tests run this)
 // Why copies and not links: Claude Code copies each plugin into its cache and drops anything outside the plugin's
 // folder, and Cursor and Codex load a plugin folder as it is, so each plugin must carry the core inside it.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,12 +52,21 @@ export function copies() {
   return out;
 }
 
+// The shared instructions name the web plugin's skills and agents (kitflow:verify). The game plugin has its own of
+// each, and may be installed alone, so its copies name those (kitflow-game:verify).
+const GAME = join(root, "plugins", "kitflow-game");
+export function contentFor(from, to) {
+  const body = readFileSync(from);
+  if (!to.startsWith(GAME) || !from.startsWith(join(root, "core")) || !from.endsWith(".md")) return body;
+  return Buffer.from(body.toString("utf8").replace(/(?<![-\w])kitflow:(?=[a-z])/g, "kitflow-game:"));
+}
+
 export function stale() {
   const css = GAME_KITS.map((k) => join(root, k.dir, "kit.css")).filter((to) => !existsSync(to) || !gameKitCss().equals(readFileSync(to)));
   // A copy of an example file that is gone from examples/.
   const wanted = new Set(copies().map(([, to]) => to));
   const extra = PLUGINS.map((p) => join(root, "plugins", p, "examples")).filter(existsSync).flatMap(files).filter((f) => !wanted.has(f));
-  return [...copies().filter(([from, to]) => !existsSync(to) || !readFileSync(from).equals(readFileSync(to))).map(([, to]) => to), ...css, ...extra].map((to) => relative(root, to));
+  return [...copies().filter(([from, to]) => !existsSync(to) || !contentFor(from, to).equals(readFileSync(to))).map(([, to]) => to), ...css, ...extra].map((to) => relative(root, to));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -67,7 +76,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(bad.length ? 1 : 0);
   }
   for (const p of PLUGINS) rmSync(join(root, "plugins", p, "examples"), { recursive: true, force: true });
-  for (const [from, to] of copies()) { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to); }
+  for (const [from, to] of copies()) { mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, contentFor(from, to)); }
   for (const k of GAME_KITS) writeFileSync(join(root, k.dir, "kit.css"), gameKitCss());
   console.log(`synced ${copies().length} file(s) from core/ and examples/`);
 }
