@@ -106,3 +106,14 @@ test("with Godot installed, verify runs the real tests headless and proves every
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("verify exits 0 only when every check ran and passed: 1 for a failure or nothing run, 2 for incomplete", () => {
+  const pass = { id: "G1.1", pass: true };
+  const fail = { id: "G1.2", pass: false };
+  assert.equal(V.verifyExitCode({ ran: 1, results: [pass], skipped: [] }), 0);
+  assert.equal(V.verifyExitCode({ ran: 1, results: [pass], skipped: ["G1.3"] }), 2, "some checks were not run");
+  assert.equal(V.verifyExitCode({ ran: 2, results: [pass, fail], skipped: ["G1.3"] }), 1, "a failure outranks incomplete");
+  assert.equal(V.verifyExitCode({ ran: 0, results: [], skipped: ["G1.3"] }), 1, "no check could run");
+  assert.equal(V.verifyExitCode({ ran: 0, skipped: [], missing: true }), 1, "the runner is not installed");
+  assert.equal(V.verifyExitCode({ ran: 0, skipped: [], error: "no checks" }), 1);
+});

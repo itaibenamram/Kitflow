@@ -149,6 +149,16 @@ A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs`
 
 A three.js kit needs `three` installed in the game (`npm install`) and Playwright where capture runs (`npm install --no-save playwright && npx playwright install chromium`). `node kit/capture.mjs` serves the game folder, opens the kit page in headless Chromium at the base size with the device scale set to the whole number, and uses the software renderer: no GPU and no display. Mechanic tests are the game's own Node tests (`node --test`, or Vitest when the game uses it).
 
+**Optional companions.** Kitflow works without any of these, and nothing installs them for you:
+
+| Plugin or skill | What it adds |
+|---|---|
+| `kitflow-game` (this marketplace) | Kits and stories for Godot and three.js games. The web plugin's skills name it only to leave game projects to it |
+| `frontend-design:frontend-design` | A design lens the Designer loads when it is installed |
+| `audit-suite:make-interfaces-feel-better` | A second lens for the Designer, on polish and small details, also only when installed |
+
+Without the two lenses the Designer judges by `STYLE.md` alone, and `STYLE.md` wins where they disagree.
+
 **Tell the project's agents.** Add one line to the project's `CLAUDE.md` or `AGENTS.md`, so an agent there knows where Kitflow comes from:
 
 ```

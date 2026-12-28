@@ -179,6 +179,18 @@ test("verify runs one Node test per check and records it; a name that matches no
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /T1\.2 {2}tests\/inventory\.test\.js › stacks merge up to 21: no test with that name passed/);
     assert.match(readFileSync(checks, "utf8"), /\| T1\.2 \|.*\| fail \d{4}-\d\d-\d\d @\w+ by agent \|/);
+
+    // A check whose evidence isn't an engine test: the rest pass, so the run is incomplete, not proven and not failed.
+    writeFileSync(checks, readFileSync(checks, "utf8").replace("tests/inventory.test.js › stacks merge up to 21", "shots/1920x1080/bag-grid.png"));
+    const some = spawnSync(process.execPath, [join(dir, "kit/validate.mjs"), "--verify", "inventory-rules"], { encoding: "utf8", timeout: 120000 });
+    assert.equal(some.status, 2, some.stdout + some.stderr);
+    assert.match(some.stdout, /not run here .*: T1\.2\n9 of 9 passed\nincomplete: 1 check\(s\) not run/);
+
+    // No check has an engine test: nothing ran, so it must not read as a pass.
+    writeFileSync(checks, readFileSync(checks, "utf8").replace(/tests\/inventory\.test\.js › [^|·]+/g, "shots/1920x1080/bag-grid.png "));
+    const none = spawnSync(process.execPath, [join(dir, "kit/validate.mjs"), "--verify", "inventory-rules"], { encoding: "utf8", timeout: 120000 });
+    assert.equal(none.status, 1, none.stdout + none.stderr);
+    assert.match(none.stdout, /no check ran, so nothing was proven/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
