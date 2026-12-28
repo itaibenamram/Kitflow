@@ -13,7 +13,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 
 1. **Read first.**
    - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules, and `tracker`.
-   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new. Read the issue with `gh` or `glab` when they're installed, as a source; the build itself never calls the tracker.
+   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new (format in **kitflow:story-build**'s story-anatomy.md, Registries). Read the issue with `gh` or `glab` when they're installed, as a source; the build itself never calls the tracker.
    - The kit's parts in `kit/parts.md` (the class names in `kit/kit.css` when that file is missing), `kit/STYLE.md` if there is one (screens you propose follow it), and the app's screens in `kit/src/screens/`, which steps start from.
    - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
@@ -22,7 +22,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 2. **Pick the preset and say so.** Don't ask.
    - **ux:** a person moves through screens.
    - **blueprint:** the hard part is under the screens (an API, data, permissions, keys, jobs). Add modules.
-   - **delta:** it changes a flow that already exists.
+   - **delta:** it changes something the app already does that no Kitflow story covers yet. When a story in `kit/src/flow-*.html` covers it, stop and use **kitflow:story-revise**: that is a new version of that story, never a new one.
 3. **Ask one round** of at most 3 questions, each with options and a recommendation (see `../../references/` for the tool).
    - **Required slot:** "What must be true?" Offer your proposed must-haves as the recommended option, plus "Something's missing (say what)". Always ask it, even when the request seems complete. This is where the user's unstated must-haves come out.
    - Settle without asking, and say in the brief: where the person starts (`Starts from`), and whether the flow stores or reads data (`stores_data`). Read the repo's `AGENTS.md` or `CLAUDE.md` for the code rules the Code hygiene section follows.
@@ -48,7 +48,7 @@ stores_data: yes             # yes | no: does the flow store or read data? yes m
 epic: 32                     # tracker on: the epic's issue number (required); off: optional, a short name from stories/epics.md
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
 status: for approval         # approved at the gate, for approval again once drawn; only here, the build writes it on the page
-prs: []                      # in development / shipped: the pull requests that build it
+prs: []                      # in development / shipped: the pull requests that build it, or none
 version: 1                   # only here; the build writes it on the page
 created: 2026-11-28          # optional: YYYY-MM-DD; the storybook takes it from git, set it only when git can't tell (a shallow clone)
 ---

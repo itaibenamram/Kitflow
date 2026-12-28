@@ -114,6 +114,8 @@ A plugin whose kit is not an HTML page puts `kit-render.mjs` next to `kit/build.
 
 Kitflow is a plugin, and this repo is its marketplace. Install it once instead of copying it into each project: a copy drifts from this repo, and agents working in that project take it for project code.
 
+**What it needs.** Node on the PATH: the build and the hook are Node scripts, with nothing to `npm install`. Git, for dates, history and proof. Playwright is optional for web kits: it takes the screenshots reviewers look at, and without it they read the page's HTML instead. Games need more, listed under "Install for a game" below.
+
 **Claude Code**, from any project:
 
 ```
