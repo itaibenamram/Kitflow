@@ -9,6 +9,8 @@ sources:
   - Itai (2026-12-28), "I'd also make the UI kit more native with the story book, today it opens as a page by itself, really hard to come back to the storybook"
   - Itai on the data model sketch (2026-12-28), "if I'm in a story - and I press a data model and it sends me back to the data model page, I lost where I was"
   - Kitflow 0.31.7; a kit, story or screen page opened as its own file has no link to the storybook, and kit-build's hand-over points at kit/kit.html
+  - Itai (2026-12-28), "don't plan it only for Sunup - this is a tool used to develop any web system/game"
+  - The Relay and game example kits; their parts have no heading as Sunup's do, only a caption, and a game part has an id such as panel-frame
   - Sunup's kit; 10 sections and 65 named parts on one page 19,000 pixels long, none of them in the sidebar or in search
 depends_on: [flow-storybook-shell, flow-sections-and-search]
 stores_data: no
@@ -35,9 +37,11 @@ Starts from: Storybook › sidebar › the kit
 ## Code hygiene
 
 - Changed: `core/assets/build.mjs` (an address for each part, the link back on a page of its own, the page tells the storybook its scroll and section), `core/assets/storybook.mjs` (the kit's rows, the back button, the part panel, scroll kept per page), kit-build and story-build (hand over the storybook's address, `kit/index.html#kit`, never `kit/kit.html`), `README.md`.
+- A part's name is its heading, else its part id, else the bold words of its caption, else the caption's first words. A kit's section with no address gets one from its title. No kit has to be rewritten.
 - The panel is one component, shared with the data model's table panel (story 13).
 - Tests: `tests/storybook.test.mjs` (K15.1, K15.5), `tests/smoke.test.mjs` (K15.2 to K15.4 and K15.6, at 1280 and 390 wide).
-- Migration: none; the next build adds it all to an existing kit. A game kit's page gets the same.
+- Tests run on the Relay kit (22 parts) and the game example (48 parts), not on Sunup.
+- Migration: none; the next build adds it all to an existing kit. A game kit's page gets the same from the shared storybook, with no work inside kitflow-game.
 
 ## Left out
 

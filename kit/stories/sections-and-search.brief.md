@@ -10,6 +10,8 @@ sources:
   - Itai's screenshot of the storybook of a product he is planning; stories sit under product areas (Access & administration, Requirements, Review & delivery) with short names, a number and an icon each
   - Sunup's storybook (2026-12-28), 36 stories in 3 epics, 21 of them in one epic
   - Today's search on the same 36 stories; "watchlist", "tax" and "vesting" find no story, though Sunup has one about each, because only names are read and the words must match as typed
+  - Itai (2026-12-28), "don't plan it only for Sunup - this is a tool used to develop any web system/game"
+  - A trial with 180 stories in 14 sections; a search takes under 30 ms, but the sidebar with every section open is 6,500 pixels long
   - The data model story (13, issue 63), agreed with its thread on 2026-12-28; one search box, colors belong to data areas, a result never moves the reader off a story
 depends_on: [flow-storybook-shell, flow-map-page]
 stores_data: yes
@@ -27,7 +29,7 @@ As a product owner, I see my stories under the parts of the product I think in, 
 
 Starts from: Storybook › sidebar
 
-1. **Sections in the sidebar.** Stories sit under their section, in the order the owner gave the sections. A story shows its short name, its icon and its number as a small tag; the strip still says its status. A section's head has its count and a thin bar of how many stories are approved or shipped, being built, or waiting. Opening a story unfolds its section. (K14.1, K14.2)
+1. **Sections in the sidebar.** Stories sit under their section, in the order the owner gave the sections. A story shows its short name, its icon and its number as a small tag; the strip still says its status. A section's head has its count and a thin bar of how many stories are approved or shipped, being built, or waiting. Opening a story unfolds its section. Past 30 stories, sections start folded, except the open story's and any with a story waiting on the owner. (K14.1, K14.2)
 2. **Home by section.** Each section is a group with its icon, one line about what it's for, the same bar larger, and the counts in words, "2 shipped · 2 being built · 1 approved". "Group by" switches to epics and back. "Being built" lists only what is being built, so the sections come up sooner. (K14.3, K14.4)
 3. **Where a story belongs.** The bar over a story starts with its section, a link to that section on Home. The map's lanes are sections too. The epic stays on the story page and as a filter. (K14.5)
 4. **Search by any words.** `/` or ⌘K, as today. Words can be in any order and match the start of a word. A story is found by its name, section, story text, or any step, and the result shows the line that matched, "Step 5 · Example Co is $48.12 on the watchlist". Names come first, then sections, then text. (K14.6, K14.7)
@@ -43,10 +45,19 @@ Starts from: Storybook › sidebar
 ## Code hygiene
 
 - Added: `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
-- Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), story-interview (asks for the section, proposes one), story-anatomy, `README.md`, and the same skill files in kitflow-game.
+- Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
 - Kit: new parts for the section head with its bar, the story row with an icon, and the search result with its matched line.
-- Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9).
+- Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
+- Games: the storybook is shared, so a game kit can use `sections.md` and gets the search. Kitflow-game's own instructions stay as they are while it is frozen.
 - Migration: none. A kit with no `sections.md` groups by epic as today, and gets the better search at once. For an existing kit the agent proposes the sections and each story's place in one change, for the owner to correct.
+
+## Any size of product
+
+- **A few stories:** no sections, no bars and no "Group by"; the list looks as it does today. The interview brings up sections only past a dozen stories, or when the kit already has them.
+- **Dozens:** sections open, as drawn with Sunup's 36.
+- **A hundred and more:** sections start folded, Home's groups too, and search is the main way in.
+- **No epics or tracker:** sections work alone; "Group by" shows only when a kit has both.
+- Section names, icons and order always come from the project. Kitflow ships none.
 
 ## How it fits the next version
 
