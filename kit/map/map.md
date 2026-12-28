@@ -23,12 +23,18 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
+13  Explore everything the product stores, and see which stories and which code use it (data-model-page) · for approval · Story to product
+    As a product owner, I open one page and see every thing my product stores, in the words my screens use.
 
 # Links: from → type → to (cites): why
 cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
+data-model-page → builds on → map-page
+data-model-page → builds on → connected-stories
+data-model-page → builds on → visual-story-page
+data-model-page → builds on → verified-checks
 kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
