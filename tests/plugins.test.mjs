@@ -59,3 +59,23 @@ test("in a Godot project the game skills win: game descriptions name Godot, web 
   assert.match(cmd, /kitflow-game:kit-interview/);
   assert.doesNotMatch(cmd, /\bkitflow:kit/);
 });
+
+test("the rebuild hook is disclosed wherever it is installed, and Codex installs none", () => {
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  assert.match(readme, /^## Runs automatically$/m);
+  for (const p of market.plugins) {
+    assert.match(p.description, /hook rebuilds the kit/, `the marketplace entry of ${p.name} names the hook`);
+    for (const m of [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"]) assert.match(json(join(p.source, m)).description, /hook rebuilds the kit/, `${p.source}/${m} names the hook`);
+    // An empty object, not a missing key: without the key Codex would load hooks/hooks.json by default.
+    assert.deepEqual(json(join(p.source, ".codex-plugin/plugin.json")).hooks, {});
+  }
+});
+
+test("every Playwright install hint names the version CI tests with", () => {
+  const tested = readFileSync(join(root, ".github/workflows/test.yml"), "utf8").match(/playwright@([\d.]+)/)[1];
+  const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "node_modules" ? [] : walk(join(dir, e.name))) : [join(dir, e.name)]));
+  const hints = ["README.md", ...["core", "plugins", "examples"].flatMap(walk)].filter((f) => /\.(md|mjs)$/.test(f))
+    .flatMap((f) => [...readFileSync(join(root, f), "utf8").matchAll(/npm install[^\n`"]*? playwright(\S*)/g)].map((m) => [f, m[1]]));
+  assert.ok(hints.length >= 4);
+  for (const [f, version] of hints) assert.equal(version, `@${tested}`, f);
+});

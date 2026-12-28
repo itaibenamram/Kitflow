@@ -13,7 +13,7 @@ As a developer, I make a personal key in Settings and use it from my own scripts
 
 ## Roles
 
-- Developer: makes, rotates and revokes their own keys; reads rooms, work items and spend (L6.1–L6.4).
+- Developer: makes their own keys, which expire; reads rooms, work items and spend (L6.1–L6.3).
 - Workspace owner: sees every key, revokes any of them with a reason, and switches the API off (L6.5, L6.6).
 
 ## Screens

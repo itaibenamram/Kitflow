@@ -19,6 +19,17 @@ Works in Cursor, Claude Code and Codex.
 | `/story` + feedback | Version 2: a "what changed" table, and answered questions moved to "decided" |
 | `/story` + a new issue on an approved or shipped story | The story is reopened: the old version is kept in `kit/history/` with a row in the brief's History, and the next version goes back for approval |
 
+## Runs automatically
+
+In Claude Code and Cursor, the plugin installs one hook. After every file the agent writes or edits (Claude Code's `PostToolUse` on Write, Edit and MultiEdit; Cursor's `afterFileEdit`), it runs `hooks/rebuild.mjs`:
+
+- **A source file of a Kitflow kit** (`.html`, `.css`, `.svg` or `.md` under the kit's `src/`): it runs that kit's own `build.mjs` with Node, which rewrites the generated files in the kit folder. If the build fails, the agent sees the errors.
+- **Any other file:** it does nothing.
+
+`build.mjs` is a file in your project, so the hook runs code from the repo you have open, as `node kit/build.mjs` would. The build works offline: it reads your files and git history and calls no server.
+
+Codex runs no hook: the plugin turns it off there, and the agent runs the build itself. Nothing else in Kitflow runs unless you ask for a kit, a story or a proof. To stop the hook, disable the plugin.
+
 ## What it writes in your project
 
 ```
@@ -68,7 +79,7 @@ Proof reads git, so it needs the history. A CI job that builds the kit under `pr
 
 **Connected stories.** A brief's `depends_on` names the stories it builds on, with any check or decision it leans on in brackets: `depends_on: [flow-household-members (H8.6, D-53)]`. Other links go in a `## Connects to` list in the brief: `- changes flow-x: why`, `- relates flow-x`, or `- conflicts flow-x: why`. Each story's header shows them both ways, every story by name: "Builds on" and "Built on by", "Changes" and "Changed by", "Relates to", and "Conflicts with" in the warning tone. Past five names the rest fold behind "N more" (three on a phone). A conflict is one line under Needs you until a decision is cited on it (`conflicts flow-x (D-12)`). The build checks every link: under `## Connects to` a story, check or decision that doesn't exist, or an unknown type, is an error; in `depends_on` it is a warning, because older briefs name stories never written down. It also writes `kit/map/map.md`, every story in two lines and every link in one, which an agent reads instead of opening every brief. The storybook's **Map**, under Home in the sidebar, shows every story at once: a lane per epic, a card per story in number order with its status and "built on by N"; a name too long for its card is cut in the middle, whole on hover. Pick a story, or find it with `/`, to draw what it builds on and what was built on it; Status and Epic fade the rest without moving a card. On a phone the map is a timeline per epic, and a story opens in place with its links as rows.
 
-**Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes. In Cursor and Claude Code a hook runs it after each edit in `kit/src/`.
+**Issues and epics (opt-in).** Set `tracker: { kind: github, repo: owner/name }` in `kit/kit.brief.md` (GitLab: `kind: gitlab` and `host:`) and every story names its epic and the issues it covers, shown as linked chips on the page and in the markdown twin. The build stores numbers only and never calls the tracker, so it still works offline. Leave it `off` (the default) and nothing changes.
 
 ## Inside the repo
 
@@ -147,7 +158,7 @@ In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `ki
 
 A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs` draws the kit scene with a real renderer to take its screenshots: on a desktop it opens a window for a moment; on a server or in CI it runs under `xvfb-run` (install `xvfb`), because Godot's `--headless` mode draws nothing. Mechanic tests run with `--headless` and need no display.
 
-A three.js kit needs `three` installed in the game (`npm install`) and Playwright where capture runs (`npm install --no-save playwright && npx playwright install chromium`). `node kit/capture.mjs` serves the game folder, opens the kit page in headless Chromium at the base size with the device scale set to the whole number, and uses the software renderer: no GPU and no display. Mechanic tests are the game's own Node tests (`node --test`, or Vitest when the game uses it).
+A three.js kit needs `three` installed in the game (`npm install`) and Playwright where capture runs (`npm install --no-save playwright@1.63.0 && npx playwright install chromium`). `node kit/capture.mjs` serves the game folder, opens the kit page in headless Chromium at the base size with the device scale set to the whole number, and uses the software renderer: no GPU and no display. Mechanic tests are the game's own Node tests (`node --test`, or Vitest when the game uses it).
 
 **Optional companions.** Kitflow works without any of these, and nothing installs them for you:
 

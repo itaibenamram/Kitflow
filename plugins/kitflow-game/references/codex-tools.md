@@ -1,6 +1,6 @@
 # Kitflow on Codex
 
-Codex has no question tool and no plugin hooks.
+Codex has no question tool, and Kitflow installs no hook there.
 
 | Need | How |
 |---|---|
