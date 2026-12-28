@@ -18,13 +18,14 @@ The user is a game owner, not a UI designer. Find out everything you can from th
    - Use the harness's question tool: see `../../references/` (`cursor-tools.md`, `claude-code-tools.md`, `codex-tools.md`).
    - Round 1, about the game, is the only open-ended round.
 3. **Write the brief.** Create `kit/kit.brief.md` in the exact shape below and run `node <plugin root>/assets/validate.mjs --brief kit/kit.brief.md`; fix every error. Then show the user a short playback: platforms and frames with their whole-number scale, base size and UI scale, input per platform, the design idea in two sentences with its numbers, the accent and what it means, tiers and their second signal, which part families are in. End with **"Approve, or tell me what to change."**
-4. **Gate.** Change the file and replay it until the user approves. Then use **kitflow-game:kit-build**. Don't build anything in this skill.
+4. **Gate.** Change the file and replay it until the user approves. Then set `status: approved` in the brief, so a later session knows, and use **kitflow-game:kit-build**. Don't build anything in this skill.
 
 ## Brief shape
 
 ```markdown
 ---
 product: <name>
+status: for approval              # approved once the user says so; kit-build reads it
 one_liner: <genre, camera and the core loop in one line>
 engine: godot | three             # from the scan
 engine_version: "4.x"             # Godot: project.godot's features; three.js: "0.187" from package.json

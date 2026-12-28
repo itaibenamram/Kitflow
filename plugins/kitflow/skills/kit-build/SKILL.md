@@ -11,6 +11,8 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 
 ## Steps
 
+**First, the approval.** A `kit/kit.brief.md` that says `status: for approval` hasn't been approved: go back to **kitflow:kit-interview** step 3 and build nothing. A brief with no `status` is from before this rule and counts as approved.
+
 1. **Copy the plugin assets** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories

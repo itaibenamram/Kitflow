@@ -13,6 +13,8 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 
 ## Steps
 
+**First, the approval.** A `kit/kit.brief.md` that says `status: for approval` hasn't been approved: go back to **kitflow-game:kit-interview** step 3 and build nothing. A brief with no `status` is from before this rule and counts as approved.
+
 1. **Copy the scripts** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
