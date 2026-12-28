@@ -11,6 +11,8 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 
 ## Steps
 
+**Only fixing a build error?** Make the smallest edit that fixes it, keep the version, build, report and stop.
+
 **First, the approval.** A `kit/kit.brief.md` that says `status: for approval` hasn't been approved: go back to **kitflow:kit-interview** step 3 and build nothing. A brief with no `status` is from before this rule and counts as approved.
 
 1. **Copy the plugin assets** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
@@ -34,10 +36,10 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    - The `frames` section shows the frame once, with one real screen inside, so stories can copy it. That is the only full screen in the kit page.
    - Then draw that same screen as the first base screen, `kit/src/screens/<name>.v1.html` (story-build's story-anatomy.md, Full screens). With an existing app, add one for each main screen as it is today: every story starts from them. If the kit's app layout isn't `.side` and `.tabbar`, name its classes in the brief: `app_layout: { desktop: rail, phone: bottom-nav }`.
 5. **Start the rulebook** if the kit has none (the build notes `no STYLE.md yet`). Copy `../../references/style-template.md` to `kit/STYLE.md` and turn each house rule from the brief into one numbered rule under the group it fits (Words, Layout, Look, Phone and feedback), citing `*(kit interview, <date>)*`. Empty groups stay as headings. The brief keeps its house rules as the interview's record; from now on the owner's UI comments become rules in `STYLE.md`, not in the brief. `style: <path>` in the brief points elsewhere, relative to the kit folder (`style: ../STYLE.md` for a file at the repo root).
-6. **Build:** run `node kit/build.mjs`. Fix every error, and rerun until it prints `valid`.
+6. **Build:** run `node kit/build.mjs`. Fix every error, and rerun until it prints `valid`. **Can't reach `valid`?** When Node is missing, or an error can't be fixed without changing what the user approved, stop: keep the files, tell the user the error and what it needs, and don't call the work finished.
 7. **If `include.drift_audit` is true**, use **kitflow:kit-drift-audit** now, so the review sees the finished kit.
 8. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, then rebuild.
-9. **Hand over:** tell the user where `kit/kit.html` is and that `kit/index.html` is the storybook (every page in one place, opens offline), list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
+9. **Hand over** only when `node kit/build.mjs` prints `valid` after the last fix; name any `[must]` that is still open. Tell the user where `kit/kit.html` is and that `kit/index.html` is the storybook (every page in one place, opens offline), list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
 
 **Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Then do steps 1 (scripts only), 5 (only if there is no `STYLE.md` yet), 6, 8 and 9.
 
@@ -49,6 +51,7 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 | `include.skeletons: false` | no `.sk` anywhere |
 | `include.motion: state` | hover, focus and in-place updates only, described in the controls' captions; no `motion` section (that is for `brand`) |
 | `theme: system` | one token set with `light-dark()`; the build adds the theme switch |
+| `theme: light` or `dark` | the same value on both sides of every `light-dark()`, and no theme `.seg` on the kit page: the look stays the same whatever the reader's system or the storybook's switch says |
 
 ## Common mistakes
 

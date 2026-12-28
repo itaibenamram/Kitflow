@@ -1,6 +1,6 @@
 ---
 name: story-build
-description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, or when kit/src/flow-*.html fails node kit/build.mjs. Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
+description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is approved and the flow page is not written yet, when kit/src/flow-*.html fails node kit/build.mjs, or when the user asks to build the code of an approved story. Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
 ---
 
 # Story build
@@ -10,6 +10,8 @@ description: Use when a Kitflow story brief (kit/stories/<slug>.brief.md) is app
 Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, **using only kit parts at the kit's real size**. The build checks the page and writes the markdown twin `kit/stories/<slug>.md` for tickets. The brief is the contract: same screens, same order, same checks, same open questions.
 
 ## Steps
+
+**Only fixing a build error?** Make the smallest edit that fixes it, keep the status and version, build, report and stop: no reviewers, no new approval. If the fix would change what the user approved, use **kitflow:story-revise**.
 
 1. **Read.**
    - The story brief.
@@ -32,10 +34,10 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - **Real, consistent content.** The same room, names and numbers on every screen.
    - Brief **Open** items go in `#open`, with the proposed answer when there is one. **Assumed** items go in the step caption where they show.
    - **No status words.** The status and version live in the brief, each check's state in `checks.md`. The build writes them into the header, after each check and in the needs table, so leave them out of the page. It also puts the page in its reader's order: screens in a strip on top, your open questions under them as "For you", and the builder's parts closed at the end.
-4. **Build.** If `kit/storybook.mjs`, `kit/erd.mjs`, `kit/screens.mjs`, `kit/map.mjs` or `kit/story-page.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs` and `story-page.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. If the kit covers phones, its controls are under 44px and `kit.css` has no `--h-phone`, add that token and the `.frame.phone` line that uses it from the plugin's `assets/kit.base.css` (a kit change, 1.0 → 1.1). Run `node kit/build.mjs` and fix every error until it says `valid`. Then settle each warning: fix it, or keep it and say why at the hand-over. Never edit `kit/stories/<slug>.md`; the build writes it.
+4. **Build.** If `kit/storybook.mjs`, `kit/erd.mjs`, `kit/screens.mjs`, `kit/map.mjs` or `kit/story-page.mjs` is missing, or the `KITFLOW_VERSION` in `kit/storybook.mjs` is older than the one in the plugin's `assets/storybook.mjs`, the kit's build scripts are behind: first copy `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs` and `story-page.mjs` from the plugin's `assets/` into `kit/`, and tell the user which version they moved to. If the kit covers phones, its controls are under 44px and `kit.css` has no `--h-phone`, add that token and the `.frame.phone` line that uses it from the plugin's `assets/kit.base.css` (a kit change, 1.0 → 1.1). Run `node kit/build.mjs` and fix every error until it says `valid`. **Can't reach `valid`?** When Node is missing, or an error can't be fixed without changing what the user approved, stop: keep the files, tell the user the error and what it needs, and don't call the work finished. Then settle each warning: fix it, or keep it and say why at the hand-over. Never edit `kit/stories/<slug>.md`; the build writes it.
 5. **Review the first drawing,** with two fresh readers with one job each, one after the other. (After feedback, only the steps that need it: **kitflow:story-revise** step 6.) **First the story reviewer,** with the prompt in `../../agents/story-reviewer.md`, the kit folder, the plugin root and the slug: is every screen real and whole, and is it the approved brief? Fix each `[must]` and rebuild; don't send it again.
    **Then the Designer** (unless `designer: off` in `kit/kit.brief.md`): start a fresh Designer with the prompt in `../../agents/designer.md`: "Review mode. Kit `kit/`, plugin root `<the plugin root, two folders above this skill>`, story `<slug>`, PR #<n> if there is one." It fixes looks and words on its own, records the review in the brief's `## Design review`, and returns what it could not decide. It runs once, on screens that are already whole. A Designer never runs in the same context as the writer: its value is fresh eyes and `STYLE.md` alone.
-6. **Hand over.** Give the user:
+6. **Check, then hand over.** Run `node kit/build.mjs` once more, after the reviewers' last fix: hand over only when it says `valid`. Say what each `[must]` became, or that it is still open, and say so when the screens were reviewed without screenshots. Give the user:
    - the page `kit/flow-<slug>.html` and the twin `kit/stories/<slug>.md`; the story is also in the storybook, `kit/index.html#flow-<slug>`;
    - the open questions, repeated;
    - the `STYLE.md` rules the screens lean on (a few S-numbers), each `deviation: S<n>, because …`, and the Designer's "for owner" questions, if any;
@@ -52,6 +54,8 @@ Everything about a story shares one branch and one pull request: the brief, the 
 Split only for a reason: the owner asks, the code is too big to review in one go, or another story needs this one's screens now. Then the first pull request carries the story and its first part.
 
 ## When the code is built from a story
+
+**Start only when the user asks for the code.** Approving a story approves the story: if nobody asked for the code yet, say it is approved and stop.
 
 The agent that implements an approved story moves it along, in the brief only (the build updates the page):
 

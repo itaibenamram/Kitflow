@@ -47,7 +47,9 @@ test("evidence names a GDScript test by its function: 'stacks merge up to 20' is
     const kit = join(dir, "kit");
     V.recordVerified(kit, "G1.2", { result: "pass", evidence: "tests/inventory_test.gd › stacks merge up to 20" });
     assert.equal(V.readProofs(kit).proofs.get("G1.2").state, "proven");
-    V.recordVerified(kit, "G1.2", { result: "pass", evidence: "tests/inventory_test.gd › stacks never merge" });
+    assert.throws(() => V.recordVerified(kit, "G1.2", { result: "pass", evidence: "tests/inventory_test.gd › stacks never merge" }), /nothing was recorded/);
+    const checks = join(kit, "stories/checks.md");
+    writeFileSync(checks, readFileSync(checks, "utf8").replace(/stacks merge up to 20(?= \|| *\|)/, "stacks never merge"));
     assert.match(V.readProofs(kit).proofs.get("G1.2").why, /has no test named "stacks never merge"/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

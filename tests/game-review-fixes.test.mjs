@@ -186,12 +186,14 @@ test("a test that crashes is never a pass, even when Godot exits 0", { skip: !G.
   }
 });
 
-test("the runner is used only for files with test_ functions; an older SceneTree test still runs as a script", async () => {
+test("the runner is used only for files with test_ functions; a file without the test's function fails instead of running", async () => {
   const { dir, kit, game } = tempGame();
   try {
     writeFileSync(join(game, "tests/old_test.gd"), "extends SceneTree\n\nfunc _init() -> void:\n\tquit(0)\n");
     const old = G.godotCommand(kit, V.parseEvidence("tests/old_test.gd › bag opens")[0], { game_dir: "../game" });
-    assert.deepEqual(old.args.slice(-2), ["-s", "res://tests/old_test.gd"]);
+    assert.equal(old.noTest, "no test_bag_opens() in tests/old_test.gd");
+    const own = G.godotCommand(kit, V.parseEvidence("tests/old_test.gd › bag opens")[0], { game_dir: "../game", verify: { godot: "godot --headless --path {game} -s res://{file}" } });
+    assert.deepEqual([own.noTest, own.args.slice(-2)], [null, ["-s", "res://tests/old_test.gd"]], "the brief's own command may run it");
     const now = G.godotCommand(kit, e, { game_dir: "../game" });
     assert.ok(now.args.includes("res://ui/kit/test_runner.gd"));
   } finally {

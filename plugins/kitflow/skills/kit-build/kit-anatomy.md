@@ -77,6 +77,7 @@ Add sections in this order. Leave out a section when its condition is false.
 | `charts` | Charts | `include.data_viz` | the main chart in inline SVG, with a legend that uses status colors only for status |
 | `overlays` | Overlays and feedback | `include.overlays` | sheet or dialog, menu, toast |
 | `states` | Empty, error, loading | `include.empty_error` or `include.skeletons` | one empty, one error, and skeletons (`.sk`) shaped like the real rows |
+| `rtl` | Right to left | `include.rtl` | one real form and one list row inside `dir="rtl"`, with the rule for what mirrors (layout, arrows) and what doesn't (numbers, logos) |
 | `motion` | Motion | `include.motion: brand` | each allowed animation, its length, and what triggers it. In the kit, loop it with a pause so a still page shows it; under `prefers-reduced-motion` show the end state |
 | `frames` | Frames | always | the story frame for the platform (below) with one real screen, at page width. The kit draws it at page width and 640px tall (desktop) or 390×844 (phone); the caption lists the target sizes in `frames`, and stories show exact widths with the width toggle |
 | `drift` | Drift | `include.drift_audit` | written by **kitflow:kit-drift-audit** |

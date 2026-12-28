@@ -1,6 +1,6 @@
 ---
 name: kit-drift-audit
-description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when the user wants to know where UI code ignores the kit: raw colours, theme overrides or inline styles, HUDs pinned to fixed positions, small touch targets. Also when kit.brief.md has include.drift_audit true. Use instead of kitflow:kit-drift-audit in a Godot or three.js project.
+description: Use in a Godot or three.js game (engine: godot or three in kit/kit.brief.md, project.godot, or a package.json that depends on three when the product is a game, not a website with a 3D scene) when the user wants to know where UI code ignores the kit: raw colours, theme overrides or inline styles, HUDs pinned to fixed positions, small touch targets. Also when kit-build runs it for a brief with include.drift_audit true. It reports and changes no game code. Use instead of kitflow:kit-drift-audit in a Godot or three.js project.
 ---
 
 # Game kit drift audit
@@ -12,7 +12,8 @@ Game UI drifts from its kit in a few repeatable ways: colours typed into scripts
 ## Steps
 
 1. **Make sure `kit/drift.mjs` is there** (kit-build copies it with `kit/engine.mjs` and `kit/engines/<engine>/`; else copy them as in kitflow-game:kit-build step 1). If the game keeps UI outside `scripts/ui`, `scenes/ui` and `ui`, set `drift: { ui: [<folders>] }` in the brief. Only those folders count, and never the kit's own folder (`engine_kit_dir`), so effects scripts (VFX, shaders, particles) may keep their own colours.
-2. **Run** `node kit/drift.mjs`. Each line is `impact rule file:line message`; the last line gives the counts. `nothing was checked` means it found no UI files: set `drift.ui` (step 1) and run it again; never report that as no drift.
+   Run from `/kit` with `include.drift_audit: false` in the brief? Set it to `true`, so the kit page gets its Drift section.
+2. **Run** `node kit/drift.mjs`. Each line is `impact rule file:line message`; the last line gives the counts. `nothing was checked` means it found no UI files: set `drift.ui` (step 1) and run it again; never report that as no drift. `can't find <folder>` means `drift.ui` names a folder that isn't there: correct it, because that part was not audited.
 
    | Rule | Finds | Fix |
    |---|---|---|

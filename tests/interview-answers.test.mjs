@@ -14,6 +14,8 @@ import { answered, GAME_ANSWERS, GAME_FILL, ONLY, questions, templateBrief, WEB_
 const load = (f) => import(pathToFileURL(join(gameAssets, f)).href);
 const T = await import(pathToFileURL(join(threeEngine, "engine.mjs")).href);
 const G = await load("engines/godot/engine.mjs");
+const { kitPrint } = await load("kit-render.mjs");
+const V = await load("validate.mjs");
 const { KIT_SCRIPTS, GAME_KIT_SCRIPTS } = await import(pathToFileURL(join(root, "scripts/sync-core.mjs")).href);
 const example = { godot: gameExample, three: threeExample };
 const NEW_FAMILIES = ["hud", "touch", "menus"];
@@ -61,6 +63,20 @@ function addPart(engine, dir, family) {
   else writeFileSync(f, s.replace("</main>", `<section class="kit-family" data-family="${family}"><div data-kit-part="${family}-sample" data-kit-family="${family}" data-kit-new="false" data-kit-rule="**One** sample.">Sample</div></section>\n</main>`));
 }
 
+// Stands in for the capture (it needs the engine, and "photographs" below runs it for real): the example's pictures,
+// filed as this kit's, one per part and frame that the answers ask for.
+function photographed(kit) {
+  const manifest = join(kit, "shots/manifest.json");
+  const m = JSON.parse(readFileSync(manifest, "utf8"));
+  const brief = V.frontmatter(join(kit, "kit.brief.md"));
+  const { file } = m.parts[0];
+  const parts = [...new Map(m.parts.map((p) => [p.part, p])).values()];
+  const frames = V.framePlatforms(brief).map(([frame, platform]) => ({ frame, platform, file }));
+  const family = NEW_FAMILIES.find((f) => brief.include?.[f] === "true");
+  if (family) parts.push({ ...parts[0], part: `${family}-sample`, family });
+  writeFileSync(manifest, JSON.stringify({ ...m, made_from: kitPrint(kit, brief), problems: [], frames, parts: frames.flatMap((f) => parts.map((p) => ({ ...p, ...f }))) }));
+}
+
 // What a first run does with a brief: check it, write the kit, (photograph it,) build. Returns what went wrong.
 async function firstRun(engine, patch, { capture = false } = {}) {
   const dir = newGame(engine, answered(templateBrief("kitflow-game", GAME_FILL(engine)).text, patch));
@@ -75,6 +91,7 @@ async function firstRun(engine, patch, { capture = false } = {}) {
       if (r.status === 0 || !r.said.includes(`switches on ${family}`)) return `build: a kit with no ${family} part should fail and name the family`;
       addPart(engine, dir, family);
     }
+    if (!capture) photographed(kit);
     if (capture) { const bad = await step("capture", [join(kit, "capture.mjs")]); if (bad) return bad; }
     return await step("build", [join(kit, "build.mjs")]);
   } finally {

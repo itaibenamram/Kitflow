@@ -1,6 +1,6 @@
 ---
 name: kit-build
-description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when the game brief is approved and the kit (ui/kit/kit.tscn, or ui/kit/kit.html for three.js) does not exist yet, when the user asks to add or change game kit parts, or when node kit/build.mjs reports kit scene errors. Use instead of kitflow:kit-build in a Godot or three.js project.
+description: Use in a Godot or three.js game (engine: godot or three in kit/kit.brief.md, project.godot, or a package.json that depends on three when the product is a game, not a website with a 3D scene) when the game brief is approved and the kit (ui/kit/kit.tscn, or ui/kit/kit.html for three.js) does not exist yet, when the user asks to add or change game kit parts, or when node kit/build.mjs reports kit scene errors. Use instead of kitflow:kit-build in a Godot or three.js project.
 ---
 
 # Game kit build
@@ -12,6 +12,8 @@ A game never runs HTML, so its kit lives in the engine: **one Godot `Theme`** (`
 The page contract (families, part ids, metadata, what each part shows) is in [kit-anatomy.md](kit-anatomy.md).
 
 ## Steps
+
+**Only fixing a build error?** Make the smallest edit that fixes it, keep the version, build, report and stop.
 
 **First, the approval.** A `kit/kit.brief.md` that says `status: for approval` hasn't been approved: go back to **kitflow-game:kit-interview** step 3 and build nothing. A brief with no `status` is from before this rule and counts as approved.
 
@@ -35,15 +37,15 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
    - **`hud`, `touch` or `menus` is on:** there are no ready parts, so write one part for each thing the brief names: a script in `parts/` under a new name (kit-gen refreshes only its own files there), a node in a new family block, and the same four `kit_` values. Nothing named? Ask the user which parts, or switch the family off in the brief.
    - **The game has no catalog or rules file yet** (a new game): `kit.gd` calls `Catalog` and `InventoryRules`, which don't exist, so it won't load. Point those calls at a sample you write in `<engine_kit_dir>/sample.gd` from the brief's nouns: items with `id`, `name`, `tier`, `slot`, `stats` and `icon`, a bag (`bag`, `worn`), the column count and the slot names. Start it with `# Sample data until the game has its own`, and say so at the hand-over. Never write the game's rules to fill the kit.
    - Parts are presentational: a part script takes plain data (`show_bag(bag, columns)`) and has no game logic.
-   - No `Color(...)`, `Color.RED`, `theme_override_*` or `add_theme_*_override` in `kit.tscn` or `kit.gd`. A look the theme doesn't have yet is a new type variation in kit-gen's theme, from a brief value.
-4. **Import:** `godot --headless --path <game> --import`. It must finish with no `ERROR` lines.
-5. **Capture:** `node kit/capture.mjs`. Godot's headless mode draws nothing, so it needs a renderer: on a desktop it opens a window for a moment; on a server or in CI it runs itself under `xvfb-run` when `DISPLAY` is unset. It prints one line per frame, e.g. `2400x1080: 16 parts, 0 problems`. Fix every problem (touch size, safe area, scale) in the scene or the brief and capture again.
+   - No `Color(...)`, `Color.RED`, `theme_override_*` or `add_theme_*_override` in `kit.tscn` or `kit.gd`. kit-gen writes only the variations kit-anatomy.md lists. For another look (an HP bar), make `<engine_kit_dir>/theme_extra.tres`, a Theme with that type variation and colours from the brief's palette, set it as the part's own `theme`, and say so at the hand-over; everything else still comes from `theme.tres`.
+4. **Import:** `godot --headless --path <game> --import`. It must finish with no `ERROR` lines. An error in the kit's files: fix it. One in the game's own files, or one you can't fix: stop, show it to the user, and don't call the kit finished.
+5. **Capture:** `node kit/capture.mjs`. Godot's headless mode draws nothing, so it needs a renderer: on a desktop it opens a window for a moment; on a server or in CI it runs itself under `xvfb-run` when `DISPLAY` is unset. It prints one line per frame, e.g. `2400x1080: 16 parts, 0 problems`. Problems (touch size, safe area, scale) make it exit 1 and fail the build: fix each one in the scene or the brief and capture again. Capture again after any change to the kit too; the build refuses screenshots of an older one.
    **A tool is missing** (Godot, `xvfb-run` on a machine with no display, or for three.js Playwright or `three`): install it if you can. If you can't, stop here. Keep the files you wrote, tell the user what is missing and which commands are left (import, capture, build), and don't call the kit finished or draw a screen flow from it: the build fails without screenshots.
 6. **Start the rulebook** if the kit has none (the build notes `no STYLE.md yet`). Copy `../../references/style-template.md` to `kit/STYLE.md` and turn each house rule from the brief into one numbered rule under the group it fits (Words, Layout, Look, Phone and feedback), citing `*(kit interview, <date>)*`. Empty groups stay as headings. The brief keeps its house rules as the interview's record; from now on the owner's UI comments become rules in `STYLE.md`, not in the brief. `style: <path>` in the brief points elsewhere, relative to the kit folder (`style: ../STYLE.md` for a file at the repo root).
-7. **Build:** `node kit/build.mjs` until it prints `valid`. Kit scene errors name the file and line.
+7. **Build:** `node kit/build.mjs` until it prints `valid`. **Can't reach `valid`?** When Node is missing, or an error can't be fixed without changing what the user approved, stop: keep the files, tell the user the error and what it needs, and don't call the work finished. Kit scene errors name the file and line.
 8. **If `include.drift_audit` is true**, use **kitflow-game:kit-drift-audit** now, so the review sees the finished kit with its Drift section.
 9. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, capture and rebuild.
-10. **Hand over:** `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
+10. **Hand over** only when the build prints `valid` after the last fix; name any `[must]` that is still open. `kit/kit.html` is the kit page and `kit/index.html` the storybook (opens offline). List the families in one line, the frames captured, the drift counts and top three fixes if the audit ran, and what comes next: `/story <what the player does>`.
 
 **three.js** (`engine: three`): the steps are the same with these files. Step 2 writes `theme.css`, `tokens.js` and `parts/*.js` (always) and `kit.html`, `kit.css`, `kit.js` (when missing) under `engine_kit_dir`. Step 3 fills `kit.js`'s `sample()` with imports of the game's catalog and rules; parts are elements with `data-kit-*` attributes (three.js section of [kit-anatomy.md](kit-anatomy.md)), and the game's own HUD imports the same `parts/*.js`. Step 4 is `npm install` in the game (three must be in `node_modules`). Step 5 needs Playwright where it runs (`npm install --no-save playwright@1.63.0 && npx playwright install chromium`): capture serves the game folder, opens `kit.html` in headless Chromium at the base size with the device scale set to the whole number, and needs no GPU or display.
 
@@ -61,7 +63,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 
 ## Common mistakes
 
-- **Colours in code.** `modulate = Color(1, 0, 0)` on a "danger" label. Add a theme type variation (`LabelBad`) from the brief's palette instead.
+- **Colours in code.** `modulate = Color(1, 0, 0)` on a "danger" label. Use the theme's type variation (`LabelBad`), or add one as step 3 says.
 - **Rules that describe.** "The bag grid." State what a screen must do: "**The bag is 6 × 4**, filled left to right; the count shows used of total."
 - **Game logic in a part.** A bag grid that sorts or merges stacks. That belongs to the mechanic and its tests; the part only draws what it is given.
 - **Typed numbers that the rules file owns.** The scene reads `InventoryRules` constants so the kit can't drift from the game.

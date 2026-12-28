@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { loadEngine } from "./engine.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { kitPrint } from "./kit-render.mjs";
 import { frameScale, framePlatforms, frontmatter, gameDir, phoneMetrics, refuseUnknownOptions, size } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -32,9 +33,13 @@ export async function capture(kitDir, { log = console.log, run = spawnSync } = {
   const shots = join(kitDir, "shots.new");
   rmSync(shots, { recursive: true, force: true });
   mkdirSync(shots, { recursive: true });
-  await engine.prepareCapture?.({ kitDir, brief, game, run, log });
   try {
+    await engine.prepareCapture?.({ kitDir, brief, game, run, log });
     return await frames(kitDir, { brief, engine, game, phone, shots, final, run, log });
+  } catch (e) {
+    rmSync(shots, { recursive: true, force: true });
+    log(`ERROR ${e.message}\nkit/shots left as it was: capture again once this is fixed`);
+    return { failed: true, entries: [], problems: [] };
   } finally {
     await engine.finishCapture?.();
   }
@@ -78,7 +83,7 @@ async function frames(kitDir, { brief, engine, game, phone, shots, final, run, l
     log(`kit/shots left as it was: capture again once every frame draws`);
     return { failed, entries, problems };
   }
-  writeFileSync(join(shots, "manifest.json"), JSON.stringify({ base: brief.base, frames: framePlatforms(brief).map(([frame, platform]) => ({ frame, platform, file: `shots/${frame}/_frame.png` })), parts: entries, problems }, null, 2) + "\n");
+  writeFileSync(join(shots, "manifest.json"), JSON.stringify({ base: brief.base, made_from: kitPrint(kitDir, brief), frames: framePlatforms(brief).map(([frame, platform]) => ({ frame, platform, file: `shots/${frame}/_frame.png` })), parts: entries, problems }, null, 2) + "\n");
   rmSync(final, { recursive: true, force: true });
   renameSync(shots, final);
   return { failed, entries, problems };
@@ -86,6 +91,13 @@ async function frames(kitDir, { brief, engine, game, phone, shots, final, run, l
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   refuseUnknownOptions(process.argv.slice(2));
-  const r = await capture(here);
-  process.exit(r.failed ? 1 : 0);
+  // Problems (touch size, safe area, scale) fail the run too: the shots are saved so they can be looked at.
+  try {
+    const r = await capture(here);
+    if (!r.failed && r.problems.length) console.log(`ERROR ${r.problems.length} problem(s) to fix in the kit or the brief; then capture again`);
+    process.exit(r.failed || r.problems.length ? 1 : 0);
+  } catch (e) {
+    console.log(`ERROR ${e.message}`);
+    process.exit(1);
+  }
 }
