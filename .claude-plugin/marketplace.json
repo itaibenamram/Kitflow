@@ -8,12 +8,12 @@
     {
       "name": "kitflow",
       "source": "./plugins/kitflow",
-      "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories."
+      "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories. In Claude Code and Cursor, a hook rebuilds the kit after each edit in its src/ folder by running the project's own kit/build.mjs."
     },
     {
       "name": "kitflow-game",
       "source": "./plugins/kitflow-game",
-      "description": "Kitflow for Godot and three.js games: a kit that lives in the engine (Godot Theme + kit scene, or theme.css + a kit page over a three.js canvas), mechanic and screen-flow stories, checks proven by the engine's tests."
+      "description": "Kitflow for Godot and three.js games: a kit that lives in the engine (Godot Theme + kit scene, or theme.css + a kit page over a three.js canvas), mechanic and screen-flow stories, checks proven by the engine's tests. In Claude Code and Cursor, a hook rebuilds the kit after each edit in its src/ folder by running the project's own kit/build.mjs."
     }
   ]
 }

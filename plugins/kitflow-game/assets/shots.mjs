@@ -70,7 +70,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   const screens = reviewedAs(html, uses);
   const since = changed ? sinceReview(html, uses, readDesignReviews(kitDir, slug).at(-1)?.screens) : null;
   if (since?.same || since?.known) only = since.changed;
-  if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright && npx playwright install chromium", files: [], screens, since };
+  if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright@1.63.0 && npx playwright install chromium", files: [], screens, since };
   if (only && !only.length) return { files: [], screens, since, noFrame: [], noPhone: [], cutOff: [], sideways: 0 };
   const phoneKit = coversPhone(frontmatter(join(kitDir, "kit.brief.md")) ?? {});
   const out = join(kitDir, ".shots", slug);
