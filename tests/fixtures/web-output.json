@@ -1,8 +1,8 @@
 {
   "relay": {
     "flow-hand-off.html": "66975e84bcecd1f5475a18e516ad3636ac9f16b13769c39aaf31eedeceb934db",
-    "flow-local-api.html": "1b5522d49066b1d7618f98d954afec72272bdb1b2cbfcfc3d2adfcdd9c79b1da",
-    "index.html": "797e5169126bf9285687ace149dc65619cf5fc38f265696b44b6081201b94e81",
+    "flow-local-api.html": "6ae811e6ec4c59d00dd931f05af435d258b8a7f441f564a237e0cae142ea7fc8",
+    "index.html": "75263e86bbffbea37c042a0436e3c3514100712deb282a31e4fe37e05d80527f",
     "kit.html": "bf81bff6dfbbdc25455333c41330c7e11c96abff2424a7e8813f686751e310d2",
     "screen-room.html": "b69759c6852b4b3c83f605e2d4ce31d9e1e7c434711e5f02cc3480adb09bdb2c",
     "screen-settings.html": "2868d837bc174b0d307d6141bb5e09e1b1df30672d77515d56e5304bb5956c3b",
@@ -10,7 +10,7 @@
     "stories/decisions.md": "4fc223bb928a344f1ff9c671536c6909c011c67777c20a48fcd152edcf639a8d",
     "stories/epics.md": "868210bb014d4d39c026a9a85364a4f7e2a29279fe2737deb03e2591abc1b50d",
     "stories/hand-off.md": "c6acf7c6cd7515c07dbdfe84d2c4c30dc36c14bec88a358c46ada93b43f18543",
-    "stories/local-api.md": "2afb42bf96b52f5ee37f99daf23f69d60e6f27198d22d8c4bcd0fcb245bab630"
+    "stories/local-api.md": "0a30eca7d322066e4c25a6877dd2c0567eddd3d5da26fe2853cdb4d7a1c296b9"
   },
   "kitflow": {
     "flow-cards-and-ideas.html": "90f6fa120de4cc3c51e0c0c66b0f1cb2b1e2e06e41126d1657c4e0bc022323ee",

@@ -113,7 +113,7 @@ let session = null;
 
 export async function prepareCapture({ kitDir, game, log }) {
   const pw = playwright(kitDir);
-  if (!pw) return log("Playwright is not installed: npm install --no-save playwright && npx playwright install chromium");
+  if (!pw) return log("Playwright is not installed: npm install --no-save playwright@1.63.0 && npx playwright install chromium");
   if (!threeBuild(game)) return log(`three is not installed in ${game}: run npm install there`);
   const { server, url } = await serve(game);
   const browser = await pw.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--font-render-hinting=none", "--disable-lcd-text"] });
