@@ -62,8 +62,19 @@ export function kitSource(brief, frames, esc) {
 // Capture. Godot's --headless mode draws nothing, so this needs a real renderer: on a desktop it opens a window for
 // a moment; on a server or in CI it runs under xvfb-run when DISPLAY is unset. A fresh clone imports once first.
 export function prepareCapture({ game, run }) {
-  if (!existsSync(join(game, ".godot"))) run(process.env.GODOT || "godot", ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+  importOnce(game, run, process.env.GODOT || "godot");
 }
+
+function importOnce(game, run, bin) {
+  if (existsSync(join(game, ".godot"))) return;
+  const r = run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+  // No status and an error: the engine couldn't start, which the capture or the test itself reports.
+  if (r?.status) throw new Error(`Godot could not import the game (exit ${r.status}):\n${errorLines(`${r.stdout ?? ""}${r.stderr ?? ""}`)}`);
+}
+
+const errorLines = (said) => said.split("\n").filter((l) => /ERROR|error/.test(l) && !/ALSA|audio/i.test(l)).slice(0, 10).join("\n");
+// A font, icon or scene that didn't load: Godot logs it, draws something else and still exits 0.
+const NOT_LOADED = /^\s*(?:ERROR|WARNING): .*(?:Failed loading resource|No loader found for resource|Cannot open file|Kitflow: no icon)/m;
 
 // One frame: kit.tscn drawn at the base size (frame / scale) and scaled up with nearest filtering by capture.gd,
 // which writes <out>/<part>.png and <out>/parts.json ({ parts: [{ part, family, rule, new, base_w, base_h }], problems }).
@@ -74,8 +85,9 @@ export function captureFrame({ brief, game, frame, platform, scale, out, phone, 
   const args = ["--path", game, "--rendering-driver", "opengl3", "-s", `res://${engineKit}/capture.gd`, "--", `--frame=${frame}`, `--scale=${scale}`, `--platform=${platform}`, `--out=${out}`, `--inset=${phone.safe_inset}`, `--dpr=${phone.dpr}`, `--min-pt=${phone.min_tap_pt}`, `--scene=res://${engineKit}/kit.tscn`];
   const r = xvfb ? run("xvfb-run", ["-a", "-s", "-screen 0 2560x1440x24", bin, ...args], { encoding: "utf8", timeout: 300000 }) : run(bin, args, { encoding: "utf8", timeout: 300000 });
   const said = `${r.stdout ?? ""}${r.stderr ?? ""}`;
-  const ok = r.status === 0 && !/SCRIPT ERROR|Parse Error/.test(said) && existsSync(join(out, "parts.json"));
-  return { ok, why: `exit ${r.status ?? r.error?.code}`, detail: said.split("\n").filter((l) => /ERROR|error/.test(l) && !/ALSA|audio/i.test(l)).slice(0, 10).join("\n") };
+  const lost = NOT_LOADED.test(said);
+  const ok = r.status === 0 && !lost && !/SCRIPT ERROR|Parse Error/.test(said) && existsSync(join(out, "parts.json"));
+  return { ok, why: lost ? "a file the kit uses did not load" : `exit ${r.status ?? r.error?.code}`, detail: errorLines(said) };
 }
 
 // Tests. Evidence "tests/inventory_test.gd › stacks merge up to 20" names a GDScript test; verify runs it with
@@ -84,7 +96,7 @@ export function captureFrame({ brief, game, frame, platform, scale, out, phone, 
 // function: test_ and the name with underscores) filled in, one argument per word of the template so a name with
 // spaces stays one argument. Without a template: GUT when the game has addons/gut; else Kitflow-game's runner
 // (kit-gen copies it to <engine_kit_dir>/test_runner.gd), which fails when no test matches; else the file runs as
-// a SceneTree script and exit code 0 is a pass.
+// a SceneTree script, exit code 0 is a pass, and the file must still have the test's function.
 export const GUT_COMMAND = "godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={func} -gexit";
 export const RUNNER_COMMAND = "godot --headless --path {game} -s res://{kit}/test_runner.gd -- --file={file} --name={name}";
 export const SCRIPT_COMMAND = "godot --headless --path {game} -s res://{file}";
@@ -98,14 +110,13 @@ export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.br
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
   const source = existsSync(found) ? readFileSync(found, "utf8") : "";
   const funcs = [...source.matchAll(/^[ \t]*func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
-  // The runner runs test_<name> methods; a file without one (an older SceneTree test that checks in _init and
-  // quits with its result) still runs as a script.
-  const chosen = template === RUNNER_COMMAND && !funcs.includes(func) ? SCRIPT_COMMAND : template;
-  const argv = String(chosen).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
+  const argv = String(template).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
   // GUT's -gunit_test_name matches by substring, so other tests that contain this one's name would run too.
-  const gut = String(chosen).includes("-gunit_test_name=");
-  // And it exits 0 when no test matched, so a test that isn't in the file fails the check without a run.
-  const noTest = gut && !funcs.includes(func) ? `no ${func}() in ${file}` : null;
+  const gut = String(template).includes("-gunit_test_name=");
+  // GUT, and a script run on its own, exit 0 when no test matched, so a test that isn't in the file fails the check
+  // without a run. Only a command the brief spells out may name a test some other way.
+  const own = typeof brief.verify === "object" && brief.verify?.godot;
+  const noTest = (!own || gut) && !funcs.includes(func) ? `no ${func}() in ${file}` : null;
   const ambiguous = gut && !noTest ? funcs.filter((f) => f !== func && f.includes(func)) : [];
   return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous, noTest };
 }
@@ -119,8 +130,7 @@ export const runner = {
   available: hasGodot,
   // A fresh clone has no .godot/ cache yet, so class_name scripts don't resolve: import once first.
   prepare(kitDir, brief, run, bin) {
-    const game = gameDir(kitDir, brief);
-    if (!existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
+    importOnce(gameDir(kitDir, brief), run, bin);
   },
   // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass. Nor is a GUT run that ran
   // nothing, or whose test is pending or asserted nothing: GUT exits 0 for those too.

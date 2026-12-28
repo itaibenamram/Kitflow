@@ -19,6 +19,8 @@ func show_item(p_item, p_count := 1) -> void:
 	item = p_item
 	count = p_count
 	_icon = load(item.icon) if item != null and String(item.icon) != "" and ResourceLoader.exists(item.icon) else null
+	if item != null and String(item.icon) != "" and _icon == null:
+		push_error("Kitflow: no icon at %s" % item.icon)
 	_resize()
 	queue_redraw()
 

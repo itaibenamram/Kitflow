@@ -4,11 +4,12 @@
 // It also holds the kit to its rules: every part has an id and a rule, and the brief's part families are the ones
 // in the kit. The engine adapter (engines/<engine>/engine.mjs) reads the parts and adds its own errors, such as
 // colours outside the theme.
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadEngine } from "./engine.mjs";
-import { frontmatter, phoneMetrics } from "./validate.mjs";
+import { framePlatforms, frontmatter, gameDir, phoneMetrics } from "./validate.mjs";
 
 export const FAMILIES = ["base", "items", "inventory", "hud", "touch", "menus"];
 // The kit's parts and every rule they break, from the engine's reading of its kit.
@@ -32,6 +33,18 @@ export function kitProblems({ source, parts, errors: engineErrors }, brief) {
   return [...errors, ...engineErrors];
 }
 
+// What the screenshots are made from: the engine kit's own files and the brief's frames. Capture writes it into the
+// manifest, so a kit that changed afterwards is not shown with pictures of the old one.
+export function kitPrint(kitDir, brief) {
+  const dir = join(gameDir(kitDir, brief), String(brief.engine_kit_dir ?? "ui/kit"));
+  const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; }) : []);
+  const files = walk(dir).filter((f) => /\.(gd|tscn|tres|html|css|m?[jt]s)$/.test(f) && !/(?:^|[\\/])(?:capture|test_runner)\.gd$/.test(f)).map((f) => [relative(dir, f).split("\\").join("/"), f]).sort(([a], [b]) => (a < b ? -1 : 1));
+  const h = createHash("sha256");
+  h.update(JSON.stringify([brief.base, brief.orientation, framePlatforms(brief), phoneMetrics(brief)]));
+  for (const [name, f] of files) h.update(`\n${name}\n${readFileSync(f, "utf8").replace(/\r\n/g, "\n")}`);
+  return h.digest("hex").slice(0, 12);
+}
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rule = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -47,9 +60,19 @@ export async function renderKit({ here }) {
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
   const warnings = [];
   for (const f of manifest.frames ?? []) if (!manifest.parts.some((p) => p.frame === f.frame)) errors.push(`kit: no screenshots for the ${f.platform} frame ${f.frame}; run node kit/capture.mjs`);
-  const shot = new Set(manifest.parts.map((p) => p.part));
-  const missing = parts.map((p) => p.id).filter((id) => !shot.has(id));
-  if (missing.length) warnings.push(`kit: ${missing.join(", ")} not in the screenshots; run node kit/capture.mjs`);
+  const drawn = (manifest.frames ?? []).map((f) => String(f.frame));
+  const asked = framePlatforms(brief).map(([f]) => String(f));
+  for (const f of asked) if (!drawn.includes(f)) errors.push(`kit: the brief's frame ${f} has no screenshots; run node kit/capture.mjs`);
+  if (manifest.made_from === undefined) warnings.push("kit: these screenshots don't say which kit they show (taken before Kitflow 0.31.7); run node kit/capture.mjs once");
+  else if (manifest.made_from !== kitPrint(here, brief)) errors.push("kit: the kit or its frames changed after the screenshots were taken; run node kit/capture.mjs");
+  const on = (id) => new Set(manifest.parts.filter((p) => p.part === id).map((p) => String(p.frame)));
+  const missing = parts.map((p) => p.id).filter((id) => !on(id).size);
+  if (missing.length) errors.push(`kit: ${missing.join(", ")} not in the screenshots; run node kit/capture.mjs`);
+  // Touch controls are hidden on PC on purpose; any other part belongs in every frame.
+  for (const p of parts) {
+    const gone = p.family === "touch" || !on(p.id).size ? [] : asked.filter((f) => drawn.includes(f) && !on(p.id).has(f));
+    if (gone.length) warnings.push(`kit: ${p.id} is not in the ${gone.join(", ")} screenshots; if it isn't hidden there on purpose, show it and capture again`);
+  }
   const img = (p) => {
     const file = join(here, p.file);
     if (!existsSync(file)) { errors.push(`kit: ${p.file} is missing; run node kit/capture.mjs`); return ""; }
@@ -71,7 +94,7 @@ export async function renderKit({ here }) {
     });
     return `<section class="sec" id="${f}"><h2 class="sec-hd">${title(f)}</h2>${figs.join("\n")}</section>`;
   });
-  const drift = String(include.drift_audit) === "true" ? await driftSection(here, warnings) : "";
+  const drift = String(include.drift_audit) === "true" ? await driftSection(here, errors) : "";
   const needs = (manifest.problems ?? []).map((p) => `<li data-kit-need="${esc(p.message)}">${esc(p.message)}</li>`);
   const product = esc(brief.product ?? "Kit");
   const page = `<!doctype html>
@@ -104,15 +127,16 @@ export async function renderKit({ here }) {
 </body>
 </html>
 `;
-  return { page, errors, warnings: [...warnings, ...(manifest.problems ?? []).map((p) => `kit: ${p.message}`)] };
+  return { page, errors: [...errors, ...(manifest.problems ?? []).map((p) => `kit: ${p.message}; fix it and run node kit/capture.mjs`)], warnings };
 }
 
 // The drift audit's findings (drift.mjs, next to this file): counts per rule, the top three fixes, every finding.
 const RULE_NAMES = { "raw-colour": "Raw colours", "theme-override": "Theme overrides", "fixed-position": "Fixed positions", font: "Fonts", "touch-size": "Touch size" };
-async function driftSection(here, warnings) {
-  if (!existsSync(join(here, "drift.mjs"))) { warnings.push("kit: include.drift_audit is on but kit/drift.mjs is missing; copy it from the plugin's assets"); return ""; }
-  const { audit, RULES } = await import(pathToFileURL(join(here, "drift.mjs")).href);
+async function driftSection(here, errors) {
+  if (!existsSync(join(here, "drift.mjs"))) { errors.push("kit: include.drift_audit is on but kit/drift.mjs is missing; copy it from the plugin's assets"); return ""; }
+  const { audit, missingFolders, RULES } = await import(pathToFileURL(join(here, "drift.mjs")).href);
   const r = await audit(here);
+  if (r.missing.length) errors.push(`kit: ${missingFolders(r.missing)}`);
   const counts = RULES.map((x) => `<span class="chip${r.counts[x] ? " warn" : ""}">${esc(RULE_NAMES[x] ?? x)} ${r.counts[x]}</span>`).join(" ");
   // A game with no UI yet is fine, but it was not checked, and the page must not call that "no drift".
   if (!r.files.length) return `<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit</h2><p class="sm mute">Nothing was checked: no UI files found outside the kit's own folder. If the game has some, name their folders in the brief, drift: { ui: [folders] }.</p></section>`;

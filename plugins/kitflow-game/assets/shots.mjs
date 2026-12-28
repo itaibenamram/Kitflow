@@ -18,7 +18,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expandScreens, readScreens } from "./screens.mjs";
-import { coversPhone, frontmatter, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
+import { coversPhone, frontmatter, partlyReviewedAs, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
 export const VIEWPORT = { width: 1600, height: 1000 };
@@ -67,8 +67,12 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
   const { html, uses } = expandScreens(readFileSync(existsSync(src) ? src : page, "utf8"), readScreens(kitDir));
-  const screens = reviewedAs(html, uses);
-  const since = changed ? sinceReview(html, uses, readDesignReviews(kitDir, slug).at(-1)?.screens) : null;
+  const last = readDesignReviews(kitDir, slug).at(-1)?.screens;
+  const drawn = (html.match(/<section\b[^>]*\bclass="[^"]*\bstep\b/gi) ?? []).length;
+  const beyond = (only ?? []).filter((n) => n > drawn);
+  if (beyond.length) throw new Error(`${slug} has ${drawn} step(s), so there is no step ${beyond.join(", ")}`);
+  const screens = only && !changed ? partlyReviewedAs(html, uses, only, last) : reviewedAs(html, uses);
+  const since = changed ? sinceReview(html, uses, last) : null;
   if (since?.same || since?.known) only = since.changed;
   if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright@1.63.0 && npx playwright install chromium", files: [], screens, since };
   if (only && !only.length) return { files: [], screens, since, noFrame: [], noPhone: [], cutOff: [], sideways: 0 };

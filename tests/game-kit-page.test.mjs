@@ -51,8 +51,8 @@ test("a capture problem is one line under Needs you, naming the part and frame",
     writeFileSync(f, JSON.stringify(m));
   });
   try {
-    assert.equal(run.status, 0, run.stdout + run.stderr);
-    assert.match(run.stdout, /kit: 2400x1080: sort-button is 36pt, needs 44pt/);
+    assert.equal(run.status, 1, "a kit with a known problem is not valid");
+    assert.match(run.stdout, /ERROR kit: 2400x1080: sort-button is 36pt, needs 44pt/);
     assert.ok(readFileSync(join(kit, "kit.html"), "utf8").includes(`<li data-kit-need="${message}">`));
     const index = readFileSync(join(kit, "index.html"), "utf8");
     assert.equal(index.split(message).length - 1 >= 1, true, "the storybook carries the problem");

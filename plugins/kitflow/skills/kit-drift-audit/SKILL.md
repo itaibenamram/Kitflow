@@ -1,6 +1,6 @@
 ---
 name: kit-drift-audit
-description: Use when a Kitflow kit exists for a project that already has UI code and the user wants to know where the code disagrees with the kit, when kit.brief.md has include.drift_audit true, or when components ignore the project's own tokens (wrong brand color, radius, hard-coded Tailwind colors). Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
+description: Use only when the project has a Kitflow kit (kit/src/kit.html) and existing UI code, and the user, or kit-build for a brief with include.drift_audit true, asks where the code disagrees with the kit (wrong brand color or radius, hard-coded Tailwind colors). It reports and changes no app code, so not for fixing one component. Not for games (project.godot, a three.js game, or engine: in the brief): those use kitflow-game. A website or app that only shows a three.js scene stays here.
 ---
 
 # Kit drift audit
@@ -38,7 +38,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
    - Add one side-by-side figure for each high-impact drift: today on the left, the kit on the right.
    - A raw color is allowed **only** between `<!-- drift:start -->` and `<!-- drift:end -->`, to show what the code does today.
    - Proposals show the user's answer and its `D-` number in the Kit column.
-5. **Build** with `node kit/build.mjs` until it prints `valid`. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
+5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, report the error instead of the counts. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
 
 ## Quick reference
 

@@ -156,7 +156,7 @@ When someone trusts the folder, Claude Code adds the marketplace. If `/plugin` s
 /plugin install kitflow-game@kitflow
 ```
 
-In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot`, a `package.json` that depends on `three`, or a brief that says `engine: godot` or `engine: three`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
+In `.claude/settings.json`, enable `"kitflow-game@kitflow": true` instead of `kitflow@kitflow`. If both are installed, the game skills take over in any folder with `project.godot`, a `package.json` that depends on `three` when the product is a game (a website with a 3D scene stays with `kitflow`), or a brief that says `engine: godot` or `engine: three`. For Cursor and Codex, use `plugins/kitflow-game/` the way the web plugin uses `plugins/kitflow/`.
 
 A game kit needs Godot 4 on the PATH (or `GODOT=<path>`). `node kit/capture.mjs` draws the kit scene with a real renderer to take its screenshots: on a desktop it opens a window for a moment; on a server or in CI it runs under `xvfb-run` (install `xvfb`), because Godot's `--headless` mode draws nothing. Mechanic tests run with `--headless` and need no display.
 

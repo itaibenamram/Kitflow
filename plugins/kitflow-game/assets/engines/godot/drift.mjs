@@ -27,7 +27,7 @@ function files(dir) {
 
 // The UI files to audit, relative to the game folder.
 export function uiFiles(game, brief) {
-  const ui = Array.isArray(brief.drift?.ui) ? brief.drift.ui.map(String) : DEFAULT_UI;
+  const ui = brief.drift?.ui ? [brief.drift.ui].flat().map(String) : DEFAULT_UI;
   const kitDir = String(brief.engine_kit_dir ?? "ui/kit").replace(/\/+$/, "");
   const seen = new Set();
   for (const d of ui) for (const f of files(join(game, d))) seen.add(relative(game, f).split("\\").join("/"));
