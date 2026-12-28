@@ -4,8 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gameAssets, gameExample, root, threeEngine, threeExample } from "./plugin-paths.mjs";
 import { answered, GAME_ANSWERS, GAME_FILL, ONLY, questions, templateBrief, WEB_ANSWERS, WEB_FILL } from "./interview-answers.mjs";
@@ -17,9 +18,13 @@ const { KIT_SCRIPTS, GAME_KIT_SCRIPTS } = await import(pathToFileURL(join(root, 
 const example = { godot: gameExample, three: threeExample };
 const NEW_FAMILIES = ["hud", "touch", "menus"];
 
+// A kit in a temporary folder can't see this repo's node_modules, where CI installs Playwright.
+const env = { ...process.env };
+try { env.NODE_PATH = [dirname(dirname(createRequire(join(root, "package.json")).resolve("playwright/package.json"))), env.NODE_PATH].filter(Boolean).join(delimiter); } catch { /* not installed: the tests that need it skip */ }
+
 function run(args) {
   return new Promise((done) => {
-    const p = spawn(process.execPath, args);
+    const p = spawn(process.execPath, args, { env });
     let said = "";
     for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { said += d; });
     p.on("close", (status) => done({ status, said }));
