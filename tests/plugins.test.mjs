@@ -99,3 +99,13 @@ test("every worked example a skill names in its instructions exists at that path
     }
   }
 });
+
+test("the Cursor rule allows the reasons the build accepts, so it never contradicts the story contract", () => {
+  const rule = readFileSync(join(root, "plugins/kitflow/rules/kit-only.mdc"), "utf8");
+  const anatomy = readFileSync(join(root, "plugins/kitflow/skills/story-build/story-anatomy.md"), "utf8");
+  for (const reason of ["data-no-screen", "data-bare"]) {
+    assert.ok(anatomy.includes(reason), `story-anatomy.md documents ${reason}`);
+    assert.ok(rule.includes(reason), `kit-only.mdc allows ${reason}`);
+  }
+  assert.match(rule, /drift:start/);
+});

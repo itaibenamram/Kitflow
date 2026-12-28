@@ -23,7 +23,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
    - **Start from a full screen.** `<kit-screen use="room@1">` draws one of the app's screens from `kit/src/screens/` on every device; write only what this step changes, in `<kit-fill slot="…">` (see story-anatomy.md, Full screens). To add a button or a notice to a list, use `add="after"` or `add="before"` on the fill; never type the list again. If the screen isn't there yet, draw it first as `kit/src/screens/<name>.v1.html`: the whole app as it is today, not the part you need. Then **check it before any step uses it**, because every step repeats what it lacks and approval locks it: open the app's own file for that screen (or the running app), list its parts from top to bottom, and mark each one in the screen with `data-region="…"`, on every device. The build names a part that one device has and another lacks; a part the app has and you didn't draw is yours to find.
    - **Whole screens.** Every frame shows the screen as the person would see it: its navigation, header and content, with a sheet or dialog drawn over the screen it opens on. A part drawn alone, a step with no screen and a class the kit doesn't have each fail the build. The build can't see a thin screen, so never an empty frame, a placeholder box or "same as before". When a step is right to break this (a lock screen, an API call), give the reason on it; the owner reads it in the caption.
    - **Write markup once.** A list, chart or form that shows again, in another step or on the other device, is a `<kit-piece name="…">` the first time and `<kit-piece use="…">` after that.
-   - **Phone too.** When the kit covers phones (`platform: mobile-first` or `responsive`, or a phone size in `frames`), every step that draws a screen has a phone frame; on `responsive`, next to the desktop one.
+   - **Phone too.** When the kit covers phones (`platform: mobile-first` or `responsive`, or a phone size in `frames`), every step that draws a screen has a phone frame; on `responsive`, next to the desktop one. A step that is only on one device says why: `data-only="desktop: …"`.
    - **Kit parts only.** A kit part is any class in `kit/kit.css`. If a screen needs something `kit.css` has no class for, add it to the kit first: a rule under "Product components" in `kit.css`, and a captioned figure in `kit/src/kit.html`. Then use it, and mark the kit change as **kitflow:kit-build** update mode says: version 1.0 → 1.1, and a `new` tag on the figure.
    - **Where it starts.** Step 1 gets `data-from` with the brief's "Starts from".
    - **Code hygiene** (blueprint and delta): a `code-hygiene` module with the files the flow adds, changes and removes, the migration, and the tests (see story-anatomy.md). Write it from the brief's Code hygiene list and the repo's code rules; don't leave it for the developer.
@@ -66,7 +66,7 @@ The agent that implements an approved story moves it along, in the brief only (t
 | Brief says | Page has |
 |---|---|
 | `preset: blueprint` | `.ops` strip and `section.module`s before the screens |
-| any platform | `<kit-screen use="<name>@<version>">` in every step |
+| any platform | `<kit-screen use="<name>@<version>">` in every step, or the reason it has none (`data-no-screen`) |
 | `platform: mobile-first` | `<div class="steps row">`, phone frames |
 | `platform: saas-console` | width toggle, desktop frames |
 | 2+ roles | `<ul class="roles">` |
