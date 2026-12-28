@@ -4,9 +4,10 @@
 //   node <plugin>/assets/scan.mjs [project dir] --json  the same as JSON
 // Each engine adapter has a scan.mjs with detect(dir), scan(dir) and report(facts); the first engine whose
 // detect() knows the folder scans it. Text only: no engine needs to be installed.
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { refuseUnknownOptions } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -26,6 +27,8 @@ export async function scanRepo(dir) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dir = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? ".";
+  refuseUnknownOptions(process.argv.slice(2), ["--json"]);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) { console.log(`ERROR ${dir} is not a folder, so nothing was scanned`); process.exit(1); }
   const r = await scanRepo(dir);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r.engine ? { engine: r.engine, ...r.facts } : r, null, 2));
   else if (!r.engine) console.log(`no game engine Kitflow-game knows here (it knows: ${r.known.join(", ")})`);

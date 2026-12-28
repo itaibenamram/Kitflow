@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { loadEngine } from "./engine.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameScale, framePlatforms, frontmatter, gameDir, phoneMetrics, size } from "./validate.mjs";
+import { frameScale, framePlatforms, frontmatter, gameDir, phoneMetrics, refuseUnknownOptions, size } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -55,6 +55,12 @@ async function frames(kitDir, { brief, engine, game, phone, shots, final, run, l
     }
     const got = JSON.parse(readFileSync(join(out, "parts.json"), "utf8"));
     rmSync(join(out, "parts.json"));
+    // A frame with no parts photographed nothing: that is a failure, not a capture with 0 problems.
+    if (!got.parts.length) {
+      failed = true;
+      log(`${frame}: the kit has no parts to photograph`);
+      continue;
+    }
     const mine = [...got.problems];
     for (const p of got.parts) {
       const file = join(out, `${p.part}.png`);
@@ -66,6 +72,7 @@ async function frames(kitDir, { brief, engine, game, phone, shots, final, run, l
     log(`${frame}: ${got.parts.length} parts, ${mine.length} problems`);
     for (const p of mine) log(`  ${p.message}`);
   }
+  if (!framePlatforms(brief).length) { failed = true; log("no frames in kit.brief.md, so nothing was captured"); }
   if (failed) {
     rmSync(shots, { recursive: true, force: true });
     log(`kit/shots left as it was: capture again once every frame draws`);
@@ -78,6 +85,7 @@ async function frames(kitDir, { brief, engine, game, phone, shots, final, run, l
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  refuseUnknownOptions(process.argv.slice(2));
   const r = await capture(here);
   process.exit(r.failed ? 1 : 0);
 }

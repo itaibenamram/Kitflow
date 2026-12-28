@@ -70,6 +70,8 @@ export function stale() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const bad = process.argv.slice(2).find((a) => a !== "--check");
+  if (bad) { console.error(`unknown argument ${bad}; use --check, or nothing to write the copies`); process.exit(1); }
   if (process.argv.includes("--check")) {
     const bad = stale();
     for (const f of bad) console.log(`${f} is not what core/ or examples/ has; run node scripts/sync-core.mjs`);

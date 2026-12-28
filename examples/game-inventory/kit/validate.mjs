@@ -908,7 +908,8 @@ export function validate(kitDir) {
       const figs = all(/<figure[^>]*>([\s\S]*?)<\/figure>/gi, raw);
       const bare = figs.filter((m) => !/<figcaption/i.test(m[1])).length;
       if (bare) err(f, `${bare} figure(s) without a figcaption`);
-      if (type === "kit" && figs.length < 6) warn(f, `only ${figs.length} figures; a kit usually has 15+`);
+      if (type === "kit" && !figs.length) err(f, "no figures, so the kit has no parts to draw stories from");
+      else if (type === "kit" && figs.length < 6) warn(f, `only ${figs.length} figures; a kit usually has 15+`);
     }
 
     if (type === "flow") {
@@ -1215,6 +1216,14 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
 export function verifyExitCode({ error, results = [], skipped = [] }) {
   if (error || !results.length || results.some((x) => !x.pass)) return 1;
   return skipped.length ? 2 : 0;
+}
+
+// Stops a script on an option it doesn't know: a mistyped one must not be skipped while the run reports success.
+export function refuseUnknownOptions(argv, known = []) {
+  const bad = argv.find((a) => a.startsWith("-") && !known.includes(a));
+  if (!bad) return;
+  console.log(`ERROR unknown option ${bad}; ${known.length ? `use ${known.join(", ")}, or no option` : "this script takes none"}`);
+  process.exit(1);
 }
 
 // A commit's short sha, or null when it doesn't resolve here.

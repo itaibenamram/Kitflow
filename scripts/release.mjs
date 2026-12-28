@@ -13,7 +13,10 @@ const market = JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.js
 const swap = (file, re, to) => { const p = join(root, file); writeFileSync(p, readFileSync(p, "utf8").replace(re, to)); };
 for (const p of market.plugins) for (const m of [".claude-plugin", ".codex-plugin", ".cursor-plugin"]) swap(join(p.source, m, "plugin.json"), /"version": "[^"]+"/, `"version": "${v}"`);
 swap("core/assets/storybook.mjs", /export const KITFLOW_VERSION = "[^"]+"/, `export const KITFLOW_VERSION = "${v}"`);
-const run = (...a) => spawnSync(process.execPath, a.map((x) => join(root, x)), { stdio: "inherit" });
+const run = (script) => {
+  const r = spawnSync(process.execPath, [join(root, script)], { stdio: "inherit" });
+  if (r.status !== 0) { console.error(`${script} failed, so Kitflow ${v} is not ready`); process.exit(1); }
+};
 run("scripts/sync-core.mjs");
 for (const k of ["kit/build.mjs", "examples/relay/build.mjs", "examples/game-inventory/kit/build.mjs", "examples/three-inventory/kit/build.mjs"]) run(k);
 console.log(`Kitflow ${v}`);
