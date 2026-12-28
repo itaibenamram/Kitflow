@@ -518,6 +518,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
 .dm-head h3 { font-size: 16px; }
 .dm-count { color: var(--mute); font-size: var(--fs-sm); } .dm-count b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.dm-chain, .dm-map { isolation: isolate; }
 .dm-chain { position: relative; display: grid; gap: 24px 3%; min-width: 0; }
 .dm-c5 { grid-template-columns: repeat(5, minmax(0, 17.6%)); } .dm-c6 { grid-template-columns: repeat(6, minmax(0, 14.1667%)); }
 .dm-node { position: relative; z-index: 1; display: grid; align-content: center; gap: 1px; height: 50px; min-width: 0; padding: 0 5px 0 7px; border: 1px solid color-mix(in oklab, var(--h) 42%, var(--line)); border-radius: var(--r); background: color-mix(in oklab, var(--h) 13%, var(--panel)); color: var(--ink); }
@@ -571,6 +572,9 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-col > .n { font-family: var(--mono); font-size: 12.5px; font-weight: 600; } .dm-col > .ty { font-family: var(--mono); font-size: 12px; color: var(--ink2); text-align: right; } .dm-col > .x { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
 .dm-col.diff { margin: 0 -8px; padding-inline: 8px; background: var(--warnb); border-radius: var(--r-sm); } .dm-col.diff > .x { color: var(--warn); }
 .frame.phone .dm-area, .frame.phone .dm-node { min-width: 0; }
+.dm-bk { justify-self: start; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 500; } .frame.phone .dm-bk { min-height: 44px; }
+.dm-col.two { grid-template-columns: minmax(0, 1fr) 92px 96px; } .dm-col.hd > * { color: var(--mute); font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; }
+.frame.phone :is(.dm-head, .dm-ph, .dm-mode) .seg > *, .frame.phone .dm-find .hit, .frame.phone .dm-path > .btn { min-height: 44px; } .frame.phone .dm-ph .ib { width: 44px; height: 44px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -636,7 +640,7 @@ html .step>.frame.phone{order:-1}}
 <div class="kit-bar"><a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">screen · v3</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
   <div class="flow-head"><h1>The storybook shell, on one of its own pages</h1><span class="grow"></span><span class="chip line">v3</span></div>
-  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: nav, group, stories, more, title, page, needs, over.</p>
+  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: nav, group, stories, more, title, tools, page, needs, over.</p>
   <div class="steps">
 <div class="frame desktop" style="height:800px" data-screen="storybook@3"><div class="shell">
     <nav class="shell-side">
@@ -645,9 +649,9 @@ html .step>.frame.phone{order:-1}}
         <a class="srow link on"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
         <a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">31</span></a>
         <a class="srow link"><svg class="i sm"><use href="#i-copy"/></svg><span class="t">Data model</span><span class="n">84</span></a>
-        <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span></a>
-        <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span></a>
-        <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v2.1</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">168</span></a>
+        <a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">54</span></a>
         <a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">12</span></a>
       
       <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Orders<span class="n">12</span></div>

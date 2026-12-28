@@ -41,28 +41,28 @@ Starts from: Storybook › a story
 
 The product drawn is made up: an online shop with 84 tables, and its story "Send something back and get the money".
 
-1. **What data drives this story.** Right under the story's screens, never in a closed row: the tables it uses, read from left to right, each marked new, changed or used as is, with the counts. (K13.1)
-2. **One screen and its fields.** Each step lists the fields its screen shows or fills in, beside the phone. A number on the row is the number on the screen, and pointing at one lights the other. (K13.3)
-3. **Why a table is here.** A table opens in a panel over the story: where it started (the story, and the check that asked for it), what drives it, what depends on it (tables, stories and screens, listed). This is also the answer to "what breaks if I change it". Every name opens in the same panel, with one press back. (K13.4)
-4. **The whole product.** "Data model" in the sidebar starts with areas, not tables: a few cards in plain words, top down, with arrows to the areas they feed. (K13.5, K13.12)
-5. **Inside an area.** Its tables read the same way, with the tables outside it that drive them. Pointing at a table follows its lines to the start and to the end. (K13.2, K13.7)
+1. **What data drives this story.** Right under the story's screens, never in a closed row: the tables it uses, read from left to right, each marked new, changed or used as is, with the counts. Your approval comes right after it. (K13.1)
+2. **One screen and its fields.** Each step lists the fields its screen shows or fills in, beside the phone, and says which are only shown. A number on the row is the number on the screen, and pointing at one lights the other. (K13.3)
+3. **Why a table is here.** A table opens in a panel over the story: where it started (the story, and the check that asked for it), what drives it, what depends on it (tables, stories and screens, listed). This is also the answer to "what breaks if I change it". Every name opens in the same panel, with one press back. (K13.4, K13.7)
+4. **The whole product.** "Data model" in the sidebar starts with areas, not tables: a few cards in plain words, top down, with arrows to the areas they feed. The last row lists the tables no story explains. (K13.5)
+5. **Inside an area.** Its tables read the same way, with the tables outside it that drive them. Pointing at a table follows its lines to the start and to the end. (K13.2)
 6. **Find a table or a field.** The storybook's one search finds it by its plain or its real name and opens it over the page you are on. Going to another story and back returns to the same scroll, step and open table. (K13.6)
 7. **Technical.** The same panel with columns, types, null, keys, defaults, rules, the SQL, the code that reads and writes, and what proves each link. The switch is remembered and keeps your place. (K13.13)
-8. **Planned, then built.** A planned table has the same columns and types. Once the code has it, the real one takes its place and any difference shows on the column. (K13.8)
-9. **What agents and old stories get.** Not a screen: the command that prints one story's tables, and what the build says about stories written before this. (K13.10, K13.11)
+8. **Planned, then built.** A planned table has the same columns and types. Once the code has it, the real one takes its place and any difference shows on the column, planned beside built. (K13.8)
+9. **What agents and old stories get.** Not a screen: the command that prints one story's tables, and what the build says about stories written before this, for a game with no database and for a product with no code yet. (K13.10, K13.11, K13.12)
 
 Every screen has its phone version: one column in the same order, a table opens as a sheet from the bottom. (K13.9)
 
 ## Checks
 
-- K13.1 a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
+- K13.1 a story shows the tables it uses right under its screens and above the approval, left to right by what drives what, each marked new, changed or used as is, with the three counts
 - K13.2 pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
-- K13.3 a step lists the fields its screen shows or fills in, and each row has the same number as its mark on the screen
+- K13.3 a step lists the fields its screen shows or fills in, says which, and each row has the same number as its mark on the screen
 - K13.4 a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
 - K13.5 the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest
 - K13.6 the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table
-- K13.7 a table says which stories created, changed and use it, and tables no story explains have their own filter
-- K13.8 a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint"
+- K13.7 a table says which stories created, changed and use it, and the data model page lists the tables no story explains
+- K13.8 a planned table shows planned columns and types; once built, planned and built types stand side by side and a column that came out different is marked
 - K13.9 at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
 - K13.10 `node kit/model.mjs <story>` prints that story's tables with their columns and the names of the tables one link away, and nothing else
 - K13.11 an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both

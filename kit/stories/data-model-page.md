@@ -20,28 +20,28 @@ As a product owner, I see what the product knows, what drives what, and why each
 
 Starts from: Storybook › a story
 
-1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. On a phone it is the same order in one column, and each table says what drives it.
+1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, and each table says what drives it.
    - [ ] `K13.1` a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
    - [ ] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
-2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table. "How many" is number 2 on the screen and in the list; pointing at one lights the other. The numbers can be hidden, so the screen reads as it will in the product. A real screen takes the whole width, so the list sits beside the phone.
+2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table. Two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list; pointing at one lights the other. The numbers can be hidden, so the screen reads as it will in the product. A real screen takes the whole width, so the list sits beside the phone.
    - [ ] `K13.3` a step lists the fields its screen shows or fills in, and each row has the same number as its mark on the screen
-3. **Ask why a table is here.** A click on Order items opens it over the story, which stays where it was. The panel says who asked for the table, what drives it, and everything that depends on it: 4 tables, 5 stories and 6 screens. That list is what to look at before changing it. Any name opens in the same panel with a way back; Esc closes it. A table no story explains says so here.
+3. **Ask why a table is here.** A click on Order items opens it over the story, which stays where it was. The panel says who asked for the table, what drives it, and everything that depends on it: 4 tables, 5 stories and 6 screens. That list is what to look at before changing it. The person came here from Returned items, so one press on "‹ Returned items" goes back; every name works that way, and closing the panel shows the story as it was. A table no story explains says so here.
    - [ ] `K13.4` a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
-4. **Start with the whole product.** Data model sits in the sidebar with Home and Map. 84 tables start as six areas in plain words, each above what it feeds, so 300 tables would open on the same kind of page. The page is drawn from a file the project writes, not from a database, so it is the same for a SQL product, a document store or a game that only has a save file.
-   - [ ] `K13.5` the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest
-   - [ ] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
-5. **Open one area.** Orders reads the same way as a story does, with the two tables from outside that drive it. The pointer is on Order items: its lines light back to Customers and Products and on to Returned items, and the rest fades. Tables nothing depends on wait below. "No story explains" on the first page lists the ones nobody asked for.
-   - [ ] `K13.2` pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
    - [ ] `K13.7` a table says which stories created, changed and use it, and tables no story explains have their own filter
-6. **Find a table or a field.** The storybook has one search, and it knows the data too: "refund" finds the table, its amount, the story and the check. Enter opens the table over the story you are reading, as in step 3. If you follow a name to another story, Back returns to the same spot with the same table open.
+4. **Start with the whole product.** Data model sits in the sidebar with Home and Map. 84 tables start as six areas in plain words, each above what it feeds, so 300 tables would open on the same kind of page. The last row lists the 7 tables no story explains: old, or built without anyone asking.
+   - [ ] `K13.5` the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest
+5. **Open one area.** Orders reads the same way as a story does, with the two tables from outside that drive it. The pointer is on Order items: its lines light back to Customers and Products and on to Stock moves in another area, and the rest fades. With 34 tables, the ones nothing depends on wait in a row below.
+   - [ ] `K13.2` pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
+6. **Find a table or a field.** The storybook has one search, and it knows the data too: "refund" finds the table, its amount, the story and the check. Enter opens the table over the story you are reading, as in step 3. Here the person followed "Check out on one page" from the panel: the line on top, or Back in the browser, returns to the same spot in the first story with the same table open.
    - [ ] `K13.6` the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table
 7. **Switch to the technical view.** One switch turns the whole page from plain words to the schema: real names in the picture, and in the panel each column with its type, key, default and rule, who added it, the code that reads and writes it, and what proves its links. SQL is one tab away. The switch is remembered, and the page stays where it was.
    - [ ] `K13.13` one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
-8. **See what was built differently.** Before there is code, Returned items is planned: the same panel with the columns you approve. Once the code has it, the real table takes its place. Here quantity came out as a smaller number type and one column was added, and both say so on the column instead of waiting for someone to compare.
+8. **See what was built differently.** Until there is code, Returned items shows only the planned side: the columns and types you approve. Once the code has it, the built side fills in from the code. Here quantity came out as a smaller number type and one column was added, and both stand out instead of waiting for someone to compare.
    - [ ] `K13.8` a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint"
-9. **What agents and old stories get.** An agent asks for one story and gets only its tables and the names next to them, instead of reading every migration. Stories written before this move over in the build: it finds their tables where it can, lists where it can’t, and leaves the rest as they are. An agent adds the missing tables and the numbers on the screens when a story is next changed. No screen here: two commands in a terminal: one an agent runs, one the build prints
+9. **What agents and old stories get.** An agent asks for one story and gets only its tables and the names next to them, instead of reading every migration. Stories written before this move over in the build: it finds their tables where it can, lists where it can’t, and leaves the rest as they are. An agent adds the missing tables and the numbers on the screens when a story is next changed. A game with only a save file gets the same page, and so does a product with no code yet. No screen here: commands in a terminal: one an agent runs, the others are what the build prints
    - [ ] `K13.10` node kit/model.mjs <story>
    - [ ] `K13.11` an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
+   - [ ] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
 
    ```
    $ node kit/model.mjs send-something-back
@@ -51,17 +51,26 @@ Starts from: Storybook › a story
    stock_moves    + return_item_id uuid null > return_items
    order_items    id uuid pk · order_id uuid > orders · product_id uuid > products · quantity integer · price numeric(10,2) …
    …4 more
-   one link away: invoice_lines, packed_items, reviews, order_discounts
+   one link away: carts, invoices, invoice_lines, order_discounts, packed_items, reviews
    ```
 
 
    ```
    $ node kit/build.mjs
-   data model: 84 tables, 6 areas, 31 stories
+   data model: 84 tables, 6 areas, read from db/migrations
      21 stories show their data, found in migrations and in their text
       3 name a table that doesn't exist: gift-message (gift_cards), …
       7 name no table; their pages did not change
      valid
+   ```
+
+
+   ```
+   $ node kit/build.mjs          # in a game, with no database
+   data model: 14 tables, 3 areas, read from game/save/player.gd
+   
+   $ node kit/build.mjs          # in a new product, before any code
+   data model: 3 planned tables; nothing to read yet
    ```
 
 
