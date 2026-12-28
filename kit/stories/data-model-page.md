@@ -5,16 +5,16 @@ Status: for approval · version 1 · preset blueprint
 
 Epic: [#62](https://github.com/itaibenamram/kitflow/issues/62) · Issues: [#63](https://github.com/itaibenamram/kitflow/issues/63)
 
-Proof: 0 of 13 proven · 13 not started
+Proof: 0 of 16 proven · 16 not started
 
 ## Story
 
-As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema. For any table I see where it started and which tables, stories and screens depend on it, before I ask to change it. One switch shows the same thing as columns, types and keys, and I never lose my place in the story.
+As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema. For any table I see where it started and which tables, stories and screens depend on it, before I ask to change it. One switch shows the same thing as columns, types and keys, and I never lose my place in the story. As a coding agent, I ask one short question and get what my story needs, draw its fields already tied to their columns, and check my work against the plan.
 
 ## Roles
 
 - Product owner reads the data in plain words, inside the story or on its own page
-- Coding agent writes the project's reader once, and reads only the tables its story needs
+- Coding agent asks for the tables its story needs, sees what a change would touch, gets fields ready to draw, and checks plan against code
 
 ## Screens
 
@@ -23,7 +23,7 @@ Starts from: Storybook › a story
 1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, further in the later it comes, and each table says what drives it.
    - [ ] `K13.1` a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
    - [ ] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
-2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table. Two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list; pointing at one lights the other. The numbers can be hidden, so the screen reads as it will in the product. A real screen takes the whole width, so the list sits beside the phone.
+2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table: two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list, and pointing at one lights the other. One switch, or the N key, takes the highlights off the screen, as on the second phone, so you see it exactly as it will be in the product. The choice holds for every story and is remembered. The list sits beside the phone, because a real screen takes the whole width.
    - [ ] `K13.3` a step lists the fields its screen shows or fills in, and each row has the same number as its mark on the screen
 3. **Ask why a table is here.** A click on Order items opens it over the story, which stays where it was. The panel says who asked for the table, what drives it, and everything that depends on it: 4 tables, 5 stories and 6 screens. That list is what to look at before changing it. The person came here from Returned items, so one press on "‹ Returned items" goes back; every name works that way, and closing the panel shows the story as it was. A table no story explains says so here.
    - [ ] `K13.4` a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
@@ -34,43 +34,77 @@ Starts from: Storybook › a story
    - [ ] `K13.2` pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
 6. **Find a table or a field.** The storybook has one search, and it knows the data too: "refund" finds the table, its amount, the story and the check. Enter opens the table over the story you are reading, as in step 3. Here the person followed "Check out on one page" from the panel: the line on top, or Back in the browser, returns to the same spot in the first story with the same table open.
    - [ ] `K13.6` the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table
-7. **Switch to the technical view.** One switch turns the whole page from plain words to the schema: real names in the picture, and in the panel each column with its type, key, default and rule, who added it, the code that reads and writes it, and what proves its links. SQL is one tab away. The switch is remembered, and the page stays where it was.
+7. **Switch to the technical view.** One switch turns the whole page from plain words to the schema: real names in the picture, and in the panel each column with its type, key and rule, the code that reads and writes it, and what proves its links. SQL is one tab away. Until there is code, the panel shows only the planned side: the columns you approve. Once there is, the built side fills in from the code. Here quantity came out as a smaller number type and one column was added, and both stand out.
    - [ ] `K13.13` one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
-8. **See what was built differently.** Until there is code, Returned items shows only the planned side: the columns and types you approve. Once the code has it, the built side fills in from the code. Here quantity came out as a smaller number type and one column was added, and both stand out instead of waiting for someone to compare.
    - [ ] `K13.8` a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint"
-9. **What agents and old stories get.** An agent asks for one story and gets only its tables and the names next to them, instead of reading every migration. Stories written before this move over in the build: it finds their tables where it can, lists where it can’t, and leaves the rest as they are. An agent adds the missing tables and the numbers on the screens when a story is next changed. A game with only a save file gets the same page, and so does a product with no code yet. No screen here: commands in a terminal: one an agent runs, the others are what the build prints
-   - [ ] `K13.10` node kit/model.mjs <story>
+8. **An agent asks before it builds.** The same model, asked from a script. The first answer is everything an agent needs to build this story, and nothing about the other 75 tables. The second is what to read before changing a table: the same lists as the panel in step 3, plus the files. The first line is always the result, a long one stops at 60 lines and says what it left out, and the last names the next useful question, so an agent finds its way without reading instructions. No screen here: two commands an agent runs in a terminal
+   - [ ] `K13.10` ask.mjs data prints a story's tables with their columns, what is planned or changed and the names one link away, and nothing else
+   - [ ] `K13.14` ask.mjs table prints everything that depends on a table: tables, stories, screens and files, the same lists as the panel
+   - [ ] `K13.16` every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with --json, and answers an unknown name with the closest ones and exit 1
+
+   ```
+   $ node kit/ask.mjs data send-something-back
+   9 tables: 3 planned, 1 changed, 5 used as is
+   
+   returns        planned   id uuid pk · order_id uuid > orders · status text · opened_at timestamptz
+   return_items   planned   id uuid pk · return_id uuid > returns · order_item_id uuid > order_items · quantity integer · reason text
+   refunds        planned   id uuid pk · return_id uuid > returns · payment_id uuid > payments · amount numeric(10,2)
+   stock_moves    changed   + return_item_id uuid null > return_items
+   order_items    as is     id uuid pk · order_id uuid > orders · product_id uuid > products · quantity integer · price numeric(10,2) …
+   …4 more as is: customers, orders, payments, products
+   one link away: carts, invoices, invoice_lines, order_discounts, packed_items, reviews
+   next: node kit/ask.mjs table order_items
+   ```
+
+
+   ```
+   $ node kit/ask.mjs table order_items
+   4 tables, 5 stories, 6 screens and 7 files depend on order_items
+   
+   started by   check-out-on-one-page (J4.3: the price paid stays the same)
+   driven by    orders, products
+   tables       return_items, invoice_lines, packed_items, reviews
+   stories      check-out-on-one-page, buy-it-again, add-a-gift-message, send-something-back, follow-a-parcel
+   screens      send-something-back 1, 2 · check-out-on-one-page 1, 3 · buy-it-again 1 · follow-a-parcel 2
+   files        src/checkout/place-order.ts:88 writes · src/orders/total.ts:41 reads · 5 more
+   ```
+
+9. **An agent draws from the data, and checks it.** Fields come out as kit parts already tied to their columns, so the agent places them instead of writing them, and the numbers in step 2 appear by themselves. The build then compares the plan with the code, and says what to look at. It also moves old stories over: it finds their tables where it can, lists where it can't, and leaves the rest as they are. A game with only a save file and a product with no code yet get the same answers. No screen here: a command an agent runs in a terminal, and what the build prints
+   - [ ] `K13.15` ask.mjs fields prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand
    - [ ] `K13.11` an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
    - [ ] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
 
    ```
-   $ node kit/model.mjs send-something-back
-   returns        planned   id uuid pk · order_id uuid > orders · status text · opened_at timestamptz
-   return_items   planned   id uuid pk · return_id uuid > returns · order_item_id uuid > order_items · quantity integer · reason text
-   refunds        planned   id uuid pk · return_id uuid > returns · payment_id uuid > payments · amount numeric(10,2)
-   stock_moves    + return_item_id uuid null > return_items
-   order_items    id uuid pk · order_id uuid > orders · product_id uuid > products · quantity integer · price numeric(10,2) …
-   …4 more
-   one link away: carts, invoices, invoice_lines, order_discounts, packed_items, reviews
+   $ node kit/ask.mjs fields send-something-back 2
+   6 fields from 3 tables; paste into the step
+   
+   <span class="chip line" data-col="order_items.quantity">You bought 2</span>
+   <span class="chip line" data-col="order_items.price">€48.00 each</span>
+   <div class="field" data-col="return_items.quantity"><span class="lbl">How many come back</span><span class="input">1</span></div>
+   <div class="field" data-col="return_items.reason"><span class="lbl">Why</span><span class="input">It doesn't fit</span></div>
+   <div class="field" data-col="refunds.payment_id"><span class="lbl">Money back to</span><span class="input">Card ending 4417</span></div>
+   <div class="field" data-col="refunds.amount"><span class="lbl">You get back</span><span class="input">€48.00</span></div>
    ```
 
 
    ```
    $ node kit/build.mjs
    data model: 84 tables, 6 areas, read from db/migrations
-     21 stories show their data, found in migrations and in their text
-      3 name a table that doesn't exist: gift-message (gift_cards), …
-      7 name no table; their pages did not change
-     valid
+   differs return_items.quantity: planned integer, built smallint
+   differs return_items.received_at: built, not planned
+   warn    add-a-gift-message, step 1: gift_cards is neither planned nor built. Did you mean gift_messages?
+   warn    …2 more
+   old stories   21 show their data · 3 need a look · 7 name no table and did not change
+   valid · 3 warning(s)
    ```
 
 
    ```
-   $ node kit/build.mjs          # in a game, with no database
+   $ node kit/build.mjs          # a game, with no database
    data model: 14 tables, 3 areas, read from game/save/player.gd
    
-   $ node kit/build.mjs          # in a new product, before any code
-   data model: 3 planned tables; nothing to read yet
+   $ node kit/build.mjs          # a new product, before any code
+   data model: 3 planned tables, nothing to read yet
    ```
 
 
@@ -103,7 +137,7 @@ flowchart LR
 ## Data and contract
 
 - The reader is the only part that knows the project. Whatever it reads, it writes the same file, so the page, the panel and the agent's command never change.
-- In a story: data-tables="returns, return_items" on a step, and data-col="return_items.quantity" on a field. The build stops at a table or a column that is neither planned nor built.
+- In a story: data-tables="returns, return_items" on a step, and data-col="return_items.quantity" on a field. The build stops at a table or a column that is neither planned nor built; in an old story it only warns. A step's line in the brief says what it shows and fills in (shows order_items.price; fills in return_items.quantity), and that is what fields turns into markup.
 
 ```
 // kit/map/schema.json, from a SQL product
@@ -159,12 +193,13 @@ flowchart LR
 
 - Plain Node ES modules, no dependencies, no server. One module owns the model; the story page, the storybook and the agent's command all call it.
 - Migration: no schema change; a kit without a schema file builds as it does today.
-- Tests: tests/model.test.mjs proves K13.1, K13.3 to K13.5, K13.7, K13.8 and K13.10 to K13.13; tests/smoke.test.mjs opens a story and the page at 1280 and 390 wide for K13.2, K13.6 and K13.9.
+- Tests: tests/model.test.mjs proves K13.1, K13.3 to K13.5, K13.7, K13.8 and K13.10 to K13.16; tests/smoke.test.mjs opens a story and the page at 1280 and 390 wide for K13.2, K13.6 and K13.9.
 
 ```
 core/assets/model.mjs              NEW      reads schema.json and planned tables, finds a story's tables, compares
-                                            planned with built, draws the chain, the panel and the page; run as a
-                                            command it prints one story
+                                            planned with built, draws the chain, the panel and the page
+core/assets/ask.mjs                NEW      one door for every question; only hands on to the module that knows.
+                                            data, table and fields live in model.mjs, so page and command agree
 core/references/schema-reader.md   NEW      how an agent writes kit/schema.mjs: SQL, a store with no keys, a save file
 tests/model.test.mjs               NEW
 examples/relay/kit/schema.mjs      NEW      a worked reader
@@ -172,8 +207,8 @@ core/assets/build.mjs              changed  runs the model, writes data-model.ht
 core/assets/storybook.mjs          changed  the sidebar row, search entries, back to where you were
 core/assets/story-page.mjs         changed  the picture under the strip, the list in each step
 core/assets/validate.mjs           changed  data-tables and data-col name real or planned things
-scripts/sync-core.mjs              changed  copies the new script
-story-anatomy.md, the story skills, kit-build, story-reviewer.md, README.md   changed
+scripts/sync-core.mjs              changed  copies the new scripts
+story-anatomy.md, the story skills (run the commands in place of reading migrations), kit-build, story-reviewer.md, README.md   changed
 ```
 
 ## Left out
@@ -192,11 +227,13 @@ story-anatomy.md, the story skills, kit-build, story-reviewer.md, README.md   ch
 | K13.4 | The panel: where it started, what drives it, what depends on it | not started |
 | K13.5–K13.7 | Areas, one area, search, and tables no story explains | not started |
 | K13.8, K13.13 | The technical view, and planned against built | not started |
-| K13.9–K13.12 | The phone, the agent's command, old stories, and any kind of storage | not started |
+| K13.10, K13.14–K13.16 | The agent's commands: a story, a table, fields to draw, and how they answer | not started |
+| K13.9, K13.11–K13.12 | The phone, old stories, and any kind of storage | not started |
 
 ## Open questions
 
 1. Approve this flow, or mark changes on it.
-2. Who writes the plain names, the one-line sentences and the areas? Proposed: the agent proposes them once, you check them once, and the build lists tables added since with none.
-3. Should a shipped story fail the build when a planned column isn't in the code? Proposed: no, the difference shows on the column and in the build's list.
-4. Should the reader for games ship now? Proposed: only the written example of a save file, since the game bundle is frozen.
+2. One command for all of Kitflow? Proposed: node kit/ask.mjs and a verb. This story adds data, table and fields; the other stories add theirs to the same command.
+3. Who writes the plain names, the one-line sentences and the areas? Proposed: the agent proposes them once, you check them once, and the build lists tables added since with none.
+4. Should a shipped story fail the build when a planned column isn't in the code? Proposed: no, the difference shows on the column and in the build's list.
+5. Should the reader for games ship now? Proposed: only the written example of a save file, since the game bundle is frozen.

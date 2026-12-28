@@ -85,5 +85,8 @@
 | K13.6 | the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table | not started | flow-data-model-page |  |  |
 | K13.13 | one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place | not started | flow-data-model-page |  |  |
 | K13.8 | a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint" | not started | flow-data-model-page |  |  |
-| K13.10 | node kit/model.mjs <story> | not started | flow-data-model-page |  |  |
 | K13.11 | an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both | not started | flow-data-model-page |  |  |
+| K13.10 | ask.mjs data prints a story's tables with their columns, what is planned or changed and the names one link away, and nothing else | not started | flow-data-model-page |  |  |
+| K13.14 | ask.mjs table prints everything that depends on a table: tables, stories, screens and files, the same lists as the panel | not started | flow-data-model-page |  |  |
+| K13.16 | every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with --json, and answers an unknown name with the closest ones and exit 1 | not started | flow-data-model-page |  |  |
+| K13.15 | ask.mjs fields prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand | not started | flow-data-model-page |  |  |
