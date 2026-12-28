@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { root, WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
 
-test("every plugin and kit folder holds an exact copy of core/ (run node scripts/sync-core.mjs after editing core/)", () => {
+test("every plugin and kit folder holds the copy of core/ that sync-core writes (run node scripts/sync-core.mjs after editing core/)", () => {
   const run = spawnSync(process.execPath, [join(root, "scripts/sync-core.mjs"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stdout + run.stderr);
 });

@@ -97,14 +97,17 @@ export function godotCommand(kitDir, e, brief = frontmatter(join(kitDir, "kit.br
   const file = relative(game, found).split(sep).join("/");
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
   const source = existsSync(found) ? readFileSync(found, "utf8") : "";
-  const funcs = [...source.matchAll(/^func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
+  const funcs = [...source.matchAll(/^[ \t]*func\s+(test_\w+)\s*\(/gm)].map((m) => m[1]);
   // The runner runs test_<name> methods; a file without one (an older SceneTree test that checks in _init and
   // quits with its result) still runs as a script.
   const chosen = template === RUNNER_COMMAND && !funcs.includes(func) ? SCRIPT_COMMAND : template;
   const argv = String(chosen).trim().split(/\s+/).map((w) => w.replaceAll("{game}", game).replaceAll("{file}", file).replaceAll("{kit}", kit).replaceAll("{func}", func).replaceAll("{name}", e.name));
   // GUT's -gunit_test_name matches by substring, so other tests that contain this one's name would run too.
-  const ambiguous = String(chosen).includes("-gunit_test_name={func}") ? funcs.filter((f) => f !== func && f.includes(func)) : [];
-  return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous };
+  const gut = String(chosen).includes("-gunit_test_name=");
+  // And it exits 0 when no test matched, so a test that isn't in the file fails the check without a run.
+  const noTest = gut && !funcs.includes(func) ? `no ${func}() in ${file}` : null;
+  const ambiguous = gut && !noTest ? funcs.filter((f) => f !== func && f.includes(func)) : [];
+  return { bin: argv[0], args: argv.slice(1), file, game, func, ambiguous, noTest };
 }
 
 export const hasGodot = (bin = "godot") => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0;
@@ -119,7 +122,8 @@ export const runner = {
     const game = gameDir(kitDir, brief);
     if (!existsSync(join(game, ".godot"))) run(bin, ["--headless", "--path", game, "--import"], { encoding: "utf8", timeout: 300000 });
   },
-  // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass.
-  crashed: (said) => /SCRIPT ERROR/.test(said),
+  // A test that crashes logs SCRIPT ERROR and can still exit 0: that is never a pass. Nor is a GUT run that ran
+  // nothing, or whose test is pending or asserted nothing: GUT exits 0 for those too.
+  crashed: (said) => /SCRIPT ERROR/.test(said) || (/Nothing was run\./.test(said) ? "GUT ran no test" : /^\s*Risky\/Pending\b/m.test(said) ? "the test is pending or asserts nothing" : false),
   ambiguousFix: "GUT matches test names by their start; rename the test or set verify.godot in kit.brief.md",
 };
