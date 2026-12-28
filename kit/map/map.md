@@ -23,8 +23,8 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
-13  Explore everything the product stores, and see which stories and which code use it (data-model-page) · for approval · Story to product
-    As a product owner, I open one page and see every thing my product stores, in the words my screens use.
+13  Explore the real schema, on its own page and inside the story that uses it (data-model-page) · for approval · Story to product
+    As a product owner who reads schemas, I open a story, pick one of its screens and see the tables behind it: every column with its type, whether it can be null, its keys, its default and its rules.
 
 # Links: from → type → to (cites): why
 cards-and-ideas → builds on → connected-stories

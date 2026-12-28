@@ -1,6 +1,6 @@
 ---
 flow: data-model-page
-title: Explore everything the product stores, and see which stories and which code use it
+title: Explore the real schema, on its own page and inside the story that uses it
 short: Data model
 number: 13
 preset: blueprint
@@ -10,6 +10,9 @@ sources:
   - Itai (2026-12-28), "I should also have the system's/game's data model/schema as an explorable component. this makes the kit show the complete flow"
   - Itai (2026-12-28), "Currently, the agent needs to do a lot of verifications to ensure that the implementation is as the kit approved... but why?"
   - Itai's screenshot of a data model block an agent built by hand inside one story (a workflow picker, a table list, one table's keys, links and fields)
+  - Itai on the first sketch (2026-12-28), "if I'm in a story - and I press a data model and it sends me back to the data model page, I lost where I was" and "the goal is to be technical here. see the schema, the type, the field name, etc."
+  - Itai's second screenshot, the same block for another workflow, "we don't need to copy 1:1"; tables on the left, one table's keys, links and typed fields on the right, all inside the story
+  - Sunup's migrations, run in order by a throwaway script; 64 tables with 470 columns, and from number 0022 on most migrations name the story they belong to
   - An independent review by Fable (2026-12-28), which also put the shared model first
   - Sunup's 27 stories with a data model, read by a throwaway script; 94 things drawn 152 times. 25 things are drawn in more than one story, and 23 of those are described differently from story to story
   - The same stories against Sunup's code; of 61 code names the stories give, 13 are nowhere in the code, 5 of them in stories marked shipped
@@ -23,53 +26,54 @@ version: 1
 
 ## Story
 
-As a product owner, I open one page and see every thing my product stores, in the words my screens use. I pick one and see what it holds, what it connects to, every story that uses it and the place in the code where it lives. As a coding agent, I describe a thing once; a new story names it and writes only what it adds or changes, and the build tells me when a name I rely on is no longer in the code.
+As a product owner who reads schemas, I open a story, pick one of its screens and see the tables behind it: every column with its type, whether it can be null, its keys, its default and its rules. I follow a foreign key without leaving the story. On the Data model page I explore the whole schema the same way, and see which stories created or changed each table. As a coding agent, I plan a new table with the same fields, and once it is in the code the storybook shows the real one and what came out differently.
 
 ## Screens
 
-Starts from: Storybook › sidebar › Data model
+Starts from: Storybook › a story › Data model
 
-1. **The page, with nothing to set up.** "Data model" sits under Map in the sidebar with its count. The first build gathers it from the diagrams the stories already have, so every existing kit gets the page. Things used by several stories come first, each with how many. (K13.1)
-2. **One thing.** Picking "Goal" shows what it is, what it holds, and what it connects to on both sides. Pressing a connected thing goes to it. A line on top says what a change would reach, "8 stories, 60 checks, 2 places in the code". (K13.2, K13.3)
-3. **In a story.** The story's Data model section shows only its own part, "5 new here, 3 shared", each thing marked new, changed or shared and opening its page. A changed thing says what changes, "adds Exchange rate". (K13.4)
-4. **Before there is code.** A new thing reads "planned in Buy plans". What is planned and not found in the code is the list of data still to build, and an agent reads the same list from a file. (K13.5)
-5. **Once there is code.** A thing names the files where it lives and the name of each field there. The build looks for those names in those files: found, or "not found in the code", which shows on the thing and in the build's output. (K13.6, K13.7)
-6. **Two stories, two descriptions.** When stories describe one thing differently and nobody has written it once yet, the page shows each wording beside its story. An agent can write the shared description from them, and the owner approves it like any change. (K13.8)
-7. **Phone.** The list, then the thing, in one column. Fields and links are rows that are easy to tap. (K13.9)
+1. **Inside a story.** The story's Data model lists its own tables, new first, then changed, then used, "5 new, 3 changed, 8 used as is". A table opens beside the list: name, one line about it, file and line, then Columns with name, type, null, key, default and rule. (K13.1, K13.2)
+2. **One screen and its tables.** Picking a step shows that screen next to only the tables behind it. The columns the screen reads or fills in are marked. The step's checks stay with it. (K13.3)
+3. **Following a key.** Pressing a foreign key opens that table in the same place, with one press back to the table before, and says when the table isn't part of this story. The story never moves. (K13.4)
+4. **The whole schema.** "Data model" in the sidebar has every table by area, and search finds a table or a column. Relations, stories and the SQL are tabs on the table. Coming from a story, "Back to Buy plans" returns to the same scroll, step and table; the browser's back does the same. (K13.5, K13.6)
+5. **What a story did to the schema.** A table names the stories that created it, changed it or use it, "adds currency, price_native, fx_rate". Tables that no story mentions have their own filter. (K13.7)
+6. **Before there is code.** A planned table has the same columns, types and keys, marked planned. Once the code has it, the real one takes its place and any difference shows on the column, "planned bigint, built integer". (K13.8)
+7. **Phone.** The list, then the table, in place. Each column is a row with its type at the end and its key and rule under it. (K13.9)
 
 ## Data model
 
-- A **Thing** has one name, one line about it, and a group. It holds **Fields** and connects to other things.
-- A **Field** has a name in the screens' words, a kind (text, money, a day, another thing), and its name in the code once there is one.
-- A **Place** is a file in the repo where the thing lives. A thing can have several, such as the migration that made it and the one that changed it.
-- A **Story** uses things, and says for each whether it is new, changed or shared.
+- A **Table** has a name, an area, one line about it, and the file and line it comes from. A JSON record kept in a column counts as one, and says which column holds it.
+- A **Column** has a name, a type, null or not, a key (primary, foreign, unique), a default, a rule, and a note from the code's own comment.
+- A **Change** ties a table to the story that created or changed it, and lists the columns it added.
+- A **Step** of a story names the tables behind its screen, and the columns it reads or fills in.
 
 ## Code hygiene
 
-- Added: `core/assets/model.mjs` (reads the shared model, gathers things from stories, checks places, renders the page and a story's part), `tests/model.test.mjs` (K13.1 to K13.8), a model for the Relay example in `examples/relay/src/model/`.
-- Changed: `core/assets/erd.mjs` (a name known to the model takes its line from there), `core/assets/build.mjs`, `core/assets/storybook.mjs` (the page and the sidebar row), `core/assets/story-page.mjs` (the story's part), `core/assets/validate.mjs`, `scripts/sync-core.mjs` (the new kit script), `story-anatomy.md`, story-interview, story-build and story-revise (name a thing before drawing it), kit-build (copies the script), `agents/story-reviewer.md`, `README.md`.
-- Tests: `tests/smoke.test.mjs` opens the page at 1280 and 390 wide (K13.9).
-- Migration: none. A kit with no shared model keeps its stories as they are. No new package, no server; the page opens offline.
+- Added: `core/assets/model.mjs` (checks the schema file, compares planned with built, renders the table browser for the page and for a story), `core/references/schema-reader.md` with one worked reader for SQL migrations, `tests/model.test.mjs` (K13.1 to K13.8), a schema for the Relay example.
+- Changed: `core/assets/build.mjs`, `core/assets/storybook.mjs` (the page, the sidebar row, back to where you were), `core/assets/story-page.mjs` (the block inside a story), `core/assets/erd.mjs` (a diagram's thing can name its table), `core/assets/validate.mjs`, `scripts/sync-core.mjs` (the new kit script), `story-anatomy.md`, story-interview, story-build and story-revise (name the tables, never redraw them), kit-build (writes the reader), `agents/story-reviewer.md`, `README.md`.
+- Tests: `tests/smoke.test.mjs` opens a story and the page at 1280 and 390 wide, follows a key and comes back (K13.4, K13.6, K13.9).
+- Migration: none. A kit with no schema file keeps its stories as they are. No new package in Kitflow, no server; the page opens offline.
 
 ## Modules
 
-- **Key decisions:** the kit owns the names and the meaning, the code owns the schema. The build never reads a database or parses a framework's schema; it only looks for names in the files a thing points at, so SQL, TypeScript, Prisma and GDScript all work the same way.
-- **Contract:** `kit/src/model/<group>.md` holds the shared model, in the same lines stories use today plus indented field lines and `lives in:`. A story keeps `<pre class="model">`; `+` marks a new thing and `~` a changed one. The build writes `kit/map/model.md`, a short copy for agents.
-- **What it leads to:** the same naming for the parts of a screen, so a screen opens the code behind it, and comments that stick to a thing instead of a spot on the page. Each is its own story.
-- **Edge cases:** one name used for two different things (the page shows both wordings, the agent renames one); two names for one thing (`also called:`); a thing renamed in an approved story (the old version keeps its words); a thing no story uses (shown, marked so); a file that moved (reads "not found", never an error that stops the build unless `proof: require` and the story is shipped).
+- **Key decisions:** the code owns the schema, so types and keys are read, never retyped. Kitflow doesn't learn every framework. The agent writes one small reader for the project (`kit/schema.mjs`), whether that is SQL migrations, Prisma, Drizzle or a Godot resource, and it writes one common file. The table browser is one component, the same in a story and on the page.
+- **Contract:** the reader writes `kit/map/schema.json` (tables, columns, keys, rules, indexes, source line) with a fingerprint of the files it read; the build says when those files changed since. Planned tables are written in `kit/src/model/<area>.md`, one line a column, `price_native real null`. A step names what is behind it with `data-tables="investment_entries(date, units), step_plans"`. The build never connects to a database.
+- **Which story changed what:** taken from the story's own list of tables, and from migrations that name a story.
+- **What it leads to:** the same for the code behind a screen, so a step also opens its component's file; and comments that stick to a column or a screen instead of a spot on the page. Each is its own story.
+- **Edge cases:** a table rebuilt under a temporary name (shown once, under its real name); a renamed column (planned and built both shown until the story is revised); a table over 40 columns (the panel scrolls, the story doesn't); a product with no database (saved files and JSON records are tables too); no reader yet (planned tables only, and the page says so).
 
 ## Left out
 
-- Editing the model in the browser.
-- Writing migrations, types or app code from the model. The agent still writes them, from an approved change that names the exact places.
-- Live rows from a database.
+- Editing the schema in the browser.
+- Writing migrations, types or app code from the model. The agent still writes them, from an approved plan that names exact columns.
+- Rows from a real database.
 
 ## Assumed
 
-- Fields show the screens' words first and the code name quietly beside them.
-- The page is on whenever a story has a data model; there is no new setting.
+- The diagram stays in the story, under the tables, as the quick picture in the screens' words.
+- The page is on once a kit has a schema file or a planned table; there is no new setting.
 
 ## Open
 
-- Should a shipped story fail the build when a code name it relies on is gone? Proposed: only under `proof: require`; otherwise it shows as "not found in the code".
-- Should the first shared model be written by an agent for the whole product at once, or thing by thing as stories touch them? Proposed: thing by thing, starting with the ones several stories share.
+- Should a shipped story fail the build when a planned column isn't in the code? Proposed: only under `proof: require`; otherwise the difference shows on the column.
+- Who says which tables are behind a screen? Proposed: the agent, when it draws the step; the build checks that each table and column exists, planned or built.
