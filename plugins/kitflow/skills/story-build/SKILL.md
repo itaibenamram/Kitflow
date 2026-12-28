@@ -14,7 +14,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 1. **Read.**
    - The story brief.
    - [story-anatomy.md](story-anatomy.md), the page contract.
-   - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `flow-local-api.html` (blueprint).
+   - The worked example for the preset: `../../examples/relay/src/flow-hand-off.html` (ux) or `../../examples/relay/src/flow-local-api.html` (blueprint).
    - `kit/parts.md`, the kit in short: every part's rule, markup and classes. Read it in place of `kit/kit.css` and `kit/src/kit.html`, which are several times longer; search those two for one class when you need its exact markup or size. (No `parts.md`? The kit's scripts are behind: update them as step 4 says and build first.)
    - `kit/src/screens/`, the app's full screens this story starts from.
    - `kit/STYLE.md` (or the brief's `style:` path), in full: the owner's hard rules for every screen. Draw by them from the start; where a screen is better going against one, keep it and say `deviation: S<n>, because …`. **No `STYLE.md` yet** (the build notes it)? Start it now, from the house rules in `kit/kit.brief.md`, as **kitflow:kit-build** step 5 says, and mention it at the hand-over.

@@ -1193,6 +1193,16 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
   return { ran: results.length, results, skipped };
 }
 
+// The exit code of --verify. 0 is only for a story whose every check ran and passed, so a script or an agent can't
+// take a run that proved nothing for a pass:
+//   0  every check ran and passed
+//   1  a check failed, or none ran (no runner here, no engine evidence, an unknown story)
+//   2  incomplete: what ran passed, but some checks were not run
+export function verifyExitCode({ error, results = [], skipped = [] }) {
+  if (error || !results.length || results.some((x) => !x.pass)) return 1;
+  return skipped.length ? 2 : 0;
+}
+
 // A commit's short sha, or null when it doesn't resolve here.
 function shortSha(kitDir, ref) {
   if (!/^[\w./~^-]+$/.test(ref) || ref.startsWith("-")) return null;
@@ -1229,6 +1239,7 @@ if (isMain && process.argv[2] === "--record") {
   }
 } else if (isMain && /^--verify(?:-[\w-]+)?$/.test(process.argv[2] ?? "")) {
   // node kit/validate.mjs --verify <slug> [--by <who>]: run the story's engine tests and record each check.
+  // Exit codes: see verifyExitCode.
   // The runner comes from the kit's engine adapter (engines/<engine>/engine.mjs next to this file). The adapter
   // imports this file, so it is loaded once this file has finished (no top-level await, which would deadlock).
   const by = process.argv.includes("--by") ? process.argv[process.argv.indexOf("--by") + 1] : "agent";
@@ -1243,8 +1254,11 @@ if (isMain && process.argv[2] === "--record") {
     const r = verifyTests(kitDir, process.argv[3] ?? "", runner, { by });
     if (r.error) console.log(`ERROR ${r.error}`);
     if (r.skipped?.length) console.log(`not run here (evidence is not a ${runner.label} test): ${r.skipped.join(", ")}`);
-    if (r.results) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
-    process.exit(r.error || r.results?.some((x) => !x.pass) ? 1 : 0);
+    if (r.ran) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
+    else if (!r.error) console.log("no check ran, so nothing was proven");
+    const code = verifyExitCode(r);
+    if (code === 2) console.log(`incomplete: ${r.skipped.length} check(s) not run`);
+    process.exit(code);
   });
 } else if (isMain) {
   const result = validate(dirname(script));

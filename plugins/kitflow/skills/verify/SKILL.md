@@ -53,6 +53,8 @@ Without Godot on PATH it prints `godot not found; run kitflow:verify on a machin
 
 Checks with other evidence (a screenshot) are listed as not run; look at those yourself and record them with `--record`.
 
+The exit code says how much was shown: `0` every check of the story ran and passed; `1` a check failed, or none ran (no runner on this machine, no engine test in the evidence, an unknown story); `2` incomplete, what ran passed but some checks were not run. After a `2`, verify the listed checks another way; it is not a failure, and it is not the whole story proven.
+
 ## Common mistakes
 
 - **Running verify unasked**, or after every commit. It runs when the user or the build hand-over asks.
