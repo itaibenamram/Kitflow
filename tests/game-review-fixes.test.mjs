@@ -213,3 +213,62 @@ test("with GUT, a name that other tests contain is not recorded: GUT would run t
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("with GUT, a check whose test isn't in the file fails without a run: GUT exits 0 when nothing matches", () => {
+  const { dir, kit, game } = tempGame();
+  try {
+    mkdirSync(join(game, "addons/gut"), { recursive: true });
+    writeFileSync(join(game, "addons/gut/gut_cmdln.gd"), "extends SceneTree\n");
+    const brief = join(kit, "kit.brief.md");
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/^verify:.*\n/m, ""));
+    const checks = join(kit, "stories/checks.md");
+    writeFileSync(checks, readFileSync(checks, "utf8").replace("› stacks merge up to 20", "› a test nobody wrote"));
+    const git = (...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: dir, encoding: "utf8" });
+    git("init", "-q"); git("add", "-A"); git("commit", "-qm", "example");
+    const lines = [];
+    const r = V.verifyTests(kit, "inventory-rules", { ...G.runner, available: () => true }, { run: () => ({ status: 0, stdout: "" }), log: (l) => lines.push(l) });
+    assert.deepEqual(r.results.filter((x) => !x.pass).map((x) => x.id), ["G1.2"]);
+    assert.ok(lines.some((l) => /G1\.2 .*no test_a_test_nobody_wrote\(\) in tests\/inventory_test\.gd/.test(l)), lines.join("\n"));
+    assert.equal(V.verifyExitCode(r), 1);
+    assert.ok(G.runner.crashed("[ERROR]:  Nothing was run."));
+    assert.ok(G.runner.crashed("Totals\nRisky/Pending        1"));
+    assert.equal(G.runner.crashed("---- All tests passed! ----"), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a drift audit that finds no UI files says nothing was checked and exits 1", () => {
+  const { dir, kit } = tempGame();
+  try {
+    const brief = join(kit, "kit.brief.md");
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/^drift:.*\n/m, "").replace(/^kit_dir:/m, "drift: { ui: [no/such/folder] }\nkit_dir:"));
+    const run = spawnSync(process.execPath, [join(kit, "drift.mjs")], { encoding: "utf8" });
+    assert.equal(run.status, 1, run.stdout + run.stderr);
+    assert.match(run.stdout, /nothing was checked: no UI files found/);
+    assert.doesNotMatch(run.stdout, /0 finding/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("validate.mjs refuses an option it doesn't know, and checks a game brief on its own with --brief", () => {
+  const { dir, kit } = tempGame();
+  const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  try {
+    const typo = run(join(kit, "validate.mjs"), "--verfy", "inventory-rules");
+    assert.equal(typo.status, 1);
+    assert.match(typo.stdout, /unknown option --verfy/);
+    const plugin = join(gameAssets, "validate.mjs");
+    const brief = join(kit, "kit.brief.md");
+    const good = run(plugin, "--brief", brief);
+    assert.equal(good.status, 0, good.stdout + good.stderr);
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/^platform:.*$/m, "platform: toaster"));
+    const bad = run(plugin, "--brief", brief);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stdout, /platform: "toaster" must be one of/);
+    assert.equal(run(plugin, "--brief", join(dir, "nope.md")).status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

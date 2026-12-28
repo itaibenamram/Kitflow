@@ -202,3 +202,21 @@ test("the example's mechanic checks are proven: the same story holds on Godot an
   assert.equal(states.length, 10);
   assert.deepEqual([...new Set(states)], ["proven"]);
 });
+
+test("a game whose Vitest isn't installed records nothing, and npx never downloads one", () => {
+  const e = V.parseEvidence("tests/inventory.test.js › stacks merge up to 20")[0];
+  const dir = copy();
+  try {
+    const pkg = join(dir, "game/package.json");
+    writeFileSync(pkg, JSON.stringify({ ...JSON.parse(readFileSync(pkg, "utf8")), devDependencies: { vitest: "3.0.0" } }));
+    const cmd = T.threeCommand(join(dir, "kit"), e, brief);
+    assert.deepEqual([cmd.bin, ...cmd.args.slice(0, 3)], ["npx", "--no-install", "vitest", "run"]);
+    assert.equal(cmd.tool.installed, false);
+    const lines = [];
+    const r = V.verifyTests(join(dir, "kit"), "inventory-rules", T.runner, { run: () => assert.fail("nothing may run"), log: (l) => lines.push(l) });
+    assert.equal(r.missing, true);
+    assert.match(lines[0], /^vitest not found/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

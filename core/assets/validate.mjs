@@ -498,7 +498,7 @@ export function proofOf(row, { kitDir, level, facts, slug }) {
     !evidence.length ? "no evidence named; add a screenshot or a test"
     : missing ? missing.why
     : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> @<sha> by <who>`
-    : !verified ? `not verified yet; run kitflow:verify ${slug ?? "<story>"}`
+    : !verified ? `not verified yet; run ${verifySkill()} ${slug ?? "<story>"}`
     : !facts.resolves(verified.sha) && level === "require" && !facts.shallow ? `commit @${verified.sha} doesn't resolve; verify again on the merged code`
     : "";
   if (!why) return { ...base, state: "proven", why: "", note: facts.resolves(verified.sha) ? "" : facts.shallow ? "commit not in this shallow clone" : "commit unknown" };
@@ -749,6 +749,9 @@ export function knownEngines() {
   const dir = join(dirname(fileURLToPath(import.meta.url)), "engines");
   return existsSync(dir) ? readdirSync(dir).filter((n) => existsSync(join(dir, n, "engine.mjs"))).sort() : [];
 }
+
+// The verify skill's name in the plugin that built this kit: only Kitflow-game's kits carry engine adapters.
+const verifySkill = () => (knownEngines().length ? "kitflow-game:verify" : "kitflow:verify");
 
 // An engine's own brief rules (engines/<engine>/brief.json next to this file), or none.
 export function engineBrief(engine) {
@@ -1068,7 +1071,7 @@ export function validate(kitDir) {
             const lines = gate.open.map((id) => `    ${id}  ${proof.proofs.get(id).why || proof.proofs.get(id).state}`);
             const later = gate.toBuild.length ? `\n    Still to build (not held to proof while ${flow.status}): ${gate.toBuild.map((id) => `${id}${gate.waitsOn(id).length ? ` (waits on PR ${gate.waitsOn(id).map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.` : "";
             const split = gate.merged.length && ![...PARTLY_BUILT, "shipped"].includes(flow.status) ? `\n    If this story is built across several PRs, set status: in development; then only checks already done must be proven.` : "";
-            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run kitflow:verify ${slug}.${later}${split}`;
+            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run ${verifySkill()} ${slug}.${later}${split}`;
             if (gate.before) warn(f, `${say}\n    It was built before proof: require, so this only warns; its next version must pass.`);
             else err(f, say);
           }
@@ -1086,7 +1089,7 @@ export function validate(kitDir) {
     const failed = [...proof.proofs].filter(([, p]) => p.state === "failed").map(([id]) => id);
     const bare = unproven.filter(([id]) => !proof.checks.get(id).evidence.trim()).length;
     if (unproven.length)
-      notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done ${bare === unproven.length ? "with no evidence" : "but not proven"} and ${unproven.length === 1 ? "reads" : "now read"} as unproven.\n       Run kitflow:verify <story> to prove them, story by story.`);
+      notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done ${bare === unproven.length ? "with no evidence" : "but not proven"} and ${unproven.length === 1 ? "reads" : "now read"} as unproven.\n       Run ${verifySkill()} <story> to prove them, story by story.`);
     if (failed.length) notes.push(`proof: ${failed.length === 1 ? "1 check failed" : `${failed.length} checks failed`}: ${failed.join(", ")}.`);
     if (builtNotProven.length && level === "show")
       notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.map((b) => `${b.slug}${b.prs.length ? ` (PR ${b.prs.map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.`);
@@ -1115,7 +1118,7 @@ export function report({ errors, warnings, notes = [] }) {
   console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s)` : `\nvalid · ${warnings.length} warning(s)`);
 }
 
-// Writes one check's Evidence and Verified cells: what kitflow:verify calls after running a check's evidence.
+// Writes one check's Evidence and Verified cells: what the verify skill calls after running a check's evidence.
 // Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
 // as empty). The commit is the current HEAD, or sha when given (after a squash merge, the merged commit on main);
 // a sha must resolve here and is written short.
@@ -1147,8 +1150,10 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
 // Engine tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a test that the
 // game's engine runs. The engine adapter (engines/<engine>/engine.mjs) gives the runner:
 //   matches(e)                 whether this evidence is one of its tests
-//   command(kitDir, e, brief)  { bin, args, func, ambiguous, env } for one test (ambiguous: other tests the command
-//                              would run too; env: the environment to run it in, when not this one)
+//   command(kitDir, e, brief)  { bin, args, func, ambiguous, env, noTest, tool } for one test (ambiguous: other tests
+//                              the command would run too; env: the environment to run it in, when not this one;
+//                              noTest: why the test can't exist, for a runner that passes when nothing matches, so
+//                              the check fails without a run; tool: { name, installed } for a runner the game installs)
 //   available(bin)             whether the runner is installed here
 //   prepare(kitDir, brief, run, bin)  anything to do once before the first test (a fresh clone's import)
 //   crashed(output, e)         output that is never a pass, even with exit code 0 (true, or the reason as text)
@@ -1164,9 +1169,9 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
   const runnable = runner ? tests.filter((t) => t.ev.length && t.ev.every((e) => runner.matches(e))) : [];
   const skipped = tests.filter((t) => !runnable.includes(t)).map((t) => t.id);
   if (!runnable.length) return { ran: 0, results: [], skipped };
-  const bin = runner.command(kitDir, runnable[0].ev[0], brief).bin;
-  if (!runner.available(bin)) {
-    log(`${bin} not found; run kitflow:verify on a machine with ${runner.label}. ${runnable.length} check(s) stay as they are.`);
+  const { bin, tool } = runner.command(kitDir, runnable[0].ev[0], brief);
+  if (!runner.available(bin) || tool?.installed === false) {
+    log(`${tool?.installed === false ? tool.name : bin} not found; run ${verifySkill()} on a machine with ${runner.label}. ${runnable.length} check(s) stay as they are.`);
     return { ran: 0, skipped, missing: true };
   }
   runner.prepare?.(kitDir, brief, run, bin);
@@ -1180,6 +1185,7 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
       continue;
     }
     const pass = cmds.every(({ e, cmd }) => {
+      if (cmd.noTest) { log(`${t.id}  ${e.label}: ${cmd.noTest}`); return false; }
       const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000, ...(cmd.env ? { env: cmd.env } : {}) });
       const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
       const crashed = runner.crashed?.(said, e) ?? false;
@@ -1260,6 +1266,18 @@ if (isMain && process.argv[2] === "--record") {
     if (code === 2) console.log(`incomplete: ${r.skipped.length} check(s) not run`);
     process.exit(code);
   });
+} else if (isMain && process.argv[2] === "--brief") {
+  // node <plugin>/assets/validate.mjs --brief <kit.brief.md>: a game brief alone, before there is a kit folder to check.
+  const brief = frontmatter(process.argv[3] ?? "");
+  const r = !brief ? { errors: [`${process.argv[3] ?? "no file named"}: not a brief that can be read`], warnings: [] }
+    : brief.engine === undefined ? { errors: ["kit.brief.md: no engine:, so this is not a game brief"], warnings: [] }
+    : gameBriefProblems(brief);
+  report(r);
+  process.exit(r.errors.length ? 1 : 0);
+} else if (isMain && process.argv.length > 2) {
+  // A mistyped option must not run the plain check and print "valid".
+  console.log(`ERROR unknown option ${process.argv[2]}; use --verify <slug>, --record <ID> pass|fail "<evidence>", --brief <file>, or nothing to check the kit`);
+  process.exit(1);
 } else if (isMain) {
   const result = validate(dirname(script));
   report(result);
