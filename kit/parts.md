@@ -142,7 +142,7 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `dm-bk` `two` `dm-mode` `dm-find`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `two` `dm-mode` `dm-find`
 
 ## Icons
 

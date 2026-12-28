@@ -532,7 +532,9 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-node > .t { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .dm-node > .t > .nm { overflow: hidden; text-overflow: ellipsis; }
 .dm-node > .by { padding-left: 23px; color: var(--mute); font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dm-node > .by b { color: var(--acc); font-weight: 600; }
+.dm-node > .by b { color: var(--ink); font-weight: 700; }
+.dm-node .new, .dm-fields .new { flex: none; background: var(--ink); color: var(--panel); font-weight: 600; } .dm-node .as { color: var(--mute); font-size: 11px; font-weight: 400; }
+.dm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: var(--fs-xs); } .dm-key > span { display: inline-flex; align-items: center; gap: 6px; }
 .dm-node.to::before, .dm-area.to::before { content: ""; position: absolute; border: 5px solid transparent; }
 .dm-node.to::before { left: -7px; top: 50%; margin-top: -5px; border-left: 7px solid var(--line-to, var(--mute)); border-right: 0; }
 .dm-node.on { border-color: var(--h); box-shadow: 0 0 0 1px var(--h); }
@@ -548,8 +550,8 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-area > .w { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.4; }
 .frame.phone .dm-area { height: auto; } .frame.phone .dm-area > .by { color: var(--mute); font-size: var(--fs-xs); }
 /* On a phone the chain is a list in the same order; each table says what drives it. */
-.dm-list { display: grid; gap: 7px; }
-.dm-list > .dm-node { height: auto; min-height: 50px; padding: 7px 12px; }
+.dm-list { display: grid; gap: 7px; isolation: isolate; }
+.dm-list > .dm-node { margin-left: calc(var(--d, 0) * 13px); height: auto; min-height: 50px; padding: 7px 12px; }
 .dm-list > .dm-node > .t { font-size: var(--fs); }
 /* The panel: over the page, never instead of it. */
 .dm-panel { position: absolute; z-index: 5; top: 12px; right: 12px; bottom: 12px; width: 500px; display: flex; flex-direction: column; border: 1px solid color-mix(in oklab, var(--h) 45%, var(--line)); border-radius: var(--r-lg); background: var(--panel); box-shadow: 0 24px 60px -18px rgb(0 0 0 / .45); overflow: hidden; }
@@ -571,7 +573,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-f { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 3px 12px; border-top: 1px solid var(--line); min-width: 0; } .dm-f .mono { margin-left: auto; color: var(--mute); font-size: 11.5px; }
 .dm-f.on { background: color-mix(in oklab, var(--h) 22%, var(--panel)); } .frame.phone .dm-f { min-height: 44px; }
 .dm-num { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: color-mix(in oklab, var(--h) 62%, #000); color: #fff; font-size: 11px; font-weight: 700; }
-.dm-pin { position: relative; border-radius: var(--r); outline: 2px solid color-mix(in oklab, var(--h) 75%, transparent); outline-offset: 3px; } .dm-pin > .dm-num { position: absolute; z-index: 1; top: -12px; right: -11px; } .dm-pin.on { background: color-mix(in oklab, var(--h) 18%, transparent); }
+.dm-pin { position: relative; border-radius: var(--r); outline: 2px solid color-mix(in oklab, var(--h) 75%, transparent); outline-offset: 3px; } .dm-pin > .dm-num { position: absolute; z-index: 1; top: -12px; right: -11px; } .dm-pin.on { background: color-mix(in oklab, var(--h) 18%, var(--bg)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--h) 18%, var(--bg)); }
 .dm-shot { position: relative; border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; } .dm-shot > .app { height: 470px; }
 .dm-shot.ph { width: 330px; border-radius: 26px; border-width: 6px; border-color: var(--line2); } .dm-two { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
 /* Columns, in Technical: name, type, then key, rule and where it came from. Planned and built differ in place. */
@@ -582,6 +584,9 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .dm-bk { justify-self: start; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 500; } .frame.phone .dm-bk { min-height: 44px; }
 .dm-col.two { grid-template-columns: minmax(0, 1fr) 92px 96px; } .dm-col.hd > * { color: var(--mute); font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; }
 .frame.phone :is(.dm-head, .dm-ph, .dm-mode) .seg > *, .frame.phone .dm-find .hit, .frame.phone .dm-path > .btn { min-height: 44px; } .frame.phone .dm-ph .ib { width: 44px; height: 44px; }
+.shell-top .xs.mute { white-space: nowrap; }
+.frame.phone .dm-head { gap: 2px 12px; } .frame.phone .dm-head > .grow { display: none; } .frame.phone .dm-head > .seg { margin-left: auto; } .frame.phone .dm-head > .dm-count { order: 1; }
+.frame.phone .dm-head .seg > * { padding-inline: 8px; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}

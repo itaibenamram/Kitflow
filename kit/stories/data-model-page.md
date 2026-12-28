@@ -20,7 +20,7 @@ As a product owner, I see what the product knows, what drives what, and why each
 
 Starts from: Storybook › a story
 
-1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, and each table says what drives it.
+1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, further in the later it comes, and each table says what drives it.
    - [ ] `K13.1` a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
    - [ ] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
 2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table. Two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list; pointing at one lights the other. The numbers can be hidden, so the screen reads as it will in the product. A real screen takes the whole width, so the list sits beside the phone.

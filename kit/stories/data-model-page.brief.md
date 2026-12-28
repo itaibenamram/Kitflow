@@ -118,3 +118,9 @@ Every screen has its phone version: one column in the same order, a table opens 
 - Who writes the plain names, the one-line sentences and the areas? Proposed: the agent proposes them once, you check them once, and the build lists tables added since with none.
 - Should a shipped story fail the build when a planned column isn't in the code? Proposed: no, the difference shows on the column and in the build's list.
 - Should the reader for games ship now? Proposed: only the written example of a save file, since the game bundle is frozen.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-28 | fbdb371 | a58f39ec 0ec7:7f53 054d:4bbe 8b24:e1ae be99:ef54 d7a7:8ff6 7c00:24d2 bc62:c152 9999:ac3e e047:fe77 storybook@3=a5c2 | Steps 1, 3, 6, 7, 8: each table says used as is, new or changed, and a key names the area colors · Steps 1, 2, 5, 6: "new", "planned" and "created here" are in ink, not the accent that looked like Payments · Steps 1, 5, 6 phone: tables step in by what drives what · Phone: counts on one line under the title and switch · S4 top bar: status and "12 of 31" wrapped · Step 6 phone: tables shone through the dimmed page, and the way back was hidden · Steps 3, 5, 7, 8: lists were cut off · Steps 7, 8: real names in mono, plain names in text · Step 2: the lit field fills its outline · Step 5: "Discounts used" was cut, now "Discounts" | none | none |
