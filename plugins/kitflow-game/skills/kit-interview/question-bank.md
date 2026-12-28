@@ -49,9 +49,15 @@ Font: use the repo's font when the scan found one; otherwise propose an open-lic
 
 | Question | Options | Brief key |
 |---|---|---|
-| What are panels made of? | Flat dark panels with a 1 px border (Recommended until the artist delivers frames) · Wood · Stone · The artist's 9-slice file | `brand.panel` |
+| What are panels made of? | Flat dark panels with a 1 px border (Recommended until the artist delivers frames) · Wood · Stone · Another frame the artist drew | `brand.panel`: `flat` · `wood` · `stone` · `custom`, `brand.panel_art` |
 | What does the highlight colour mean? | What you can act on now: selection, the confirm button (Recommended) · Danger and low HP · Loot and rewards | `accent_means` |
-| Rarity tiers? | Five: common, uncommon, rare, epic, legendary (Recommended) · Three: common, rare, epic · None | `tiers` |
+| Rarity tiers? | Five: common, uncommon, rare, epic, legendary (Recommended) · Three: common, rare, epic · Two: common, rare | `tiers` |
+
+Any panel but flat needs the artist's 9-slice PNG: ask for its path and write it as `brand.panel_art`. No file yet? Write `panel: flat`, put the material they want in the design idea, and say the frames change when the art arrives.
+
+A game with no rarity still needs two tiers in the brief, because the kit draws a tier row: write `[common, rare]` and say in the house rules that stories don't use them.
+
+Propose the `palette` (nine colours and one per tier) from the scan's theme colours or the answers here, and show it at the gate. Don't ask for it colour by colour.
 
 Every tier gets a colour and a second signal (pips, a frame shape or an icon). Propose the signal; the user corrects it at the gate.
 
@@ -70,6 +76,8 @@ Every tier gets a colour and a second signal (pips, a frame shape or an icon). P
 | Which part families does v1 need? (multi-select) | Items (Recommended) · Inventory (Recommended) · HUD · Touch controls · Menus | `include.items` · `inventory` · `hud` · `touch` · `menus` (Base is always in) |
 | Link stories to issues? | Off: stories stand alone (Recommended unless the game repo tracks work in issues) · On, GitHub · On, GitLab (say the host) | `tracker` |
 | Hold checks to proof? | Show: each check shows proven, unproven or failed (Recommended) · Require: also fail the build when a story ships unproven · Off | `proof` |
+
+Kitflow-game has ready parts for Base, Items and Inventory only. When the user picks HUD, Touch controls or Menus, say so and ask in the same reply which parts they need first (an HP bar, a thumb stick, a pause menu). Write the family as `true` and name those parts in `building_blocks`; kit-build then makes them. No parts named: write `false`.
 
 Recommend only the families the first story needs; HUD and Touch wait until the fight screen is stable.
 

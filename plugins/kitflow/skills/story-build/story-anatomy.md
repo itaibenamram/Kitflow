@@ -143,8 +143,9 @@ Pick the other modules from the brief: `decisions` (key-decision strip), `archit
 
 - `kit/stories/checks.md`: `| ID | Check | Status | Flow |`. The build adds a row, `not started`, for each check a step shows and the brief names. A check on a page that the brief doesn't name, and has no row, fails the build: a mistyped ID or a check nobody approved.
 - `kit/stories/decisions.md`: `| ID | Decision | Date | From |`. Add a row when a question is decided.
+- `kit/stories/epics.md`: `| Epic | Title | What it's for |`, one row per epic. The first cell is the epic's issue number, or a short name when the tracker is off, and all three cells are needed.
 
-Create both files with a `# Checks` or `# Decisions` heading and that table header if they don't exist.
+Create a missing file with its heading (`# Checks`, `# Decisions` or `# Epics`) and that table header.
 
 ## Data model
 

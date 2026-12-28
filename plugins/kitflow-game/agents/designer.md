@@ -32,7 +32,7 @@ Stay cheap: read only what is listed, look at images at 1x, and stop at ten find
    ```
 
    `v` is the story's version, `STYLE` the short sha of `STYLE.md`'s last commit (`git log -1 --format=%h -- <STYLE.md>`), `screens` everything after `screens:` in your **last** `shots.mjs` run, after your own fixes, copied whole: it names each step, so later only the ones that changed are looked at again. "none" in an empty cell. Write a `|` inside a cell as `\|`. Rebuild.
-8. **With the tracker on and a PR,** post the same review as one PR comment, and edit your earlier one instead of adding another (`<!-- kitflow-designer -->` marks it). Keep it under 25 lines:
+8. **With the tracker on and a PR,** post the same review as one PR comment (if you can't post, say so in what you return; the table in the brief is the record), and edit your earlier one instead of adding another (`<!-- kitflow-designer -->` marks it). Keep it under 25 lines:
 
    ```
    <!-- kitflow-designer -->

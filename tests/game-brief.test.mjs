@@ -115,3 +115,24 @@ test("the game question bank: six rounds, at most 3 questions each, 2-4 options 
   }
   assert.doesNotMatch(bank, /saas|`density`|light and dark|theme: light/i, "no web questions");
 });
+
+test("a brief that kit-gen can't draw from fails its own check, before the user approves it", async () => {
+  const p = (b) => V.gameBriefProblems({ ...example, ...b }).errors.join("\n");
+  const { palette: _p, ...none } = example;
+  assert.match(V.gameBriefProblems(none).errors.join("\n"), /game brief needs palette:/);
+  const { edge: _e, ...noEdge } = example.palette;
+  assert.match(p({ palette: noEdge }), /palette\.edge is missing/);
+  assert.match(p({ brand: { ...example.brand, panel: "stone" } }), /brand\.panel is "stone": give brand\.panel_art/);
+  assert.equal(p({ brand: { ...example.brand, panel: "stone", panel_art: "art/panel.png" } }), "");
+  const gen = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/engines/three/gen.mjs")).href);
+  assert.deepEqual(V.GAME.palette, gen.PALETTE_KEYS);
+});
+
+test("the interview's brief shape has a palette and sizes kit-gen accepts", () => {
+  const shape = readFileSync(join(root, "plugins/kitflow-game/skills/kit-interview/SKILL.md"), "utf8");
+  const dir = mkdtempSync(join(tmpdir(), "shape-"));
+  const lines = ["palette", "sizes", "tiers"].map((k) => shape.match(new RegExp(`^${k}: .*$`, "m"))[0]);
+  writeFileSync(join(dir, "b.md"), `---\n${lines.join("\n")}\n---\n`);
+  assert.deepEqual(V.gameBriefProblems({ ...example, ...V.frontmatter(join(dir, "b.md")) }).errors, []);
+  rmSync(dir, { recursive: true });
+});

@@ -62,6 +62,18 @@ test("a flow in development or shipped names its pull requests", () => {
   rmSync(dir, { recursive: true });
 });
 
+test("prs: none lets a project without pull requests build and ship a story, and shows no PR", () => {
+  const dir = relayCopy();
+  edit(dir, "stories/local-api.brief.md", /^status: .*$/m, "status: in development\nprs: none");
+  let r = run(dir, "build.mjs");
+  assert.equal(r.status, 0, out(r));
+  setStatus(dir, "local-api", "shipped");
+  r = run(dir, "build.mjs");
+  assert.equal(r.status, 0, out(r));
+  assert.doesNotMatch(readFileSync(join(dir, "index.html"), "utf8") + readFileSync(join(dir, "flow-local-api.html"), "utf8"), /PR #none/);
+  rmSync(dir, { recursive: true });
+});
+
 test("a reopened flow keeps the version it reopens in history, and says why", () => {
   const dir = relayCopy();
   setStatus(dir, "local-api", "reopened");

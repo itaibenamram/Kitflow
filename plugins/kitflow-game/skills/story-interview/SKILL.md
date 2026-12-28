@@ -15,7 +15,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
 
 1. **Read first.**
    - `kit/kit.brief.md`: platforms, frames, input, `check_prefix`, approver, house rules, `game_dir`, `tracker`.
-   - **Tracker on:** get the issue before anything else (no issue, no story) and its epic in `kit/stories/epics.md`.
+   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, or `gh` or `glab` can't read it, ask for its number and text, or offer to wait until they file one. Find its epic (the issue's parent, or ask) and the epic's row in `kit/stories/epics.md`; add the row if it is new (format in **kitflow-game:story-build**'s story-anatomy.md, Head).
    - The game's rules files (`scripts/rules/` or wherever the brief or repo keeps tuning values) and the logic they feed. Every number in a mechanic comes from a file there, or the story proposes the file and constant.
    - The kit's parts: `kit/shots/manifest.json` once captured, else `ui/kit/kit.tscn` (each part's `kit_part` and `kit_rule`).
    - The existing `kit/src/flow-*.html` files (the new flow number is the count plus one), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
@@ -43,6 +43,8 @@ rules_source: scripts/rules/inventory.gd   # mechanic: where the numbers live, f
 pairs_with: equip-sword      # optional: the other half (screen flow ↔ mechanic)
 depends_on: [flow-inventory-rules (G1.3)]   # the stories this one builds on; a check or decision it leans on in brackets
 epic: bag                    # tracker on: the epic's issue number; off: a short name from stories/epics.md
+issues: [31, 34]             # tracker on: the issues this story covers (required)
+prs: []                      # in development / shipped: the pull requests that build it, or none
 stores_data: no
 status: for approval         # only here; the build writes it on the page
 version: 1
