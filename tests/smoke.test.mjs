@@ -328,8 +328,9 @@ test("desktop: search finds a rule by its number or its words, and Enter opens t
     assert.match(await page.textContent("#sb-hits .sb-grp:first-child .h"), /Rules/);
     assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /S5\s*Three word buttons only/);
     await page.keyboard.press("Enter");
+    // The address changes a moment before the storybook answers it, so wait for the page itself.
     await page.waitForFunction(() => location.hash === "#style");
-    assert.equal(await page.isVisible('[data-view="style"]'), true);
+    await page.waitForSelector('[data-view="style"]:not([hidden])', { state: "visible" });
     assert.equal(await page.textContent("#sb-title"), "Style");
     await page.waitForSelector('[data-sby="group"] [data-rule-id="S5"].sb-flash');
     // By words, from a story page, and the retired fold opens for a rule inside it.
