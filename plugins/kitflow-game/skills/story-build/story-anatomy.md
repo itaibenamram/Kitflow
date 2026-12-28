@@ -1,6 +1,6 @@
 # Game story anatomy
 
-A game story page is `kit/src/flow-<slug>.html`, built by `node kit/build.mjs` into `kit/flow-<slug>.html` and the markdown twin `kit/stories/<slug>.md`. The head, the bar, steps, checks, `#decided` and `#open` work as in Kitflow's web stories; this file covers what is different for games.
+A game story page is `kit/src/flow-<slug>.html`, built by `node kit/build.mjs` into `kit/flow-<slug>.html` and the markdown twin `kit/stories/<slug>.md`. It is one HTML file with no `<script>`, `<link>` or outside address.
 
 ## Head
 
@@ -17,6 +17,25 @@ The status and version are the brief's, and each check's state is in `checks.md`
 
 Epics are rows in `kit/stories/epics.md`: `| Epic | Title | What it's for |`, one row per epic. The first cell is the epic's issue number, or a short name when the tracker is off, and all three cells are needed. Create the file with an `# Epics` heading and that table header if it doesn't exist.
 
+## Body: the parts every story has
+
+```html
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar"><a href="index.html"><b>PRODUCT</b></a><a href="kit.html">Kit</a><span class="grow"></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="page">
+  <div class="flow-head"><h1>What the player does, or the rule</h1><span class="chip line">kit v1.0 · story 1</span></div>
+  <p class="story">…</p>
+  <!-- the sections below, in order -->
+  <section id="decided"><h2 class="sec-hd">Decided</h2><ol class="decided"><li><b>D-1</b> The bag never grows.</li></ol></section>
+  <section id="open"><h2 class="sec-hd">Open</h2><ol class="open-q"><li>Approve this story, or mark changes on it.</li><li>A question. Proposed: an answer.</li></ol></section>
+</div>
+</body>
+```
+
+Leave out `#decided` when nothing is decided. A check is `<span class="check" data-check="G1.1">G1.1 what must be true</span>` inside a step's `.checks`.
+
 ## Mechanic: sections in order
 
 | # | Part | Markup | The build checks |
@@ -28,7 +47,7 @@ Epics are rows in `kit/stories/epics.md`: `| Epic | Title | What it's for |`, on
 | 5 | Edge cases | `<section class="module" id="edges">` with a `.tbl` Edge case, What happens, Check | the section exists; every row names a check that is on the page or in `checks.md` |
 | 6 | Checks | `<table class="needs">` Check, What it proves, Today | at least two rows |
 | 7 | Code hygiene | `<section class="module" id="code-hygiene">` | names files (`.gd`, `.tscn`, …) and says how tests prove the checks |
-| 8 | Decided, Open | `#decided`, `#open` | as for every story |
+| 8 | Decided, Open | `#decided`, `#open` | as in Body above |
 
 A Values row:
 
@@ -50,7 +69,7 @@ The worked example is `../../examples/game-inventory/kit/src/flow-equip-sword.ht
 | 2 | Steps | `<div class="steps">` with 3–9 `section.step`, each a `.plat` of one `.shot-frame` per platform, then a `.cap` with checks | step 1 has `data-from`; every step has a check; see below |
 | 3 | Checks | `<table class="needs">` Check, What it proves, Today | at least two rows |
 | 4 | Code hygiene | `<section class="module" id="code-hygiene">` | names files (`.tscn`, `.gd`, `project.godot`) and says which tests prove the checks |
-| 5 | Decided, Open | `#decided`, `#open` | as for every story |
+| 5 | Decided, Open | `#decided`, `#open` | as in Body above |
 
 A step:
 

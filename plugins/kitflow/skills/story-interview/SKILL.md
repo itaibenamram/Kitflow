@@ -11,9 +11,11 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 
 ## Steps
 
+**Before step 1:** the kit must be approved and built (`kit/src/kit.html` exists), and this story must be new. No kit, or a brief or page for it already? Follow the **/story** command's list, which says which skill takes it.
+
 1. **Read first.**
    - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules, and `tracker`.
-   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new (format in **kitflow:story-build**'s story-anatomy.md, Registries). Read the issue with `gh` or `glab` when they're installed, as a source; the build itself never calls the tracker.
+   - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new (format in **kitflow:story-build**'s story-anatomy.md, Registries). Read the issue with `gh` or `glab`, as a source; when they are missing or can't read it, ask the user for its text and its epic; the build itself never calls the tracker.
    - The kit's parts in `kit/parts.md` (the class names in `kit/kit.css` when that file is missing), `kit/STYLE.md` if there is one (screens you propose follow it), and the app's screens in `kit/src/screens/`, which steps start from.
    - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
@@ -29,6 +31,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - Use the other two slots for whatever the request leaves most open (who, what's left out, a choice between two designs).
 4. **Write the story brief** in the shape below.
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
+   - **3 to 9 screens;** the build refuses fewer or more. Split a longer story in two. For a shorter one, add the moments around it (where the person starts, what they see after) before the gate, not after.
    - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify.
 5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. The brief is in the storybook as soon as it is written (`node kit/build.mjs`): under Needs you, marked "brief, no screens yet", opening to the brief. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the screens. The gate is shared with every Kitflow interview: `../../references/approval-gate.md`. The approval is what the user says: the brief shares one pull request with the drawing and the code, so it never needs a merge of its own.
 

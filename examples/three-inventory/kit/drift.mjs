@@ -5,10 +5,11 @@
 // Copied into the kit folder like build.mjs. kit-render.mjs adds its findings to the kit page when the brief has
 // include.drift_audit: true. The engine adapter (engines/<engine>/drift.mjs) reads the game's UI files and reports
 // each finding; this file names the rules, ranks the findings and prints them.
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./engine.mjs";
-import { frontmatter, refuseUnknownOptions } from "./validate.mjs";
+import { frontmatter, gameDir, refuseUnknownOptions } from "./validate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -29,6 +30,9 @@ export function nearest(hex, palette) {
   return best;
 }
 
+// The folders the brief names (drift: { ui: [...] }) that aren't there: a typo would otherwise read as "no drift".
+export const missingFolders = (dirs) => `the drift audit can't find ${dirs.join(", ")}; correct drift.ui in kit.brief.md`;
+
 export async function audit(kitDir) {
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
   const engine = await loadEngine(kitDir, brief);
@@ -43,7 +47,9 @@ export async function audit(kitDir) {
   const order = { high: 0, medium: 1, low: 2 };
   findings.sort((a, b) => order[a.impact] - order[b.impact] || a.file.localeCompare(b.file) || a.line - b.line);
   const counts = Object.fromEntries(RULES.map((r) => [r, findings.filter((x) => x.rule === r).length]));
-  return { files, findings, counts };
+  const named = brief.drift?.ui === undefined || brief.drift.ui === "" ? [] : [brief.drift.ui].flat().map(String);
+  const missing = named.filter((d) => !existsSync(join(gameDir(kitDir, brief), d)));
+  return { files, findings, counts, missing };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -51,10 +57,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const r = await audit(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? here);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
   else {
+    if (r.missing.length) console.log(`ERROR ${missingFolders(r.missing)}`);
     if (!r.files.length) console.log("ERROR nothing was checked: no UI files found. Name the game's UI folders in kit.brief.md, drift: { ui: [<folders>] }");
     for (const f of r.findings) console.log(`${f.impact.padEnd(6)} ${f.rule.padEnd(14)} ${f.message}`);
     if (r.files.length) console.log(`${r.files.length} UI file(s), ${r.findings.length} finding(s): ${RULES.map((x) => `${x} ${r.counts[x]}`).join(", ")}`);
   }
-  // Findings are a report, not a failure; an audit that read nothing is.
-  if (!r.files.length) process.exit(1);
+  // Findings are a report, not a failure; an audit that skipped a named folder or read nothing is.
+  if (!r.files.length || r.missing.length) process.exit(1);
 }

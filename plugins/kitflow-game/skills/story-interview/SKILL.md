@@ -1,6 +1,6 @@
 ---
 name: story-interview
-description: Use in a Godot or three.js game (project.godot, a package.json that depends on three, or engine: godot or three in kit/kit.brief.md) when the user asks for a story, a mechanic, game rules, or a screen flow for a feature (inventory, equipping, loot), or types /story. Use before writing any kit/src/flow-*.html page. Use instead of kitflow:story-interview in a Godot or three.js game.
+description: Use in a Godot or three.js game (engine: godot or three in kit/kit.brief.md, project.godot, or a package.json that depends on three when the product is a game, not a website with a 3D scene) when the project has a Kitflow kit and the user asks for a Kitflow story, that is, a spec of a mechanic's rules or of a screen flow (inventory, equipping, loot), or types /story. Not for the game's plot, lore, quests or dialogue, and not for coding a mechanic when no spec was asked for. Use before writing any kit/src/flow-*.html page. Use instead of kitflow:story-interview in a Godot or three.js game.
 ---
 
 # Game story interview
@@ -12,6 +12,8 @@ The interview produces `kit/stories/<slug>.brief.md`: the rule or the steps, the
 Most game features need two stories: a **mechanic** says what the rules are (states and numbers), a **screen flow** says what the player sees and does on PC and phone. Write the mechanic first; the screen flow points at its checks.
 
 ## Steps
+
+**Before step 1:** the kit must be approved and built (`kit.tscn` or `kit.html` exists in `engine_kit_dir`), and this story must be new. No kit, or a brief or page for it already? Follow the **/story** command's list, which says which skill takes it.
 
 1. **Read first.**
    - `kit/kit.brief.md`: platforms, frames, input, `check_prefix`, approver, house rules, `game_dir`, `tracker`.
@@ -28,7 +30,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
    - **Mechanic:** use one slot for the edge case the request leaves most open (full bag, two-handed vs off hand, combat), with a proposed answer.
    - **Screen flow:** use one slot for the input on phone that has no obvious answer (long-press or tap to inspect, drag or tap-tap to move), recommended from the brief's house rules.
    - Settle without asking, and say in the brief: where the player starts (`Starts from`), `rules_source`, `stores_data: no` unless the feature saves (a save file is data).
-4. **Write the story brief** in the shape below. Every guess goes in **Open** with a proposed answer, or in **Assumed**. Keep checks to 1–2 per step; each is a sentence a headless test (mechanic) or a screenshot or UI test (screen flow) can prove.
+4. **Write the story brief** in the shape below. Every guess goes in **Open** with a proposed answer, or in **Assumed**. A story has 3 to 9 steps, and the build refuses fewer or more: split a longer one, and add the moments around a shorter one before the gate. Keep checks to 1–2 per step; each is a sentence a headless test (mechanic) or a screenshot or UI test (screen flow) can prove.
 5. **Gate.** Play the brief back: the rule in one sentence, the values and where they live, numbered steps with checks, edge cases, open questions. End with **"Approve, or tell me what to change."** On approval set `status: approved` and use **kitflow-game:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the drawn story. The approval is what the user says: the brief shares one pull request with the drawing and the code, so it never needs a merge of its own.
 
 ## Story brief shape

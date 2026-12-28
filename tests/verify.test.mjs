@@ -338,9 +338,8 @@ test("evidence that doesn't exist (test, screenshot, commit) leaves the check un
   assert.match(rowOf(checks, "L6.2"), /evidence tests\/missing\.test\.mjs does not exist/);
   assert.equal(why("L6.3").state, "unproven");
   assert.match(rowOf(checks, "L6.3"), /evidence shots\/L6\.3-phone\.png does not exist/);
-  // A commit that doesn't resolve: under show the check is proven with "commit unknown"; under require it is unproven.
-  assert.equal(why("L6.6").state, "proven");
-  assert.match(rowOf(checks, "L6.6"), /@abcdef1 \(commit unknown\)/);
+  // A commit that doesn't resolve proves nothing, under show as under require.
+  assert.equal(why("L6.6").state, "unproven");
   proof(dir, "require");
   build(dir);
   assert.equal(why("L6.6").state, "unproven");

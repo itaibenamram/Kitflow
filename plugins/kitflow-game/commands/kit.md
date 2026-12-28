@@ -5,7 +5,9 @@ description: Make or update a Godot or three.js game's UI kit (a Theme and a kit
 
 # /kit
 
-Find the kit: `kit/kit.brief.md`, or a `kit_dir` named in it.
+**Not a game?** (No `engine:` in the kit brief, no `project.godot`, no three.js game, and the user isn't starting a new game.) This command is for games: use the **kitflow** plugin's `/kit` instead. If that plugin isn't installed, say how to add it (`/plugin install kitflow@kitflow`) and stop.
+
+Find the kit: `kit/kit.brief.md`. Not there? Search the repo for a `kit.brief.md`: its folder is the kit folder, wherever these skills write `kit/`.
 
 1. **No brief:** use the **kitflow-game:kit-interview** skill.
 2. **Brief that says `status: for approval`:** the user hasn't approved it. Use **kitflow-game:kit-interview** from its step 3: play the brief back and ask. (A brief with no `status` is from before this rule and counts as approved.)

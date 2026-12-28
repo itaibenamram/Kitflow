@@ -5,6 +5,10 @@ extends SceneTree
 ## Prints one line per test and exits 0 only when every test that ran passed (and at least one ran).
 
 func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var file := ""
 	var name := ""
 	for arg in OS.get_cmdline_user_args():
@@ -33,9 +37,11 @@ func _init() -> void:
 			if not fn.begins_with("test_") or (name != "" and fn != want):
 				continue
 			var t = script.new()
-			t.call(fn)
+			await t.call(fn)
 			ran += 1
 			var label := "%s › %s" % [path.trim_prefix("res://"), fn.trim_prefix("test_").replace("_", " ")]
+			if t.checks == 0:
+				t.failures.append("checked nothing")
 			if t.failures.is_empty():
 				print("ok   ", label)
 			else:

@@ -4,9 +4,14 @@ extends SceneTree
 ##   godot --headless --path . -s res://ui/kit/test_runner.gd -- --file=tests/inventory_test.gd --name="stacks merge up to 20"
 ## A test file has func test_<name>() methods and a `failures` array (extend a test case like the example's
 ## tests/test_case.gd). Prints one line per test and exits 0 only when every test that ran passed and at least
-## one ran, so a name that matches nothing is never a pass.
+## one ran, so a name that matches nothing is never a pass. A test case that counts what it checks in `checks` fails
+## when a test checks nothing.
 
 func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var file := ""
 	var name := ""
 	for arg in OS.get_cmdline_user_args():
@@ -35,11 +40,14 @@ func _init() -> void:
 			if not fn.begins_with("test_") or (name != "" and fn != want):
 				continue
 			var t = script.new()
-			t.call(fn)
+			# Awaited, so a test that waits for a frame is judged when it ends, not at its first await.
+			await t.call(fn)
 			ran += 1
 			var label := "%s › %s" % [path.trim_prefix("res://"), fn.trim_prefix("test_").replace("_", " ")]
 			# A test without a failures array checks nothing, so it can't pass.
 			var failures = t.get("failures") if "failures" in t else ["%s has no failures array; extend a test case" % path]
+			if "checks" in t and t.checks == 0 and failures.is_empty():
+				failures = ["checked nothing"]
 			if failures.is_empty():
 				print("ok   ", label)
 			else:
