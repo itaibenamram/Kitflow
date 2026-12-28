@@ -569,4 +569,4 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .shell-top .xs.mute { white-space: nowrap; }
 .frame.phone .dm-head { gap: 2px 12px; } .frame.phone .dm-head > .grow { display: none; } .frame.phone .dm-head > .seg { margin-left: auto; } .frame.phone .dm-head > .dm-count { order: 1; }
 .frame.phone .dm-head .seg > * { padding-inline: 8px; }
-.dm-tog { gap: 9px; } .frame.phone .dm-tog { min-height: 44px; }
+.stepbar > .dm-tog { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 0; color: var(--ink); }

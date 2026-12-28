@@ -23,7 +23,7 @@ Starts from: Storybook › a story
 1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, further in the later it comes, and each table says what drives it.
    - [ ] `K13.1` a story shows the tables it uses right under its screens, left to right by what drives what, each marked new, changed or used as is, with the three counts
    - [ ] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
-2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table: two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list, and pointing at one lights the other. One switch, or the N key, takes the highlights off the screen, as on the second phone, so you see it exactly as it will be in the product. The choice holds for every story and is remembered. The list sits beside the phone, because a real screen takes the whole width.
+2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table: two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list, and pointing at one lights the other. The Data switch above the screens, or the N key, takes the highlights off, as on the second phone, so you see the screen exactly as it will be in the product. It stays in view while you scroll, and the choice holds for every story and is remembered. The list sits beside the phone, because a real screen takes the whole width.
    - [ ] `K13.3` a step lists the fields its screen shows or fills in, and each row has the same number as its mark on the screen
 3. **Ask why a table is here.** A click on Order items opens it over the story, which stays where it was. The panel says who asked for the table, what drives it, and everything that depends on it: 4 tables, 5 stories and 6 screens. That list is what to look at before changing it. The person came here from Returned items, so one press on "‹ Returned items" goes back; every name works that way, and closing the panel shows the story as it was. A table no story explains says so here.
    - [ ] `K13.4` a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
@@ -37,7 +37,7 @@ Starts from: Storybook › a story
 7. **Switch to the technical view.** One switch turns the whole page from plain words to the schema: real names in the picture, and in the panel each column with its type, key and rule, the code that reads and writes it, and what proves its links. SQL is one tab away. Until there is code, the panel shows only the planned side: the columns you approve. Once there is, the built side fills in from the code. Here quantity came out as a smaller number type and one column was added, and both stand out.
    - [ ] `K13.13` one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
    - [ ] `K13.8` a planned table shows planned columns and types; once built, a column that came out different says so on the column, "planned integer, built smallint"
-8. **An agent asks before it builds.** The same model, asked from a script. The first answer is everything an agent needs to build this story, and nothing about the other 75 tables. The second is what to read before changing a table: the same lists as the panel in step 3, plus the files. The first line is always the result, a long one stops at 60 lines and says what it left out, and the last names the next useful question, so an agent finds its way without reading instructions. No screen here: two commands an agent runs in a terminal
+8. **An agent asks before it builds.** The same model as the pages, asked from a terminal. The first answer has every column this story needs, and only the names of the tables one link away. It ends with the next useful question: stock_moves, the one table this story changes. The second is what to read before changing a table: the same lists as the panel in step 3, plus the files. The last three show the rules every answer follows: the result comes first, a long one says what it left out, a wrong name gets the closest ones, and a script gets the same content. No screen here: commands an agent runs in a terminal
    - [ ] `K13.10` ask.mjs data prints a story's tables with their columns, what is planned or changed and the names one link away, and nothing else
    - [ ] `K13.14` ask.mjs table prints everything that depends on a table: tables, stories, screens and files, the same lists as the panel
    - [ ] `K13.16` every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with --json, and answers an unknown name with the closest ones and exit 1
@@ -50,10 +50,16 @@ Starts from: Storybook › a story
    return_items   planned   id uuid pk · return_id uuid > returns · order_item_id uuid > order_items · quantity integer · reason text
    refunds        planned   id uuid pk · return_id uuid > returns · payment_id uuid > payments · amount numeric(10,2)
    stock_moves    changed   + return_item_id uuid null > return_items
-   order_items    as is     id uuid pk · order_id uuid > orders · product_id uuid > products · quantity integer · price numeric(10,2) …
-   …4 more as is: customers, orders, payments, products
+                            id uuid pk · sku text · quantity integer · moved_at timestamptz
+   order_items    as is     id uuid pk · order_id uuid > orders · product_id uuid > products · quantity integer · price numeric(10,2)
+                            name text · gift_wrap boolean
+   orders         as is     id uuid pk · customer_id uuid > customers · number integer · status text · placed_at timestamptz
+   payments       as is     id uuid pk · order_id uuid > orders · amount numeric(10,2) · card_last4 text · paid_at timestamptz
+   products       as is     id uuid pk · name text · sku text · price numeric(10,2)
+   customers      as is     id uuid pk · name text · email text
+   
    one link away: carts, invoices, invoice_lines, order_discounts, packed_items, reviews
-   next: node kit/ask.mjs table order_items
+   next: node kit/ask.mjs table stock_moves
    ```
 
 
@@ -61,22 +67,38 @@ Starts from: Storybook › a story
    $ node kit/ask.mjs table order_items
    4 tables, 5 stories, 6 screens and 7 files depend on order_items
    
-   started by   check-out-on-one-page (J4.3: the price paid stays the same)
-   driven by    orders, products
-   tables       return_items, invoice_lines, packed_items, reviews
-   stories      check-out-on-one-page, buy-it-again, add-a-gift-message, send-something-back, follow-a-parcel
+   started by   check-out-on-one-page (J4.3: the price paid stays the same when the product's price changes)
+   driven by    orders (order_id) · products (product_id)
+   tables       return_items.order_item_id, planned · invoice_lines.order_item_id · packed_items.order_item_id · reviews.order_item_id
+   stories      check-out-on-one-page created it · add-a-gift-message added gift_wrap
+                buy-it-again, follow-a-parcel, send-something-back use it
    screens      send-something-back 1, 2 · check-out-on-one-page 1, 3 · buy-it-again 1 · follow-a-parcel 2
-   files        src/checkout/place-order.ts:88 writes · src/orders/total.ts:41 reads · 5 more
+   writes       src/checkout/place-order.ts:88 · src/gifts/add.ts:27
+   reads        src/orders/total.ts:41 · src/orders/page.ts:23 · src/invoices/lines.ts:31 · src/parcels/pack.ts:19 · src/reviews/ask.ts:12
    ```
 
-9. **An agent draws from the data, and checks it.** Fields come out as kit parts already tied to their columns, so the agent places them instead of writing them, and the numbers in step 2 appear by themselves. The build then compares the plan with the code, and says what to look at. It also moves old stories over: it finds their tables where it can, lists where it can't, and leaves the rest as they are. A game with only a save file and a product with no code yet get the same answers. No screen here: a command an agent runs in a terminal, and what the build prints
+
+   ```
+   $ node kit/ask.mjs table orders | tail -1          # a long answer stops at about 60 lines
+   …38 more lines: 14 screens, 24 files. --all shows them
+   
+   $ node kit/ask.mjs table order_item; echo "exit $?"   # a name that doesn't exist
+   No table order_item. Closest: order_items, orders, order_discounts
+   exit 1
+   
+   $ node kit/ask.mjs table order_items --json | jq -c '.answer, .driven_by'   # the same content, for a script
+   "4 tables, 5 stories, 6 screens and 7 files depend on order_items"
+   ["orders","products"]
+   ```
+
+9. **An agent draws from the data, and checks it.** Fields come out as kit parts already tied to their columns, so the agent places them instead of writing them, and the numbers in step 2 appear by themselves. The build then compares the plan with the code, and says what to look at. It also moves old stories over: it draws the tables it finds, names the stories that need a look, and leaves the rest as they were. A store with no foreign keys, a game with only a save file and a product with no code yet all get the same page. No screen here: a command an agent runs in a terminal, and what the build prints
    - [ ] `K13.15` ask.mjs fields prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand
    - [ ] `K13.11` an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
    - [ ] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
 
    ```
    $ node kit/ask.mjs fields send-something-back 2
-   6 fields from 3 tables; paste into the step
+   6 fields from 3 tables, 2 shown and 4 filled in; paste into step 2
    
    <span class="chip line" data-col="order_items.quantity">You bought 2</span>
    <span class="chip line" data-col="order_items.price">€48.00 each</span>
@@ -84,27 +106,39 @@ Starts from: Storybook › a story
    <div class="field" data-col="return_items.reason"><span class="lbl">Why</span><span class="input">It doesn't fit</span></div>
    <div class="field" data-col="refunds.payment_id"><span class="lbl">Money back to</span><span class="input">Card ending 4417</span></div>
    <div class="field" data-col="refunds.amount"><span class="lbl">You get back</span><span class="input">€48.00</span></div>
+   
+   next: node kit/build.mjs
    ```
 
 
    ```
    $ node kit/build.mjs
    data model: 84 tables, 6 areas, read from db/migrations
-   differs return_items.quantity: planned integer, built smallint
-   differs return_items.received_at: built, not planned
-   warn    add-a-gift-message, step 1: gift_cards is neither planned nor built. Did you mean gift_messages?
-   warn    …2 more
-   old stories   21 show their data · 3 need a look · 7 name no table and did not change
+   differs  return_items.quantity: planned integer, built smallint
+   differs  return_items.received_at: built, not planned
+   warn     add-a-gift-message, step 1: gift_cards is neither planned nor built. Did you mean gift_messages?
+   warn     pay-by-invoice, step 2: invoice_line is neither planned nor built. Did you mean invoice_lines?
+   warn     write-a-review, step 1: review is neither planned nor built. Did you mean reviews?
+   30 old stories, none edited
+     20 show their data      check-out-on-one-page, buy-it-again, follow-a-parcel, use-a-discount, save-a-cart, cancel-an-order,
+                             change-an-address, download-an-invoice, split-an-order, order-as-a-guest, find-a-product, filter-by-size,
+                             compare-two-products, see-what-is-in-stock, hear-when-it-is-back, set-a-price, add-a-product,
+                             pick-a-delivery-day, pack-an-order, print-a-label
+     3 need a look           add-a-gift-message, pay-by-invoice, write-a-review
+     7 built as before       new-home-page, size-guide, about-our-makers, photo-zoom, help-page, opening-hours, dark-mode
    valid · 3 warning(s)
    ```
 
 
    ```
+   $ node kit/build.mjs          # a document store, no foreign keys
+   data model: 22 collections, 4 areas, read from src/db/types.ts; links declared by the reader
+   
    $ node kit/build.mjs          # a game, with no database
    data model: 14 tables, 3 areas, read from game/save/player.gd
    
    $ node kit/build.mjs          # a new product, before any code
-   data model: 3 planned tables, nothing to read yet
+   data model: 3 planned tables, no code to read yet
    ```
 
 
@@ -137,7 +171,7 @@ flowchart LR
 ## Data and contract
 
 - The reader is the only part that knows the project. Whatever it reads, it writes the same file, so the page, the panel and the agent's command never change.
-- In a story: data-tables="returns, return_items" on a step, and data-col="return_items.quantity" on a field. The build stops at a table or a column that is neither planned nor built; in an old story it only warns. A step's line in the brief says what it shows and fills in (shows order_items.price; fills in return_items.quantity), and that is what fields turns into markup.
+- In a story: data-tables="returns, return_items" on a step, and data-col="return_items.quantity" on a field. The build stops at a table or a column that is neither planned nor built; in an old story it only warns. A step's line in the brief says what it shows and fills in, with the label and an example value (fills in return_items.quantity "How many come back" 1), and that is what fields turns into markup.
 
 ```
 // kit/map/schema.json, from a SQL product
