@@ -133,12 +133,15 @@ function nextRows(index) {
   return out.sort((a, b) => a.rank - b.rank);
 }
 
+const UNSURE = "Merges can't be seen in this clone, so named pull requests are taken as merged: check that they are";
+const mergeUnsure = (story, index) => index.mergesUnseen && (story.prs ?? []).length > 0;
+
 function allAnswer(index) {
   const rows = nextRows(index), total = index.stories.length;
   if (!total) return { ok: true, answer: "This kit has no stories yet", json: { stories: [] } };
   const checks = new Set(index.stories.flatMap(ofStory)).size;
   // Without git's history a named pull request is taken as merged, so "shipped" is not known.
-  const unsure = index.mergesUnseen && index.stories.some((x) => (x.prs ?? []).length) ? "\n\nMerges can't be seen in this clone, so named pull requests are taken as merged: check that they are" : "";
+  const unsure = index.stories.some((x) => mergeUnsure(x, index)) ? `\n\n${UNSURE}` : "";
   if (!rows.length) return { ok: true, answer: (total === 1 ? `Nothing is left: the one story is shipped` : `Nothing is left: all ${total} stories are shipped`) + unsure, json: { stories: [], total, checks } };
   const sum = (k) => rows.reduce((n, r) => n + (settled(r.story) ? r.story.left[k].length : 0), 0);
   const draw = rows.filter((r) => r.kind === "build" && r.story.brief).length, owner = rows.filter((r) => r.kind === "owner").length;
@@ -166,7 +169,7 @@ function oneAnswer(story, { index, at }) {
   const pad = " ".repeat(7 + id + 2 + 5 + step + 2);
   return {
     ok: true,
-    answer: `${capital(amount(story, proved(index)))}. ${capital(stands(story))}`,
+    answer: `${capital(amount(story, proved(index)))}. ${capital(stands(story))}${mergeUnsure(story, index) ? `. ${UNSURE}` : ""}`,
     rows: [
       ...left.map((c) => [...fill(`${c.left.padEnd(7)}${c.id.padEnd(id)}  step ${String(c.step).padEnd(step)}  `, c.check), ...(c.left !== "build" && c.why ? fill(pad, c.why) : [])]),
       ...(left.length && proven.length ? [[`${proved(index).padEnd(6)} ${idRange(proven)}`]] : []),
