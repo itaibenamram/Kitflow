@@ -381,7 +381,7 @@ html .page .needs .chip { white-space: nowrap; }
 
 /* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
 .dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .id { min-width: 4ch; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .dec .hl { font-weight: 600; color: var(--ink); }
 .dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
 .dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }

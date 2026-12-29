@@ -15,7 +15,7 @@ epic: 62
 section: map
 icon: info
 issues: [87]
-status: for approval
+status: approved
 prs: []
 version: 1
 ---
@@ -37,7 +37,7 @@ Starts from: Storybook › Decisions
 ## How it is written
 
 - A decision's row in `stories/decisions.md` gets one optional cell, **About**: tables or plain words, `limits, agents`. A list without the column works as before, and a decision without it is found by its own words and its story.
-- A replaced decision says `(superseded by D-16)` in its own row, as today. Nothing else is written: what it replaced and who follows it are worked out.
+- A replaced decision says `(superseded by D-16)` in its own row, as today. Nothing else is written by hand: what it replaced and who follows it are worked out.
 - A brief lists what it follows under `## Follows`, by number: `- D-12`, `- changes D-9: agents may lower a limit`. The words come from the main list; text after the number is a note.
 - Numbers under Follows, Decided and Connects to, and in depends_on, count as followed. Numbers in sentences, samples and screens don't.
 - Only an entry that starts with a number in a Decided list is compared with the main list. It fails when they share fewer than one word in five.
@@ -95,4 +95,10 @@ The same stories go to a writer and a reviewer, with and without this, on two pr
 
 ## Open
 
-- Approve this flow, or mark changes on it.
+- Approved.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | 3bc5ea2 | 3734142d e695:9172 d535:09bd 0c14:8b3b 7447:5f4d 24b8:a631 storybook@6=6aa1 | S6 step 2: "would change" was a badge in a list, now an amber dot and the word · Steps 1 and 2: headlines moved sideways between D-9 and D-12, now every number takes the same width (`kit.css`) · Step 2: the small screens' limit bar was blue past 80% while the text says amber, now amber; the same spend read 82% of both $40 and $36, now 91% of $36 · Steps 4 and 5, phone: wrapped terminal lines fell under the wrong column, now they line up | none | none |
