@@ -965,10 +965,10 @@ function kdPanel(D, name, at) {
   let body = "";
   if (tab === "why") {
     const o = t.origin;
-    body = q("Where it started", "<p>" + (o ? "The story <a " + go(o.story) + ">" + esc(story(o.story).name) + "</a> " + (t.built ? "created" : "plans") + " it" + (o.check ? ' for check <span class="mono">' + esc(o.check) + "</span>" + (o.words ? ": " + esc(o.words.replace(/\.$/, "")) : "") : "") + "." : "No story says why it was made.") + (tech && t.madeAt ? '<br><span class="mono kd-say">' + esc(t.madeAt) + "</span>" : "") + "</p>")
+    body = q("Where it started", "<p>" + (o ? "The story <a " + go(o.story) + ">" + esc(story(o.story).name) + "</a> " + (t.built ? "created" : "plans") + " it" + (o.check ? ' for check <span class="mono">' + esc(o.check) + "</span>" + (o.words ? ": " + esc(o.words.replace(/\.$/, "")) : "") : "") + "." : t.why ? (t.built ? "No story made it: " : "Planned, with no story: ") + esc(t.why) + "." : "No story says why it was made.") + (tech && t.madeAt ? '<br><span class="mono kd-say">' + esc(t.madeAt) + "</span>" : "") + "</p>")
       + q("What drives it", t.paths.length ? t.paths.map((p) => '<div class="kd-path">' + p.map((x, i) => { const gt = i ? '<span aria-hidden="true">›</span>' : ""; return x === name ? '<span class="kd-end">' + gt + "<b>" + esc(call(t)) + "</b></span>" : gt + tag(D.tables[x]); }).join("") + "</div>").join("") + (t.up.length > t.paths.length ? '<div class="kd-path"><span class="kd-say">and also</span>' + t.up.filter((l) => !t.paths.some((p) => p[p.length - 2] === l.t)).map((l) => tag(D.tables[l.t])).join("") + "</div>" : "") : t.up.length ? '<div class="kd-path">' + t.up.map((l) => tag(D.tables[l.t])).join("") + "</div>" : none("Nothing. It is a starting point."))
       + q("What depends on it: " + (t.down.length ? n(t.down.length, "table") : "no table"), t.down.length ? rows(t.down.map((l) => { const x = D.tables[l.t]; return "<a " + link(x) + ">" + sq(D.areas[x.area]) + "<span>" + esc(call(x)) + '</span><span class="say' + (tech && l.columns.length ? " mono" : "") + '">' + esc([tech ? l.columns.join(", ") || l.how : l.how, x.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span></a>"; })) : "")
-      + q(n(t.stories.length, "story", "stories"), t.stories.length ? rows([...t.stories].sort((a, b) => (a.role === "new" ? -1 : b.role === "new" ? 1 : 0) || mine(a, b)).map((s) => "<a " + go(s.slug) + '><span class="kd-tone ' + esc(story(s.slug).tone) + '"></span><span>' + esc(story(s.slug).name) + '</span><span class="say">' + (s.role === "new" ? (t.built ? "created it" : "plans it") : s.role === "changed" ? (s.columns.length ? "added " + (tech ? esc(s.columns.join(", ")) : n(s.columns.length, "field")) : "changed it") : s.slug === at.slug ? "this story uses it" : "uses it") + "</span></a>")) : none("No story explains this table."))
+      + q(n(t.stories.length, "story", "stories"), t.stories.length ? rows([...t.stories].sort((a, b) => (a.role === "new" ? -1 : b.role === "new" ? 1 : 0) || mine(a, b)).map((s) => "<a " + go(s.slug) + '><span class="kd-tone ' + esc(story(s.slug).tone) + '"></span><span>' + esc(story(s.slug).name) + '</span><span class="say">' + (s.role === "new" ? (t.built ? "created it" : "plans it") : s.role === "changed" ? (s.columns.length ? "added " + (tech ? esc(s.columns.join(", ")) : n(s.columns.length, "field")) : "changed it") : s.slug === at.slug ? "this story uses it" : "uses it") + "</span></a>")) : none(t.why ? "No story uses this table." : "No story explains this table."))
       + q(t.screens.length ? n(t.screens.length, "screen") : "Screens", t.screens.length ? rows([...t.screens].sort(mine).map((s) => "<a " + go(s.slug, s.num, s.id) + '><span class="no">' + esc(s.num) + "</span><span>" + esc(s.title || "Step " + s.num) + '</span><span class="say">' + (s.slug === at.slug ? "this story" : esc(story(s.slug).name)) + "</span></a>")) : none(t.stories.length ? "No screen is marked with it yet, so this isn't known." : "None is marked with it."));
   } else if (tab === "sql") {
     body = '<pre class="kd-sql">' + esc(t.sql) + "</pre>";
@@ -1347,7 +1347,7 @@ function show(){
   if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(st,'','#style')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
-  const screen=D.screens.find(x=>x.route===r);
+  const screen=D.screens.concat(D.ownPages||[]).find(x=>x.route===r);
   const page=s||kit||screen;
   if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.dataMeta?['data']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
   // A place already read comes back as it was; a new one starts at its top, or where its address points.
@@ -1389,7 +1389,7 @@ function show(){
     fitTitle(s);
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
-    crumb(screen?'Screens':'','');
+    crumb(screen?(D.screens.includes(screen)?'Screens':'More pages'):'','');
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='data'?'Data model':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
     $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='data'?D.dataMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
@@ -1540,7 +1540,7 @@ addEventListener('message',e=>{
   if(d.kitOpen){
     const f=String(d.kitOpen),h=String(d.kitHash||'');
     if(f==='index.html'){location.hash=h;return}
-    const s=D.stories.find(x=>x.file===f),screen=D.screens.find(x=>x.file===f);
+    const s=D.stories.find(x=>x.file===f),screen=D.screens.concat(D.ownPages||[]).find(x=>x.file===f);
     const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
