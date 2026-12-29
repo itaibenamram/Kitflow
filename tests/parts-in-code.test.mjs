@@ -2,7 +2,7 @@
 // a component that is gone, an app that isn't beside the kit, and a kit with no link. The app is made up here.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,6 +113,18 @@ test("K22.4 a file that isn't there or a name that isn't in it gives one warning
   // Two components on one part, one gone: one is said, and only once.
   const two = check(["src/a.tsx#A, src/a.tsx#B"], { "src/a.tsx": "function A() {}" });
   assert.deepEqual([two.states, two.warnings.length], [["there,gone"], 1]);
+  const none = check(["src/a.tsx#X, src/b.tsx, src/a.tsx#X"], { "src/a.tsx": "function A() {}" });
+  assert.deepEqual(none.warnings, ["src/kit.html: Part 0 (p0) is linked to src/a.tsx, which has no X any more, and to src/b.tsx, which isn't there; fix data-code on its figure"]);
+  // A link on the disk that leads nowhere, or round and round, is a file that is gone, and stops nothing.
+  const odd = project({ msg: "src/gone.tsx#Message", toast: "src/loop.tsx#Toast" }, APP);
+  symlinkSync("/nowhere/at/all.tsx", join(odd.base, "src/gone.tsx"));
+  symlinkSync("loop.tsx", join(odd.base, "src/loop.tsx"));
+  const still = odd.build();
+  assert.equal(still.status, 0, still.out);
+  assert.match(still.out, /linked to src\/gone\.tsx, which isn't there/);
+  assert.match(still.out, /linked to src\/loop\.tsx, which isn't there/);
+  assert.match(check(["Src/a.tsx#A"], { "src/a.tsx": "A" }).warnings[0], /is spelled src\/a\.tsx/);
+  assert.deepEqual(check(["src/it&#39;s.tsx#A"], { "src/it's.tsx": "A" }).states, ["there"]);
   // Spelled in another case: a Mac opens it and Linux doesn't, so both say the same.
   assert.match(check(["src/toast.tsx#Toast"], { "src/Toast.tsx": "Toast" }).warnings[0], /src\/toast\.tsx, which is spelled src\/Toast\.tsx;/);
   assert.match(check(["src/ui"], { "src/ui/a.tsx": "" }).warnings[0], /is a folder/);

@@ -92,9 +92,9 @@ export function partNameProblems({ parts }) {
 }
 
 // The components a figure's data-code names, a comma between two: { path, name, from }, from being an installed package.
-const unesc = (v) => v.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const unesc = (v) => v.replace(/&#(?:x([\da-f]{1,6})|(\d{1,7}));/gi, (_, h, d) => { const n = h ? parseInt(h, 16) : Number(d); return n <= 0x10ffff ? String.fromCodePoint(n) : _; }).replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 export function readCode(value) {
-  return unesc(value).split(",").map((v) => v.trim()).filter(Boolean).map((v) => {
+  return [...new Set(unesc(value).split(",").map((v) => v.trim()).filter(Boolean))].map((v) => {
     const at = v.lastIndexOf("#");
     const [file, name] = at < 0 ? [v, ""] : [v.slice(0, at).trim(), v.slice(at + 1).trim().replace(/^\./, "")];
     return file.startsWith("package:") ? { from: file.slice(8).trim(), path: "", name } : { path: file.replace(/^(?:\.\/)+/, ""), name };
@@ -127,7 +127,7 @@ const gitTop = (dir) => { for (let d = dir; ; d = dirname(d)) { if (existsSync(j
 export function codeLinks(kitDir, { parts }) {
   const root = resolve(kitDir, "..");
   const top = gitTop(root);
-  const of = new Map(), warnings = [], away = new Map(), loose = [];
+  const of = new Map(), warnings = [], away = new Map(), loose = [], lost = new Map();
   let foldered = 0;
   for (const p of parts.some((x) => x.shot) ? [] : parts.filter((x) => x.code)) {
     const label = `${p.name}${p.key ? ` (${p.key})` : ""}`;
@@ -146,21 +146,24 @@ export function codeLinks(kitDir, { parts }) {
       if (rest.length > 1) {
         foldered++;
         const first = [...segments.slice(0, ups), rest[0]].join("/");
-        if (!existsSync(join(base, rest[0]))) { one.state = "unchecked"; away.set(first, (away.get(first) ?? 0) + 1); continue; }
+        if (!spelled(base, [rest[0]])) { one.state = "unchecked"; away.set(first, (away.get(first) ?? 0) + 1); continue; }
       }
       const look = () => {
         const real = spelled(base, rest);
         if (!real) return "isn't there";
         if (real.join("/").normalize("NFC") !== rest.join("/").normalize("NFC")) return `is spelled ${[...segments.slice(0, ups), ...real].join("/")}`;
         const file = join(base, ...real);
-        if (!statSync(file).isFile()) return "is a folder";
-        return !link.name || holdsName(readFileSync(file, "utf8"), link.name) ? "" : `has no ${link.name}`;
+        try {
+          if (statSync(file).isDirectory()) return "is a folder";
+          if (!statSync(file).isFile()) return "can't be read";
+          return !link.name || holdsName(readFileSync(file, "utf8"), link.name) ? "" : `has no ${link.name}`;
+        } catch (e) { return e.code === "ENOENT" || e.code === "ELOOP" ? "isn't there" : "can't be read"; } // a link that leads nowhere, or no permission
       };
       const why = look();
       const settle = () => {
         if (!why) return;
         Object.assign(one, { state: "gone", why });
-        warnings.push(`src/kit.html: ${label} is linked to ${link.path}, which ${why}${why.startsWith("has no") ? " any more" : ""}; fix data-code on its figure`);
+        lost.set(label, [...(lost.get(label) ?? []), `${link.path}, which ${why}${why.startsWith("has no") ? " any more" : ""}`]);
       };
       if (rest.length > 1) settle(); else loose.push([one, settle]);
     }
@@ -169,6 +172,7 @@ export function codeLinks(kitDir, { parts }) {
   // A file with no folder says nothing about whether the app is here, so it follows the others.
   const gone = foldered > 0 && [...away.values()].reduce((a, b) => a + b, 0) === foldered;
   for (const [one, settle] of loose) { if (gone) one.state = "unchecked"; else settle(); }
+  for (const [label, links] of lost) warnings.push(`src/kit.html: ${label} is linked to ${links.join(", and to ")}; fix data-code on its figure`);
   const notes = [...away].map(([folder, n]) => `note  code: ${count(n, "link")} under ${folder}/ ${n === 1 ? "wasn't" : "weren't"} checked: there is no ${folder}/ beside the kit`);
   return { linked: of.size, of, warnings, notes };
 }

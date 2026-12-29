@@ -17,6 +17,7 @@ section: style
 issues: [89]
 status: approved
 prs: [90]
+screens_after: { storybook: same }
 version: 1
 ---
 
@@ -57,6 +58,7 @@ On an app with 69 named parts:
 - `core/assets/whats-new.mjs` (changed) one row for the release
 - `kit-build, story-build, kit-drift-audit` (changed) when to write a link; the audit writes the ones it finds
 - `kit-anatomy.md, story-anatomy.md` (changed) the attribute and the list
+- `scripts/release.mjs`, `tests/relay.mjs` (changed) the examples' twins reach the plugins, and the test copy of Relay has no links
 - `examples/relay` (changed) a few parts linked to a small sample app
 - `tests/parts-in-code.test.mjs` (NEW) one test per check
 - No schema change and no migration.
@@ -105,3 +107,4 @@ On an app with 69 named parts:
 | v | date | STYLE | screens | fixed | deviations | for owner |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-29 | 3bc5ea2 | ba426bd2 d105:37da 5e9f:5789 3941:7525 313d:2a6d 83d0:6f10 storybook@6=6aa1 | Step 2: the list of parts sat in a card above the closed rows; it is now one of those rows, open, as its caption says · step 2: a component ran into its file name; it is now bold with a gap, as on the part's card · step 2, phone: the steps have their own line, so "estimate" no longer wraps alone · steps 2 and 4: less empty space under section headings · step 4, phone: part names line up with the label above them · steps 1, 2 and 4, phone: frame heights now fit the content | none | none |
+| 1 | 2026-12-29 | 3bc5ea2 | ee16ef40 d105:37da 5e9f:5789 3941:e05c 313d:0bd6 83d0:6f10 storybook@6=6aa1 | Steps 3 and 4 only · step 4: the toast's card said its missing component in other words than its panel; both now say "gone, no Toast in src/ui/toast.tsx", as the app does | none | none |

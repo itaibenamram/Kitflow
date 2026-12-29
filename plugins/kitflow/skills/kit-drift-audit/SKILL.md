@@ -38,7 +38,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
    - Add one side-by-side figure for each high-impact drift: today on the left, the kit on the right.
    - A raw color is allowed **only** between `<!-- drift:start -->` and `<!-- drift:end -->`, to show what the code does today.
    - Proposals show the user's answer and its `D-` number in the Kit column.
-5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, or the same error is still there after three tries, report the error instead of the counts. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
+5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, or the same error is still there after three tries, report the error instead of the counts. Return the counts per kind, how many parts are linked to code, and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
 
 ## Quick reference
 
@@ -54,4 +54,4 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 - **Deciding proposals silently.** A choice the user never made is a question, not a fix.
 - **Calling missing work "drift".** Keep the kinds apart, because they are planned differently.
-- **Rewriting the components during the audit.** The audit only reports. Change code only when the user asks.
+- **Rewriting the components during the audit.** The audit only reports, and changes no app code; the one thing it adds to the kit's parts is `data-code`. Change code only when the user asks.

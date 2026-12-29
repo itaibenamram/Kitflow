@@ -94,7 +94,7 @@ data-code="package:@acme/ui#Button"                        an installed package:
 ## The trial
 
 - The same small story, built with the list on its page and without it, on two projects and with two models. We counted the linked parts that were rebuilt although the app had one. Without the list, the kit had no links either, and the instructions were the ones from before.
-- Rebuilt were tabs, a sheet, a list picker, a field and a choice of two. So the list helps a smaller model, makes no difference to a larger one, and stays (D-55). Tokens were about the same. Linking what they found was weaker: where two components had no link yet, one run of four added them. A longer instruction didn't change that in two more runs, so it was dropped. A missing link only means that the next agent has to look. Not tried: screens drawn and approved first, a project of hundreds of components, or a second story that builds on the links of the first.
+- Rebuilt were tabs, a sheet, a list picker, a field and a choice of two. So the links, the list and the new instructions together helped the smaller model, and made no difference to the larger one in two runs each way. The list stays (D-55). Tokens were about the same. Linking what they found was weaker: where two components had no link yet, one run of four added them. A longer instruction didn't change that in two more runs, so it was dropped. A missing link only means that the next agent has to look. Not tried: screens drawn and approved first, a project of hundreds of components, or a second story that builds on the links of the first.
 
 | Model | Runs each way | Rebuilt without the list | Rebuilt with it |
 | --- | --- | --- | --- |
@@ -114,6 +114,7 @@ core/assets/story-page.mjs     (changed) the list on a story's page
 core/assets/whats-new.mjs      (changed) one row for the release
 story-build, kit-build, kit-drift-audit  (changed) reuse, and when to link
 kit-anatomy.md, story-anatomy.md, README.md  (changed) the attribute and the list
+scripts/release.mjs, tests/relay.mjs  (changed) the examples' twins reach the plugins; the test copy of Relay has no links
 examples/relay                 (changed) four parts linked to a small sample app
 kit/src/kit.html               (changed) kit 1.12: the part panel says where the part is in the code
 tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7, with a moved app, one app of two, a shared package, and btn beside btn-primary; tests/instructions.test.mjs (changed) K22.6
