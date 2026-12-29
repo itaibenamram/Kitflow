@@ -47,3 +47,4 @@
 | D-43 | The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words | 2026-12-29 | flow-verified-checks |
 | D-44 | Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do | 2026-12-29 | flow-verified-checks |
 | D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn | 2026-12-29 | flow-verified-checks |
+| D-46 | The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database | 2026-12-29 | flow-ready-made-readers |

@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, basename, relative, sep } from "node:path";
+import { dirname, isAbsolute, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
@@ -384,6 +384,21 @@ export function readTracker(kitDir) {
   const make = TRACKERS[t.kind];
   if (!make || !/^[\w.-]+(?:\/[\w.-]+)+$/.test(t.repo ?? "")) return { ...t, error: `tracker needs kind: ${Object.keys(TRACKERS).join(" | ")} and repo: owner/name` };
   return { ...t, url: make(t) };
+}
+
+// Where the schema is: schema: { sql: db/migrations } or schema: { drizzle: drizzle.config.ts } in kit.brief.md, from
+// the project's root (the folder the kit is in). The build reads the data model from there (model.mjs). A project with
+// its own kit/schema.mjs needs no line, and schema: off says that there is nothing to read.
+export const SCHEMA_KINDS = ["sql", "drizzle"];
+export function readSchemaSetting(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.schema;
+  if (v === undefined || v === "" || v === "off") return v === "off" ? { off: true } : null;
+  const say = "schema needs one of { sql: <folder or file> }, { drizzle: <drizzle config> }, or off";
+  const [kind, ...more] = typeof v === "object" && !Array.isArray(v) ? Object.keys(v) : [];
+  if (!SCHEMA_KINDS.includes(kind) || more.length || typeof v[kind] !== "string" || !v[kind]) return { error: say };
+  const path = v[kind].replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, "");
+  if (isAbsolute(path) || path.split("/").includes("..")) return { error: `schema: "${v[kind]}" must be a path inside the project` };
+  return { kind, path, ...(existsSync(join(kitDir, "..", path)) ? {} : { error: `schema: there is no ${path} in the project` }) };
 }
 
 // Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
@@ -941,6 +956,8 @@ export function validate(kitDir) {
   const checks = readChecks(kitDir);
   const tracker = readTracker(kitDir);
   if (tracker?.error) err("kit.brief.md", tracker.error);
+  const schema = existsSync(join(kitDir, "schema.mjs")) ? null : readSchemaSetting(kitDir);
+  if (schema?.error) err("kit.brief.md", schema.error);
   const epics = readEpics(kitDir);
   const level = readProof(kitDir);
   if (!PROOF_LEVELS.includes(level)) err("kit.brief.md", `proof: "${level}" must be one of: ${PROOF_LEVELS.join(", ")} (missing means show)`);
