@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(P.has('part'))r.classList.add('kit-one');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-home{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 9px 0 6px;border:1px solid var(--line2);border-radius:var(--r);color:var(--ink2);font-size:var(--fs-sm);font-weight:500;text-decoration:none;white-space:nowrap}.kit-home:hover{color:var(--ink)}@media (max-width:640px){.kit-home{height:44px}html .kit-bar nav{display:none}}html.kit-one body{visibility:hidden;margin:0;background:var(--bg)}html.kit-one.ready body{visibility:visible}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:epic" content="62">
+<meta name="kit:issues" content="79">
+<title>Flow · Draw the kit in the app's own colors, font and corners</title>
+<style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
+   and appends the product's own components under "Product components" at the end. */
+
+/* ===== Tokens ===== */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f9, #0f1014);
+  --panel: light-dark(#ffffff, #17181d);
+  --sunk: light-dark(#f0f0f4, #1e1f26);
+  --line: light-dark(#e5e5ec, #2b2c35);
+  --line2: light-dark(#d5d5df, #383a46);
+  --ink: light-dark(#17171c, #ececf2);
+  --ink2: light-dark(#3c3c48, #c4c4d0);
+  --mute: light-dark(#6d6d7b, #8f8f9e);
+  --faint: light-dark(#a1a1ae, #5e5f6c);
+  --acc: light-dark(#5a57d6, #8d8aff);
+  --acc-ink: light-dark(#ffffff, #0f1014);
+  --accb: light-dark(#ededfd, #24234a);
+  --sel: var(--acc);   /* selection and focus; set to var(--ink) when the accent means something narrower */
+  --selb: var(--accb);
+  --ok: light-dark(#178a4c, #4cc98a);
+  --okb: light-dark(#e7f6ee, #12271c);
+  --warn: light-dark(#b0650a, #f0b35a);
+  --warnb: light-dark(#fdf2e2, #2b2210);
+  --bad: light-dark(#cc2f2f, #f27a7a);
+  --badb: light-dark(#fdecec, #2c1515);
+  --brand: var(--acc);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs: 13.5px;
+  --fs-sm: 12.5px;
+  --fs-xs: 11.5px;
+  --fs-h1: 26px;
+  --fs-title: 19px;
+  --r-sm: 5px;
+  --r: 8px;
+  --r-lg: 12px;
+  --h-control: 30px;
+  --h-icon: 26px;
+  --tap: 0px;          /* min tap size for small controls; mobile-first sets 44px */
+  --switch-h: 18px;    /* mobile-first sets 28px */
+  --sh: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18);
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: var(--acc); text-decoration: none; }
+.mono { font-family: var(--mono); font-size: .92em; }
+.tnum { font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); } .faint { color: var(--faint); }
+.sm { font-size: var(--fs-sm); } .xs { font-size: var(--fs-xs); }
+.row { display: flex; align-items: center; gap: 8px; }
+.col { display: grid; gap: 8px; }
+.grow { flex: 1; }
+.wrap { flex-wrap: wrap; }
+.sep { height: 1px; background: var(--line); margin: 10px 0; }
+
+/* ===== Page chrome (kit and flow pages) ===== */
+.kit-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.kit-bar nav { display: flex; flex-wrap: wrap; }
+.kit-bar:has(> nav) > b { white-space: nowrap; }
+.kit-bar nav a { color: var(--mute); padding: 4px 6px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.kit-bar nav a:hover { background: var(--sunk); color: var(--ink); }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
+.page > h1, .flow-head h1 { font-size: var(--fs-h1); }
+.brand-bar { height: 3px; border-radius: 3px; background: var(--brand); max-width: 220px; margin: 10px 0 14px; }
+.lede { max-width: 820px; color: var(--ink2); }
+.page > h2, .sec-hd { font-size: var(--fs-title); margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.spec { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.spec > .full { grid-column: 1 / -1; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; color: var(--mute); font-size: var(--fs-sm); }
+figcaption b { color: var(--ink2); }
+.surface { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pad { padding: 14px 16px; }
+.src { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.new { display: inline-flex; height: 17px; align-items: center; padding: 0 6px; border-radius: 9px; font-size: 10.5px; background: var(--accb); color: var(--acc); vertical-align: middle; }
+
+/* ===== Foundations ===== */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sw { font-size: var(--fs-xs); color: var(--mute); }
+.sw i { display: block; height: 34px; border-radius: var(--r); border: 1px solid var(--line); margin-bottom: 4px; }
+.sw b { display: block; color: var(--ink); font-weight: 500; }
+.logo { display: block; height: 28px; width: auto; color: var(--ink); }
+.logo svg { height: 100%; width: auto; display: block; }
+.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i.sm { width: 13px; height: 13px; }
+.kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--mute); }
+
+/* ===== Controls ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--h-control); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn.strong { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.btn.ghost { background: none; border-color: transparent; color: var(--mute); }
+.btn.danger { color: var(--bad); }
+.btn.dis, .btn:disabled { opacity: .45; pointer-events: none; }
+.btn.block { width: 100%; }
+.ib { display: inline-grid; place-items: center; width: var(--h-icon); height: var(--h-icon); min-width: var(--tap); min-height: var(--tap); border-radius: var(--r-sm); color: var(--mute); cursor: pointer; }
+.ib:hover { background: var(--sunk); color: var(--ink); }
+.ib.bad:hover { color: var(--bad); }
+.ib.dis { opacity: .35; pointer-events: none; }
+.field { display: grid; gap: 5px; }
+.field > label, .field > .lbl { font-size: var(--fs-sm); color: var(--ink2); font-weight: 500; }
+.field .hint { font-size: var(--fs-xs); color: var(--mute); }
+.field .err { font-size: var(--fs-xs); color: var(--bad); }
+.input { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--ink); font: inherit; width: 100%; }
+.input.focus { border-color: var(--sel); box-shadow: 0 0 0 3px var(--selb); }
+.input.bad { border-color: var(--bad); }
+.input .ph { color: var(--faint); }
+textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+.check-box { width: 16px; height: 16px; border: 1.5px solid var(--line2); border-radius: 4px; display: inline-grid; place-items: center; }
+.check-box.on { background: var(--sel); border-color: var(--sel); color: var(--panel); }
+.switch { width: calc(var(--switch-h) * 5 / 3); height: var(--switch-h); border-radius: var(--switch-h); background: var(--line2); position: relative; display: inline-block; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(var(--switch-h) - 4px); height: calc(var(--switch-h) - 4px); border-radius: 50%; background: var(--panel); transition: left .15s; }
+.switch.on { background: var(--sel); }
+.switch.on::after { left: calc(var(--switch-h) * 2 / 3 + 2px); }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { min-height: var(--tap); padding: 8px 11px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tab.on { color: var(--ink); border-bottom-color: var(--sel); font-weight: 500; }
+.tab .n { font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--sunk); color: var(--mute); }
+.tab .n.hot { background: var(--accb); color: var(--acc); }
+.seg { display: inline-flex; background: var(--sunk); border-radius: var(--r); padding: 2px; }
+.seg > * { border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--mute); padding: 3px 10px; min-height: var(--tap); border-radius: var(--r-sm); cursor: pointer; }
+.seg > .on, .seg > [aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+
+/* ===== Status ===== */
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.chip.acc { background: var(--accb); color: var(--acc); }
+.chip.ok { background: var(--okb); color: var(--ok); }
+.chip.warn { background: var(--warnb); color: var(--warn); }
+.chip.bad { background: var(--badb); color: var(--bad); }
+.chip.line { background: none; border: 1px solid var(--line2); color: var(--mute); }
+button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.acc { background: var(--acc); }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--sunk); color: var(--ink2); }
+.alert.warn { background: var(--warnb); } .alert.bad { background: var(--badb); } .alert.ok { background: var(--okb); }
+.progress { height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--acc); border-radius: 2px; }
+
+/* ===== Data ===== */
+.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.tbl th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl .num, .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tr.hover td, .tbl tbody tr:hover td { background: var(--sunk); }
+.list-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); }
+.list-row:hover, .list-row.hover { background: var(--sunk); }
+.metric .k { font-size: var(--fs-xs); color: var(--mute); }
+.metric .v { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ===== Overlays and feedback ===== */
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh); max-width: 480px; overflow: hidden; }
+.sheet .hd { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.sheet .bd { padding: 14px; display: grid; gap: 12px; }
+.sheet .ft { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--sunk); }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .32); display: grid; place-items: center; padding: 16px; }
+.menu { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 4px; min-width: 180px; }
+.menu .mi { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 6px 8px; border-radius: var(--r-sm); color: var(--ink2); }
+.menu .mi:hover, .menu .mi.hi { background: var(--sunk); color: var(--ink); }
+.menu .mi .kbd { margin-left: auto; }
+.menu .mi.bad { color: var(--bad); }
+.menu .ms { height: 1px; background: var(--line); margin: 4px 0; }
+.toast { display: inline-flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); background: var(--ink); color: var(--bg); box-shadow: var(--sh); font-size: var(--fs-sm); }
+.toast .act { color: var(--accb); font-weight: 500; }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 28px 16px; color: var(--mute); }
+.empty b { color: var(--ink); font-size: 14px; }
+
+/* ===== Skeletons ===== */
+.sk { display: block; background: var(--sunk); border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--panel) 60%, transparent), transparent); transform: translateX(-100%); animation: sk 1.4s infinite; }
+.sk.l { height: 9px; } .sk.t { height: 12px; } .sk.o { border-radius: 50%; width: 24px; height: 24px; } .sk.b { height: 30px; border-radius: var(--r); }
+@keyframes sk { to { transform: translateX(100%); } }
+
+/* ===== Flow pages ===== */
+.flow-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.story { max-width: 860px; margin: 12px 0 6px; color: var(--ink2); font-size: 14px; }
+.story b { color: var(--ink); }
+.roles { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); max-width: 860px; display: grid; gap: 4px; }
+.steps { display: grid; gap: 34px; margin-top: 14px; }
+.steps.row { display: flex; gap: 22px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.step { display: grid; gap: 10px; }
+.steps.row .step { flex: none; width: max-content; max-width: 420px; }
+.cap { display: grid; grid-template-columns: 26px 1fr; gap: 10px; max-width: 860px; }
+.cap .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.cap h3 { font-size: 14px; margin-bottom: 3px; }
+.cap p { color: var(--ink2); }
+.checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.check { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); border: 1px solid var(--line2); color: var(--mute); white-space: nowrap; }
+.needs { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+html .page .needs .chip { white-space: nowrap; }
+.needs th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.needs td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.needs tr:last-child td { border-bottom: 0; }
+.open-q { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: q; max-width: 860px; }
+.open-q li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink2); }
+.open-q li::before { counter-increment: q; content: counter(q); width: 20px; height: 20px; border-radius: 6px; background: var(--accb); color: var(--acc); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.decided { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 860px; }
+.decided li { padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: var(--r); color: var(--ink2); }
+.decided li b:first-child { color: var(--ink); margin-right: 6px; }
+
+/* Frames: screens are drawn 1:1 inside these */
+.frame { background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r-lg); overflow: hidden; position: relative; box-shadow: var(--sh); }
+.frame.desktop { width: 100%; height: 640px; }
+.steps[data-width] { overflow-x: auto; }
+.steps[data-width] .frame.desktop { width: var(--frame-w, 100%); max-width: none; flex: none; }  /* width toggle: exact px (scrolls sideways when wider than the page) or "full" */
+.frame.phone { width: 406px; height: 860px; border-radius: 34px; border-width: 8px; border-color: var(--ink); }  /* 390x844 inside */
+.frame.phone .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
+.frame.window .titlebar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.frame.window .lights { display: flex; gap: 6px; }
+.frame.window .lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
+.app { display: grid; grid-template-columns: 220px 1fr; height: 100%; }
+.app.three { grid-template-columns: 220px 1fr 300px; }
+.app > .side { background: var(--sunk); border-right: 1px solid var(--line); padding: 12px 8px; display: grid; align-content: start; gap: 2px; }
+.app > .side .nav { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--mute); }
+.app > .side .nav.on { background: var(--panel); color: var(--ink); font-weight: 500; }
+.app > .main { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.app > .main > .top { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.app > .main > .body { padding: 18px 20px; overflow: hidden; display: grid; align-content: start; gap: 14px; }
+.app > .panel { border-left: 1px solid var(--line); padding: 14px; overflow: hidden; }
+.phone-body { padding: 8px 16px; display: grid; align-content: start; gap: 12px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.tabbar > * { display: grid; justify-items: center; gap: 3px; }
+.tabbar .on { color: var(--sel); }
+
+/* Blueprint modules */
+.ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.ops-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+.ops-tile .k { font-size: var(--fs-xs); color: var(--mute); display: flex; align-items: center; gap: 6px; }
+.ops-tile .v { font-weight: 500; margin-top: 3px; }
+.module .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.code { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; background: var(--sunk); border-radius: var(--r); padding: 12px 14px; overflow: auto; color: var(--ink2); white-space: pre; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+.diagram svg { width: 100%; height: auto; }
+.diagram svg text { fill: var(--ink2); font: 12px var(--font); }
+.diagram svg .box { fill: var(--panel); stroke: var(--line2); }
+.diagram svg .box.acc { stroke: var(--acc); }
+/* Data model diagram (the build draws it from a model block): boxes are things, arrows read "A … B"; the accent marks the thing the screens are built on. Drawn at 1:1 so its text matches the page; scrolls sideways on a phone instead of shrinking. */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
+.diagram svg .ln { stroke: var(--mute); fill: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Product components ===== */
+/* Kitflow storybook v2. These parts are the reference the storybook (assets/storybook.mjs) is built to. */
+
+/* Shell: one top bar, one sidebar, the page. The sidebar is 240px open and a 56px rail folded. */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; }
+.shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
+.shell-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sunk); border-right: 1px solid var(--line); padding: 10px 8px; overflow: hidden; }
+.shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.shell-main:has(> .facts) { grid-template-rows: auto auto minmax(0, 1fr); }
+.shell-top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.shell-top .shell-ver { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); white-space: nowrap; }
+.shell-top h3 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shell-body { padding: 18px 20px; display: grid; gap: 16px; align-content: start; overflow: hidden; min-width: 0; }
+.shell-body.page-in { padding: 0; display: block; }
+.shell-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: var(--fs-sm); white-space: nowrap; }
+.shell-crumb b { color: var(--ink); font-weight: 600; }
+
+/* Facts line under the bar on a story page: quiet facts, then the story's connections, each story by name. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.facts a { color: var(--acc); }
+.facts .conn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.facts .conn > b { font-weight: 500; color: var(--ink2); }
+.facts .conn .cite { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.facts .conn.warn > b, .facts .conn.warn a { color: var(--warn); }
+.frame.phone .facts { padding: 6px 16px; }
+.frame.phone .facts .conn { display: block; }
+.frame.phone .facts .conn > b { margin-right: 8px; }
+.facts .conn .more { color: var(--mute); text-decoration: underline dotted; }
+.frame.phone .facts .conn a { display: inline-block; line-height: 20px; padding: 12px 0; margin-right: 10px; }
+.frame.phone .facts .conn .cite { display: inline-block; line-height: 20px; padding: 12px 8px; margin: 0 2px 0 -8px; }
+
+/* Search trigger at the top of the sidebar: the shortcut is always printed on it. */
+.side-search { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); margin-bottom: 8px; }
+.side-search .kbd { margin-left: auto; }
+.side-head { display: flex; align-items: center; gap: 6px; padding: 12px 8px 4px; font-size: var(--fs-xs); color: var(--mute); font-weight: 500; }
+.side-head .n { margin-left: auto; font-family: var(--mono); color: var(--faint); }
+.side-foot { margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-xs); color: var(--mute); }
+.side-foot span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Story row: one line, status as a 3px strip on the leading edge, never a badge. */
+.srow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 8px 4px 12px; border-radius: var(--r-sm); color: var(--ink2); font-size: var(--fs-sm); white-space: nowrap; min-width: 0; }
+.srow::before { content: ""; position: absolute; left: 2px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--line2); }
+.srow > .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.srow > .n { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.srow.link::before { content: none; }
+.srow:hover { background: var(--panel); color: var(--ink); }
+.srow.on { background: var(--selb); color: var(--sel); font-weight: 500; }
+.srow.s-ok::before { background: var(--ok); }
+.srow.s-warn::before { background: var(--warn); }
+.srow.s-acc::before { background: var(--acc); }
+.srow.s-bad::before { background: var(--bad); }
+.strip { display: inline-block; width: 3px; height: 12px; border-radius: 2px; background: var(--line2); flex: none; }
+.strip.ok { background: var(--ok); } .strip.warn { background: var(--warn); } .strip.acc { background: var(--acc); } .strip.bad { background: var(--bad); }
+
+/* Rail: the folded sidebar. A dot per story, the name in a tooltip. */
+.rail-btn { display: grid; place-items: center; width: 40px; height: 32px; border-radius: var(--r-sm); color: var(--mute); }
+.rail-btn.on { background: var(--selb); color: var(--sel); }
+.rail-dots { display: grid; justify-items: center; gap: 6px; padding: 8px 0; }
+.rail-dots .dot { width: 8px; height: 8px; }
+
+/* Search palette: one box over stories, checks and decisions. */
+.palette { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
+.palette .q { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.palette .grp { padding: 8px 8px 4px; }
+.palette .grp > .h { padding: 2px 8px 4px; font-size: var(--fs-xs); color: var(--mute); }
+.palette .hit { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); color: var(--ink2); min-width: 0; }
+.palette .hit > .xs.mute { flex: 0 1 auto; max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit.hi { background: var(--selb); color: var(--ink); }
+.palette .hit mark { background: none; color: var(--acc); font-weight: 600; }
+.palette .ft { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
+
+/* KPI row: four numbers on top of home. Amber only for what waits on you. */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.kpi .k { font-size: var(--fs-xs); color: var(--mute); }
+.kpi .v { font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: var(--fs-sm); color: var(--mute); font-weight: 400; letter-spacing: 0; }
+.kpi.warn .v { color: var(--warn); }
+
+/* Filter bar: chips that toggle, plus a sort. Active filters use the selection color. */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fchip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
+.fchip.on { background: var(--selb); border-color: color-mix(in srgb, var(--sel) 35%, transparent); color: var(--sel); }
+.fchip .n { font-family: var(--mono); color: var(--faint); }
+
+/* Folding group: an epic chapter, or a story's decisions. The count stays visible when folded. */
+.fold { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
+.fold > .fh { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--sunk); font-weight: 600; min-width: 0; }
+.fold > .fh .i { color: var(--mute); }
+.fold > .fh .meta { margin-left: auto; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.fold.shut > .fh { background: var(--panel); }
+.frame.phone .fold > .fh { padding: 11px 14px; }  /* 44px tap target */
+.fold.shut > :not(.fh) { display: none; }
+
+/* Story line on home: name first, facts in one quiet line, dates on the right. */
+.sline { display: grid; grid-template-columns: 3px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--line); }
+.sline > .strip { height: 100%; min-height: 30px; }
+.sline .nm { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sline .fx { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--fs-xs); color: var(--mute); }
+.sline .dt { text-align: right; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Registry tables (checks, decisions): fixed columns never wrap, the text column takes the rest. */
+.reg { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); }
+.reg th { text-align: left; font-weight: 500; font-size: var(--fs-xs); color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sunk); white-space: nowrap; }
+.reg td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.reg tr:last-child td { border-bottom: 0; }
+.reg .fit { width: 1%; white-space: nowrap; }
+.reg .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--mute); }
+.reg .story { margin: 0; font-size: inherit; color: var(--acc); }
+.reg .story .at { color: var(--mute); }
+
+/* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
+.dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .hl { font-weight: 600; color: var(--ink); }
+.dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
+.dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dec.old .hl { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line2); }
+.dec .by { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); }
+
+/* Check states: verified is the only green; claimed is amber; stale is amber dashed; failed is the one red. */
+.cst { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; border: 1px solid var(--line); background: var(--sunk); color: var(--ink2); }
+.cst.verified { background: var(--okb); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 28%, transparent); }
+.cst.claimed { background: var(--warnb); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 28%, transparent); }
+.cst.stale { background: transparent; color: var(--warn); border: 1px dashed color-mix(in srgb, var(--warn) 55%, transparent); }
+.cst.failed { background: var(--badb); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 28%, transparent); }
+.evid { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--acc); white-space: nowrap; }
+.evid.none { color: var(--mute); font-family: var(--font); }
+.vbar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--sunk); gap: 2px; }
+.vbar > i { display: block; height: 100%; }
+.vbar > .v { background: var(--ok); } .vbar > .c { background: var(--warn); }
+
+/* Needs-you line: what waits on the owner, with who and why. */
+.need { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); min-width: 0; }
+.need:first-child { border-top: 0; }
+.need .nm { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.need .why { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+
+/* Terminal sample: what an agent run prints. */
+.term { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--sunk); border: 1px solid var(--line); font: var(--fs-xs)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-x: auto; }
+.term .row-in { display: inline-block; width: 100%; box-sizing: border-box; padding-left: var(--in); text-indent: calc(-1 * var(--in)); overflow-wrap: anywhere; vertical-align: top; }
+.term b { color: var(--ink); font-weight: 600; }
+.term .ok { color: var(--ok); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
+
+/* Phone: the sidebar is a drawer; registry rows stack. */
+.drawer { position: absolute; inset: 32px auto 0 0; width: 300px; background: var(--sunk); border-right: 1px solid var(--line); box-shadow: var(--sh); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; z-index: 2; }
+.stack-row { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.stack-row .top-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+
+
+/* Story page (kit 1.5): its parts in the order the owner reads them. assets/story-page.mjs draws the real one. */
+.story-top { display: grid; gap: 7px; max-width: 980px; min-width: 0; }
+.story-top h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.facts.in { padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
+.facts.in .conn { gap: 2px 14px; }
+.facts .now { color: var(--ink2); } .facts .now b { color: var(--ink); font-weight: 600; }
+.facts .now .strip { margin-right: 8px; vertical-align: -2px; }
+.say { color: var(--ink2); max-width: 760px; }
+.meter { display: inline-block; width: 56px; height: 5px; margin-right: 8px; border-radius: 3px; background: var(--line2); overflow: hidden; vertical-align: 2px; }
+.meter > i { display: block; height: 100%; background: var(--ok); }
+.frame.phone .facts.in { padding: 0; }
+.frame.phone .facts.in > span:not(.conn) > a { display: inline-block; line-height: 44px; }
+.facts .rest { color: var(--acc); display: flex; align-items: center; min-height: 44px; }
+
+/* Screen strip: every screen small, numbered and named, with its checks. It scrolls sideways; the last one is cut on purpose. */
+.shots { display: flex; gap: 14px; overflow: hidden; min-width: 0; }
+.shot { flex: none; width: 300px; display: grid; align-content: start; color: var(--ink); }
+.shot .pic { height: 188px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.shot .pic > .mini { position: relative; width: 1000px; height: 627px; zoom: .3; }
+.shot .pic > .words { padding: 12px; font-size: var(--fs-xs); color: var(--mute); }
+.shot .nm { display: flex; gap: 7px; margin-top: 8px; font-size: var(--fs-sm); line-height: 1.35; font-weight: 600; color: var(--ink); }
+.shot .nm .n { min-width: 8px; color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.shot .ck { margin: 2px 0 0 15px; font-size: var(--fs-xs); color: var(--mute); }
+.shot.on .pic, .shot:hover .pic { border-color: var(--sel); }
+.frame.phone .shot { width: 142px; }
+.frame.phone .shot .pic { height: 284px; }
+.frame.phone .shot .pic > .mini { width: 370px; height: 740px; zoom: .384; }
+
+/* Step bar: stays at the top while the steps are read. */
+.stepbar { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--line); background: var(--bg); min-width: 0; overflow: hidden; }
+.stepbar > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: var(--r-sm); color: var(--mute); font-size: var(--fs-sm); }
+.stepbar > :first-child { padding: 0 10px 0 0; color: var(--ink); font-weight: 600; }
+.stepbar > .on { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.frame.phone .stepbar > * { min-width: 44px; height: 44px; }
+
+/* Closed row: a part only builders need, with what it holds in a few words. */
+.crows { border-bottom: 1px solid var(--line); }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); color: var(--mute); font-size: var(--fs-sm); }
+.crow b { color: var(--ink); font-weight: 600; font-size: var(--fs); }
+.crow .i { margin-left: auto; }
+.crow.open .i { transform: rotate(180deg); }
+.crow-in { padding: 2px 0 14px; }
+
+/* Map (kit 1.6): every story on one page, one lane per epic, cards in number order. Lines only for the picked story, over the cards, from edge to edge:
+   what it builds on in ink, what was built on it in the accent; the rest fades. Five columns, a fixed card height and a gap in % keep every card where the lines expect it at any width. */
+.map { position: relative; display: grid; gap: 14px; min-width: 0; }
+.map-lane { display: grid; gap: 8px; }
+.map-lane > h4 { font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }
+.map-lane > h4 .n { margin-left: 6px; font-family: var(--mono); font-weight: 400; color: var(--faint); }
+.map-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 2.4%; }
+.mcard { position: relative; display: grid; align-content: start; gap: 2px; height: 62px; padding: 6px 9px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; transition: opacity .15s; }
+.mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line2); }
+.mcard.s-ok::before { background: var(--ok); } .mcard.s-acc::before { background: var(--acc); } .mcard.s-warn::before { background: var(--warn); }
+.mcard > .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mcard > .by { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.mcard.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.mcard.on-to { border-color: var(--ink2); }
+.mcard.on-from { border-color: var(--acc); }
+.map.picked .mcard:not(.on, .on-to, .on-from), .map .mcard.fade { opacity: .35; }
+.map-lines { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.map-lines path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.map-lines .to { stroke: var(--ink2); } .map-lines .from { stroke: var(--acc); }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--fs-xs); color: var(--mute); }
+.map-key i { display: inline-block; width: 18px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--ink2); }
+.map-key i.from { background: var(--acc); }
+.map-panel { position: absolute; right: 20px; bottom: 18px; width: 340px; display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); }
+.map-panel b { font-size: var(--fs); text-wrap: balance; }
+.map-panel .strip { margin-right: 6px; vertical-align: -2px; }
+.map-panel .btn { justify-self: start; margin-top: 4px; }
+
+/* Map on a phone: a timeline. Epics are chips on top; the epic's stories run down one line in number order, the
+   dot is the status. A tapped story opens in place with its links as rows, each a 44px tap target. */
+.tl-epics { display: flex; flex-wrap: wrap; gap: 10px 6px; }
+.tl-epics .fchip { position: relative; height: 34px; padding: 0 12px; }
+.tl-epics .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.tl { position: relative; display: grid; gap: 8px; padding-left: 20px; }
+.tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.tl-item { position: relative; color: var(--ink); display: grid; gap: 2px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.tl-item::before { content: ""; position: absolute; left: -19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); box-shadow: 0 0 0 3px var(--bg); }
+.tl-item.s-ok::before { background: var(--ok); } .tl-item.s-acc::before { background: var(--acc); } .tl-item.s-warn::before { background: var(--warn); }
+.tl-item > .t { font-weight: 500; }
+.tl-item > .by { font-size: var(--fs-xs); color: var(--mute); }
+.tl-item.open { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.tl-item.open > .t { font-weight: 600; }
+.tl-item > .h { margin-top: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.tl-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); color: var(--ink); }
+.tl-row > .t { flex: 1; min-width: 0; }
+.tl-row > .xs { color: var(--mute); white-space: nowrap; }
+.tl-item > .btn { justify-self: start; margin-top: 8px; min-height: 44px; }
+
+/* A long check wraps inside its step instead of pushing the page sideways. */
+.cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+
+/* Data model (kit 1.8). Color means the area a table belongs to and nothing else; the area's icon and name always stand
+   next to it. Columns and gaps are in %, heights are fixed, so a line lands on its table at any width. */
+[class*="dm-"] { --wash: light-dark(color-mix(in oklab, var(--h) 13%, var(--panel)), color-mix(in oklab, var(--h) 24%, var(--panel))); }
+.dm-1 { --h: light-dark(#257de0, #338ced); } .dm-2 { --h: light-dark(#f47230, #e76624); } .dm-3 { --h: light-dark(#00b894, #00a888); }
+.dm-4 { --h: light-dark(#6a4ce2, #9887ef); } .dm-5 { --h: light-dark(#ee7fac, #e24d8b); } .dm-6 { --h: light-dark(#008a17, #0aac23); }
+.dm-sq { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: light-dark(color-mix(in oklab, var(--h) 26%, var(--panel)), color-mix(in oklab, var(--h) 50%, var(--panel))); color: var(--ink); }
+.dm-sq .i { width: 11px; height: 11px; }
+.dm-sq.big { width: 30px; height: 30px; border-radius: 9px; } .dm-sq.big .i { width: 16px; height: 16px; }
+.dm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.dm-head h3 { font-size: 16px; }
+.dm-count { color: var(--mute); font-size: var(--fs-sm); } .dm-count b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.dm-chain, .dm-map { isolation: isolate; }
+.dm-chain { position: relative; display: grid; gap: 24px 3%; min-width: 0; }
+.dm-c5 { grid-template-columns: repeat(5, minmax(0, 17.6%)); } .dm-c6 { grid-template-columns: repeat(6, minmax(0, 14.1667%)); }
+.dm-node { position: relative; z-index: 1; display: grid; align-content: center; gap: 1px; height: 50px; min-width: 0; padding: 0 5px 0 7px; border: 1px solid color-mix(in oklab, var(--h) 42%, var(--line)); border-radius: var(--r); background: var(--wash); color: var(--ink); }
+.dm-node > .t { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.dm-node > .t > .nm { overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by { padding-left: 23px; color: var(--ink2); font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by b { color: var(--ink); font-weight: 700; }
+.dm-node .new, .dm-fields .new { flex: none; padding: 0; background: none; color: var(--ink); font-size: 11px; font-weight: 700; } .dm-node .as { color: var(--ink2); font-size: 11px; font-weight: 400; }
+.dm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: var(--fs-xs); } .dm-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.dm-node.to::before, .dm-area.to::before { content: ""; position: absolute; border: 5px solid transparent; }
+.dm-node.to::before { left: -7px; top: 50%; margin-top: -5px; border-left: 7px solid var(--line-to, var(--mute)); border-right: 0; }
+.dm-node.on { border-color: var(--h); box-shadow: 0 0 0 1px var(--h); }
+.dm-chain.lit .dm-node:not(.on, .hit) { opacity: .4; }
+.dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dm-lines path { fill: none; stroke: var(--h); stroke-width: 1.6; opacity: .75; vector-effect: non-scaling-stroke; }
+.dm-chain.lit .dm-lines path { opacity: .16; } .dm-chain.lit .dm-lines path.hot { opacity: 1; stroke-width: 2.4; }
+.dm-map { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 23%)); gap: 40px 2.6667%; max-width: 860px; margin: 0 auto; width: 100%; }
+.dm-area { position: relative; z-index: 1; grid-column: span 2; display: grid; align-content: start; gap: 3px; height: 76px; padding: 9px 13px; border: 1px solid color-mix(in oklab, var(--h) 34%, var(--line)); border-radius: var(--r-lg); background: var(--wash); color: var(--ink); }
+.dm-area.mid { grid-column: 2 / span 2; }
+.dm-area.to::before { top: -7px; left: 50%; margin-left: -5px; border-top: 7px solid var(--mute); border-bottom: 0; }
+.dm-area > .h { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; } .dm-area > .h .n { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.dm-area > .w { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.4; }
+.frame.phone .dm-area { height: auto; } .frame.phone .dm-area > .by { color: var(--mute); font-size: var(--fs-xs); }
+/* On a phone the chain is a list in the same order; each table says what drives it. */
+.dm-list { display: grid; gap: 7px; isolation: isolate; }
+.dm-list > .dm-node { margin-left: calc(var(--d, 0) * 13px); height: auto; min-height: 50px; padding: 7px 12px; }
+.dm-list > .dm-node > .t { font-size: var(--fs); }
+/* The panel: over the page, never instead of it. */
+.dm-panel { position: absolute; z-index: 5; top: 12px; right: 12px; bottom: 12px; width: 500px; display: flex; flex-direction: column; border: 1px solid color-mix(in oklab, var(--h) 45%, var(--line)); border-radius: var(--r-lg); background: var(--panel); box-shadow: 0 24px 60px -18px rgb(0 0 0 / .45); overflow: hidden; }
+.dm-ph { display: grid; gap: 7px; padding: 12px 16px 0; border-bottom: 1px solid var(--line); background: var(--wash); }
+.dm-ph .mute, .dm-ph .dm-tabs, .dm-fields > .h .mute, .dm-ph .seg > :not([aria-pressed="true"]) { color: var(--ink2); }
+.dm-ph h3 { font-size: 17px; line-height: 1.25; }
+.dm-tabs { display: flex; gap: 16px; font-size: var(--fs-sm); color: var(--mute); }
+.dm-tabs > * { padding: 6px 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; } .dm-tabs > .on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.dm-pb { display: grid; align-content: start; gap: 15px; padding: 14px 16px 18px; min-height: 0; overflow: hidden; }
+.dm-q { display: grid; gap: 6px; } .dm-q > h4 { font-size: var(--fs); }
+.dm-path { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; color: var(--mute); }
+.dm-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 4px; border: 1px solid color-mix(in oklab, var(--h) 38%, transparent); border-radius: 7px; background: var(--wash); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; }
+.dm-dep { display: grid; border: 1px solid var(--line); border-radius: var(--r); } .dm-dep > * { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 11px; min-width: 0; color: var(--ink); } .dm-dep > * + * { border-top: 1px solid var(--line); }
+.dm-dep .say { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); text-align: right; } .dm-dep .no { flex: none; width: 14px; color: var(--mute); font-size: var(--fs-xs); }
+.frame.phone .dm-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 90%; border-radius: 18px 18px 0 0; }
+.frame.phone .dm-dep > *, .frame.phone .dm-tabs > * { min-height: 44px; } .frame.phone .dm-tabs > * { display: grid; align-items: center; } .frame.phone .dm-tag { min-height: 44px; }
+/* Fields: the number on the row is the number on the screen. */
+.dm-fields { border: 1px solid color-mix(in oklab, var(--h) 40%, var(--line)); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
+.dm-fields > .h { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 12px; background: var(--wash); font-weight: 600; } .dm-fields > .h .r { margin-left: auto; }
+.dm-f { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 3px 12px; border-top: 1px solid var(--line); min-width: 0; } .dm-f .mono { margin-left: auto; color: var(--mute); font-size: 11.5px; }
+.dm-f.on { background: color-mix(in oklab, var(--h) 22%, var(--panel)); } .frame.phone .dm-f { min-height: 44px; }
+.dm-num { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: color-mix(in oklab, var(--h) 62%, #000); color: #fff; font-size: 11px; font-weight: 700; }
+.dm-pin { position: relative; border-radius: var(--r); outline: 2px solid color-mix(in oklab, var(--h) 75%, transparent); outline-offset: 3px; } .dm-pin > .dm-num { position: absolute; z-index: 1; top: -12px; right: -11px; } .dm-pin.on { background: color-mix(in oklab, var(--h) 18%, var(--bg)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--h) 18%, var(--bg)); }
+.dm-shot { position: relative; border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; } .dm-shot > .app { height: 470px; }
+.dm-shot.ph { width: 330px; border-radius: 26px; border-width: 6px; border-color: var(--line2); } .dm-two { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
+/* Columns, in Technical: name, type, then key, rule and where it came from. Planned and built differ in place. */
+.dm-col { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 7px 0; border-top: 1px solid var(--line); } .dm-col:first-of-type { border-top: 0; }
+.dm-col > .n { font-family: var(--mono); font-size: 12.5px; font-weight: 600; } .dm-col > .ty { font-family: var(--mono); font-size: 12px; color: var(--ink2); text-align: right; } .dm-col > .x { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
+.dm-col.diff { margin: 0 -8px; padding-inline: 8px; background: var(--warnb); border-radius: var(--r-sm); } .dm-col.diff > .x { color: var(--warn); }
+.frame.phone .dm-area, .frame.phone .dm-node { min-width: 0; }
+.dm-bk { justify-self: start; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 500; } .frame.phone .dm-bk { min-height: 44px; }
+.dm-col.two { grid-template-columns: minmax(0, 1fr) 92px 96px; } .dm-col.hd > * { color: var(--mute); font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; }
+.frame.phone :is(.dm-head, .dm-ph, .dm-mode) .seg > *, .frame.phone .dm-find .hit, .frame.phone .dm-path > .btn { min-height: 44px; } .frame.phone .dm-ph .ib { width: 44px; height: 44px; }
+.shell-top .xs.mute { white-space: nowrap; }
+.frame.phone .dm-head { gap: 2px 12px; } .frame.phone .dm-head > .grow { display: none; } .frame.phone .dm-head > .seg { margin-left: auto; } .frame.phone .dm-head > .dm-count { order: 1; }
+.frame.phone .dm-head .seg > * { padding-inline: 8px; }
+.stepbar > .dm-tog { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 0; color: var(--ink); }
+
+/* Sections and search (kit 1.7). A section has an icon and a bar of how far its stories are; never a color of its own. */
+.srow.ic { padding-left: 14px; } .srow.ic > .i { flex: none; color: var(--faint); } .srow.ic.on > .i { color: var(--sel); }
+.mix { display: inline-flex; flex: none; gap: 1px; width: 22px; height: 4px; }
+.mix i { min-width: 3px; border-radius: 2px; background: var(--line2); }
+.mix .ok { background: var(--ok); } .mix .acc { background: var(--acc); } .mix .warn { background: var(--warn); }
+.mix.big { width: 64px; height: 6px; }
+.side-head > .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .side-head > .mix { margin-left: auto; } .side-head > .mix + .n { margin-left: 0; min-width: 14px; text-align: right; }
+.fold > .fh > .for { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); }
+.fold > .fh > .say { display: inline-flex; align-items: center; gap: 10px; flex: none; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.frame.phone .fold > .fh { flex-wrap: wrap; } .frame.phone .fold > .fh > .say { flex: 1 1 100%; min-width: 0; padding-left: 46px; white-space: normal; }
+.palette.wide { width: min(680px, 100%); }
+.palette .scope { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.palette .hit.two { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 10px; }
+.palette .hit.two > .xs.mute { max-width: 190px; }
+.palette .hit.two > .snip { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit.two > .snip em { font-style: normal; color: var(--ink2); }
+.palette .hit .t b { font-weight: 500; color: var(--ink); }
+.frame.phone .palette .hit { min-height: 44px; } .frame.phone .palette .scope .fchip { height: 34px; padding: 0 12px; } .frame.phone .palette .hit.two > .snip { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.frame.phone .drawer .srow, .frame.phone .drawer .side-head { min-height: 44px; }
+.drawer { overflow: hidden; } .drawer > .side-search { flex: none; }
+/* Section bars start on one line down the page. On a phone: finger-sized filters, dates under the name, whole names. */
+.frame:not(.phone) .fold > .fh > .say { width: 318px; }
+.filters > .row + .row { margin-left: 8px; }
+.frame.phone .filters { gap: 10px 6px; }
+.frame.phone .filters .fchip { position: relative; height: 34px; padding: 0 12px; } .frame.phone .filters .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.frame.phone .filters > .row { flex: 1 0 100%; margin: 0; } .frame.phone .filters > .row > .xs { min-width: 56px; } .frame.phone .filters .seg > * { min-height: 40px; padding: 3px 12px; }
+.frame.phone .sline { position: relative; grid-template-columns: 3px minmax(0, 1fr); } .frame.phone .sline .nm { white-space: normal; } .frame.phone .sline .dt { position: absolute; right: 14px; bottom: 9px; }
+.frame.phone .palette .btn { height: 44px; } .frame.phone .palette .q { padding-block: 6px; min-height: 56px; }
+.frame.phone .palette .scope { gap: 10px 6px; } .frame.phone .palette .scope .fchip { position: relative; } .frame.phone .palette .scope .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.frame.phone a.up { position: relative; } .frame.phone a.up::after { content: ""; position: absolute; inset: -8px -12px -20px; }
+.drawer .side-head > .mix { width: 34px; }
+
+/* The kit inside the storybook: its sections under its row, the way back in the bar, and a part over the page. */
+.srow.sub { padding-left: 33px; min-height: 26px; }
+.srow.sub::before { content: none; }
+.back { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 26px; padding: 0 9px 0 6px; border: 1px solid var(--line2); border-radius: var(--r); color: var(--ink2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.frame.phone .back { height: 44px; border: 0; padding: 0 6px 0 0; color: var(--acc); }
+.frame.phone .drawer .srow.sub { min-height: 44px; }
+.part-panel { position: absolute; inset: 0 0 0 auto; width: 420px; z-index: 2; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line2); box-shadow: var(--sh); min-width: 0; }
+.part-panel > .hd { display: flex; align-items: center; gap: 8px; padding: 11px 12px 11px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.part-panel > .bd { display: grid; align-content: start; gap: 12px; padding: 14px 16px; flex: 1; overflow: hidden; }
+.part-panel > .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--sunk); }
+.part-live { display: grid; place-items: center; padding: 18px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.frame.phone .part-panel { inset: 34px 0 0; width: auto; border: 0; box-shadow: none; }
+.uses { display: grid; }
+.uses > .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
+.uses > .u { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; }
+.uses .u > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.uses .stepn { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.frame.phone .part-panel > .ft .btn { height: 44px; }
+/* Small on the screen, finger-sized to press. */
+.frame.phone :is(.shell-top, .part-panel) .ib, .frame.phone a.chip, .frame.phone .drawer > .side-search { position: relative; } .frame.phone .drawer > .side-search::after { content: ""; position: absolute; inset: -7px 0; } .frame.phone :is(.shell-top, .part-panel) .ib::after { content: ""; position: absolute; inset: -9px -7px; } .frame.phone a.chip::after { content: ""; position: absolute; inset: -12px 0; }
+.shell-top .ib { flex: none; }
+.surface.col { align-content: start; }
+.frame.phone .uses > .u { min-height: 44px; }
+.frame.phone .uses .stepn { min-width: 44px; height: 40px; }
+
+/* What needs attention in the kit: one line each, grouped by what is wrong, then the parts that reach the most. */
+.att-h { padding: 10px 14px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
+.att-h + .need { border-top: 0; }
+.frame.phone .need:has(> .i) { min-height: 44px; } .frame.phone .need:has(> .i) .nm { white-space: normal; } .need > .i { flex: none; color: var(--faint); }
+.need.two { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; min-height: 44px; }
+.need.two > * { grid-column: 2; } .need.two > .strip { grid-column: 1; grid-row: 1 / 3; } .need.two > .i { grid-column: 3; grid-row: 1 / 3; }
+.need.two .nm, .need.two .why { white-space: normal; }
+.need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
+
+/* A value of the kit beside the app's (flow 19). Phone: three lines, one under the other. */
+.lks { display: grid; }
+.lk { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.lk > .w { min-width: 0; } .lk > .w > * { display: block; }
+.lk > .s { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-sm); }
+.lk > .s > .k { color: var(--mute); font-size: var(--fs-xs); min-width: 24px; }
+.lk > .s > svg { flex: none; display: block; }
+.lk > .s > i { flex: none; width: 34px; height: 26px; background: var(--sunk); border: 1px solid var(--line2); }
+.frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+</style>
+<style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
+html .page{padding-inline:16px}
+html .page :where(:not(.frame,.frame *,svg,svg *)){min-width:0}
+html .kit-bar{flex-wrap:wrap;padding-inline:16px}
+html .page :where(.step,.step-frames,.steps:not(.row)){grid-template-columns:minmax(0,1fr)}
+html .page :where(.step,.step-frames)>:not(.frame,.frame *){max-width:100%}
+html .page .module .grid2{grid-template-columns:minmax(0,1fr)}
+html .page :where(h1,h2,h3,p,li,td,th,.check,.chip,.mono):not(.frame *,pre *){overflow-wrap:break-word;white-space:normal}
+html .page table:not(.frame *){display:block;overflow-x:auto}
+html .page :where(.erd-wrap,.diagram,.steps.row):not(.frame *){overflow-x:auto}
+html .page :where(.check,.chip):not(.frame *){height:auto;min-height:20px}
+html .page .steps.row .step{max-width:100%}
+html .steps .kit-pan{display:block;max-width:100%;overflow-x:auto}
+html .steps .kit-pan>.frame.desktop{width:1100px;max-width:none;zoom:.7}
+html .step>.frame.phone{order:-1}}
+@media (max-width:437px){html .page .frame.phone{zoom:.88}}
+@media (max-width:389px){html .page .frame.phone{zoom:.8}}
+@media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-story */
+.sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
+.sp-facts a{color:var(--acc)}
+.sp-state{color:var(--ink2)}.sp-state b{color:var(--ink);font-weight:600}
+.sp-tone{display:inline-block;width:3px;height:13px;margin-right:8px;border-radius:2px;background:var(--line2);vertical-align:-2px}
+.sp-tone.ok{background:var(--ok)}.sp-tone.warn{background:var(--warn)}.sp-tone.acc{background:var(--acc)}
+.sp-meter{display:inline-block;width:56px;height:5px;margin-right:8px;border-radius:3px;background:var(--line2);vertical-align:2px;overflow:hidden}
+.sp-meter>i{display:block;height:100%;background:var(--ok)}
+.sp-more{display:none}
+.sp-x:has(>.sp-review[open]){flex-basis:100%}.sp-review{display:block}.sp-review>summary,span.sp-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;cursor:pointer}
+span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display:none}
+.sp-review>summary:hover .chip{border-color:var(--acc)}
+.sp-review-in{display:grid;gap:4px;max-width:860px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink2)}
+.sp-review-in b{color:var(--ink);font-weight:600}.sp-review-in ul{margin:0 0 6px;padding-left:18px}.sp-review-in li{margin:2px 0}
+.sp-review-in .mono{font-size:var(--fs-xs);color:var(--faint)}
+.sb-conn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.sb-conn>b{font-weight:500;color:var(--ink2)}
+.sb-cn{display:inline-flex;align-items:center;gap:4px}
+.sb-cite{font-family:var(--mono);font-size:11px}
+.sb-conn.warn>b,.sp-facts .sb-conn.warn a{color:var(--warn)}
+.sb-morebtn{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.sb-conn:not(.open) .sb-x5,.sb-conn .sb-m3,.sb-conn.open .sb-morebtn{display:none}
+.sp-strip{display:flex;align-items:flex-start;gap:14px;margin:18px -2px 6px;padding:4px 2px 10px;overflow-x:auto;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
+.sp-card{flex:none;display:grid;width:180px;color:var(--ink);text-decoration:none}
+.sp-card.phone{width:142px}.sp-card.desktop{width:378px}
+.sp-shot{position:relative;display:none;height:var(--sp-h,236px);border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sp-on .sp-shot{display:block}
+.sp-shot.none{padding:14px;font-size:var(--fs-xs);color:var(--mute);background:var(--sunk)}
+.sp-shot>div{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.sp-card:hover .sp-shot{border-color:var(--acc)}
+.sp-t{display:flex;gap:7px;margin-top:8px;font-size:var(--fs-sm);line-height:1.35}.sp-t b{font-weight:600}
+.sp-n{min-width:8px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
+.sp-you{max-width:860px;margin:14px 0 0}
+.sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-steps{margin-top:26px}
+.sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
+.sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
+.sp-bar .sp-up{padding:0 10px 0 0;margin-right:4px;color:var(--ink);font-weight:600}.sp-bar .sp-up:hover{background:none}
+.sp-steps .step{scroll-margin-top:calc(var(--sp-top,0px) + 58px)}
+.sp-builders{margin-top:44px}.sp-builders>h2{margin:0;border-bottom:0}
+.sp-row{border-top:1px solid var(--line)}.sp-row:last-child{border-bottom:1px solid var(--line)}
+.sp-row>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 2px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-row>summary::-webkit-details-marker{display:none}
+.sp-row>summary b{font-weight:600}.sp-row>summary span{color:var(--mute);font-size:var(--fs-sm)}
+.sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sp-row[open]>summary::after{transform:rotate(225deg)}
+.sp-in{padding:4px 0 22px}
+.sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
+@media (max-width:640px){
+.sp-head h1{font-size:21px}
+.sp-card.desktop{width:304px}
+.sp-bar a{min-width:44px;height:44px}
+.sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
+.sp-review>summary,span.sp-review{min-height:44px}
+.sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
+.sb-conn{display:block}.sb-conn>b{margin-right:8px}
+.sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
+.sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
+@media print{.sp-bar,.sp-strip{display:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a5 5 0 0 0-3-4.6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.7-6L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.7 6L3 16M8 16H3v5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM5 3v4M3 5h4M19 17v4M17 19h4"/></symbol>
+</svg>
+
+<div class="kit-bar"><a class="kit-home" href="index.html#flow-shared-look"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.10 · flow 19</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+<header class="sp-head">
+<h1>Draw the kit in the app's own colors, font and corners</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 9 proven · 9 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/79" target="_blank" rel="noopener">#79</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 2 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.9">K15.9</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.12">K15.12</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the Design kit page gets the Kit and app card, and its attention list and `ask attention` count the values that differ (K15.9, K15.12)">Kit in the storybook</a></span></span></div>
+</header>
+<p class="story"><b>As a product owner,</b> I approve screens in the colors, font and corners the app really has. Where the kit and the app differ I see both, and I say which one is right. <b>As a coding agent,</b> I link the kit to the app&#x27;s style file once, and from then on there is one copy to change.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>See where the kit and the app differ</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot none">No screen: a question an agent asks in a terminal</span><span class="sp-t"><span class="sp-n">2</span><b>Ask what can be shared</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>Draw every screen in the app's own look</b></span><span class="sp-c">3 checks</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: what the build prints in a terminal</span><span class="sp-t"><span class="sp-n">4</span><b>The app changes, and the kit follows</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: what the build prints in a terminal</span><span class="sp-t"><span class="sp-n">5</span><b>A link breaks, and the build stops</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-6"><span class="sp-shot none">No screen: one command an agent runs in a terminal</span><span class="sp-t"><span class="sp-n">6</span><b>No app yet: the kit starts it</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-7"><span class="sp-shot none">No screen: an older kit, in a terminal</span><span class="sp-t"><span class="sp-n">7</span><b>Update an older kit, and nothing changes</b></span><span class="sp-c">1 check</span></a>
+</nav>
+<section class="sp-you" id="open">
+<h2>For you</h2>
+<ol class="open-q"><li>Approve this story, or mark changes on it.</li><li>Should a difference between the kit and the app stop the build? Proposed: no. It stays on the Design kit page, and in what agents ask about, until you say which one is right.</li></ol>
+</section>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="See where the kit and the app differ">1</a><a href="#step-2" title="Ask what can be shared">2</a><a href="#step-3" title="Draw every screen in the app's own look">3</a><a href="#step-4" title="The app changes, and the kit follows">4</a><a href="#step-5" title="A link breaks, and the build stops">5</a><a href="#step-6" title="No app yet: the kit starts it">6</a><a href="#step-7" title="Update an older kit, and nothing changes">7</a></nav>
+<div class="steps">
+<section id="step-1" class="step" data-from="Storybook › Design kit › Foundations">
+<div class="frame desktop" style="height:1240px" data-screen="storybook@6"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">36</span></a><a class="srow link"><svg class="i sm"><use href="#i-copy"/></svg><span class="t">Data model</span><span class="n">69</span></a><a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub on"><span class="t">Foundations</span><span class="n">8</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Ledger components</span><span class="n">14</span></a><a class="srow sub"><span class="t">Forms</span><span class="n">2</span></a><a class="srow sub"><span class="t">Tables</span><span class="n">1</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a><a class="srow sub"><span class="t">Overlays and feedback</span><span class="n">7</span></a><a class="srow sub"><span class="t">Loading, empty, errors</span><span class="n">3</span></a><a class="srow sub"><span class="t">On the canvas</span><span class="n">16</span></a><a class="srow sub"><span class="t">Responsive frames</span><span class="n">6</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">282</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">140</span></a><a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+      
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Home &amp; overview</span><span class="mix"><i class="ok" style="flex:2"></i><i class="acc" style="flex:3"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg><span class="t">Spending</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:1"></i><i class="warn" style="flex:1"></i></span><span class="n">5</span></div><a class="srow ic s-warn" title="See every spending category and compare months · for approval"><svg class="i sm"><use href="#i-chart"/></svg><span class="t">Spending categories</span><span class="n">2</span></a><a class="srow ic s-acc" title="Manage categories, icons, and display names in Settings · built, not proven"><svg class="i sm"><use href="#i-settings"/></svg><span class="t">Category settings</span><span class="n">3</span></a><a class="srow ic s-ok" title="Follow every shekel in and out · approved"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Money movements</span><span class="n">11</span></a><a class="srow ic s-ok" title="Sort a movement yourself, and share a link to it · approved"><svg class="i sm"><use href="#i-filter"/></svg><span class="t">Sort movements</span><span class="n">21</span></a><a class="srow ic s-ok" title="See what you spent at the same place before · shipped"><svg class="i sm"><use href="#i-clock"/></svg><span class="t">Same place before</span><span class="n">22</span></a>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Cards &amp; accounts</span><span class="mix"><i class="ok" style="flex:2"></i><i class="acc" style="flex:2"></i></span><span class="n">4</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Phone</span><span class="mix"><i class="ok" style="flex:4"></i><i class="acc" style="flex:1"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Goal &amp; plan</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:2"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Holdings</span><span class="mix"><i class="ok" style="flex:4"></i><i class="acc" style="flex:1"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Agents</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:1"></i></span><span class="n">4</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Household &amp; everywhere</span><span class="mix"><i class="ok" style="flex:3"></i></span><span class="n">3</span></div>
+      
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Sunup design kit</h3><span class="xs mute">v3.1 · 65 parts</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.33.0</span></div>
+      <div class="shell-body" style="position:relative">
+        <div class="fold"><div class="fh">Needs attention<span class="meta">4</span></div><div class="need"><span class="strip warn"></span><span class="nm">3 values differ from the app</span><span class="why">main font, card corners, large amounts</span><span class="grow"></span><span class="btn">Compare</span></div><div class="need"><span class="strip warn"></span><span class="nm">One part no story uses</span><span class="why">Currency switch</span><span class="grow"></span><span class="btn">Open</span></div><div class="need"><span class="strip warn"></span><span class="nm">6 classes no part explains</span><span class="why">the most used first</span><span class="grow"></span><span class="btn">Open</span></div><div class="need"><span class="strip warn"></span><span class="nm">2 pairs that look alike</span><span class="why">one part may be enough</span><span class="grow"></span><span class="btn">Open</span></div></div><div style="height:18px"></div><h2 class="sec-hd" style="margin-top:0">Foundations</h2><div class="surface pad col"><h3>Kit and app</h3><p class="sm mute">Compared with src/styles/tokens.css. 3 values differ. Which side is right is your choice: tell your agent.</p><div class="lks"><div class="lk" data-kit-part="lk"><div class="w"><b>Main font</b><span class="mono xs mute">--font</span></div><div class="s"><span class="k">Kit</span><svg width="43" height="25" viewBox="0 0 43 25" role="img" aria-label="Inter" fill="currentColor"><path d="M3.6 5.5L1.8 5.5L1.8 20L3.6 20ZM8.7 13.5C8.7 11.6 9.8 10.5 11.4 10.5C12.9 10.5 13.9 11.5 13.9 13.2L13.9 20L15.6 20L15.6 13.1C15.6 10.3 14.2 8.9 11.9 8.9C10.5 8.9 9.3 9.6 8.6 11.1L8.6 9.1L6.9 9.1L6.9 20L8.7 20ZM23.0 9.1L20.8 9.1L20.8 6.5L19.0 6.5L19.0 9.1L17.4 9.1L17.4 10.6L19.0 10.6L19.0 17.3C19.0 19.1 20.1 20.1 22.0 20.1C22.5 20.1 23.0 20.1 23.3 19.9L23.0 18.5C22.7 18.5 22.3 18.6 22.1 18.6C21.1 18.6 20.8 18.1 20.8 17.2L20.8 10.6L23.0 10.6ZM29.7 20.2C31.9 20.2 33.5 19.1 34.0 17.5L32.3 17.0C31.9 18.1 31.0 18.7 29.7 18.7C27.7 18.7 26.4 17.4 26.3 15.1L34.2 15.1L34.2 14.4C34.2 10.4 31.8 8.9 29.5 8.9C26.5 8.9 24.6 11.3 24.6 14.6C24.6 18.0 26.5 20.2 29.7 20.2ZM26.3 13.7C26.4 12.0 27.6 10.5 29.5 10.5C31.3 10.5 32.3 11.8 32.4 13.7ZM36.7 20L38.5 20L38.5 13.2C38.5 11.7 39.6 10.6 41.2 10.6C41.7 10.6 42.2 10.7 42.3 10.7L42.3 9.0C42.1 8.9 41.6 8.9 41.4 8.9C40.1 8.9 39.0 9.7 38.5 10.8L38.4 10.8L38.4 9.1L36.7 9.1Z"/></svg></div><div class="s"><span class="k">App</span><svg width="129" height="25" viewBox="0 0 129 25" role="img" aria-label="IBM Plex Sans" fill="currentColor"><path d="M1.2 20L1.2 18.6L3.2 18.6L3.2 7.4L1.2 7.4L1.2 6.0L6.8 6.0L6.8 7.4L4.8 7.4L4.8 18.6L6.8 18.6L6.8 20ZM9.9 6.0L15.6 6.0Q17.3 6.0 18.3 7.0Q19.3 8 19.3 9.6Q19.3 10.4 19.1 11.0Q18.9 11.5 18.5 11.8Q18.2 12.2 17.8 12.4Q17.4 12.5 17.1 12.6L17.1 12.7Q17.4 12.7 17.9 12.9Q18.4 13.1 18.8 13.5Q19.2 13.9 19.5 14.5Q19.8 15.1 19.8 16.0Q19.8 16.8 19.5 17.6Q19.3 18.3 18.8 18.8Q18.3 19.4 17.6 19.7Q17.0 20 16.2 20L9.9 20ZM11.5 18.5L15.7 18.5Q16.8 18.5 17.4 18.0Q18 17.4 18 16.4L18 15.7Q18 14.6 17.4 14.1Q16.8 13.5 15.7 13.5L11.5 13.5ZM11.5 12.1L15.4 12.1Q16.4 12.1 17.0 11.6Q17.5 11.1 17.5 10.1L17.5 9.5Q17.5 8.5 17.0 8.0Q16.4 7.5 15.4 7.5L11.5 7.5ZM33.8 8.2L33.7 8.2L32.5 10.6L29.2 16.7L25.8 10.6L24.7 8.2L24.6 8.2L24.6 20L22.9 20L22.9 6.0L25.2 6.0L29.2 13.6L29.3 13.6L33.3 6.0L35.4 6.0L35.4 20L33.8 20ZM43.9 20L43.9 6.0L49.4 6.0Q51.3 6.0 52.3 7.1Q53.3 8.2 53.3 10.0Q53.3 11.9 52.3 13.0Q51.3 14.0 49.4 14.0L45.6 14.0L45.6 20ZM45.6 12.6L49.4 12.6Q50.4 12.6 51.0 12.0Q51.5 11.5 51.5 10.6L51.5 9.5Q51.5 8.6 51.0 8.0Q50.4 7.5 49.4 7.5L45.6 7.5ZM57.5 20Q56.7 20 56.3 19.5Q55.8 19.1 55.8 18.3L55.8 5.2L57.4 5.2L57.4 18.6L59.0 18.6L59.0 20ZM65.2 20.2Q64.1 20.2 63.3 19.9Q62.4 19.5 61.8 18.8Q61.2 18.1 60.9 17.1Q60.5 16.1 60.5 14.8Q60.5 13.6 60.9 12.6Q61.2 11.6 61.8 10.9Q62.4 10.2 63.3 9.8Q64.1 9.4 65.2 9.4Q66.2 9.4 67.0 9.8Q67.8 10.2 68.4 10.9Q69 11.5 69.3 12.5Q69.6 13.4 69.6 14.5L69.6 15.2L62.2 15.2L62.2 15.7Q62.2 16.4 62.4 16.9Q62.6 17.5 63.0 17.9Q63.4 18.4 64.0 18.6Q64.5 18.8 65.3 18.8Q66.2 18.8 67.0 18.4Q67.7 17.9 68.1 17.1L69.2 17.9Q68.7 18.9 67.7 19.6Q66.6 20.2 65.2 20.2ZM65.2 10.8Q64.5 10.8 64.0 11.0Q63.4 11.2 63.0 11.7Q62.6 12.1 62.4 12.7Q62.2 13.2 62.2 13.9L62.2 14.0L67.9 14.0L67.9 13.8Q67.9 12.4 67.2 11.6Q66.4 10.8 65.2 10.8ZM70.7 20L74.6 14.8L70.9 9.7L72.8 9.7L75.4 13.5L75.5 13.5L78.2 9.7L80.0 9.7L76.3 14.7L80.0 20L78.2 20L75.5 16.0L75.4 16.0L72.5 20ZM91.0 20.2Q89.3 20.2 88.1 19.6Q86.9 18.9 86.0 17.8L87.3 16.8Q88 17.7 88.9 18.3Q89.8 18.8 91.0 18.8Q92.5 18.8 93.3 18.0Q94.1 17.3 94.1 16.1Q94.1 15.1 93.5 14.6Q92.9 14.0 91.5 13.7L90.4 13.5Q88.5 13.0 87.5 12.1Q86.4 11.2 86.4 9.6Q86.4 8.7 86.8 8.0Q87.1 7.3 87.7 6.8Q88.3 6.3 89.2 6.0Q90.0 5.8 91.1 5.8Q92.6 5.8 93.8 6.4Q94.9 7.0 95.7 8.1L94.4 9Q93.8 8.2 93.0 7.7Q92.2 7.3 91.0 7.3Q89.6 7.3 88.9 7.8Q88.1 8.4 88.1 9.6Q88.1 10.6 88.8 11.1Q89.4 11.6 90.7 11.9L91.9 12.1Q93.9 12.6 94.8 13.5Q95.8 14.5 95.8 16.0Q95.8 17 95.4 17.8Q95.1 18.6 94.5 19.1Q93.9 19.6 93.0 19.9Q92.1 20.2 91.0 20.2ZM106 20Q105.1 20 104.7 19.5Q104.3 19.0 104.2 18.3L104.1 18.3Q103.8 19.3 103 19.8Q102.2 20.2 101.1 20.2Q99.5 20.2 98.6 19.4Q97.7 18.6 97.7 17.1Q97.7 15.7 98.8 14.9Q99.8 14.1 102.1 14.1L104.1 14.1L104.1 13.1Q104.1 12.0 103.5 11.4Q102.9 10.8 101.7 10.8Q100.7 10.8 100.1 11.2Q99.5 11.7 99.1 12.4L98.1 11.5Q98.5 10.6 99.4 10.0Q100.4 9.4 101.8 9.4Q103.6 9.4 104.7 10.4Q105.7 11.3 105.7 12.9L105.7 18.6L106.9 18.6L106.9 20ZM101.4 18.9Q102 18.9 102.5 18.7Q103 18.6 103.4 18.3Q103.7 18.1 103.9 17.7Q104.1 17.4 104.1 17L104.1 15.3L102 15.3Q100.6 15.3 100.0 15.7Q99.4 16.1 99.4 16.9L99.4 17.3Q99.4 18.0 99.9 18.5Q100.5 18.9 101.4 18.9ZM109.2 20L109.2 9.7L110.8 9.7L110.8 11.4L110.9 11.4Q111.2 10.5 111.9 10.0Q112.6 9.4 113.8 9.4Q115.4 9.4 116.3 10.5Q117.2 11.5 117.2 13.4L117.2 20L115.6 20L115.6 13.7Q115.6 10.9 113.3 10.9Q112.8 10.9 112.4 11Q111.9 11.1 111.6 11.4Q111.2 11.6 111.0 12.0Q110.8 12.3 110.8 12.8L110.8 20ZM123.6 20.2Q122.2 20.2 121.2 19.7Q120.3 19.1 119.6 18.2L120.7 17.3Q121.3 18.1 122.0 18.5Q122.8 18.9 123.8 18.9Q124.8 18.9 125.3 18.4Q125.9 18 125.9 17.2Q125.9 16.6 125.5 16.2Q125.1 15.7 124.1 15.6L123.3 15.5Q122.6 15.4 122.0 15.2Q121.4 14.9 120.9 14.6Q120.5 14.2 120.2 13.7Q120.0 13.2 120.0 12.5Q120.0 11.7 120.3 11.2Q120.5 10.6 121.0 10.2Q121.5 9.8 122.2 9.6Q122.9 9.4 123.7 9.4Q124.9 9.4 125.8 9.9Q126.6 10.3 127.3 11.1L126.2 12.1Q125.9 11.6 125.2 11.2Q124.5 10.8 123.5 10.8Q122.5 10.8 122.0 11.2Q121.5 11.7 121.5 12.4Q121.5 13.2 122.0 13.5Q122.5 13.8 123.5 14L124.3 14.1Q126.0 14.4 126.7 15.1Q127.5 15.8 127.5 17.0Q127.5 18.5 126.4 19.4Q125.4 20.2 123.6 20.2Z"/></svg></div></div><div class="lk" data-kit-part="lk"><div class="w"><b>Card corners</b><span class="mono xs mute">--r</span></div><div class="s"><span class="k">Kit</span><i style="border-radius:12px"></i>12px</div><div class="s"><span class="k">App</span><i style="border-radius:7px"></i>7px</div></div><div class="lk" data-kit-part="lk"><div class="w"><b>Large amounts</b><span class="mono xs mute">--fs-amount</span></div><div class="s"><span class="k">Kit</span><svg width="122" height="43" viewBox="0 0 122 43" role="img" aria-label="₪8,240" fill="currentColor"><path d="M3.0 15.4L3.0 34L6.1 34L6.1 18.2L12.6 18.2C14.6 18.2 15.4 19.2 15.4 21.4L15.4 28.0L18.6 28.0L18.6 21.4C18.6 17.4 16.6 15.4 12.6 15.4ZM9.2 34L18.8 34C22.9 34 24.8 32.0 24.8 28.1L24.8 15.6L21.6 15.6L21.6 28.1C21.6 30.3 20.8 31.2 18.8 31.2L12.3 31.2L12.3 21.5L9.2 21.5ZM38.3 34.3C43.3 34.3 46.8 31.5 46.8 27.4C46.8 24.3 44.7 21.6 42.0 21.1L42.0 21.0C44.3 20.4 45.9 18.1 45.9 15.5C45.9 11.7 42.6 8.9 38.3 8.9C33.9 8.9 30.7 11.7 30.7 15.5C30.7 18.1 32.2 20.4 34.6 21.0L34.6 21.1C31.9 21.6 29.8 24.3 29.8 27.4C29.8 31.5 33.3 34.3 38.3 34.3ZM38.3 31.6C35.0 31.6 32.9 29.9 32.9 27.3C32.9 24.5 35.2 22.6 38.3 22.6C41.4 22.6 43.6 24.5 43.6 27.3C43.6 29.9 41.6 31.6 38.3 31.6ZM38.3 19.9C35.6 19.9 33.8 18.3 33.8 15.7C33.8 13.3 35.6 11.7 38.3 11.7C41.0 11.7 42.8 13.3 42.8 15.7C42.8 18.3 40.9 19.9 38.3 19.9ZM50.2 40.0L52.5 40.0L55.1 30.6L51.6 30.6ZM60.4 34L76.2 34L76.2 31.2L64.8 31.2L64.8 31.0L70.2 25.3C74.5 20.6 75.8 18.5 75.8 15.8C75.8 12.0 72.6 8.9 68.2 8.9C63.8 8.9 60.5 11.9 60.5 16.3L63.5 16.3C63.5 13.5 65.3 11.7 68.1 11.7C70.8 11.7 72.8 13.3 72.8 15.9C72.8 18.1 71.4 19.8 68.6 22.8L60.4 31.7ZM80.0 29.0L91.7 29.0L91.7 34L94.7 34L94.7 29.0L98.1 29.0L98.1 26.2L94.7 26.2L94.7 9.3L90.9 9.3L80.0 26.4ZM91.7 26.2L83.4 26.2L83.4 26L91.5 13.2L91.7 13.2ZM110.8 34.3C116.3 34.3 119.5 29.7 119.5 21.6C119.5 13.6 116.2 8.9 110.8 8.9C105.3 8.9 102.0 13.6 102.0 21.6C102.0 29.7 105.2 34.3 110.8 34.3ZM110.8 31.6C107.1 31.6 105.1 27.9 105.1 21.6C105.1 15.4 107.1 11.7 110.8 11.7C114.4 11.7 116.4 15.3 116.4 21.6C116.4 27.9 114.4 31.6 110.8 31.6Z"/></svg>34px</div><div class="s"><span class="k">App</span><svg width="97" height="35" viewBox="0 0 97 35" role="img" aria-label="₪8,240" fill="currentColor"><path d="M7.3 12.9L9.6 12.9L9.6 26.0L13.8 26.0Q14.3 26.0 14.8 25.9Q15.4 25.7 15.8 25.4Q16.2 25.0 16.5 24.4Q16.7 23.8 16.7 22.9L16.7 8.5L19.0 8.5L19.0 22.5Q19.0 23.9 18.6 24.9Q18.2 25.9 17.5 26.6Q16.8 27.3 15.8 27.7Q14.9 28 13.8 28L7.3 28ZM2.6 28L2.6 8.5L9.1 8.5Q11.4 8.5 12.8 9.8Q14.3 11.2 14.3 14L14.3 23.6L12.0 23.6L12.0 13.6Q12.0 12.6 11.8 12.0Q11.5 11.4 11.1 11.1Q10.7 10.7 10.2 10.6Q9.7 10.4 9.1 10.4L4.8 10.4L4.8 28ZM30.0 28.3Q28.3 28.3 27.0 27.9Q25.8 27.5 24.9 26.7Q24.1 26.0 23.6 24.9Q23.2 23.9 23.2 22.7Q23.2 20.7 24.3 19.5Q25.4 18.3 27.1 17.8L27.1 17.6Q25.6 17.1 24.7 15.9Q23.8 14.7 23.8 13.0Q23.8 10.8 25.4 9.4Q27.0 8.1 30.0 8.1Q32.9 8.1 34.5 9.4Q36.1 10.8 36.1 13.0Q36.1 14.7 35.2 15.9Q34.3 17.1 32.8 17.6L32.8 17.8Q34.5 18.3 35.6 19.5Q36.7 20.7 36.7 22.7Q36.7 23.9 36.3 24.9Q35.9 26.0 35.0 26.7Q34.2 27.5 32.9 27.9Q31.6 28.3 30.0 28.3ZM30.0 26.3Q32 26.3 33.1 25.4Q34.2 24.5 34.2 22.8L34.2 22.2Q34.2 20.5 33.1 19.6Q32 18.7 30.0 18.7Q27.9 18.7 26.8 19.6Q25.7 20.5 25.7 22.2L25.7 22.8Q25.7 24.5 26.8 25.4Q27.9 26.3 30.0 26.3ZM30.0 16.7Q31.8 16.7 32.8 16.0Q33.7 15.2 33.7 13.7L33.7 13.2Q33.7 11.7 32.8 10.9Q31.8 10.2 30.0 10.2Q28.1 10.2 27.2 10.9Q26.2 11.7 26.2 13.2L26.2 13.7Q26.2 15.2 27.2 16.0Q28.1 16.7 30.0 16.7ZM42.2 24.7Q43.1 24.7 43.5 25.2Q43.9 25.6 43.9 26.4L43.9 26.8Q43.9 27.9 43.2 29.3Q42.5 30.7 41.3 31.7L39.5 31.7Q40.3 30.8 40.8 30.0Q41.3 29.2 41.5 28.3Q41.0 28.1 40.7 27.7Q40.5 27.3 40.5 26.8L40.5 26.4Q40.5 25.6 40.9 25.2Q41.3 24.7 42.2 24.7ZM60.9 28L48.1 28L48.1 25.6L54.5 19.7Q55.8 18.4 56.8 17.0Q57.7 15.6 57.7 14.2L57.7 13.9Q57.7 12.2 56.8 11.2Q55.9 10.2 54.1 10.2Q53.2 10.2 52.5 10.5Q51.8 10.7 51.3 11.2Q50.9 11.6 50.5 12.2Q50.2 12.8 50.0 13.5L47.9 12.7Q48.2 11.8 48.7 11.0Q49.2 10.2 49.9 9.6Q50.6 8.9 51.7 8.5Q52.8 8.1 54.2 8.1Q55.6 8.1 56.7 8.5Q57.9 9.0 58.6 9.7Q59.4 10.5 59.8 11.5Q60.2 12.5 60.2 13.8Q60.2 14.9 59.9 15.9Q59.5 16.9 59.0 17.8Q58.4 18.7 57.6 19.5Q56.8 20.4 55.9 21.2L50.6 25.9L60.9 25.9ZM73.3 28L73.3 24.2L63.8 24.2L63.8 22.1L72.0 8.5L75.5 8.5L75.5 22.2L78.3 22.2L78.3 24.2L75.5 24.2L75.5 28ZM66.0 22.2L73.3 22.2L73.3 10.3L73.1 10.3ZM88.0 28.3Q84.5 28.3 82.9 25.7Q81.3 23.0 81.3 18.2Q81.3 13.4 82.9 10.8Q84.5 8.1 88.0 8.1Q91.5 8.1 93.1 10.8Q94.7 13.4 94.7 18.2Q94.7 23.0 93.1 25.7Q91.5 28.3 88.0 28.3ZM88.0 26.3Q89.1 26.3 89.9 25.8Q90.8 25.3 91.3 24.5Q91.8 23.6 92.0 22.4Q92.2 21.3 92.2 19.8L92.2 16.6Q92.2 15.2 92.0 14.0Q91.8 12.8 91.3 12.0Q90.8 11.1 89.9 10.6Q89.1 10.2 88.0 10.2Q86.8 10.2 86.0 10.6Q85.2 11.1 84.7 12.0Q84.2 12.8 84.0 14.0Q83.7 15.2 83.7 16.6L83.7 19.8Q83.7 21.3 84.0 22.4Q84.2 23.6 84.7 24.5Q85.2 25.3 86.0 25.8Q86.8 26.3 88.0 26.3Z"/></svg>28px</div></div></div><p class="xs mute">47 other values are the same in both. 13 are used only by the kit, such as the phone drawn around a screen.</p></div><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px"><div class="surface pad col"><h3>Color tokens</h3><div class="swatches"><div class="sw"><i style="background:var(--bg)"></i><b>bg</b>page</div><div class="sw"><i style="background:var(--panel)"></i><b>panel</b>tiles</div><div class="sw"><i style="background:var(--ink)"></i><b>ink</b>text</div><div class="sw"><i style="background:var(--acc)"></i><b>acc</b>what you can do</div><div class="sw"><i style="background:var(--ok)"></i><b>ok</b>money in, done</div><div class="sw"><i style="background:var(--warn)"></i><b>warn</b>needs a look</div></div><p class="sm mute">Each color has one job, in light and in dark.</p></div><div class="surface pad col"><h3>Type and corners</h3><div class="row"><svg width="43" height="25" viewBox="0 0 43 25" role="img" aria-label="Inter" fill="currentColor"><path d="M3.6 5.5L1.8 5.5L1.8 20L3.6 20ZM8.7 13.5C8.7 11.6 9.8 10.5 11.4 10.5C12.9 10.5 13.9 11.5 13.9 13.2L13.9 20L15.6 20L15.6 13.1C15.6 10.3 14.2 8.9 11.9 8.9C10.5 8.9 9.3 9.6 8.6 11.1L8.6 9.1L6.9 9.1L6.9 20L8.7 20ZM23.0 9.1L20.8 9.1L20.8 6.5L19.0 6.5L19.0 9.1L17.4 9.1L17.4 10.6L19.0 10.6L19.0 17.3C19.0 19.1 20.1 20.1 22.0 20.1C22.5 20.1 23.0 20.1 23.3 19.9L23.0 18.5C22.7 18.5 22.3 18.6 22.1 18.6C21.1 18.6 20.8 18.1 20.8 17.2L20.8 10.6L23.0 10.6ZM29.7 20.2C31.9 20.2 33.5 19.1 34.0 17.5L32.3 17.0C31.9 18.1 31.0 18.7 29.7 18.7C27.7 18.7 26.4 17.4 26.3 15.1L34.2 15.1L34.2 14.4C34.2 10.4 31.8 8.9 29.5 8.9C26.5 8.9 24.6 11.3 24.6 14.6C24.6 18.0 26.5 20.2 29.7 20.2ZM26.3 13.7C26.4 12.0 27.6 10.5 29.5 10.5C31.3 10.5 32.3 11.8 32.4 13.7ZM36.7 20L38.5 20L38.5 13.2C38.5 11.7 39.6 10.6 41.2 10.6C41.7 10.6 42.2 10.7 42.3 10.7L42.3 9.0C42.1 8.9 41.6 8.9 41.4 8.9C40.1 8.9 39.0 9.7 38.5 10.8L38.4 10.8L38.4 9.1L36.7 9.1Z"/></svg><span class="grow"></span><span class="xs mute">main font</span></div><div class="row"><svg width="122" height="43" viewBox="0 0 122 43" role="img" aria-label="₪8,240" fill="currentColor"><path d="M3.0 15.4L3.0 34L6.1 34L6.1 18.2L12.6 18.2C14.6 18.2 15.4 19.2 15.4 21.4L15.4 28.0L18.6 28.0L18.6 21.4C18.6 17.4 16.6 15.4 12.6 15.4ZM9.2 34L18.8 34C22.9 34 24.8 32.0 24.8 28.1L24.8 15.6L21.6 15.6L21.6 28.1C21.6 30.3 20.8 31.2 18.8 31.2L12.3 31.2L12.3 21.5L9.2 21.5ZM38.3 34.3C43.3 34.3 46.8 31.5 46.8 27.4C46.8 24.3 44.7 21.6 42.0 21.1L42.0 21.0C44.3 20.4 45.9 18.1 45.9 15.5C45.9 11.7 42.6 8.9 38.3 8.9C33.9 8.9 30.7 11.7 30.7 15.5C30.7 18.1 32.2 20.4 34.6 21.0L34.6 21.1C31.9 21.6 29.8 24.3 29.8 27.4C29.8 31.5 33.3 34.3 38.3 34.3ZM38.3 31.6C35.0 31.6 32.9 29.9 32.9 27.3C32.9 24.5 35.2 22.6 38.3 22.6C41.4 22.6 43.6 24.5 43.6 27.3C43.6 29.9 41.6 31.6 38.3 31.6ZM38.3 19.9C35.6 19.9 33.8 18.3 33.8 15.7C33.8 13.3 35.6 11.7 38.3 11.7C41.0 11.7 42.8 13.3 42.8 15.7C42.8 18.3 40.9 19.9 38.3 19.9ZM50.2 40.0L52.5 40.0L55.1 30.6L51.6 30.6ZM60.4 34L76.2 34L76.2 31.2L64.8 31.2L64.8 31.0L70.2 25.3C74.5 20.6 75.8 18.5 75.8 15.8C75.8 12.0 72.6 8.9 68.2 8.9C63.8 8.9 60.5 11.9 60.5 16.3L63.5 16.3C63.5 13.5 65.3 11.7 68.1 11.7C70.8 11.7 72.8 13.3 72.8 15.9C72.8 18.1 71.4 19.8 68.6 22.8L60.4 31.7ZM80.0 29.0L91.7 29.0L91.7 34L94.7 34L94.7 29.0L98.1 29.0L98.1 26.2L94.7 26.2L94.7 9.3L90.9 9.3L80.0 26.4ZM91.7 26.2L83.4 26.2L83.4 26L91.5 13.2L91.7 13.2ZM110.8 34.3C116.3 34.3 119.5 29.7 119.5 21.6C119.5 13.6 116.2 8.9 110.8 8.9C105.3 8.9 102.0 13.6 102.0 21.6C102.0 29.7 105.2 34.3 110.8 34.3ZM110.8 31.6C107.1 31.6 105.1 27.9 105.1 21.6C105.1 15.4 107.1 11.7 110.8 11.7C114.4 11.7 116.4 15.3 116.4 21.6C116.4 27.9 114.4 31.6 110.8 31.6Z"/></svg><span class="grow"></span><span class="xs mute">large amounts, 34px</span></div><div class="row"><span class="sw"><i style="width:44px;border-radius:12px;margin:0"></i></span><span class="grow"></span><span class="xs mute">card corners, 12px</span></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" style="height:1080px" data-screen="storybook@6"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Design kit</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="fold"><div class="fh">Needs attention<span class="meta">4</span></div><div class="need two"><span class="strip warn"></span><span class="nm">3 values differ from the app</span><span class="why">main font, card corners, large amounts</span></div><div class="need two"><span class="strip warn"></span><span class="nm">One part no story uses</span><span class="why">Currency switch</span></div><div class="need two"><span class="strip warn"></span><span class="nm">6 classes no part explains</span><span class="why">the most used first</span></div><div class="need two"><span class="strip warn"></span><span class="nm">2 pairs that look alike</span><span class="why">one part may be enough</span></div></div><h2 class="sec-hd" style="margin-top:0">Foundations</h2><div class="surface pad col"><h3>Kit and app</h3><p class="sm mute">Compared with src/styles/tokens.css. 3 values differ. Which side is right is your choice: tell your agent.</p><div class="lks"><div class="lk" data-kit-part="lk"><div class="w"><b>Main font</b><span class="mono xs mute">--font</span></div><div class="s"><span class="k">Kit</span><svg width="43" height="25" viewBox="0 0 43 25" role="img" aria-label="Inter" fill="currentColor"><path d="M3.6 5.5L1.8 5.5L1.8 20L3.6 20ZM8.7 13.5C8.7 11.6 9.8 10.5 11.4 10.5C12.9 10.5 13.9 11.5 13.9 13.2L13.9 20L15.6 20L15.6 13.1C15.6 10.3 14.2 8.9 11.9 8.9C10.5 8.9 9.3 9.6 8.6 11.1L8.6 9.1L6.9 9.1L6.9 20L8.7 20ZM23.0 9.1L20.8 9.1L20.8 6.5L19.0 6.5L19.0 9.1L17.4 9.1L17.4 10.6L19.0 10.6L19.0 17.3C19.0 19.1 20.1 20.1 22.0 20.1C22.5 20.1 23.0 20.1 23.3 19.9L23.0 18.5C22.7 18.5 22.3 18.6 22.1 18.6C21.1 18.6 20.8 18.1 20.8 17.2L20.8 10.6L23.0 10.6ZM29.7 20.2C31.9 20.2 33.5 19.1 34.0 17.5L32.3 17.0C31.9 18.1 31.0 18.7 29.7 18.7C27.7 18.7 26.4 17.4 26.3 15.1L34.2 15.1L34.2 14.4C34.2 10.4 31.8 8.9 29.5 8.9C26.5 8.9 24.6 11.3 24.6 14.6C24.6 18.0 26.5 20.2 29.7 20.2ZM26.3 13.7C26.4 12.0 27.6 10.5 29.5 10.5C31.3 10.5 32.3 11.8 32.4 13.7ZM36.7 20L38.5 20L38.5 13.2C38.5 11.7 39.6 10.6 41.2 10.6C41.7 10.6 42.2 10.7 42.3 10.7L42.3 9.0C42.1 8.9 41.6 8.9 41.4 8.9C40.1 8.9 39.0 9.7 38.5 10.8L38.4 10.8L38.4 9.1L36.7 9.1Z"/></svg></div><div class="s"><span class="k">App</span><svg width="129" height="25" viewBox="0 0 129 25" role="img" aria-label="IBM Plex Sans" fill="currentColor"><path d="M1.2 20L1.2 18.6L3.2 18.6L3.2 7.4L1.2 7.4L1.2 6.0L6.8 6.0L6.8 7.4L4.8 7.4L4.8 18.6L6.8 18.6L6.8 20ZM9.9 6.0L15.6 6.0Q17.3 6.0 18.3 7.0Q19.3 8 19.3 9.6Q19.3 10.4 19.1 11.0Q18.9 11.5 18.5 11.8Q18.2 12.2 17.8 12.4Q17.4 12.5 17.1 12.6L17.1 12.7Q17.4 12.7 17.9 12.9Q18.4 13.1 18.8 13.5Q19.2 13.9 19.5 14.5Q19.8 15.1 19.8 16.0Q19.8 16.8 19.5 17.6Q19.3 18.3 18.8 18.8Q18.3 19.4 17.6 19.7Q17.0 20 16.2 20L9.9 20ZM11.5 18.5L15.7 18.5Q16.8 18.5 17.4 18.0Q18 17.4 18 16.4L18 15.7Q18 14.6 17.4 14.1Q16.8 13.5 15.7 13.5L11.5 13.5ZM11.5 12.1L15.4 12.1Q16.4 12.1 17.0 11.6Q17.5 11.1 17.5 10.1L17.5 9.5Q17.5 8.5 17.0 8.0Q16.4 7.5 15.4 7.5L11.5 7.5ZM33.8 8.2L33.7 8.2L32.5 10.6L29.2 16.7L25.8 10.6L24.7 8.2L24.6 8.2L24.6 20L22.9 20L22.9 6.0L25.2 6.0L29.2 13.6L29.3 13.6L33.3 6.0L35.4 6.0L35.4 20L33.8 20ZM43.9 20L43.9 6.0L49.4 6.0Q51.3 6.0 52.3 7.1Q53.3 8.2 53.3 10.0Q53.3 11.9 52.3 13.0Q51.3 14.0 49.4 14.0L45.6 14.0L45.6 20ZM45.6 12.6L49.4 12.6Q50.4 12.6 51.0 12.0Q51.5 11.5 51.5 10.6L51.5 9.5Q51.5 8.6 51.0 8.0Q50.4 7.5 49.4 7.5L45.6 7.5ZM57.5 20Q56.7 20 56.3 19.5Q55.8 19.1 55.8 18.3L55.8 5.2L57.4 5.2L57.4 18.6L59.0 18.6L59.0 20ZM65.2 20.2Q64.1 20.2 63.3 19.9Q62.4 19.5 61.8 18.8Q61.2 18.1 60.9 17.1Q60.5 16.1 60.5 14.8Q60.5 13.6 60.9 12.6Q61.2 11.6 61.8 10.9Q62.4 10.2 63.3 9.8Q64.1 9.4 65.2 9.4Q66.2 9.4 67.0 9.8Q67.8 10.2 68.4 10.9Q69 11.5 69.3 12.5Q69.6 13.4 69.6 14.5L69.6 15.2L62.2 15.2L62.2 15.7Q62.2 16.4 62.4 16.9Q62.6 17.5 63.0 17.9Q63.4 18.4 64.0 18.6Q64.5 18.8 65.3 18.8Q66.2 18.8 67.0 18.4Q67.7 17.9 68.1 17.1L69.2 17.9Q68.7 18.9 67.7 19.6Q66.6 20.2 65.2 20.2ZM65.2 10.8Q64.5 10.8 64.0 11.0Q63.4 11.2 63.0 11.7Q62.6 12.1 62.4 12.7Q62.2 13.2 62.2 13.9L62.2 14.0L67.9 14.0L67.9 13.8Q67.9 12.4 67.2 11.6Q66.4 10.8 65.2 10.8ZM70.7 20L74.6 14.8L70.9 9.7L72.8 9.7L75.4 13.5L75.5 13.5L78.2 9.7L80.0 9.7L76.3 14.7L80.0 20L78.2 20L75.5 16.0L75.4 16.0L72.5 20ZM91.0 20.2Q89.3 20.2 88.1 19.6Q86.9 18.9 86.0 17.8L87.3 16.8Q88 17.7 88.9 18.3Q89.8 18.8 91.0 18.8Q92.5 18.8 93.3 18.0Q94.1 17.3 94.1 16.1Q94.1 15.1 93.5 14.6Q92.9 14.0 91.5 13.7L90.4 13.5Q88.5 13.0 87.5 12.1Q86.4 11.2 86.4 9.6Q86.4 8.7 86.8 8.0Q87.1 7.3 87.7 6.8Q88.3 6.3 89.2 6.0Q90.0 5.8 91.1 5.8Q92.6 5.8 93.8 6.4Q94.9 7.0 95.7 8.1L94.4 9Q93.8 8.2 93.0 7.7Q92.2 7.3 91.0 7.3Q89.6 7.3 88.9 7.8Q88.1 8.4 88.1 9.6Q88.1 10.6 88.8 11.1Q89.4 11.6 90.7 11.9L91.9 12.1Q93.9 12.6 94.8 13.5Q95.8 14.5 95.8 16.0Q95.8 17 95.4 17.8Q95.1 18.6 94.5 19.1Q93.9 19.6 93.0 19.9Q92.1 20.2 91.0 20.2ZM106 20Q105.1 20 104.7 19.5Q104.3 19.0 104.2 18.3L104.1 18.3Q103.8 19.3 103 19.8Q102.2 20.2 101.1 20.2Q99.5 20.2 98.6 19.4Q97.7 18.6 97.7 17.1Q97.7 15.7 98.8 14.9Q99.8 14.1 102.1 14.1L104.1 14.1L104.1 13.1Q104.1 12.0 103.5 11.4Q102.9 10.8 101.7 10.8Q100.7 10.8 100.1 11.2Q99.5 11.7 99.1 12.4L98.1 11.5Q98.5 10.6 99.4 10.0Q100.4 9.4 101.8 9.4Q103.6 9.4 104.7 10.4Q105.7 11.3 105.7 12.9L105.7 18.6L106.9 18.6L106.9 20ZM101.4 18.9Q102 18.9 102.5 18.7Q103 18.6 103.4 18.3Q103.7 18.1 103.9 17.7Q104.1 17.4 104.1 17L104.1 15.3L102 15.3Q100.6 15.3 100.0 15.7Q99.4 16.1 99.4 16.9L99.4 17.3Q99.4 18.0 99.9 18.5Q100.5 18.9 101.4 18.9ZM109.2 20L109.2 9.7L110.8 9.7L110.8 11.4L110.9 11.4Q111.2 10.5 111.9 10.0Q112.6 9.4 113.8 9.4Q115.4 9.4 116.3 10.5Q117.2 11.5 117.2 13.4L117.2 20L115.6 20L115.6 13.7Q115.6 10.9 113.3 10.9Q112.8 10.9 112.4 11Q111.9 11.1 111.6 11.4Q111.2 11.6 111.0 12.0Q110.8 12.3 110.8 12.8L110.8 20ZM123.6 20.2Q122.2 20.2 121.2 19.7Q120.3 19.1 119.6 18.2L120.7 17.3Q121.3 18.1 122.0 18.5Q122.8 18.9 123.8 18.9Q124.8 18.9 125.3 18.4Q125.9 18 125.9 17.2Q125.9 16.6 125.5 16.2Q125.1 15.7 124.1 15.6L123.3 15.5Q122.6 15.4 122.0 15.2Q121.4 14.9 120.9 14.6Q120.5 14.2 120.2 13.7Q120.0 13.2 120.0 12.5Q120.0 11.7 120.3 11.2Q120.5 10.6 121.0 10.2Q121.5 9.8 122.2 9.6Q122.9 9.4 123.7 9.4Q124.9 9.4 125.8 9.9Q126.6 10.3 127.3 11.1L126.2 12.1Q125.9 11.6 125.2 11.2Q124.5 10.8 123.5 10.8Q122.5 10.8 122.0 11.2Q121.5 11.7 121.5 12.4Q121.5 13.2 122.0 13.5Q122.5 13.8 123.5 14L124.3 14.1Q126.0 14.4 126.7 15.1Q127.5 15.8 127.5 17.0Q127.5 18.5 126.4 19.4Q125.4 20.2 123.6 20.2Z"/></svg></div></div><div class="lk" data-kit-part="lk"><div class="w"><b>Card corners</b><span class="mono xs mute">--r</span></div><div class="s"><span class="k">Kit</span><i style="border-radius:12px"></i>12px</div><div class="s"><span class="k">App</span><i style="border-radius:7px"></i>7px</div></div><div class="lk" data-kit-part="lk"><div class="w"><b>Large amounts</b><span class="mono xs mute">--fs-amount</span></div><div class="s"><span class="k">Kit</span><svg width="122" height="43" viewBox="0 0 122 43" role="img" aria-label="₪8,240" fill="currentColor"><path d="M3.0 15.4L3.0 34L6.1 34L6.1 18.2L12.6 18.2C14.6 18.2 15.4 19.2 15.4 21.4L15.4 28.0L18.6 28.0L18.6 21.4C18.6 17.4 16.6 15.4 12.6 15.4ZM9.2 34L18.8 34C22.9 34 24.8 32.0 24.8 28.1L24.8 15.6L21.6 15.6L21.6 28.1C21.6 30.3 20.8 31.2 18.8 31.2L12.3 31.2L12.3 21.5L9.2 21.5ZM38.3 34.3C43.3 34.3 46.8 31.5 46.8 27.4C46.8 24.3 44.7 21.6 42.0 21.1L42.0 21.0C44.3 20.4 45.9 18.1 45.9 15.5C45.9 11.7 42.6 8.9 38.3 8.9C33.9 8.9 30.7 11.7 30.7 15.5C30.7 18.1 32.2 20.4 34.6 21.0L34.6 21.1C31.9 21.6 29.8 24.3 29.8 27.4C29.8 31.5 33.3 34.3 38.3 34.3ZM38.3 31.6C35.0 31.6 32.9 29.9 32.9 27.3C32.9 24.5 35.2 22.6 38.3 22.6C41.4 22.6 43.6 24.5 43.6 27.3C43.6 29.9 41.6 31.6 38.3 31.6ZM38.3 19.9C35.6 19.9 33.8 18.3 33.8 15.7C33.8 13.3 35.6 11.7 38.3 11.7C41.0 11.7 42.8 13.3 42.8 15.7C42.8 18.3 40.9 19.9 38.3 19.9ZM50.2 40.0L52.5 40.0L55.1 30.6L51.6 30.6ZM60.4 34L76.2 34L76.2 31.2L64.8 31.2L64.8 31.0L70.2 25.3C74.5 20.6 75.8 18.5 75.8 15.8C75.8 12.0 72.6 8.9 68.2 8.9C63.8 8.9 60.5 11.9 60.5 16.3L63.5 16.3C63.5 13.5 65.3 11.7 68.1 11.7C70.8 11.7 72.8 13.3 72.8 15.9C72.8 18.1 71.4 19.8 68.6 22.8L60.4 31.7ZM80.0 29.0L91.7 29.0L91.7 34L94.7 34L94.7 29.0L98.1 29.0L98.1 26.2L94.7 26.2L94.7 9.3L90.9 9.3L80.0 26.4ZM91.7 26.2L83.4 26.2L83.4 26L91.5 13.2L91.7 13.2ZM110.8 34.3C116.3 34.3 119.5 29.7 119.5 21.6C119.5 13.6 116.2 8.9 110.8 8.9C105.3 8.9 102.0 13.6 102.0 21.6C102.0 29.7 105.2 34.3 110.8 34.3ZM110.8 31.6C107.1 31.6 105.1 27.9 105.1 21.6C105.1 15.4 107.1 11.7 110.8 11.7C114.4 11.7 116.4 15.3 116.4 21.6C116.4 27.9 114.4 31.6 110.8 31.6Z"/></svg>34px</div><div class="s"><span class="k">App</span><svg width="97" height="35" viewBox="0 0 97 35" role="img" aria-label="₪8,240" fill="currentColor"><path d="M7.3 12.9L9.6 12.9L9.6 26.0L13.8 26.0Q14.3 26.0 14.8 25.9Q15.4 25.7 15.8 25.4Q16.2 25.0 16.5 24.4Q16.7 23.8 16.7 22.9L16.7 8.5L19.0 8.5L19.0 22.5Q19.0 23.9 18.6 24.9Q18.2 25.9 17.5 26.6Q16.8 27.3 15.8 27.7Q14.9 28 13.8 28L7.3 28ZM2.6 28L2.6 8.5L9.1 8.5Q11.4 8.5 12.8 9.8Q14.3 11.2 14.3 14L14.3 23.6L12.0 23.6L12.0 13.6Q12.0 12.6 11.8 12.0Q11.5 11.4 11.1 11.1Q10.7 10.7 10.2 10.6Q9.7 10.4 9.1 10.4L4.8 10.4L4.8 28ZM30.0 28.3Q28.3 28.3 27.0 27.9Q25.8 27.5 24.9 26.7Q24.1 26.0 23.6 24.9Q23.2 23.9 23.2 22.7Q23.2 20.7 24.3 19.5Q25.4 18.3 27.1 17.8L27.1 17.6Q25.6 17.1 24.7 15.9Q23.8 14.7 23.8 13.0Q23.8 10.8 25.4 9.4Q27.0 8.1 30.0 8.1Q32.9 8.1 34.5 9.4Q36.1 10.8 36.1 13.0Q36.1 14.7 35.2 15.9Q34.3 17.1 32.8 17.6L32.8 17.8Q34.5 18.3 35.6 19.5Q36.7 20.7 36.7 22.7Q36.7 23.9 36.3 24.9Q35.9 26.0 35.0 26.7Q34.2 27.5 32.9 27.9Q31.6 28.3 30.0 28.3ZM30.0 26.3Q32 26.3 33.1 25.4Q34.2 24.5 34.2 22.8L34.2 22.2Q34.2 20.5 33.1 19.6Q32 18.7 30.0 18.7Q27.9 18.7 26.8 19.6Q25.7 20.5 25.7 22.2L25.7 22.8Q25.7 24.5 26.8 25.4Q27.9 26.3 30.0 26.3ZM30.0 16.7Q31.8 16.7 32.8 16.0Q33.7 15.2 33.7 13.7L33.7 13.2Q33.7 11.7 32.8 10.9Q31.8 10.2 30.0 10.2Q28.1 10.2 27.2 10.9Q26.2 11.7 26.2 13.2L26.2 13.7Q26.2 15.2 27.2 16.0Q28.1 16.7 30.0 16.7ZM42.2 24.7Q43.1 24.7 43.5 25.2Q43.9 25.6 43.9 26.4L43.9 26.8Q43.9 27.9 43.2 29.3Q42.5 30.7 41.3 31.7L39.5 31.7Q40.3 30.8 40.8 30.0Q41.3 29.2 41.5 28.3Q41.0 28.1 40.7 27.7Q40.5 27.3 40.5 26.8L40.5 26.4Q40.5 25.6 40.9 25.2Q41.3 24.7 42.2 24.7ZM60.9 28L48.1 28L48.1 25.6L54.5 19.7Q55.8 18.4 56.8 17.0Q57.7 15.6 57.7 14.2L57.7 13.9Q57.7 12.2 56.8 11.2Q55.9 10.2 54.1 10.2Q53.2 10.2 52.5 10.5Q51.8 10.7 51.3 11.2Q50.9 11.6 50.5 12.2Q50.2 12.8 50.0 13.5L47.9 12.7Q48.2 11.8 48.7 11.0Q49.2 10.2 49.9 9.6Q50.6 8.9 51.7 8.5Q52.8 8.1 54.2 8.1Q55.6 8.1 56.7 8.5Q57.9 9.0 58.6 9.7Q59.4 10.5 59.8 11.5Q60.2 12.5 60.2 13.8Q60.2 14.9 59.9 15.9Q59.5 16.9 59.0 17.8Q58.4 18.7 57.6 19.5Q56.8 20.4 55.9 21.2L50.6 25.9L60.9 25.9ZM73.3 28L73.3 24.2L63.8 24.2L63.8 22.1L72.0 8.5L75.5 8.5L75.5 22.2L78.3 22.2L78.3 24.2L75.5 24.2L75.5 28ZM66.0 22.2L73.3 22.2L73.3 10.3L73.1 10.3ZM88.0 28.3Q84.5 28.3 82.9 25.7Q81.3 23.0 81.3 18.2Q81.3 13.4 82.9 10.8Q84.5 8.1 88.0 8.1Q91.5 8.1 93.1 10.8Q94.7 13.4 94.7 18.2Q94.7 23.0 93.1 25.7Q91.5 28.3 88.0 28.3ZM88.0 26.3Q89.1 26.3 89.9 25.8Q90.8 25.3 91.3 24.5Q91.8 23.6 92.0 22.4Q92.2 21.3 92.2 19.8L92.2 16.6Q92.2 15.2 92.0 14.0Q91.8 12.8 91.3 12.0Q90.8 11.1 89.9 10.6Q89.1 10.2 88.0 10.2Q86.8 10.2 86.0 10.6Q85.2 11.1 84.7 12.0Q84.2 12.8 84.0 14.0Q83.7 15.2 83.7 16.6L83.7 19.8Q83.7 21.3 84.0 22.4Q84.2 23.6 84.7 24.5Q85.2 25.3 86.0 25.8Q86.8 26.3 88.0 26.3Z"/></svg>28px</div></div></div><p class="xs mute">47 other values are the same in both. 13 are used only by the kit, such as the phone drawn around a screen.</p></div>
+      
+    </div>
+  </div>
+<div class="cap"><span class="num">1</span><div><h3>See where the kit and the app differ</h3><p>Every kit types its own copy of the app's colors, fonts, sizes and corners, and nobody notices when one side moves. Now one line in the kit's settings names the app's style file. The Design kit page then says at the top how many values differ, and shows both sides next to each other. Neither side is marked wrong. You say which one is right, and the build keeps passing until you do.</p><div class="checks"><span class="check" data-check="K19.1">K19.1 once look: in kit.brief.md names the app's style file, or several in the order the app loads them, the Design kit page lists each value that differs with the kit's and the app's side by side, and counts the ones that match and the ones only the kit has; the page's attention list and ask attention say how many differ, and a difference is no error · not started</span></div></div></div>
+</section>
+<section id="step-2" class="step" data-no-screen="a question an agent asks in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs look</b>
+The kit and src/styles/tokens.css: 3 values differ, 47 can be linked, 13 are used only by the kit
+
+Differ, so ask the owner which is right
+<span class="row-in" style="--in:14ch">--font        kit &quot;Inter&quot;            app &quot;IBM Plex Sans&quot;</span>
+<span class="row-in" style="--in:14ch">--r           kit 12px               app 7px</span>
+<span class="row-in" style="--in:14ch">--fs-amount   kit 34px               app 28px</span>
+
+Same name, same value
+<span class="row-in" style="--in:2ch">--bg: app(--bg);</span>
+<span class="row-in" style="--in:2ch">--acc: app(--acc);</span>
+<span class="row-in" style="--in:2ch">… 42 more: --all</span>
+
+Same value under another name; check that it means the same
+<span class="row-in" style="--in:2ch">--r-sm: app(--r-md);       8px</span>
+<span class="row-in" style="--in:2ch">--r-lg: app(--r-tile);     20px</span>
+<span class="row-in" style="--in:2ch">--r-pill: app(--r-round);  999px</span>
+
+Paste the lines over the same ones in kit/kit.css.</pre>
+<div class="cap"><span class="num">2</span><div><h3>Ask what can be shared</h3><p>The agent asks one question and gets the lines to paste. The same value can have another name in the app, and the same name can mean another thing. So a value under another name is only suggested, and nothing is linked until the agent writes the line.</p><p class="xs mute kit-reason">No screen here: a question an agent asks in a terminal</p><div class="checks"><span class="check" data-check="K19.2">K19.2 node kit/ask.mjs look prints, for each value of the kit, whether it differs, is the same in the app, is there under another name or is used only by the kit, with the line that links it; it changes nothing · not started</span></div></div></div>
+</section>
+<section id="step-3" class="step">
+<div class="frame desktop" style="height:1080px" data-screen="storybook@6"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">36</span></a><a class="srow link"><svg class="i sm"><use href="#i-copy"/></svg><span class="t">Data model</span><span class="n">69</span></a><a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub on"><span class="t">Foundations</span><span class="n">8</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Ledger components</span><span class="n">14</span></a><a class="srow sub"><span class="t">Forms</span><span class="n">2</span></a><a class="srow sub"><span class="t">Tables</span><span class="n">1</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a><a class="srow sub"><span class="t">Overlays and feedback</span><span class="n">7</span></a><a class="srow sub"><span class="t">Loading, empty, errors</span><span class="n">3</span></a><a class="srow sub"><span class="t">On the canvas</span><span class="n">16</span></a><a class="srow sub"><span class="t">Responsive frames</span><span class="n">6</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">282</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">140</span></a><a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">29</span></a>
+      
+      <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Home &amp; overview</span><span class="mix"><i class="ok" style="flex:2"></i><i class="acc" style="flex:3"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg><span class="t">Spending</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:1"></i><i class="warn" style="flex:1"></i></span><span class="n">5</span></div><a class="srow ic s-warn" title="See every spending category and compare months · for approval"><svg class="i sm"><use href="#i-chart"/></svg><span class="t">Spending categories</span><span class="n">2</span></a><a class="srow ic s-acc" title="Manage categories, icons, and display names in Settings · built, not proven"><svg class="i sm"><use href="#i-settings"/></svg><span class="t">Category settings</span><span class="n">3</span></a><a class="srow ic s-ok" title="Follow every shekel in and out · approved"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Money movements</span><span class="n">11</span></a><a class="srow ic s-ok" title="Sort a movement yourself, and share a link to it · approved"><svg class="i sm"><use href="#i-filter"/></svg><span class="t">Sort movements</span><span class="n">21</span></a><a class="srow ic s-ok" title="See what you spent at the same place before · shipped"><svg class="i sm"><use href="#i-clock"/></svg><span class="t">Same place before</span><span class="n">22</span></a>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Cards &amp; accounts</span><span class="mix"><i class="ok" style="flex:2"></i><i class="acc" style="flex:2"></i></span><span class="n">4</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Phone</span><span class="mix"><i class="ok" style="flex:4"></i><i class="acc" style="flex:1"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Goal &amp; plan</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:2"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Holdings</span><span class="mix"><i class="ok" style="flex:4"></i><i class="acc" style="flex:1"></i></span><span class="n">5</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Agents</span><span class="mix"><i class="ok" style="flex:3"></i><i class="acc" style="flex:1"></i></span><span class="n">4</span></div>
+    <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg><span class="t">Household &amp; everywhere</span><span class="mix"><i class="ok" style="flex:3"></i></span><span class="n">3</span></div>
+      
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Sunup design kit</h3><span class="xs mute">v3.1 · 65 parts</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.33.0</span></div>
+      <div class="shell-body" style="position:relative">
+        <h2 class="sec-hd" style="margin-top:0">Foundations</h2><div class="surface pad col"><h3>Kit and app</h3><p class="sm"><svg class="i sm" style="color:var(--ok)"><use href="#i-check"/></svg> 50 values come from src/styles/tokens.css, in light and dark.</p><p class="xs mute">13 are used only by the kit, such as the phone drawn around a screen.</p></div><div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px"><div class="surface pad col"><h3>Color tokens</h3><div class="swatches"><div class="sw"><i style="background:var(--bg)"></i><b>bg</b>page</div><div class="sw"><i style="background:var(--panel)"></i><b>panel</b>tiles</div><div class="sw"><i style="background:var(--ink)"></i><b>ink</b>text</div><div class="sw"><i style="background:var(--acc)"></i><b>acc</b>what you can do</div><div class="sw"><i style="background:var(--ok)"></i><b>ok</b>money in, done</div><div class="sw"><i style="background:var(--warn)"></i><b>warn</b>needs a look</div></div><p class="sm mute">Each color has one job, in light and in dark.</p></div><div class="surface pad col"><h3>Type and corners</h3><div class="row"><svg width="129" height="25" viewBox="0 0 129 25" role="img" aria-label="IBM Plex Sans" fill="currentColor"><path d="M1.2 20L1.2 18.6L3.2 18.6L3.2 7.4L1.2 7.4L1.2 6.0L6.8 6.0L6.8 7.4L4.8 7.4L4.8 18.6L6.8 18.6L6.8 20ZM9.9 6.0L15.6 6.0Q17.3 6.0 18.3 7.0Q19.3 8 19.3 9.6Q19.3 10.4 19.1 11.0Q18.9 11.5 18.5 11.8Q18.2 12.2 17.8 12.4Q17.4 12.5 17.1 12.6L17.1 12.7Q17.4 12.7 17.9 12.9Q18.4 13.1 18.8 13.5Q19.2 13.9 19.5 14.5Q19.8 15.1 19.8 16.0Q19.8 16.8 19.5 17.6Q19.3 18.3 18.8 18.8Q18.3 19.4 17.6 19.7Q17.0 20 16.2 20L9.9 20ZM11.5 18.5L15.7 18.5Q16.8 18.5 17.4 18.0Q18 17.4 18 16.4L18 15.7Q18 14.6 17.4 14.1Q16.8 13.5 15.7 13.5L11.5 13.5ZM11.5 12.1L15.4 12.1Q16.4 12.1 17.0 11.6Q17.5 11.1 17.5 10.1L17.5 9.5Q17.5 8.5 17.0 8.0Q16.4 7.5 15.4 7.5L11.5 7.5ZM33.8 8.2L33.7 8.2L32.5 10.6L29.2 16.7L25.8 10.6L24.7 8.2L24.6 8.2L24.6 20L22.9 20L22.9 6.0L25.2 6.0L29.2 13.6L29.3 13.6L33.3 6.0L35.4 6.0L35.4 20L33.8 20ZM43.9 20L43.9 6.0L49.4 6.0Q51.3 6.0 52.3 7.1Q53.3 8.2 53.3 10.0Q53.3 11.9 52.3 13.0Q51.3 14.0 49.4 14.0L45.6 14.0L45.6 20ZM45.6 12.6L49.4 12.6Q50.4 12.6 51.0 12.0Q51.5 11.5 51.5 10.6L51.5 9.5Q51.5 8.6 51.0 8.0Q50.4 7.5 49.4 7.5L45.6 7.5ZM57.5 20Q56.7 20 56.3 19.5Q55.8 19.1 55.8 18.3L55.8 5.2L57.4 5.2L57.4 18.6L59.0 18.6L59.0 20ZM65.2 20.2Q64.1 20.2 63.3 19.9Q62.4 19.5 61.8 18.8Q61.2 18.1 60.9 17.1Q60.5 16.1 60.5 14.8Q60.5 13.6 60.9 12.6Q61.2 11.6 61.8 10.9Q62.4 10.2 63.3 9.8Q64.1 9.4 65.2 9.4Q66.2 9.4 67.0 9.8Q67.8 10.2 68.4 10.9Q69 11.5 69.3 12.5Q69.6 13.4 69.6 14.5L69.6 15.2L62.2 15.2L62.2 15.7Q62.2 16.4 62.4 16.9Q62.6 17.5 63.0 17.9Q63.4 18.4 64.0 18.6Q64.5 18.8 65.3 18.8Q66.2 18.8 67.0 18.4Q67.7 17.9 68.1 17.1L69.2 17.9Q68.7 18.9 67.7 19.6Q66.6 20.2 65.2 20.2ZM65.2 10.8Q64.5 10.8 64.0 11.0Q63.4 11.2 63.0 11.7Q62.6 12.1 62.4 12.7Q62.2 13.2 62.2 13.9L62.2 14.0L67.9 14.0L67.9 13.8Q67.9 12.4 67.2 11.6Q66.4 10.8 65.2 10.8ZM70.7 20L74.6 14.8L70.9 9.7L72.8 9.7L75.4 13.5L75.5 13.5L78.2 9.7L80.0 9.7L76.3 14.7L80.0 20L78.2 20L75.5 16.0L75.4 16.0L72.5 20ZM91.0 20.2Q89.3 20.2 88.1 19.6Q86.9 18.9 86.0 17.8L87.3 16.8Q88 17.7 88.9 18.3Q89.8 18.8 91.0 18.8Q92.5 18.8 93.3 18.0Q94.1 17.3 94.1 16.1Q94.1 15.1 93.5 14.6Q92.9 14.0 91.5 13.7L90.4 13.5Q88.5 13.0 87.5 12.1Q86.4 11.2 86.4 9.6Q86.4 8.7 86.8 8.0Q87.1 7.3 87.7 6.8Q88.3 6.3 89.2 6.0Q90.0 5.8 91.1 5.8Q92.6 5.8 93.8 6.4Q94.9 7.0 95.7 8.1L94.4 9Q93.8 8.2 93.0 7.7Q92.2 7.3 91.0 7.3Q89.6 7.3 88.9 7.8Q88.1 8.4 88.1 9.6Q88.1 10.6 88.8 11.1Q89.4 11.6 90.7 11.9L91.9 12.1Q93.9 12.6 94.8 13.5Q95.8 14.5 95.8 16.0Q95.8 17 95.4 17.8Q95.1 18.6 94.5 19.1Q93.9 19.6 93.0 19.9Q92.1 20.2 91.0 20.2ZM106 20Q105.1 20 104.7 19.5Q104.3 19.0 104.2 18.3L104.1 18.3Q103.8 19.3 103 19.8Q102.2 20.2 101.1 20.2Q99.5 20.2 98.6 19.4Q97.7 18.6 97.7 17.1Q97.7 15.7 98.8 14.9Q99.8 14.1 102.1 14.1L104.1 14.1L104.1 13.1Q104.1 12.0 103.5 11.4Q102.9 10.8 101.7 10.8Q100.7 10.8 100.1 11.2Q99.5 11.7 99.1 12.4L98.1 11.5Q98.5 10.6 99.4 10.0Q100.4 9.4 101.8 9.4Q103.6 9.4 104.7 10.4Q105.7 11.3 105.7 12.9L105.7 18.6L106.9 18.6L106.9 20ZM101.4 18.9Q102 18.9 102.5 18.7Q103 18.6 103.4 18.3Q103.7 18.1 103.9 17.7Q104.1 17.4 104.1 17L104.1 15.3L102 15.3Q100.6 15.3 100.0 15.7Q99.4 16.1 99.4 16.9L99.4 17.3Q99.4 18.0 99.9 18.5Q100.5 18.9 101.4 18.9ZM109.2 20L109.2 9.7L110.8 9.7L110.8 11.4L110.9 11.4Q111.2 10.5 111.9 10.0Q112.6 9.4 113.8 9.4Q115.4 9.4 116.3 10.5Q117.2 11.5 117.2 13.4L117.2 20L115.6 20L115.6 13.7Q115.6 10.9 113.3 10.9Q112.8 10.9 112.4 11Q111.9 11.1 111.6 11.4Q111.2 11.6 111.0 12.0Q110.8 12.3 110.8 12.8L110.8 20ZM123.6 20.2Q122.2 20.2 121.2 19.7Q120.3 19.1 119.6 18.2L120.7 17.3Q121.3 18.1 122.0 18.5Q122.8 18.9 123.8 18.9Q124.8 18.9 125.3 18.4Q125.9 18 125.9 17.2Q125.9 16.6 125.5 16.2Q125.1 15.7 124.1 15.6L123.3 15.5Q122.6 15.4 122.0 15.2Q121.4 14.9 120.9 14.6Q120.5 14.2 120.2 13.7Q120.0 13.2 120.0 12.5Q120.0 11.7 120.3 11.2Q120.5 10.6 121.0 10.2Q121.5 9.8 122.2 9.6Q122.9 9.4 123.7 9.4Q124.9 9.4 125.8 9.9Q126.6 10.3 127.3 11.1L126.2 12.1Q125.9 11.6 125.2 11.2Q124.5 10.8 123.5 10.8Q122.5 10.8 122.0 11.2Q121.5 11.7 121.5 12.4Q121.5 13.2 122.0 13.5Q122.5 13.8 123.5 14L124.3 14.1Q126.0 14.4 126.7 15.1Q127.5 15.8 127.5 17.0Q127.5 18.5 126.4 19.4Q125.4 20.2 123.6 20.2Z"/></svg><span class="grow"></span><span class="xs mute">main font</span></div><div class="row"><svg width="97" height="35" viewBox="0 0 97 35" role="img" aria-label="₪8,240" fill="currentColor"><path d="M7.3 12.9L9.6 12.9L9.6 26.0L13.8 26.0Q14.3 26.0 14.8 25.9Q15.4 25.7 15.8 25.4Q16.2 25.0 16.5 24.4Q16.7 23.8 16.7 22.9L16.7 8.5L19.0 8.5L19.0 22.5Q19.0 23.9 18.6 24.9Q18.2 25.9 17.5 26.6Q16.8 27.3 15.8 27.7Q14.9 28 13.8 28L7.3 28ZM2.6 28L2.6 8.5L9.1 8.5Q11.4 8.5 12.8 9.8Q14.3 11.2 14.3 14L14.3 23.6L12.0 23.6L12.0 13.6Q12.0 12.6 11.8 12.0Q11.5 11.4 11.1 11.1Q10.7 10.7 10.2 10.6Q9.7 10.4 9.1 10.4L4.8 10.4L4.8 28ZM30.0 28.3Q28.3 28.3 27.0 27.9Q25.8 27.5 24.9 26.7Q24.1 26.0 23.6 24.9Q23.2 23.9 23.2 22.7Q23.2 20.7 24.3 19.5Q25.4 18.3 27.1 17.8L27.1 17.6Q25.6 17.1 24.7 15.9Q23.8 14.7 23.8 13.0Q23.8 10.8 25.4 9.4Q27.0 8.1 30.0 8.1Q32.9 8.1 34.5 9.4Q36.1 10.8 36.1 13.0Q36.1 14.7 35.2 15.9Q34.3 17.1 32.8 17.6L32.8 17.8Q34.5 18.3 35.6 19.5Q36.7 20.7 36.7 22.7Q36.7 23.9 36.3 24.9Q35.9 26.0 35.0 26.7Q34.2 27.5 32.9 27.9Q31.6 28.3 30.0 28.3ZM30.0 26.3Q32 26.3 33.1 25.4Q34.2 24.5 34.2 22.8L34.2 22.2Q34.2 20.5 33.1 19.6Q32 18.7 30.0 18.7Q27.9 18.7 26.8 19.6Q25.7 20.5 25.7 22.2L25.7 22.8Q25.7 24.5 26.8 25.4Q27.9 26.3 30.0 26.3ZM30.0 16.7Q31.8 16.7 32.8 16.0Q33.7 15.2 33.7 13.7L33.7 13.2Q33.7 11.7 32.8 10.9Q31.8 10.2 30.0 10.2Q28.1 10.2 27.2 10.9Q26.2 11.7 26.2 13.2L26.2 13.7Q26.2 15.2 27.2 16.0Q28.1 16.7 30.0 16.7ZM42.2 24.7Q43.1 24.7 43.5 25.2Q43.9 25.6 43.9 26.4L43.9 26.8Q43.9 27.9 43.2 29.3Q42.5 30.7 41.3 31.7L39.5 31.7Q40.3 30.8 40.8 30.0Q41.3 29.2 41.5 28.3Q41.0 28.1 40.7 27.7Q40.5 27.3 40.5 26.8L40.5 26.4Q40.5 25.6 40.9 25.2Q41.3 24.7 42.2 24.7ZM60.9 28L48.1 28L48.1 25.6L54.5 19.7Q55.8 18.4 56.8 17.0Q57.7 15.6 57.7 14.2L57.7 13.9Q57.7 12.2 56.8 11.2Q55.9 10.2 54.1 10.2Q53.2 10.2 52.5 10.5Q51.8 10.7 51.3 11.2Q50.9 11.6 50.5 12.2Q50.2 12.8 50.0 13.5L47.9 12.7Q48.2 11.8 48.7 11.0Q49.2 10.2 49.9 9.6Q50.6 8.9 51.7 8.5Q52.8 8.1 54.2 8.1Q55.6 8.1 56.7 8.5Q57.9 9.0 58.6 9.7Q59.4 10.5 59.8 11.5Q60.2 12.5 60.2 13.8Q60.2 14.9 59.9 15.9Q59.5 16.9 59.0 17.8Q58.4 18.7 57.6 19.5Q56.8 20.4 55.9 21.2L50.6 25.9L60.9 25.9ZM73.3 28L73.3 24.2L63.8 24.2L63.8 22.1L72.0 8.5L75.5 8.5L75.5 22.2L78.3 22.2L78.3 24.2L75.5 24.2L75.5 28ZM66.0 22.2L73.3 22.2L73.3 10.3L73.1 10.3ZM88.0 28.3Q84.5 28.3 82.9 25.7Q81.3 23.0 81.3 18.2Q81.3 13.4 82.9 10.8Q84.5 8.1 88.0 8.1Q91.5 8.1 93.1 10.8Q94.7 13.4 94.7 18.2Q94.7 23.0 93.1 25.7Q91.5 28.3 88.0 28.3ZM88.0 26.3Q89.1 26.3 89.9 25.8Q90.8 25.3 91.3 24.5Q91.8 23.6 92.0 22.4Q92.2 21.3 92.2 19.8L92.2 16.6Q92.2 15.2 92.0 14.0Q91.8 12.8 91.3 12.0Q90.8 11.1 89.9 10.6Q89.1 10.2 88.0 10.2Q86.8 10.2 86.0 10.6Q85.2 11.1 84.7 12.0Q84.2 12.8 84.0 14.0Q83.7 15.2 83.7 16.6L83.7 19.8Q83.7 21.3 84.0 22.4Q84.2 23.6 84.7 24.5Q85.2 25.3 86.0 25.8Q86.8 26.3 88.0 26.3Z"/></svg><span class="grow"></span><span class="xs mute">large amounts, 28px</span></div><div class="row"><span class="sw"><i style="width:44px;border-radius:12px;margin:0"></i></span><span class="grow"></span><span class="xs mute">card corners, 12px</span></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" style="height:860px" data-screen="storybook@6"><div class="status"><span>9:41</span><span>Sunup storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Design kit</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <h2 class="sec-hd" style="margin-top:0">Foundations</h2><div class="surface pad col"><h3>Kit and app</h3><p class="sm"><svg class="i sm" style="color:var(--ok)"><use href="#i-check"/></svg> 50 values come from src/styles/tokens.css, in light and dark.</p><p class="xs mute">13 are used only by the kit, such as the phone drawn around a screen.</p></div><div class="surface pad col"><h3>Type and corners</h3><div class="row"><svg width="129" height="25" viewBox="0 0 129 25" role="img" aria-label="IBM Plex Sans" fill="currentColor"><path d="M1.2 20L1.2 18.6L3.2 18.6L3.2 7.4L1.2 7.4L1.2 6.0L6.8 6.0L6.8 7.4L4.8 7.4L4.8 18.6L6.8 18.6L6.8 20ZM9.9 6.0L15.6 6.0Q17.3 6.0 18.3 7.0Q19.3 8 19.3 9.6Q19.3 10.4 19.1 11.0Q18.9 11.5 18.5 11.8Q18.2 12.2 17.8 12.4Q17.4 12.5 17.1 12.6L17.1 12.7Q17.4 12.7 17.9 12.9Q18.4 13.1 18.8 13.5Q19.2 13.9 19.5 14.5Q19.8 15.1 19.8 16.0Q19.8 16.8 19.5 17.6Q19.3 18.3 18.8 18.8Q18.3 19.4 17.6 19.7Q17.0 20 16.2 20L9.9 20ZM11.5 18.5L15.7 18.5Q16.8 18.5 17.4 18.0Q18 17.4 18 16.4L18 15.7Q18 14.6 17.4 14.1Q16.8 13.5 15.7 13.5L11.5 13.5ZM11.5 12.1L15.4 12.1Q16.4 12.1 17.0 11.6Q17.5 11.1 17.5 10.1L17.5 9.5Q17.5 8.5 17.0 8.0Q16.4 7.5 15.4 7.5L11.5 7.5ZM33.8 8.2L33.7 8.2L32.5 10.6L29.2 16.7L25.8 10.6L24.7 8.2L24.6 8.2L24.6 20L22.9 20L22.9 6.0L25.2 6.0L29.2 13.6L29.3 13.6L33.3 6.0L35.4 6.0L35.4 20L33.8 20ZM43.9 20L43.9 6.0L49.4 6.0Q51.3 6.0 52.3 7.1Q53.3 8.2 53.3 10.0Q53.3 11.9 52.3 13.0Q51.3 14.0 49.4 14.0L45.6 14.0L45.6 20ZM45.6 12.6L49.4 12.6Q50.4 12.6 51.0 12.0Q51.5 11.5 51.5 10.6L51.5 9.5Q51.5 8.6 51.0 8.0Q50.4 7.5 49.4 7.5L45.6 7.5ZM57.5 20Q56.7 20 56.3 19.5Q55.8 19.1 55.8 18.3L55.8 5.2L57.4 5.2L57.4 18.6L59.0 18.6L59.0 20ZM65.2 20.2Q64.1 20.2 63.3 19.9Q62.4 19.5 61.8 18.8Q61.2 18.1 60.9 17.1Q60.5 16.1 60.5 14.8Q60.5 13.6 60.9 12.6Q61.2 11.6 61.8 10.9Q62.4 10.2 63.3 9.8Q64.1 9.4 65.2 9.4Q66.2 9.4 67.0 9.8Q67.8 10.2 68.4 10.9Q69 11.5 69.3 12.5Q69.6 13.4 69.6 14.5L69.6 15.2L62.2 15.2L62.2 15.7Q62.2 16.4 62.4 16.9Q62.6 17.5 63.0 17.9Q63.4 18.4 64.0 18.6Q64.5 18.8 65.3 18.8Q66.2 18.8 67.0 18.4Q67.7 17.9 68.1 17.1L69.2 17.9Q68.7 18.9 67.7 19.6Q66.6 20.2 65.2 20.2ZM65.2 10.8Q64.5 10.8 64.0 11.0Q63.4 11.2 63.0 11.7Q62.6 12.1 62.4 12.7Q62.2 13.2 62.2 13.9L62.2 14.0L67.9 14.0L67.9 13.8Q67.9 12.4 67.2 11.6Q66.4 10.8 65.2 10.8ZM70.7 20L74.6 14.8L70.9 9.7L72.8 9.7L75.4 13.5L75.5 13.5L78.2 9.7L80.0 9.7L76.3 14.7L80.0 20L78.2 20L75.5 16.0L75.4 16.0L72.5 20ZM91.0 20.2Q89.3 20.2 88.1 19.6Q86.9 18.9 86.0 17.8L87.3 16.8Q88 17.7 88.9 18.3Q89.8 18.8 91.0 18.8Q92.5 18.8 93.3 18.0Q94.1 17.3 94.1 16.1Q94.1 15.1 93.5 14.6Q92.9 14.0 91.5 13.7L90.4 13.5Q88.5 13.0 87.5 12.1Q86.4 11.2 86.4 9.6Q86.4 8.7 86.8 8.0Q87.1 7.3 87.7 6.8Q88.3 6.3 89.2 6.0Q90.0 5.8 91.1 5.8Q92.6 5.8 93.8 6.4Q94.9 7.0 95.7 8.1L94.4 9Q93.8 8.2 93.0 7.7Q92.2 7.3 91.0 7.3Q89.6 7.3 88.9 7.8Q88.1 8.4 88.1 9.6Q88.1 10.6 88.8 11.1Q89.4 11.6 90.7 11.9L91.9 12.1Q93.9 12.6 94.8 13.5Q95.8 14.5 95.8 16.0Q95.8 17 95.4 17.8Q95.1 18.6 94.5 19.1Q93.9 19.6 93.0 19.9Q92.1 20.2 91.0 20.2ZM106 20Q105.1 20 104.7 19.5Q104.3 19.0 104.2 18.3L104.1 18.3Q103.8 19.3 103 19.8Q102.2 20.2 101.1 20.2Q99.5 20.2 98.6 19.4Q97.7 18.6 97.7 17.1Q97.7 15.7 98.8 14.9Q99.8 14.1 102.1 14.1L104.1 14.1L104.1 13.1Q104.1 12.0 103.5 11.4Q102.9 10.8 101.7 10.8Q100.7 10.8 100.1 11.2Q99.5 11.7 99.1 12.4L98.1 11.5Q98.5 10.6 99.4 10.0Q100.4 9.4 101.8 9.4Q103.6 9.4 104.7 10.4Q105.7 11.3 105.7 12.9L105.7 18.6L106.9 18.6L106.9 20ZM101.4 18.9Q102 18.9 102.5 18.7Q103 18.6 103.4 18.3Q103.7 18.1 103.9 17.7Q104.1 17.4 104.1 17L104.1 15.3L102 15.3Q100.6 15.3 100.0 15.7Q99.4 16.1 99.4 16.9L99.4 17.3Q99.4 18.0 99.9 18.5Q100.5 18.9 101.4 18.9ZM109.2 20L109.2 9.7L110.8 9.7L110.8 11.4L110.9 11.4Q111.2 10.5 111.9 10.0Q112.6 9.4 113.8 9.4Q115.4 9.4 116.3 10.5Q117.2 11.5 117.2 13.4L117.2 20L115.6 20L115.6 13.7Q115.6 10.9 113.3 10.9Q112.8 10.9 112.4 11Q111.9 11.1 111.6 11.4Q111.2 11.6 111.0 12.0Q110.8 12.3 110.8 12.8L110.8 20ZM123.6 20.2Q122.2 20.2 121.2 19.7Q120.3 19.1 119.6 18.2L120.7 17.3Q121.3 18.1 122.0 18.5Q122.8 18.9 123.8 18.9Q124.8 18.9 125.3 18.4Q125.9 18 125.9 17.2Q125.9 16.6 125.5 16.2Q125.1 15.7 124.1 15.6L123.3 15.5Q122.6 15.4 122.0 15.2Q121.4 14.9 120.9 14.6Q120.5 14.2 120.2 13.7Q120.0 13.2 120.0 12.5Q120.0 11.7 120.3 11.2Q120.5 10.6 121.0 10.2Q121.5 9.8 122.2 9.6Q122.9 9.4 123.7 9.4Q124.9 9.4 125.8 9.9Q126.6 10.3 127.3 11.1L126.2 12.1Q125.9 11.6 125.2 11.2Q124.5 10.8 123.5 10.8Q122.5 10.8 122.0 11.2Q121.5 11.7 121.5 12.4Q121.5 13.2 122.0 13.5Q122.5 13.8 123.5 14L124.3 14.1Q126.0 14.4 126.7 15.1Q127.5 15.8 127.5 17.0Q127.5 18.5 126.4 19.4Q125.4 20.2 123.6 20.2Z"/></svg><span class="grow"></span><span class="xs mute">main font</span></div><div class="row"><svg width="97" height="35" viewBox="0 0 97 35" role="img" aria-label="₪8,240" fill="currentColor"><path d="M7.3 12.9L9.6 12.9L9.6 26.0L13.8 26.0Q14.3 26.0 14.8 25.9Q15.4 25.7 15.8 25.4Q16.2 25.0 16.5 24.4Q16.7 23.8 16.7 22.9L16.7 8.5L19.0 8.5L19.0 22.5Q19.0 23.9 18.6 24.9Q18.2 25.9 17.5 26.6Q16.8 27.3 15.8 27.7Q14.9 28 13.8 28L7.3 28ZM2.6 28L2.6 8.5L9.1 8.5Q11.4 8.5 12.8 9.8Q14.3 11.2 14.3 14L14.3 23.6L12.0 23.6L12.0 13.6Q12.0 12.6 11.8 12.0Q11.5 11.4 11.1 11.1Q10.7 10.7 10.2 10.6Q9.7 10.4 9.1 10.4L4.8 10.4L4.8 28ZM30.0 28.3Q28.3 28.3 27.0 27.9Q25.8 27.5 24.9 26.7Q24.1 26.0 23.6 24.9Q23.2 23.9 23.2 22.7Q23.2 20.7 24.3 19.5Q25.4 18.3 27.1 17.8L27.1 17.6Q25.6 17.1 24.7 15.9Q23.8 14.7 23.8 13.0Q23.8 10.8 25.4 9.4Q27.0 8.1 30.0 8.1Q32.9 8.1 34.5 9.4Q36.1 10.8 36.1 13.0Q36.1 14.7 35.2 15.9Q34.3 17.1 32.8 17.6L32.8 17.8Q34.5 18.3 35.6 19.5Q36.7 20.7 36.7 22.7Q36.7 23.9 36.3 24.9Q35.9 26.0 35.0 26.7Q34.2 27.5 32.9 27.9Q31.6 28.3 30.0 28.3ZM30.0 26.3Q32 26.3 33.1 25.4Q34.2 24.5 34.2 22.8L34.2 22.2Q34.2 20.5 33.1 19.6Q32 18.7 30.0 18.7Q27.9 18.7 26.8 19.6Q25.7 20.5 25.7 22.2L25.7 22.8Q25.7 24.5 26.8 25.4Q27.9 26.3 30.0 26.3ZM30.0 16.7Q31.8 16.7 32.8 16.0Q33.7 15.2 33.7 13.7L33.7 13.2Q33.7 11.7 32.8 10.9Q31.8 10.2 30.0 10.2Q28.1 10.2 27.2 10.9Q26.2 11.7 26.2 13.2L26.2 13.7Q26.2 15.2 27.2 16.0Q28.1 16.7 30.0 16.7ZM42.2 24.7Q43.1 24.7 43.5 25.2Q43.9 25.6 43.9 26.4L43.9 26.8Q43.9 27.9 43.2 29.3Q42.5 30.7 41.3 31.7L39.5 31.7Q40.3 30.8 40.8 30.0Q41.3 29.2 41.5 28.3Q41.0 28.1 40.7 27.7Q40.5 27.3 40.5 26.8L40.5 26.4Q40.5 25.6 40.9 25.2Q41.3 24.7 42.2 24.7ZM60.9 28L48.1 28L48.1 25.6L54.5 19.7Q55.8 18.4 56.8 17.0Q57.7 15.6 57.7 14.2L57.7 13.9Q57.7 12.2 56.8 11.2Q55.9 10.2 54.1 10.2Q53.2 10.2 52.5 10.5Q51.8 10.7 51.3 11.2Q50.9 11.6 50.5 12.2Q50.2 12.8 50.0 13.5L47.9 12.7Q48.2 11.8 48.7 11.0Q49.2 10.2 49.9 9.6Q50.6 8.9 51.7 8.5Q52.8 8.1 54.2 8.1Q55.6 8.1 56.7 8.5Q57.9 9.0 58.6 9.7Q59.4 10.5 59.8 11.5Q60.2 12.5 60.2 13.8Q60.2 14.9 59.9 15.9Q59.5 16.9 59.0 17.8Q58.4 18.7 57.6 19.5Q56.8 20.4 55.9 21.2L50.6 25.9L60.9 25.9ZM73.3 28L73.3 24.2L63.8 24.2L63.8 22.1L72.0 8.5L75.5 8.5L75.5 22.2L78.3 22.2L78.3 24.2L75.5 24.2L75.5 28ZM66.0 22.2L73.3 22.2L73.3 10.3L73.1 10.3ZM88.0 28.3Q84.5 28.3 82.9 25.7Q81.3 23.0 81.3 18.2Q81.3 13.4 82.9 10.8Q84.5 8.1 88.0 8.1Q91.5 8.1 93.1 10.8Q94.7 13.4 94.7 18.2Q94.7 23.0 93.1 25.7Q91.5 28.3 88.0 28.3ZM88.0 26.3Q89.1 26.3 89.9 25.8Q90.8 25.3 91.3 24.5Q91.8 23.6 92.0 22.4Q92.2 21.3 92.2 19.8L92.2 16.6Q92.2 15.2 92.0 14.0Q91.8 12.8 91.3 12.0Q90.8 11.1 89.9 10.6Q89.1 10.2 88.0 10.2Q86.8 10.2 86.0 10.6Q85.2 11.1 84.7 12.0Q84.2 12.8 84.0 14.0Q83.7 15.2 83.7 16.6L83.7 19.8Q83.7 21.3 84.0 22.4Q84.2 23.6 84.7 24.5Q85.2 25.3 86.0 25.8Q86.8 26.3 88.0 26.3Z"/></svg><span class="grow"></span><span class="xs mute">large amounts, 28px</span></div><div class="row"><span class="sw"><i style="width:44px;border-radius:12px;margin:0"></i></span><span class="grow"></span><span class="xs mute">card corners, 12px</span></div></div><div class="surface pad col"><h3>Color tokens</h3><div class="swatches"><div class="sw"><i style="background:var(--bg)"></i><b>bg</b>page</div><div class="sw"><i style="background:var(--panel)"></i><b>panel</b>tiles</div><div class="sw"><i style="background:var(--ink)"></i><b>ink</b>text</div><div class="sw"><i style="background:var(--acc)"></i><b>acc</b>what you can do</div><div class="sw"><i style="background:var(--ok)"></i><b>ok</b>money in, done</div><div class="sw"><i style="background:var(--warn)"></i><b>warn</b>needs a look</div></div><p class="sm mute">Each color has one job, in light and in dark.</p></div>
+      
+    </div>
+  </div>
+<div class="cap"><span class="num">3</span><div><h3>Draw every screen in the app's own look</h3><p>You said the app is right about the font and the amounts, and the kit is right about the corners. The agent changes the corners in the app's own style file, then links all three. From then on the kit holds no copy of these values. Every page is drawn with the app's, in light and in dark. When the font's files are in the project, the pages use the app's real font too.</p><div class="checks"><span class="check" data-check="K19.3">K19.3 a value written as app(--name) in kit.css is drawn with the app's value on every built page, also when the app's file takes it from another variable or an imported file; where a value is set twice, the one the browser would use wins · not started</span><span class="check" data-check="K19.4">K19.4 light and dark each show the app's values, whether the app switches with a class, a data attribute, the system setting or light-dark(), and also when dark is its default; a color, a shadow and a color kept as bare numbers all work, and a size or a font that differs by theme stops the build · not started</span><span class="check" data-check="K19.5">K19.5 font files in the project that the style file names are copied into kit/fonts/ and used by every page, so the font shows with no connection; when a linked font has no file to copy, the build says so in one line and names the font · not started</span></div></div></div>
+</section>
+<section id="step-4" class="step" data-no-screen="what the build prints in a terminal">
+<pre class="term"># src/styles/tokens.css: someone changed --acc and --r-tile
+
+$ <b>node kit/build.mjs</b>
+look  2 values changed in src/styles/tokens.css, and every page was drawn again
+<span class="row-in" style="--in:6ch">--acc    light #5350e0, now #4338ca    dark #8b85ff, the same</span>
+<span class="row-in" style="--in:6ch">--r-lg   20px, now 16px (the app&#x27;s --r-tile)</span>
+
+valid · 0 warning(s)</pre>
+<div class="cap"><span class="num">4</span><div><h3>The app changes, and the kit follows</h3><p>Someone changes the main color in the app. The next build draws every story with it and says what moved. Nobody edits the kit. Approved stories take the new color too, as they already do when the kit's own colors change.</p><p class="xs mute kit-reason">No screen here: what the build prints in a terminal</p><div class="checks"><span class="check" data-check="K19.6">K19.6 a change in the app's style file reaches every page with the next build and no other command, and the build prints each value that changed, before and after · not started</span></div></div></div>
+</section>
+<section id="step-5" class="step" data-no-screen="what the build prints in a terminal">
+<pre class="term">$ <b>node kit/build.mjs</b>
+<span class="row-in" style="--in:6ch"><span class="bad">ERROR</span> kit.css: --acc: the app has no --primry; closest: --primary, --primary-hover</span>
+<span class="row-in" style="--in:6ch"><span class="bad">ERROR</span> kit.css: --font: app/globals.css takes --font-sans from --font-geist-sans, which is only set while the app runs; write the font&#x27;s name here</span>
+
+2 error(s), 0 warning(s)
+
+# after the file moved
+$ <b>node kit/build.mjs</b>
+<span class="row-in" style="--in:6ch"><span class="bad">ERROR</span> kit.brief.md: look: there is no src/styles/tokens.css in the project</span>
+
+1 error(s), 0 warning(s)</pre>
+<div class="cap"><span class="num">5</span><div><h3>A link breaks, and the build stops</h3><p>The kit never falls back to an old value without saying so. The build stops when the style file moved, when the app has no such name, and when a value is only known while the app runs. Next.js does that with its fonts, so there the agent writes the font's name in the kit.</p><p class="xs mute kit-reason">No screen here: what the build prints in a terminal</p><div class="checks"><span class="check" data-check="K19.7">K19.7 a style file that isn't there, a name the app doesn't have and a value only known while the app runs each fail the build, naming the kit's value and, for a name, the closest one · not started</span></div></div></div>
+</section>
+<section id="step-6" class="step" data-no-screen="one command an agent runs in a terminal">
+<pre class="term">$ <b>node kit/build.mjs --start-look src/look.css</b>
+Wrote src/look.css with 37 values, and linked the kit to it. Load it in the app before its other styles.
+
+valid · 0 warning(s)
+
+$ <b>head -5 src/look.css</b>
+/* The product's look. The kit in kit/ reads it from here. */
+:root {
+<span class="row-in" style="--in:2ch">color-scheme: light dark;</span>
+<span class="row-in" style="--in:2ch">--bg: light-dark(#f7f7f9, #0f1014);</span>
+<span class="row-in" style="--in:2ch">--panel: light-dark(#ffffff, #17181d);</span></pre>
+<div class="cap"><span class="num">6</span><div><h3>No app yet: the kit starts it</h3><p>In a new project the kit comes first. When the agent writes the app's first code, one command writes the kit's values into the app's first style file and links the kit to it. The pages look exactly the same. From then on the app owns its look.</p><p class="xs mute kit-reason">No screen here: one command an agent runs in a terminal</p><div class="checks"><span class="check" data-check="K19.8">K19.8 node kit/build.mjs --start-look &lt;file&gt; writes the kit's values to a new style file, writes the look: line, links the kit to it and leaves every page looking the same; it stops when the file already exists · not started</span></div></div></div>
+</section>
+<section id="step-7" class="step" data-no-screen="an older kit, in a terminal">
+<pre class="term">$ <b>node kit/build.mjs</b>          # an older kit, after the update
+note  this project keeps its look in app/globals.css: write "look: app/globals.css" in kit.brief.md and the kit is compared with it ("look: off" ends this note)
+
+valid · 0 warning(s)</pre>
+<div class="cap"><span class="num">7</span><div><h3>Update an older kit, and nothing changes</h3><p>A kit that doesn't name a style file builds the same pages as before. When the project has one file with the app's look in CSS variables, the build proposes the line to write. You can turn that note off.</p><p class="xs mute kit-reason">No screen here: an older kit, in a terminal</p><div class="checks"><span class="check" data-check="K19.9">K19.9 a kit without look: builds the same pages as before; the build proposes the line when it finds one style file with the app's variables, look: off ends that, and a project without one and a game kit get no message · not started</span></div></div></div>
+</section>
+</div>
+</div>
+<section id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>Sharing the styles of whole parts, such as buttons and cards. That ties the kit to one framework.</li><li>Looks that aren't set in CSS, listed under How it works.</li><li>Games. Their brief already writes the game's theme.</li><li>Changing Sunup. Its kit is linked in the one update at the end.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> sees where the kit and the app differ, and says which one is right.</li><li><b>Coding agent</b> links the kit to the app's style file.</li></ul></div>
+</details>
+<details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
+<div class="sp-in"><div class="ops" id="decisions">
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-copy"/></svg>One copy</div><div class="v">The app&#x27;s style file holds the look, and the kit reads it.</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-info"/></svg>You choose</div><div class="v">Where the two differ, the kit never picks a side.</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-settings"/></svg>Any app with its look in CSS</div><div class="v">React, Angular or none: it reads variables.</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>Nothing silent</div><div class="v">A moved file or a wrong name stops the build.</div></div>
+  </div></div>
+</details>
+<details class="sp-row"><summary><b>How it works</b></summary>
+<div class="sp-in"><section class="module" id="how">
+<ul><li><b>One line, then one link per value.</b> <span class="mono">look: src/styles/tokens.css</span> in <span class="mono">kit.brief.md</span> names the file. In <span class="mono">kit.css</span>, <span class="mono">--r-lg: app(--r-tile);</span> says that the kit's large corner is the app's tile corner. The build puts the app's value in its place. A value without <span class="mono">app()</span> stays the kit's own.</li><li><b>Why not match by name.</b> In Sunup's app <span class="mono">--r-lg</span> is 10px, and in its kit 20px. That looks like a difference, but the app calls the same 20px corner <span class="mono">--r-tile</span>. Matching names would have made the kit wrong. Apps built on other kits use other names altogether, such as <span class="mono">--primary</span>.</li><li><b>Several files.</b> A list works too: <span class="mono">look: [node_modules/bootstrap/dist/css/bootstrap.css, src/app.css]</span>. Later files win, as in the app.</li><li><b>Light and dark.</b> The build works out each linked value twice, once with the app's light values and once with its dark ones. Where the two differ it writes <span class="mono">light-dark()</span>, which is how the kit already switches. That way older shadcn/ui projects work too, where a color is three bare numbers and the kit says <span class="mono">hsl(app(--primary))</span>. An app with one theme gives a kit with one theme, and the build says so.</li><li><b>Sizes.</b> A size in <span class="mono">rem</span> is worked out with the app's own root size. When a linked value also changes with the width of the screen, the kit takes the one with no width, and <span class="mono">ask look</span> says so.</li><li><b>What changed.</b> The build compares with the values in the last built kit page. With no earlier page it prints nothing.</li><li><b>Not read:</b> Sass, a Tailwind config in JavaScript, and a theme set in JavaScript or by a component, as in MUI, Mantine and Radix Themes. The build can't see that such a theme replaces a value in the CSS, so the instructions say to link only what the app's own CSS sets.</li></ul>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What we measured</b></summary>
+<div class="sp-in"><section class="module" id="measured">
+<ul><li>A rough reader of about 50 lines read the variables, in light and dark, from Sunup, a new Vite app, Bootstrap, Pico and daisyUI. In a new Next.js app it got the colors, but not the two fonts, which are set while the app runs. Angular Material's file has one theme only. From Mantine it got the defaults, and from Radix Themes the color scales, but not what an app chooses on top of them.</li><li>In Sunup, 44 of the 50 names shared by the kit and the app have the same value. The plan counted six differences. Three of them are corners the app has under another name, so three real ones are left: the main font, the card corners and the size of large amounts.</li><li>So this is a small gain for Sunup today. It is worth more to a project whose app is still changing.</li></ul>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Code hygiene</b><span>11 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
+<p>Plain Node, no dependencies. One new file holds everything about the look, and the build, the storybook and the question all use it.</p>
+<pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/look.mjs                   (NEW) reads the app's style file, puts its values into the kit's, compares the two, and answers the question look
+core/assets/build.mjs                  (changed) draws every page with the linked values, copies the fonts, prints what changed, and has --start-look
+core/assets/validate.mjs               (changed) checks the look: line and every app() in kit.css
+core/assets/ask.mjs                    (changed) sends look there
+core/assets/parts.mjs                  (changed) draws the Kit and app card on the Design kit page, and counts the values that differ in the attention list
+scripts/sync-core.mjs                  (changed) copies look.mjs into each kit
+core/hooks/rebuild.mjs                 (changed) after an edit to a CSS file, finds the project's kit and builds again when look: names that file
+kit-interview, kit-build, kit-anatomy.md, kit-drift-audit, story-build (changed) name the style file and link the values. Copying values from the tokens file goes, and so does looking for them by hand in the audit. The rule against web fonts now says the build adds them
+README.md                              (changed) the look: line, and that a kit with its own font files keeps them in kit/fonts/
+examples/relay                         (changed) gets a small style file of its own, and its kit is linked to it
+tests/look.test.mjs                    (NEW) one test per check, with a small style file for each way of switching themes
+tests/smoke.test.mjs                   (changed) the card on desktop and phone, with nothing overlapping at 390px</pre>
+<p>Migration: none. Tests: one per check, named for it.</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Assumed</b></summary>
+<div class="sp-in"><section id="assumed">
+<ul><li>Approved stories take the app's new colors, sizes and font, as they do today when the kit changes. Their parts and words stay as approved.</li><li>The fonts add their files to the project: four files, 270 KB in Sunup. A single page sent on its own, without the kit's folder, shows the next font in the list.</li><li>Before this ships, the new instructions are tried on two models, on a project whose app uses other names than the kit.</li></ul>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What the screens need</b><span>4 rows</span></summary>
+<div class="sp-in"><table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono" style="white-space:nowrap">K19.1, K19.2</td><td>Where the kit and the app differ, for you and for an agent</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K19.3–K19.6</td><td>Pages in the app's look, and what happens when it changes</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K19.7</td><td>What the build refuses</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K19.8, K19.9</td><td>New projects, older kits and games</td><td><span class="chip">not started</span></td></tr>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">Drawn with Sunup's storybook. The three differences are real; the amounts and the later changes are examples.</p></div>
+</details>
+</section>
+</div>
+<script>/* kitflow-runtime */
+(()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
+const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
+const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
+let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
+set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
+document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const secs=[...document.querySelectorAll('[data-kit-sec]')];let pin=null,tell=()=>{};
+const secOf=el=>{const own=secs.find(h=>h.dataset.kitSec===el.id);if(own)return el.id;let s='';for(const h of secs)if(h.compareDocumentPosition(el)&4)s=h.dataset.kitSec;return s};
+const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start',behavior:secs.length?'instant':'auto'});pin={id:secOf(el),y:scrollY};tell()};
+const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
+const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo));if(Number.isFinite(d.kitY))scrollTo({top:d.kitY,behavior:'instant'});if(d.kitHere||Number.isFinite(d.kitY))tell()});
+addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
+document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
+if(inSb){document.documentElement.classList.add('in-storybook');
+const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+const one=P.has('part')&&document.getElementById(P.get('part'));
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
+one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
+const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
+document.documentElement.classList.add('ready')}
+else{let due=false;const secNow=()=>{if(pin&&pin.y===scrollY)return pin.id;let s='';for(const h of secs){if(h.getBoundingClientRect().top<=90)s=h.dataset.kitSec;else break}return s};
+tell=()=>up({kitAt:Math.round(scrollY),kitSec:secNow()});
+addEventListener('scroll',()=>{if(due)return;due=true;requestAnimationFrame(()=>{due=false;tell()})},{passive:true});
+if(secs.length&&location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)));else tell()}
+document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
+if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}
+else if(!typing&&e.key==='Escape')up({kitEsc:true})});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+<script>/* kitflow-story */
+(()=>{const all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,small=matchMedia('(max-width:640px)');
+// The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
+const FRAMES='.frame,.shot-frame';
+const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const phone=f=>f.matches('.phone,[data-platform="phone"]');
+const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
+cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
+const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
+hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
+root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});
+// One height for the whole strip, no taller than its tallest screen.
+if(sizes.length){const cap=small.matches?(sizes.some(s=>s.isPhone)?300:190):sizes.every(s=>s.isPhone)?300:236;document.querySelector('.sp-strip').style.setProperty('--sp-h',Math.round(Math.min(cap,Math.max(...sizes.map(s=>s.h))))+'px')}};
+root.classList.add('sp-on');
+const top=()=>{const b=document.querySelector('.kit-bar'),s=b&&getComputedStyle(b);root.style.setProperty('--sp-top',(b&&s.display!=='none'&&s.position==='sticky'?b.offsetHeight:0)+'px')};
+const start=()=>{top();draw()};start();small.addEventListener('change',start);addEventListener('resize',top);
+// A link to something inside a closed row opens the row; printing opens them all.
+const reveal=el=>{for(let d=el&&el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true};
+const go=id=>{const el=id&&document.getElementById(id);if(!el)return false;reveal(el);el.scrollIntoView({block:'start',inline:'start'});return true};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const more=t.closest('.sb-morebtn');if(more){more.closest('.sb-conn').classList.add('open');return}
+const facts=t.closest('.sp-more');if(facts){facts.closest('.sp-head').classList.add('open');const next=facts.closest('.sp-head').querySelector('.sp-x a');if(next)next.focus();return}
+const a=t.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&go(decodeURIComponent(a.getAttribute('href').slice(1)))){e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s.matches('.step')){s.tabIndex=-1;s.focus({preventScroll:true})}}});
+const hash=()=>{if(location.hash&&!location.hash.startsWith('#check-'))go(decodeURIComponent(location.hash.slice(1)))};
+addEventListener('hashchange',hash);hash();
+let shut=[];addEventListener('beforeprint',()=>{shut=all('.sp-row:not([open])');shut.forEach(d=>{d.open=true})});addEventListener('afterprint',()=>shut.forEach(d=>{d.open=false}));
+// The bar marks the screen being read.
+const links=all('.sp-bar a:not(.sp-up)'),steps=all('.sp-steps .step');
+const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')});
+const on=links[k],bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2};
+let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
+})();
+</script>
+</body>
+</html>

@@ -659,6 +659,16 @@ html .page .needs .chip { white-space: nowrap; }
 .need.two > * { grid-column: 2; } .need.two > .strip { grid-column: 1; grid-row: 1 / 3; } .need.two > .i { grid-column: 3; grid-row: 1 / 3; }
 .need.two .nm, .need.two .why { white-space: normal; }
 .need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
+
+/* A value of the kit beside the app's (flow 19). Phone: three lines, one under the other. */
+.lks { display: grid; }
+.lk { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.lk > .w { min-width: 0; } .lk > .w > * { display: block; }
+.lk > .s { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-sm); }
+.lk > .s > .k { color: var(--mute); font-size: var(--fs-xs); min-width: 24px; }
+.lk > .s > svg { flex: none; display: block; }
+.lk > .s > i { flex: none; width: 34px; height: 26px; background: var(--sunk); border: 1px solid var(--line2); }
+.frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}

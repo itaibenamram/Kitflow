@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
-<meta name="kit:status" content="in development">
+<meta name="kit:status" content="shipped">
 <meta name="kit:version" content="1">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:epic" content="35">
@@ -656,6 +656,16 @@ html .page .needs .chip { white-space: nowrap; }
 .need.two > * { grid-column: 2; } .need.two > .strip { grid-column: 1; grid-row: 1 / 3; } .need.two > .i { grid-column: 3; grid-row: 1 / 3; }
 .need.two .nm, .need.two .why { white-space: normal; }
 .need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
+
+/* A value of the kit beside the app's (flow 19). Phone: three lines, one under the other. */
+.lks { display: grid; }
+.lk { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.lk > .w { min-width: 0; } .lk > .w > * { display: block; }
+.lk > .s { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-sm); }
+.lk > .s > .k { color: var(--mute); font-size: var(--fs-xs); min-width: 24px; }
+.lk > .s > svg { flex: none; display: block; }
+.lk > .s > i { flex: none; width: 34px; height: 26px; background: var(--sunk); border: 1px solid var(--line2); }
+.frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -798,7 +808,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Draw screens from the kit's own parts, by name</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/75" target="_blank" rel="noopener">#75</a></span><span class="sp-x">PR #76 open</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">8 fixed</span><span class="chip">0 deviations</span><span class="chip warn">1 for you</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Steps 1 to 7: captions rewritten as short, complete sentences, the same in the page and the brief</li><li>step 4: the brief now says, as the page did, that only parts the kit has marked are refused</li><li>top tiles: fragments are now sentences</li><li><span class="mono">S6</span> step 1: the status strips had no word on hover, now they do</li><li>step 1: the amount in Transaction details had no ₪</li><li>step 3: the toast's sample words now match the kit page in step 1</li><li>step 6: the label said approved over a screen that says in development, now it says both</li><li>open question 2: shorter, same proposal</li></ul><b>For you</b><ul><li>none beyond the two under Open</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 3 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/75" target="_blank" rel="noopener">#75</a></span><span class="sp-x">PR #76 merged</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">8 fixed</span><span class="chip">0 deviations</span><span class="chip warn">1 for you</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Steps 1 to 7: captions rewritten as short, complete sentences, the same in the page and the brief</li><li>step 4: the brief now says, as the page did, that only parts the kit has marked are refused</li><li>top tiles: fragments are now sentences</li><li><span class="mono">S6</span> step 1: the status strips had no word on hover, now they do</li><li>step 1: the amount in Transaction details had no ₪</li><li>step 3: the toast's sample words now match the kit page in step 1</li><li>step 6: the label said approved over a screen that says in development, now it says both</li><li>open question 2: shorter, same proposal</li></ul><b>For you</b><ul><li>none beyond the two under Open</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 3 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-reusable-screens.html">Reusable screens</a><a class="sb-cite" href="index.html#decisions-D-24">D-24</a><a class="sb-cite" href="index.html#decisions-D-25">D-25</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.7">K15.7</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.11">K15.11</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)">Kit in the storybook</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I see the kit's real parts on every new screen, and before I change a part I know which stories it changes. <b>As a coding agent,</b> I place a part by its name and write only the words inside it, and a wrong name or a missing word stops the build. A part that changes later never changes a story that was already approved.</p>

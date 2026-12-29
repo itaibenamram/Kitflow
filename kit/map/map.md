@@ -33,8 +33,10 @@
     As a coding agent, I write one line in the kit's settings that says where the schema is, and the build reads it from then on.
 17  Ask what is left, and get it in one answer (agent-commands) · shipped · Story to product
     As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
-18  Draw screens from the kit's own parts, by name (named-parts) · in development · Real screens, visual stories
+18  Draw screens from the kit's own parts, by name (named-parts) · shipped · Real screens, visual stories
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
+19  Draw the kit in the app's own colors, font and corners (shared-look) · for approval · Story to product
+    As a product owner, I approve screens in the colors, font and corners the app really has.
 
 # Links: from → type → to (cites): why
 agent-commands → builds on → verified-checks (K2.14)
@@ -60,6 +62,8 @@ ready-made-readers → builds on → data-model-page (K13.8, K13.12)
 reusable-screens → builds on → storybook-shell
 sections-and-search → builds on → storybook-shell
 sections-and-search → builds on → map-page
+shared-look → builds on → kit-in-storybook (K15.9, K15.12)
+shared-look → changes → kit-in-storybook: the Design kit page gets the Kit and app card, and its attention list and `ask attention` count the values that differ (K15.9, K15.12)
 style-page → builds on → storybook-shell
 style-page → builds on → verified-checks
 verified-checks → builds on → storybook-shell
