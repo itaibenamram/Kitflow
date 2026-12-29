@@ -6,6 +6,7 @@
 // Imported by build.mjs and storybook.mjs; copied from the plugin, don't edit.
 import { parseModel } from "./erd.mjs";
 import { dataToggle, MODEL_CSS, numberFields, stepData, storyData, storyScript } from "./model-page.mjs";
+import { codeHtml } from "./parts.mjs";
 import { BUILT, meta, STATUSES, text } from "./validate.mjs";
 
 const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -284,9 +285,17 @@ const thingsIn = (raw, id) => {
   return [...block.matchAll(/<pre[^>]*class="[^"]*\bmodel\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi)].reduce((n, m) => n + parseModel(m[1]).things.length, 0);
 };
 
+// The kit parts the story's screens draw, each with its component in the code, as the first closed row for builders.
+const REUSE = "Reuse a linked component. For one that isn't linked, look in the code before you build it, then link it.";
+function partsRow(list) {
+  if (!list.length) return "";
+  const line = (p) => `<div class="sp-part"><b>${esc(p.name)}</b><span class="c">${p.code.length ? p.code.map(codeHtml).join(", ") : "none linked yet"}</span><span class="n">${p.steps.length === 1 ? "step" : "steps"} ${esc(p.steps.join(", "))}${p.estimate ? ' · <span title="Found by its class on the story\'s screens">estimate</span>' : ""}</span></div>`;
+  return `<details class="sp-row" id="kit-parts"><summary><b>Kit parts in the code</b><span>${count(list.length, "part", "parts")} · ${list.filter((p) => p.code.length).length} linked</span></summary>\n<div class="sp-in">${list.map(line).join("\n")}\n<p class="sm mute">${esc(REUSE)}</p></div></details>`;
+}
+
 // The page in its owner's order. story is its entry in the storybook's index, state(id) how a check stands, and rows
 // the extra lines under its facts. A page this can't read (no .page, story or steps) comes back as it was, with why.
-export function arrange(page, { story, state, raw = page, rows = [], facts = [], model = null, icons = "", earlier = [] }) {
+export function arrange(page, { story, state, raw = page, rows = [], facts = [], model = null, icons = "", earlier = [], parts: kitParts = [] }) {
   const open = page.match(/<(?:div|main)\b[^>]*class="(?:[^"]*\s)?page(?:\s[^"]*)?"[^>]*>/i);
   if (!open) return { page, problem: 'has no <div class="page">, so it keeps its old layout' };
   const from = open.index + open[0].length;
@@ -327,7 +336,7 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [],
     const sum = gist({ ...p, things: p.kind === "module" && p.id ? thingsIn(raw, p.id) : 0 });
     return `<details class="sp-row"><summary><b>${esc(p.title && p.kind !== "roles" ? p.title : TITLES[p.kind] ?? p.id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()))}</b>${sum ? `<span>${sum}</span>` : ""}</summary>\n<div class="sp-in">${p.heading ? p.html : p.html.replace(H2, "")}</div>\n</details>`;
   };
-  const closed = builder.map(row);
+  const closed = [partsRow(kitParts), ...builder.map(row)].filter(Boolean);
   if (notes.length) closed.push(row({ kind: "other", title: "", id: "", html: notes.map((n) => n.html).join("\n") }));
 
   const body = [
@@ -419,11 +428,13 @@ ${EARLIER_CSS}.sp-steps{margin-top:26px}
 .sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .sp-row[open]>summary::after{transform:rotate(225deg)}
 .sp-in{padding:4px 0 22px}
+.sp-part{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}.sp-part:first-child{border-top:0}.sp-part>b{font-weight:600}.sp-part .c{flex:1;min-width:0;color:var(--mute);overflow-wrap:anywhere}.sp-part .c b,.sp-part .c span{font-family:var(--mono);font-size:var(--fs-xs)}.sp-part .c b{margin-right:4px;font-weight:600;color:var(--ink)}.sp-part .n{color:var(--mute);font-size:var(--fs-xs)}.sp-in>.sp-part+p{margin:12px 0 0}
 .sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
 @media (max-width:640px){
 .sp-head h1{font-size:21px}
 .sp-card.desktop{width:304px}
 .sp-bar a{min-width:44px;height:44px}
+.sp-part>*{flex:0 0 100%}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}

@@ -31,6 +31,23 @@ Starts from: planning room › the planner's handoff card
    - [ ] `L4.9` test run of the whole handoff with a fake harness
    - [ ] `L4.10` real run: a planning task list becomes a merge request
 
+## Kit parts in the code
+
+Reuse the component a part names. None linked? Look in the code before you build one, then link it.
+
+| Kit part | Component | Steps |
+| --- | --- | --- |
+| Icon buttons and buttons (`btn`) | `Button` in `relay/app/button.jsx` | 1, 2 |
+| Tabs and switches (`tabs`) | none linked | 1, 2, 4 (estimate) |
+| Agent state (`av`) | none linked | 1, 2, 3, 4 (estimate) |
+| Roster row (`roster-row`) | `RosterRow` in `relay/app/room.jsx` | 1, 2, 4 |
+| Message (`msg`) | `Message` in `relay/app/room.jsx` | 1, 2, 3, 4 (estimate) |
+| Card that waits for you (`hcard`) | none linked | 1, 2, 4 (estimate) |
+| Window (`window`) | none linked | 1, 2, 3, 4 (estimate) |
+| Field (`field`) | none linked | 2 (estimate) |
+| Sheet (`sheet`) | none linked | 2 (estimate) |
+| Work card (`wi`) | `WorkCard` in `relay/app/room.jsx` | 3 (estimate) |
+
 ## What this flow needs
 
 | Check | What the screen shows | Today |

@@ -9,7 +9,7 @@ import { readFollowing, stillFollowing } from "./decisions.mjs";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
 import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readOwnPages, readProofs, readSections, readStyle, readTracker, registryProblems, SETTLED, sinceReview, storyState, text, unseen } from "./validate.mjs";
 import { compareLook } from "./look.mjs";
-import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
+import { codeLinks, ESTIMATE, kitUse, PAGE_PARTS, readKit } from "./parts.mjs";
 import { readApproved, readParts } from "./screens.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
 import { loadModel, modelStories } from "./model.mjs";
@@ -19,7 +19,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.42.2";
+export const KITFLOW_VERSION = "0.43.1";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -39,7 +39,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         version: meta(kitPage.raw, "version") ?? "",
         // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
         // The parts, where each is used, and what in the kit needs attention (parts.mjs).
-        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "", { marked: readParts(kitDir).parts, locked: readApproved(kitDir), look: compareLook(kitDir) }),
+        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "", { marked: readParts(kitDir).parts, locked: readApproved(kitDir), look: compareLook(kitDir), code: codeLinks(kitDir, readKit(kitPage.raw)) }),
         ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
       }
     : null;
@@ -229,7 +229,7 @@ export function storybookData(index) {
   const say = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   return {
     proof,
-    kit: kit && { title: kit.title, version: kit.version, sections: kit.sections, loose: kit.loose, findings: kit.findings, reach: kit.reach, ...(kit.needs ? { needs: kit.needs } : {}) },
+    kit: kit && { title: kit.title, version: kit.version, sections: kit.sections, ...(kit.linked ? { linked: kit.linked } : {}), loose: kit.loose, findings: kit.findings, reach: kit.reach, ...(kit.needs ? { needs: kit.needs } : {}) },
     screens,
     ...(ownPages.length ? { ownPages } : {}),
     stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, prWords: _prWords, noPr: _noPr, leftToBuild: _toBuild, left: _left, openPrs: _open, asksPr: _asks, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
@@ -349,6 +349,7 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-part-b p { margin: 0; font-size: var(--fs-sm); color: var(--ink2); }
 .sb-live { padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
 .sb-live iframe { display: block; width: 100%; height: 60px; border: 0; background: none; }
+.sb-code p { margin: 4px 0 0; font-size: var(--fs-sm); color: var(--mute); overflow-wrap: anywhere; } .sb-code p b, .sb-code p span { font-family: var(--mono); font-size: var(--fs-xs); } .sb-code p b { margin-right: 4px; font-weight: 600; color: var(--ink); }
 .sb-uses-t { display: flex; align-items: baseline; gap: 8px; } .sb-uses-t .xs { margin-left: auto; }
 .sb-uses .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
 .sb-use { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; font-size: var(--fs-sm); }
@@ -702,6 +703,7 @@ function showPart(id){
   const like=(p.like||[]).map(partOf).filter(Boolean).map(x=>'<a href="'+esc(here.hash+'~'+encodeURIComponent(x.id))+'">'+esc(x.name)+'</a>').join(', ');
   panel.innerHTML='<div class="sb-part-h"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(p.key?'<span class="mono xs faint">'+esc(p.key)+'</span>':'')+'<button class="ib" type="button" data-part-close aria-label="Close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button></div>'
     +'<div class="sb-part-b">'+(p.cls?'<p>A class from kit.css that stories draw and no part of the kit explains.</p>':'<div class="sb-live"></div>'+(p.rule?'<p>'+esc(p.rule)+'</p>':''))+(like?'<p>Looks like '+like+'</p>':'')
+    +(D.kit&&D.kit.linked&&!p.cls&&(p.code||!p.foundation)?'<div class="sb-code"><b>In the code</b>'+(p.code?p.code.map(c=>'<p>'+codeHtml(c)+'</p>').join(''):'<p>none linked yet</p>')+'</div>':'')
     +'<div><div class="sb-uses-t"><b>'+(p.key||p.cls?p.uses.length?'Used in '+useText(p.uses):'No story uses it':'No name yet')+'</b>'+(p.uses.length&&!p.exact&&!p.groups?guess:'')+'</div>'+(p.groups&&p.uses.length?'<p>If you change it:</p>':'')
     +(p.key||p.cls?'':'<p>Its uses can be counted once its figure says which class is the part.</p>')
     +(p.groups?'</div>'+(p.uses.length?'<div>'+p.groups.map(reach).join('')+'</div>':'')+'</div>':'<div class="sb-uses">'+usesBySection(p.uses,D).map(g=>'<div class="h">'+esc(g.title)+'</div>'+g.list.map(row).join('')).join('')+'</div></div></div>')
@@ -945,7 +947,7 @@ function show(){
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     crumb(screen?(D.screens.includes(screen)?'Screens':'More pages'):'','');
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='data'?'Data model':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='data'?D.dataMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts')+(D.kit.linked?' · '+D.kit.linked+' linked to the code':''):r==='map'?D.mapMeta:r==='data'?D.dataMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
   if(!page&&(y!==undefined||was.r!==r||was.hash!==here.hash&&r==='data'))body.scrollTop=y||0;
   showPart(decodeURIComponent(part));
