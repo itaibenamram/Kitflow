@@ -20,9 +20,9 @@ As a coding agent, I know which component draws each part of a story before I wr
 
 Starts from: Storybook › Design kit › Toast
 
-1. **See where a part lives in the app.** The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. The top bar counts the linked parts. Colors, type and other foundations aren't components, so they say nothing.
+1. **See where a part lives in the app.** The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. On desktop, the top bar counts the linked parts. A color or a text size is no component, so it says nothing. A foundation that has one, such as the buttons, can be linked like any part.
    - [ ] `K22.1` a part's panel and its card on the Design kit page name its component and file, or say that none is linked; the top bar counts the linked parts, and foundations such as colors say nothing
-2. **Build a story from the parts that exist.** Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens.
+2. **Build a story from the parts that exist.** Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens. A part found only by its class says estimate. The row starts closed, like the others for builders; here it is open.
    - [ ] `K22.2` a story's page and its markdown twin list the kit parts its screens draw, each with its component or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate
 
    ```
@@ -34,19 +34,19 @@ Starts from: Storybook › Design kit › Toast
    
    | Kit part | Component | Steps |
    | --- | --- | --- |
-   | Message (`msg`) | `Message` in `src/room/message.tsx` | 1, 2, 3 |
-   | Work card (`wi`) | `WorkCard` in `src/work/work-card.tsx` | 1, 3 |
+   | Message (`msg`) | `Message` in `src/room/message.tsx` | 1, 2, 3 (estimate) |
+   | Work card (`wi`) | `WorkCard` in `src/work/work-card.tsx` | 1, 3 (estimate) |
    | Buttons (`btn`) | `Button` in `src/ui/button.tsx` | 2, 3 |
-   | Ask card (`ask`) | none linked | 2 |
+   | Ask card (`ask`) | none linked | 2 (estimate) |
    | Toast (`toast`) | `Toast` in `src/ui/toast.tsx` | 3 |
    ```
 
-3. **Ask for a part.** The answer an agent already gets has one more line, the component to reuse. When none is linked, it says what to do. No screen here: a question an agent asks in a terminal
+3. **Ask for a part.** The answer an agent already gets has one more line, the component to reuse. When none is linked, or the component is gone, it says what to do. It does so in a kit with no links too, so the first link has a place to start. No screen here: a question an agent asks in a terminal
    - [ ] `K22.3` node kit/ask.mjs part <name> prints the component and its file, or that none is linked, and says so when it is gone
-4. **Hear about a component that is gone.** Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. A kit opened without the app checks nothing, and says so in one line.
+4. **Hear about a component that is gone.** Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. The part's panel and the lists on stories say it too, so nobody is sent to a component that isn't there. A kit opened without the app checks nothing, and says which folder it missed.
    - [ ] `K22.4` a linked file that isn't there, or a name that isn't in it, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes
    - [ ] `K22.5` when none of the linked files or their top folders are beside the kit, the build prints one note, checks nothing and gives no warning
-5. **Link a part when its component is built.** The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A kit with no link looks and builds as before. No screen here: the attribute and the lines that change in the instructions
+5. **Link a part when its component is built.** The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A new project starts the same way, with the first component it builds. Until then, its kit looks and builds as before. No screen here: the attribute and the lines that change in the instructions
    - [ ] `K22.6` story-build reuses the components the list names and links a new one in the same pull request; kit-build and the drift audit link the components they find in an app
    - [ ] `K22.7` a kit with no link, and a game's kit, build the same pages as before, with no new warning
 
@@ -55,11 +55,12 @@ Starts from: Storybook › Design kit › Toast
 
 | Rule | How it works |
 | --- | --- |
-| Where the path starts | At the top of the repository that holds the kit |
-| What is checked | The file is there, and the name appears in it as a whole word. A name left only in a comment still counts |
-| When the app isn't there | No linked file is there, and neither is the first folder of any link. Then nothing is checked |
-| Which parts a story lists | The ones its screens draw: exact for parts placed by name, and by class for the rest, marked as an estimate. A part that only comes with an app screen is listed too, because the builder needs it |
-| What is never listed | Foundations: colors, type, icons and spacing |
+| Where the path starts | At the project's root, the folder the kit is in, as for look:. It may go up with ../ but never out of the repository |
+| What is checked | The file is there, in the same upper and lower case, and the name is in it as a whole word: no letter, digit, _, - or $ on either side, so btn isn't found in btn-primary. A name left only in a comment still counts |
+| When the app isn't there | Each first folder is judged alone. No src/ beside the kit: its links aren't checked, and one note says so at every build, so an app that moved is still noticed. A file with no folder is always checked |
+| Which parts a story lists | The ones its screens draw: exact for parts placed by name, and by class for the rest, marked as an estimate. Once the kit has a link; before that no page changes. A part that only comes with an app screen is listed too, because the builder needs it |
+| What isn't counted | A foundation nobody linked: colors, type, icons and spacing |
+| The list in the markdown twin | Says gone only where the code could be checked. Without the app, a link is printed as written |
 | What is written by hand | The attribute, once, by whoever builds or finds the component. The lists and counts are worked out |
 
 ```
@@ -69,6 +70,8 @@ data-code="src/ui/toast.tsx#Toast"                         a file, and a name in
 data-code="src/ui/Toast.vue"                               the file is the component
 data-code="styles/buttons.css#btn"                         a class in a style file
 data-code="web/toast.tsx#Toast, phone/Toast.kt#Toast"      two apps, one part
+data-code="../../packages/ui/toast.tsx#Toast"              a shared package in the same repository
+data-code="package:@acme/ui#Button"                        an installed package: listed, never checked
 ```
 
 ## Edge cases
@@ -76,11 +79,13 @@ data-code="web/toast.tsx#Toast, phone/Toast.kt#Toast"      two apps, one part
 
 | When | Then |
 | --- | --- |
-| A link has a full path, a web address or leaves the repository | A warning says that a link starts at the top of the repository |
+| A link has a full path or a web address, or leaves the repository | A warning says that a link starts at the project's root |
+| A file name has # or a comma in it | Only the last # starts the name. A comma always separates two links, so such a file can't be linked |
+| The component is in a generated or ignored file | Link its source. A file that isn't committed is missing in every fresh copy, and would warn there |
 | One of a part's two components is gone | The warning names that one, and the other stays listed |
 | A story draws no kit part, or no part is linked anywhere in the kit | The story's page has no list |
 | The part has no name yet (no data-part) | It can still be linked, but no story lists it until it has a name |
-| The app is in another repository | Links can't be checked there, so leave them out |
+| The app is in another repository | Links are listed as written, and the note says they weren't checked |
 
 ## Why the link is written by hand
 
@@ -105,7 +110,7 @@ story-build, kit-build, kit-drift-audit  (changed) reuse, and when to link
 kit-anatomy.md, story-anatomy.md, README.md  (changed) the attribute and the list
 examples/relay                 (changed) four parts linked to a small sample app
 kit/src/kit.html               (changed) kit 1.12: the part panel says where the part is in the code
-tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7; tests/instructions.test.mjs (changed) K22.6
+tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7, with a moved app, one app of two, and btn beside btn-primary; tests/instructions.test.mjs (changed) K22.6
 ```
 
 ## What this flow needs

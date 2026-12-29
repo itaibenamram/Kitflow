@@ -27,16 +27,16 @@ As a coding agent, I know which component draws each part of a story before I wr
 
 Starts from: Storybook › Design kit › Toast
 
-1. **See where a part lives in the app.** The part's panel names its component and file. A part that nobody has linked says so. The Design kit page counts both. (K22.1)
-2. **Build a story from the parts that exist.** The story's own page, which code starts from, lists the kit parts its screens draw. Each has its component, or says that none is linked yet. (K22.2)
+1. **See where a part lives in the app.** The part's panel names its component and file. A part that nobody has linked says so. On desktop, the Design kit page counts the linked ones. (K22.1)
+2. **Build a story from the parts that exist.** The story's own page, which code starts from, lists the kit parts its screens draw. Each has its component, or says that it is gone or that none is linked yet. (K22.2)
 3. **Ask for a part.** The answer an agent gets today also names the component to reuse. (K22.3)
-4. **Hear about a component that is gone.** When its file or its name is no longer there, the build says which part lost it, and the part is listed under what needs attention. A kit opened without the app's code checks nothing, and says so once. (K22.4, K22.5)
+4. **Hear about a component that is gone.** When its file or its name is no longer there, the build says which part lost it, and the part is listed under what needs attention. A kit opened without the app's code checks nothing, and says which folder it missed. (K22.4, K22.5)
 5. **Link a part when its component is built.** Whoever builds the component adds the link in the same pull request. An older app is linked a few parts at a time, as stories use them. A kit with no links builds as before. (K22.6, K22.7)
 
 ## Modules
 
-- **The link is one attribute** on the part's figure on the kit page: `data-code="src/ui/toast.tsx#Toast"`, a file from the top of the repository and a name in it. A part with two versions, such as web and phone, lists both with a comma.
-- **It works with any technology.** The name can be a component, a template or a class in a style file. Kitflow opens only the files that are named, and only looks for the name.
+- **The link is one attribute** on the part's figure on the kit page: `data-code="src/ui/toast.tsx#Toast"`, a file from the project's root, the folder the kit is in, and a name in it. It may go up to a shared package in the same repository. A part with two versions, such as web and phone, lists both with a comma.
+- **It works with any technology.** The name can be a component, a template or a class in a style file. A component from an installed package is named as `package:@acme/ui#Button`, and is listed but never checked. Kitflow opens only the files that are named, and only looks for the name.
 - **It is written once and checked at every build,** so it can't quietly go out of date.
 - **The list on a story's page is worked out,** from the parts its screens draw. Parts placed by name are exact, and hand-drawn ones are an estimate, as today.
 
@@ -68,6 +68,8 @@ On an app with 69 named parts:
 ## Connects to
 
 - changes flow-kit-in-storybook: the part's panel and `ask part` name the component
+- changes flow-named-parts: `ask part` has one more line (K18.2)
+- changes flow-visual-story-page: one more closed row for builders (K11.5)
 
 ## Left out
 
@@ -78,7 +80,8 @@ On an app with 69 named parts:
 
 ## Assumed
 
-- Paths start at the top of the repository, the folder that holds the kit.
+- Paths start at the project's root, as for `look:`.
+- A foundation, such as a color, isn't counted unless somebody links it.
 - One agent with the list and one without build the same small story, on two projects and with two models. We count the parts that were rebuilt instead of reused.
 
 ## Decided

@@ -71,6 +71,8 @@ parts-in-code → builds on → kit-in-storybook (K15.11)
 parts-in-code → builds on → named-parts (K18.2)
 parts-in-code → builds on → agent-commands (D-49)
 parts-in-code → changes → kit-in-storybook: the part's panel and `ask part` name the component
+parts-in-code → changes → named-parts: `ask part` has one more line (K18.2)
+parts-in-code → changes → visual-story-page: one more closed row for builders (K11.5)
 ready-made-readers → builds on → data-model-page (K13.8, K13.12)
 reusable-screens → builds on → storybook-shell
 sections-and-search → builds on → storybook-shell
