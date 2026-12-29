@@ -17,7 +17,7 @@ epic: 62
 section: pages
 issues: [70]
 status: approved
-prs: []
+prs: [73]
 version: 1
 ---
 
