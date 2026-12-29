@@ -10,6 +10,7 @@ kit/
   logo.svg            optional: the mark only (no wordmark), replaces <!--KIT_LOGO-->; wrap it as <span class="logo"><!--KIT_LOGO--></span>
   build.mjs           copied from the plugin, don't edit
   validate.mjs        copied from the plugin, don't edit
+  adapters.mjs        copied from the plugin, don't edit
   storybook.mjs       copied from the plugin, don't edit
   erd.mjs             copied from the plugin, don't edit (draws data model diagrams)
   screens.mjs         copied from the plugin, don't edit (puts full screens together)
@@ -27,6 +28,7 @@ kit/
   fonts/              the app's font files, copied by the build when a font is linked
   decisions.mjs       copied from the plugin, don't edit (decisions: who follows each, what replaced it, a number used for two)
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
+  project.mjs         only when the project needs its own markup filled in or its own checks: page() and check() (assets/adapters.mjs, header)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
   ask.mjs             copied from the plugin, don't edit (answers from a terminal: node kit/ask.mjs help)

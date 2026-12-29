@@ -14,6 +14,7 @@
 // two decisions disagree is for a reader. Copied from the plugin, don't edit.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pageSource } from "./adapters.mjs";
 import { readLinks } from "./map.mjs";
 import { closest } from "./search.mjs";
 import { blockById, frontmatter, parseFlow, readDecisions, SETTLED } from "./validate.mjs";
@@ -105,7 +106,7 @@ function readStory(kitDir, slug, links) {
   const file = join(kitDir, "stories", `${slug}.brief.md`);
   const brief = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const page = join(kitDir, "src", `flow-${slug}.html`);
-  const flow = existsSync(page) ? parseFlow(readFileSync(page, "utf8")) : null;
+  const flow = existsSync(page) ? parseFlow(pageSource(kitDir, `flow-${slug}.html`)) : null;
   const cites = new Map(); // id → { note, changes }
   const add = (id, note = "", changes = false) => { const c = cites.get(id) ?? { note: "", changes: false }; cites.set(id, { note: c.note || note, changes: c.changes || changes }); };
   const unread = []; // items under Follows that name a decision in a way nobody can read
