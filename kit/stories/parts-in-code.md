@@ -5,7 +5,7 @@ Status: in development · version 1 · preset blueprint
 
 Epic: [#62](https://github.com/itaibenamram/kitflow/issues/62) · Issues: [#89](https://github.com/itaibenamram/kitflow/issues/89)
 
-Proof: 0 of 7 proven · 7 not started
+Proof: 7 of 7 proven
 
 ## Story
 
@@ -21,9 +21,9 @@ As a coding agent, I know which component draws each part of a story before I wr
 Starts from: Storybook › Design kit › Toast
 
 1. **See where a part lives in the app.** The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. On desktop, the top bar counts the linked parts. A color or a text size is no component, so it says nothing. A foundation that has one, such as the buttons, can be linked like any part.
-   - [ ] `K22.1` once a kit has a link, a part's panel and its card on the Design kit page name its component and file, or say that none is linked, and the top bar on desktop counts the linked parts; a foundation such as a color says nothing unless it is linked
+   - [x] `K22.1` once a kit has a link, a part's panel and its card on the Design kit page name its component and file, or say that none is linked, and the top bar on desktop counts the linked parts; a foundation such as a color says nothing unless it is linked
 2. **Build a story from the parts that exist.** Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens. A part found only by its class says estimate. The row starts closed, like the others for builders; here it is open.
-   - [ ] `K22.2` once a kit has a link, a story's page and its markdown twin list the kit parts its screens draw, each with its component, that it is gone or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate
+   - [x] `K22.2` once a kit has a link, a story's page and its markdown twin list the kit parts its screens draw, each with its component, that it is gone or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate
 
    ```
    kit/stories/review-a-change.md
@@ -42,13 +42,13 @@ Starts from: Storybook › Design kit › Toast
    ```
 
 3. **Ask for a part.** The answer an agent already gets has one more line, the component to reuse. When none is linked, or the component is gone, it says what to do. It does so in a kit with no links too, so the first link has a place to start. No screen here: a question an agent asks in a terminal
-   - [ ] `K22.3` node kit/ask.mjs part <name> prints the component and its file, or that none is linked, and says so when it is gone
+   - [x] `K22.3` node kit/ask.mjs part <name> prints the component and its file, or that none is linked, and says so when it is gone
 4. **Hear about a component that is gone.** Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. The part's panel and the lists on stories say it too, so nobody is sent to a component that isn't there. A kit opened without the app checks nothing, and says which folder it missed.
-   - [ ] `K22.4` a linked file that isn't there, or a name that isn't in it as a whole word, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes
-   - [ ] `K22.5` links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds
+   - [x] `K22.4` a linked file that isn't there, or a name that isn't in it as a whole word, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes
+   - [x] `K22.5` links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds
 5. **Link a part when its component is built.** The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A new project starts the same way, with the first component it builds. Until then, its kit looks and builds as before. No screen here: the attribute and the lines that change in the instructions
-   - [ ] `K22.6` story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app
-   - [ ] `K22.7` a kit with no link, and a game's kit, build the same pages as before, with no new warning
+   - [x] `K22.6` story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app
+   - [x] `K22.7` a kit with no link, and a game's kit, build the same pages as before, with no new warning
 
 ## What is written, and where
 
@@ -93,7 +93,13 @@ data-code="package:@acme/ui#Button"                        an installed package:
 
 ## The trial
 
-- The same small story, built with the list on its page and without it, on two projects and with two models. We count the parts that were rebuilt although the app had one. With no clear difference, the list leaves the story's page, and the link, its check and ask part stay (D-55).
+- The same small story, built with the list on its page and without it, on two projects and with two models. We counted the linked parts that were rebuilt although the app had one. Without the list, the kit had no links either, and the instructions were the ones from before.
+- Rebuilt were tabs, a sheet, a list picker, a field and a choice of two. So the list helps a smaller model, makes no difference to a larger one, and stays (D-55). Tokens were about the same. Linking what they found was weaker: where two components had no link yet, one run of four added them. A longer instruction didn't change that in two more runs, so it was dropped. A missing link only means that the next agent has to look. Not tried: screens drawn and approved first, a project of hundreds of components, or a second story that builds on the links of the first.
+
+| Model | Runs each way | Rebuilt without the list | Rebuilt with it |
+| --- | --- | --- | --- |
+| Haiku | 6 | 8 of 45, in 4 of the 6 runs | 0 of 45 |
+| Sonnet | 2 | 0 of 15 | 0 of 15 |
 
 ## Code hygiene
 
@@ -117,11 +123,11 @@ tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7, with a moved app,
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K22.1 | Where a part lives in the app | not started |
-| K22.2 | The parts a story draws, with their components | not started |
-| K22.3 | The question for one part | not started |
-| K22.4, K22.5 | A component that is gone, and a kit without the app | not started |
-| K22.6, K22.7 | When a link is written, and kits with none | not started |
+| K22.1 | Where a part lives in the app | proven |
+| K22.2 | The parts a story draws, with their components | proven |
+| K22.3 | The question for one part | proven |
+| K22.4, K22.5 | A component that is gone, and a kit without the app | proven |
+| K22.6, K22.7 | When a link is written, and kits with none | proven |
 
 ## Decided
 

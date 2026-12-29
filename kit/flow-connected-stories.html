@@ -754,11 +754,13 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .sp-row[open]>summary::after{transform:rotate(225deg)}
 .sp-in{padding:4px 0 22px}
+.sp-part{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}.sp-part:first-child{border-top:0}.sp-part>b{font-weight:600}.sp-part .c{flex:1;min-width:0;color:var(--mute);overflow-wrap:anywhere}.sp-part .c b,.sp-part .c span{font-family:var(--mono);font-size:var(--fs-xs)}.sp-part .c b{margin-right:4px;font-weight:600;color:var(--ink)}.sp-part .n{color:var(--mute);font-size:var(--fs-xs)}.sp-in>.sp-part+p{margin:12px 0 0}
 .sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
 @media (max-width:640px){
 .sp-head h1{font-size:21px}
 .sp-card.desktop{width:304px}
 .sp-bar a{min-width:44px;height:44px}
+.sp-part>*{flex:0 0 100%}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}
@@ -1195,7 +1197,7 @@ document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('cli
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 const one=P.has('part')&&document.getElementById(P.get('part'));
-if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used,:scope > .kit-code').forEach(x=>x.remove());
 for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
 one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
 const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}

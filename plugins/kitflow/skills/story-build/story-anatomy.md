@@ -35,7 +35,7 @@ Write the parts below in this order. The build then arranges every page the same
 4. **For you**: the approval, while the story waits for one, and the open questions. Not drawn when nothing waits;
 5. every step in full, under a bar with the step numbers;
 6. what changed, what was decided, what is left out;
-7. **For builders**: roles, key decisions, modules and needs, each a closed row. A part it doesn't know goes here too, under its own `h2`, so give each part one.
+7. **For builders**: roles, key decisions, modules and needs, each a closed row. In a kit whose parts are linked to code, the build adds the first row, **Kit parts in the code**; don't write it. A part it doesn't know goes here too, under its own `h2`, so give each part one.
 
 So a step's `h3` is also its name in the strip: keep it short, and say what the person does.
 

@@ -61,6 +61,12 @@ On an app with 69 named parts:
 - `tests/parts-in-code.test.mjs` (NEW) one test per check
 - No schema change and no migration.
 
+## The trial
+
+- Same small story, two projects (one real, one made up), with and without the list. Haiku ran it six times each way, Sonnet twice. 45 linked parts to reuse for Haiku, 15 for Sonnet.
+- Without the list, Haiku rebuilt 8 of 45, in 4 of 6 runs; with it, none. Sonnet rebuilt none either way. The list stays (D-55).
+- Agents seldom add the links themselves: one run of four did, and a longer instruction didn't change it.
+
 ## Follows
 
 - D-49: the list goes on the story's page, where code starts

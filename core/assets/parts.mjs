@@ -4,8 +4,10 @@
 // kit page and the stories each time. Owns the verbs part and attention. Copied from the plugin, don't edit.
 //   <figure data-part="toast">              the class that is the part; where it is drawn, the part is used
 //   <figure data-apart="menu: opens up">    looks like the part "menu" and stays apart, with the reason
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+//   <figure data-code="src/ui/toast.tsx#Toast">  the component that draws it in the app: a file from the project's root,
+//                                           and a name in it. Checked at every build (codeLinks).
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { cssClasses, expandScreens, readParts } from "./screens.mjs";
 import { differText, LOOK_CSS, lookCard } from "./look.mjs";
 import { closest } from "./search.mjs";
@@ -69,7 +71,7 @@ export function readKit(html) {
       const first = rule.split(/(?<=[.:;])\s|,\s/)[0].replace(/[.:;]$/, "");
       const name = plain(x.inner.match(TITLE)?.[1] ?? "") || heading || (key && words(key)) || (own && words(own.replace(/^part-/, ""))) || lead || (first.length > 60 ? `${first.slice(0, first.lastIndexOf(" ", 60))}…` : first) || "Part";
       const body = x.inner.replace(TITLE, "").replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "");
-      parts.push({ id: own || free(taken, `part-${slug(key || name)}`), name, key, shot, section: section?.title ?? "", rule, apart: attr(x.figure, "data-apart"), classes: [...new Set([...body.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean))], body, at: x.at, to: x.to, own: Boolean(own), foundation: /^foundations?$/i.test(section?.title ?? "") });
+      parts.push({ id: own || free(taken, `part-${slug(key || name)}`), name, key, shot, section: section?.title ?? "", rule, apart: attr(x.figure, "data-apart"), code: shot ? "" : attr(x.figure, "data-code").trim(), classes: [...new Set([...body.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean))], body, at: x.at, to: x.to, own: Boolean(own), foundation: /^foundations?$/i.test(section?.title ?? "") });
       if (section) section.parts++;
       heading = "";
     }
@@ -87,6 +89,108 @@ export function partNameProblems({ parts }) {
     seen.add(p.key);
   }
   return out;
+}
+
+// The components a figure's data-code names, a comma between two: { path, name, from }, from being an installed package.
+const unesc = (v) => v.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+export function readCode(value) {
+  return unesc(value).split(",").map((v) => v.trim()).filter(Boolean).map((v) => {
+    const at = v.lastIndexOf("#");
+    const [file, name] = at < 0 ? [v, ""] : [v.slice(0, at).trim(), v.slice(at + 1).trim().replace(/^\./, "")];
+    return file.startsWith("package:") ? { from: file.slice(8).trim(), path: "", name } : { path: file.replace(/^(?:\.\/)+/, ""), name };
+  });
+}
+
+// "btn" is not in "btn-primary", nor "Toast" in "ToastList".
+const EDGE = "[\\p{L}\\p{N}_$-]";
+const holdsName = (source, name) => new RegExp(`(?<!${EDGE})${name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}(?!${EDGE})`, "u").test(source);
+
+// A folder and what is asked of it, as the disk spells it: a Mac finds Toast.tsx under toast.tsx, and Linux doesn't.
+function spelled(base, segments) {
+  const out = [];
+  for (const seg of segments) {
+    let names = [];
+    try { names = readdirSync(join(base, ...out)); } catch { return null; }
+    const same = (n) => n.normalize("NFC") === seg.normalize("NFC");
+    const real = names.find(same) ?? names.find((n) => n.toLowerCase() === seg.toLowerCase());
+    if (!real) return null;
+    out.push(real);
+  }
+  return out;
+}
+
+const gitTop = (dir) => { for (let d = dir; ; d = dirname(d)) { if (existsSync(join(d, ".git"))) return d; if (d === dirname(d)) return null; } };
+
+// Whether the app still has what the kit page links: { linked, of: Map(part id → links), warnings, notes }, each link
+// with state "there", "gone" (and why), "unchecked" (its first folder isn't beside the kit) or "package". Reads only the
+// files that are named. A gone component is never an error (D-54). A game's parts come from its engine, so none is read.
+export function codeLinks(kitDir, { parts }) {
+  const root = resolve(kitDir, "..");
+  const top = gitTop(root);
+  const of = new Map(), warnings = [], away = new Map(), loose = [];
+  let foldered = 0;
+  for (const p of parts.some((x) => x.shot) ? [] : parts.filter((x) => x.code)) {
+    const label = `${p.name}${p.key ? ` (${p.key})` : ""}`;
+    const links = [];
+    for (const link of readCode(p.code)) {
+      if (link.from !== undefined) { if (link.from) links.push({ ...link, state: "package" }); else warnings.push(`src/kit.html: ${label}: data-code names no package; write package:@acme/ui#Button`); continue; }
+      const segments = link.path.split("/").filter((s) => s !== ".");
+      const ups = segments.findIndex((s) => s !== "..");
+      const inside = ups >= 0 && !segments.slice(ups).some((s) => s === ".." || s === "") && !/^(?:[a-z][\w+.-]*:|~|\/)|\\/i.test(link.path);
+      const base = resolve(root, ...segments.slice(0, Math.max(0, ups)));
+      const out = top && base !== top && !base.startsWith(join(top, "/"));
+      if (!inside || out) { warnings.push(`src/kit.html: ${label}: data-code="${link.path}" ${inside ? "leaves the repository" : "is not a path"}; a link starts at the project's root, the folder the kit is in: src/ui/toast.tsx#Toast`); continue; }
+      const rest = segments.slice(ups);
+      const one = { ...link, state: "there" };
+      links.push(one);
+      if (rest.length > 1) {
+        foldered++;
+        const first = [...segments.slice(0, ups), rest[0]].join("/");
+        if (!existsSync(join(base, rest[0]))) { one.state = "unchecked"; away.set(first, (away.get(first) ?? 0) + 1); continue; }
+      }
+      const look = () => {
+        const real = spelled(base, rest);
+        if (!real) return "isn't there";
+        if (real.join("/").normalize("NFC") !== rest.join("/").normalize("NFC")) return `is spelled ${[...segments.slice(0, ups), ...real].join("/")}`;
+        const file = join(base, ...real);
+        if (!statSync(file).isFile()) return "is a folder";
+        return !link.name || holdsName(readFileSync(file, "utf8"), link.name) ? "" : `has no ${link.name}`;
+      };
+      const why = look();
+      const settle = () => {
+        if (!why) return;
+        Object.assign(one, { state: "gone", why });
+        warnings.push(`src/kit.html: ${label} is linked to ${link.path}, which ${why}${why.startsWith("has no") ? " any more" : ""}; fix data-code on its figure`);
+      };
+      if (rest.length > 1) settle(); else loose.push([one, settle]);
+    }
+    if (links.length) of.set(p.id, links);
+  }
+  // A file with no folder says nothing about whether the app is here, so it follows the others.
+  const gone = foldered > 0 && [...away.values()].reduce((a, b) => a + b, 0) === foldered;
+  for (const [one, settle] of loose) { if (gone) one.state = "unchecked"; else settle(); }
+  const notes = [...away].map(([folder, n]) => `note  code: ${count(n, "link")} under ${folder}/ ${n === 1 ? "wasn't" : "weren't"} checked: there is no ${folder}/ beside the kit`);
+  return { linked: of.size, of, warnings, notes };
+}
+
+// One link in words, the same in every answer: "Toast in src/ui/toast.tsx".
+export function codeText({ name, path, from, state, why }, tick = "") {
+  const t = (v) => `${tick}${v}${tick}`;
+  if (state === "gone") return `gone: ${t(path)} ${why.replace(/^(has no|is spelled) (.*)$/, (_, a, b) => `${a} ${t(b)}`)}`;
+  if (from !== undefined) return `${name ? `${t(name)} from ` : ""}${t(from)}, a package`;
+  return name ? `${t(name)} in ${t(path)}` : t(path);
+}
+
+// The kit parts one story's screens draw, in the order of its steps: { name, key, code, steps, estimate }. Empty until
+// the kit has a link. A foundation (a color, an icon) counts only when somebody linked it.
+export function storyParts(kit, slug) {
+  if (!kit?.linked) return [];
+  return kit.parts.flatMap((p) => {
+    const steps = p.uses.find(([s]) => s === slug)?.[1];
+    if (!steps || !p.key || (p.foundation && !p.code)) return [];
+    const byHand = p.groups ? p.groups.some((g) => g.kind === "by hand" && g.uses.some(([s]) => s === slug)) : true;
+    return [{ name: p.name, key: p.key, code: p.code ?? [], steps, estimate: byHand }];
+  }).sort((a, b) => Number(a.steps[0]) - Number(b.steps[0]));
 }
 
 // Where a class or a game part is drawn: [[story, [steps]]]. stories: { slug, steps: [{ num, drawn, parts }] } from
@@ -127,13 +231,14 @@ function reachOf(stories, key, locked) {
 // attention and which parts reach the most. css is kit.css; its own classes come after "Product components".
 // marked: the parts a story can place by name, and locked the screen versions whose look is approved (screens.mjs).
 // look: the kit's values against the app's, when the brief names the app's style file (look.mjs).
-export function kitUse(html, stories, css = "", { marked = new Map(), locked = {}, look = null } = {}) {
+// code: the components the parts are linked to (codeLinks).
+export function kitUse(html, stories, css = "", { marked = new Map(), locked = {}, look = null, code = null } = {}) {
   const { parts, sections } = readKit(html);
   const drawn = stories.filter((s) => s.steps.some((st) => st.drawn.length || st.parts.length));
   const holds = (key) => (st) => st.drawn.some((c) => c.split(/\s+/).includes(key));
   const list = parts.map((p) => {
     const groups = !p.shot && marked.has(p.key) ? reachOf(drawn, p.key, locked) : null;
-    return { ...p, uses: p.key ? usesOf(drawn, p.shot ? (st) => st.parts.includes(p.key) : holds(p.key)) : [], ...(groups ? { groups } : {}) };
+    return { ...p, uses: p.key ? usesOf(drawn, p.shot ? (st) => st.parts.includes(p.key) : holds(p.key)) : [], ...(groups ? { groups } : {}), code: code?.of.get(p.id) };
   });
 
   // A class that always sits on something the kit shows is a variant of it.
@@ -165,6 +270,7 @@ export function kitUse(html, stories, css = "", { marked = new Map(), locked = {
   // Foundations are tokens and rules, not something a story draws, so they need no name and no use.
   const findings = [
     ...(look?.differ.length ? [{ kind: "differs", name: differText(look.differ.length), part: "kit-and-app", values: look.differ.map(({ name, called }) => ({ name, called })), fix: "ask the owner which side is right: node kit/ask.mjs look" }] : []),
+    ...list.flatMap((p) => { const lost = (p.code ?? []).filter((c) => c.state === "gone"); return lost.length ? [{ kind: "gone", name: p.name, part: p.id, lost: lost.map(({ path, name, why }) => ({ path, name, why })), fix: `${lost.map((c) => `${c.path} ${c.why}`).join(", ")}: fix data-code on its figure` }] : []; }),
     ...(drawn.length ? list.filter((p) => p.key && !p.uses.length && !p.foundation).map((p) => ({ kind: "unused", name: p.name, part: p.id, fix: "draw it in a story, or take it out of the kit" })) : []),
     ...loose.map((l) => ({ kind: "unexplained", name: l.cls, part: `.${l.cls}`, stories: l.uses.length, first: first(l.uses), uses: l.uses, fix: `in ${count(l.uses.length, "story", "stories")}: add a figure for it, or use a part that does the same` })),
     ...alike.map(({ a, b, same, all }) => ({ kind: "alike", name: `${a.name}, ${b.name}`, part: a.id, other: b.id, same, all, fix: `${same} of ${all} classes are the same: merge them, or note why not with data-apart` })),
@@ -172,12 +278,14 @@ export function kitUse(html, stories, css = "", { marked = new Map(), locked = {
   ];
   const reach = list.filter((p) => p.uses.length && !p.foundation).sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps).slice(0, TOP).map((p) => ({ name: p.name, part: p.id, ...useCount(p.uses) }));
   return {
-    parts: list.map(({ id, name, key, shot, section, rule, uses, groups, foundation }) => ({ id, name, key, section, rule, uses, exact: shot, ...(groups ? { groups } : {}), ...(foundation ? { foundation } : {}), like: alike.flatMap((x) => (x.a.id === id ? [x.b.id] : x.b.id === id ? [x.a.id] : [])) })),
+    parts: list.map(({ id, name, key, shot, section, rule, uses, groups, foundation, code: links }) => ({ id, name, key, section, rule, uses, exact: shot, ...(links ? { code: links } : {}), ...(groups ? { groups } : {}), ...(foundation ? { foundation } : {}), like: alike.flatMap((x) => (x.a.id === id ? [x.b.id] : x.b.id === id ? [x.a.id] : [])) })),
     sections: sections.map(({ id, title, parts: n }) => ({ id, title, parts: n })),
     loose, findings, reach, drawn: drawn.length,
     // Only a part drawn as HTML can be marked, so a game's pictures are not counted.
     unplaced: list.filter((p) => p.key && !p.shot && !p.foundation && !marked.has(p.key)).sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps).map((p) => ({ name: p.name, part: p.key, stories: p.uses.length })),
     marked: marked.size,
+    ...(code?.linked ? { linked: code.linked } : {}),
+    ...(code ? { said: { warnings: code.warnings, notes: code.notes } } : {}),
     look,
   };
 }
@@ -197,7 +305,7 @@ export function usesBySection(uses, data) {
 }
 
 // The functions above that the storybook's page runs too; each uses only its arguments and the others.
-export const PAGE_PARTS = [useCount, useText, usesBySection];
+export const PAGE_PARTS = [useCount, useText, usesBySection, codeHtml];
 
 // The kit page as the build writes it: every section and part gets its address, each part the number of steps that
 // use it, and the page starts with what needs attention. The links go through index.html, so they work in the
@@ -210,7 +318,9 @@ export function kitPage(page, kit, nameOf = (s) => s) {
   for (const p of parts) {
     if (!p.own) edits.push([p.at + 7, ` id="${p.id}"`]);
     const used = say.get(p.id);
-    if (!used || (used.foundation && !used.key)) continue;
+    if (!used) continue;
+    if (kit.linked && (used.code || !used.foundation)) edits.push([p.to, `<p class="kit-code">In the code: ${used.code ? used.code.map(codeHtml).join(", ") : "none linked yet"}</p>`]);
+    if (used.foundation && !used.key) continue;
     const label = !used.key ? "No name yet" : used.uses.length ? `Used in ${useText(used.uses)}` : kit.drawn ? "No story uses it" : "";
     if (label) edits.push([p.to, `<p class="kit-used"><a href="index.html#kit~${encodeURIComponent(p.id)}">${label}</a></p>`]);
   }
@@ -227,6 +337,14 @@ export function kitPage(page, kit, nameOf = (s) => s) {
   let out = page;
   edits.map((e, i) => [...e, i]).sort((a, b) => b[0] - a[0] || b[2] - a[2]).forEach(([at, add]) => { out = out.slice(0, at) + add + out.slice(at); });
   return out.replace(/<\/head>/i, () => `${kit.look ? KIT_PAGE_CSS.replace("</style>", `${LOOK_CSS}\n</style>`) : KIT_PAGE_CSS}\n</head>`);
+}
+
+// A link on the kit page, and in the storybook's panel, which runs this too.
+export function codeHtml(c) {
+  const e = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  if (c.state === "gone") return `gone, ${/^has no/.test(c.why) ? `no <b>${e(c.name)}</b> in <span>${e(c.path)}</span>` : `<span>${e(c.path)}</span> ${e(c.why)}`}`;
+  const at = `<span>${e(c.from ?? c.path)}</span>`;
+  return c.name ? `<b>${e(c.name)}</b> ${at}` : at;
 }
 
 const KIT_PAGE_CSS = `<style>/* kitflow-kit-page */
@@ -246,6 +364,7 @@ const KIT_PAGE_CSS = `<style>/* kitflow-kit-page */
 .kit-att summary{padding:8px 14px;font-size:var(--fs-xs);color:var(--acc);cursor:pointer}
 .page figure>h3:first-child{margin:0 0 10px}
 .kit-used{margin:8px 0 0}
+.kit-code{margin:8px 0 0;font-size:var(--fs-sm);color:var(--ink2);overflow-wrap:anywhere}.kit-code b,.kit-code span{font-family:var(--mono);font-size:var(--fs-xs)}.kit-code b{font-weight:600;color:var(--ink)}
 .kit-used a{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink2);font-size:var(--fs-xs);font-weight:500;text-decoration:none;position:relative}
 .kit-used a:hover{border-color:var(--line2);color:var(--ink)}
 @media (max-width:720px){.kit-att a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;min-height:44px;align-content:center}.kit-att b,.kit-att i{grid-column:1}.kit-att em{grid-area:1/2/3/3;align-self:center}.kit-att summary{min-height:44px;box-sizing:border-box;padding-top:14px}.kit-used a::after{content:"";position:absolute;inset:-12px 0}}
@@ -253,6 +372,7 @@ const KIT_PAGE_CSS = `<style>/* kitflow-kit-page */
 
 const KINDS = [
   ["differs", "The kit and the app differ, and you say which side is right", "Compare"],
+  ["gone", "Its component is gone from the code", "Open"],
   ["unused", "No story uses it", "Open"],
   ["unexplained", "Stories draw it, the kit doesn't explain it", "Show where"],
   ["alike", "These look alike. An agent can compare them, and you decide", "Compare"],
@@ -261,7 +381,7 @@ const KINDS = [
 const SHOW = 5; // of each kind; the rest opens in place
 
 function attentionHtml(kit, nameOf) {
-  const why = (f) => (f.kind === "unexplained" ? `in ${count(f.stories, "story", "stories")}, first in ${nameOf(f.first)}` : f.kind === "alike" ? `${f.same} of ${f.all} classes are the same` : f.kind === "differs" ? f.values.map((v) => v.called).join(", ") : f.kind === "unused" ? "never drawn in a story" : f.section);
+  const why = (f) => (f.kind === "unexplained" ? `in ${count(f.stories, "story", "stories")}, first in ${nameOf(f.first)}` : f.kind === "alike" ? `${f.same} of ${f.all} classes are the same` : f.kind === "differs" ? f.values.map((v) => v.called).join(", ") : f.kind === "gone" ? f.lost.map((c) => (/^has no/.test(c.why) ? `no ${c.name} in ${c.path}` : c.why === "isn't there" ? `no file ${c.path}` : `${c.path} ${c.why}`)).join(", ") : f.kind === "unused" ? "never drawn in a story" : f.section);
   const link = (f) => `index.html#${encodeURIComponent(f.kind === "unexplained" || f.kind === "alike" ? "kit" : `kit-${f.part}`)}${f.kind === "unexplained" || f.kind === "alike" ? `~${encodeURIComponent(f.part)}` : ""}`;
   const row = (go) => (f) => `<a href="${link(f)}"><b${f.kind === "unexplained" ? ` class="cls"` : ""}>${esc(f.name)}</b><i>${esc(why(f))}</i><em>${go}</em></a>`;
   const groups = KINDS.map(([kind, head, go]) => [head, kit.findings.filter((f) => f.kind === kind).map(row(go))]).filter((g) => g[1].length);
@@ -319,7 +439,7 @@ export function placeLine(part) {
 const quoted = (v) => `"${v}"`;
 const LABEL = 9; // the first column of an answer
 const FEW_STORIES = 3; // of each group, before --all
-const TELL = { unused: ["part no story uses", "parts no story uses"], unexplained: ["class no part explains", "classes no part explains"], alike: ["pair that looks alike", "pairs that look alike"], "no name": ["part with no name", "parts with no name"] };
+const TELL = { gone: ["part whose component is gone", "parts whose component is gone"], unused: ["part no story uses", "parts no story uses"], unexplained: ["class no part explains", "classes no part explains"], alike: ["pair that looks alike", "pairs that look alike"], "no name": ["part with no name", "parts with no name"] };
 
 export const verbs = {
   part: {
@@ -345,6 +465,10 @@ export const verbs = {
       const file = line ? [`kit/src/kit.html, line ${line}`] : [];
       const label = (k, v) => `${k.padEnd(LABEL)}${v}`;
       const listed = (uses) => uses.map(([slug, steps]) => ({ story: data.stories.find((s) => s.slug === slug), steps })).filter((u) => u.story);
+      // A game's parts come from its engine, so it has no component to name.
+      const says = p.code?.map((c) => codeText(c)).map((t) => (t.startsWith("gone:") ? `${t}. Find it, then fix data-code on its figure` : t)) ?? [p.foundation ? "a foundation: link it only if the app has a component for it" : "none linked: look in the code before you build one, then add data-code to its figure"];
+      const code = !web || all.some((x) => x.exact) ? [] : says.map((t, i) => label(i ? "" : "Code", t));
+      const codeJson = (p.code ?? []).map(({ path, name, from, state, why }) => ({ ...(from !== undefined ? { package: from } : { file: path }), ...(name ? { name } : {}), state, ...(why ? { why } : {}) }));
       const named = (u) => `${u.story.short || u.story.title} ${u.steps.join(", ")}`;
       if (marked) {
         const groups = p.groups ?? [];
@@ -361,12 +485,13 @@ export const verbs = {
               label("Place", placeLine(marked)),
               ...marked.slots.map((s, i) => label("", `${s.name.padEnd(width)}${s.optional ? `optional: ${i ? `${goesIn(s, i)}, ` : ""}left out, nothing is drawn` : `needed: ${goesIn(s, i)}`}`)),
               ...(marked.looks.length ? [label("Looks", `${marked.looks.join(", ")}; is="…" picks one, and without it the part is drawn plain`)] : []),
+              ...code,
               label("Rule", p.rule || "no caption"),
               ...file.map((f) => label("", f)),
             ],
             ...(groups.length ? [["", "If it changes", ...groups.map((g) => { const all = listed(g.uses), show = flags?.all || all.length <= FEW_STORIES + 1 ? all : all.slice(0, FEW_STORIES); return label(g.kind, `${show.map(named).join(" · ")}${show.length < all.length ? ` · ${all.length - show.length} more stories: --all` : ""}`); })]] : []),
           ],
-          json: { name: p.name, part: p.key, section: p.section, rule: p.rule, place: placeLine(marked), places: marked.slots.map((s) => ({ name: s.name, needed: !s.optional, shows: s.shows })), looks: marked.looks, file: "src/kit.html", line, estimate: hand.length > 0, ...useCount(p.uses), uses: groups.flatMap((g) => listed(g.uses).map((u) => ({ change: g.kind, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
+          json: { name: p.name, part: p.key, section: p.section, rule: p.rule, place: placeLine(marked), places: marked.slots.map((s) => ({ name: s.name, needed: !s.optional, shows: s.shows })), looks: marked.looks, code: codeJson, file: "src/kit.html", line, estimate: hand.length > 0, ...useCount(p.uses), uses: groups.flatMap((g) => listed(g.uses).map((u) => ({ change: g.kind, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
         };
       }
       const used = !p.key ? "has no name yet, so its uses can't be counted: add data-part to its figure" : p.uses.length ? `is used in ${useText(p.uses)}${p.exact ? "" : ", by its class (an estimate)"}` : "is used in no story";
@@ -377,12 +502,13 @@ export const verbs = {
           [
             ...(p.key && line ? [label("Place", `not yet: mark its words in kit/src/kit.html, line ${line}, and it can be placed by name`)] : []),
             ...(markup ? [label("Markup", markup)] : []),
+            ...code,
             label("Rule", p.rule || "no caption"),
             ...(p.key ? [] : file.map((f) => label("", f))),
           ],
           ...groups.map((g, i) => [...(i ? [] : [""]), `${g.title.padEnd(width)}  ${g.list.map(named).join(" · ")}`]),
         ],
-        json: { name: p.name, part: p.key || null, section: p.section, rule: p.rule, markup, file: line ? "src/kit.html" : null, line, estimate: Boolean(p.key) && !p.exact, ...useCount(p.uses), uses: groups.flatMap((g) => g.list.map((u) => ({ section: g.title, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
+        json: { name: p.name, part: p.key || null, section: p.section, rule: p.rule, markup, code: codeJson, file: line ? "src/kit.html" : null, line, estimate: Boolean(p.key) && !p.exact, ...useCount(p.uses), uses: groups.flatMap((g) => g.list.map((u) => ({ section: g.title, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
       };
     },
   },

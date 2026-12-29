@@ -152,3 +152,12 @@ test("K21.7 the writer holds a request against earlier decisions, the reviewer h
     assert.match(revise, /in the brief of the story it was made in, add `- D-n: <what it means there>`/);
   }
 });
+
+test("K22.6 story-build finds a part's component before it builds one and links it, and kit-build and the drift audit link what they find", () => {
+  const skill = (f) => read(join(home("kitflow"), "skills", f));
+  const code = skill("story-build/SKILL.md").split(/^## When the code is built from a story$/m)[1].split(/^## /m)[0];
+  assert.match(code, /For each kit part the story draws, find its component before you build one: \*\*Kit parts in the code\*\* on the story's page names it, and so does `node kit\/ask\.mjs part <name>`\. None linked\? Look in the code first\. Then add `data-code` to the part's figure in `kit\/src\/kit\.html`, in the same pull request/);
+  assert.match(skill("kit-build/SKILL.md"), /link the parts whose component you opened: `data-code` on the figure .*Leave the rest; each is linked when a story uses it\./);
+  assert.match(skill("kit-drift-audit/SKILL.md"), /Link the component you found, and leave a part you aren't sure about unlinked/);
+  assert.match(skill("kit-build/kit-anatomy.md"), /^## Link a part to its component$/m);
+});

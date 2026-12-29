@@ -30,6 +30,18 @@ Starts from: Settings › API keys
    - [ ] `L6.5` the workspace owner revokes any key with a reason
    - [ ] `L6.6` one switch turns the API off (403 api_off)
 
+## Kit parts in the code
+
+Reuse the component a part names. None linked? Look in the code before you build one, then link it.
+
+| Kit part | Component | Steps |
+| --- | --- | --- |
+| Icon buttons and buttons (`btn`) | `Button` in `relay/app/button.jsx` | 1, 2, 3, 4 |
+| Window (`window`) | none linked | 1, 2, 3, 4 (estimate) |
+| Field (`field`) | none linked | 2, 4 (estimate) |
+| Sheet (`sheet`) | none linked | 2, 3, 4 (estimate) |
+| Error (`alert`) | none linked | 3 (estimate) |
+
 ## Architecture
 
 - The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It shares the store the windows read from, so the numbers match what you see.

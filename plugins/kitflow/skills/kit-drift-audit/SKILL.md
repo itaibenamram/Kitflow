@@ -11,7 +11,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 ## Steps
 
-1. **Scan.** `node kit/ask.mjs look` compares the tokens: each value it says differs is a row, and you look for no others by hand (no `look:` line yet? It names the file to write there; an app whose look isn't in CSS variables is read by hand). Then open every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code.
+1. **Scan.** `node kit/ask.mjs look` compares the tokens: each value it says differs is a row, and you look for no others by hand (no `look:` line yet? It names the file to write there; an app whose look isn't in CSS variables is read by hand). Then open every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code. Link the component you found, and leave a part you aren't sure about unlinked: `data-code` on its figure (kit-build's kit-anatomy.md, Link a part to its component).
 2. **Sort each finding into one kind:**
    - **Drift:** the code contradicts its own tokens or anything in the approved `kit.brief.md`, e.g. a blue button when the brand color is green.
    - **Proposal:** the kit picked something the code and the user never settled, e.g. dropping card shadows. A value you proposed in the brief that differs from the code is a proposal too, unless the playback named the difference and the user approved it.

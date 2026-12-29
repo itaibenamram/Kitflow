@@ -690,6 +690,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:437px){html .page .frame.phone{zoom:.88}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 <style>/* kitflow-story */
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
@@ -753,11 +754,13 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .sp-row[open]>summary::after{transform:rotate(225deg)}
 .sp-in{padding:4px 0 22px}
+.sp-part{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}.sp-part:first-child{border-top:0}.sp-part>b{font-weight:600}.sp-part .c{flex:1;min-width:0;color:var(--mute);overflow-wrap:anywhere}.sp-part .c b,.sp-part .c span{font-family:var(--mono);font-size:var(--fs-xs)}.sp-part .c b{margin-right:4px;font-weight:600;color:var(--ink)}.sp-part .n{color:var(--mute);font-size:var(--fs-xs)}.sp-in>.sp-part+p{margin:12px 0 0}
 .sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
 @media (max-width:640px){
 .sp-head h1{font-size:21px}
 .sp-card.desktop{width:304px}
 .sp-bar a{min-width:44px;height:44px}
+.sp-part>*{flex:0 0 100%}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}
@@ -826,16 +829,16 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Link each kit part to its code</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 7 proven · 7 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/89" target="_blank" rel="noopener">#89</a></span><span class="sp-x">PR #90 open</span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 6 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/89" target="_blank" rel="noopener">#89</a></span><span class="sp-x">PR #90 open</span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 6 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.11">K15.11</a></span><span class="sb-cn"><a href="flow-named-parts.html">Named parts</a><a class="sb-cite" href="flow-named-parts.html#check-K18.2">K18.2</a></span><span class="sb-cn"><a href="flow-agent-commands.html">Agent commands</a><a class="sb-cite" href="index.html#decisions-D-49">D-49</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the part's panel and `ask part` name the component">Kit in the storybook</a></span><span class="sb-cn"><a href="flow-named-parts.html" title="`ask part` has one more line (K18.2)">Named parts</a></span><span class="sb-cn"><a href="flow-visual-story-page.html" title="one more closed row for builders (K11.5)">Visual story page</a></span></span></div>
 </header>
 <p class="story"><b>As a coding agent,</b> I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one. <b>As a product owner,</b> I see which parts of the kit exist in the app, and I hear about it when one is gone.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
-<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>See where a part lives in the app</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>Build a story from the parts that exist</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-3"><span class="sp-shot none">No screen: a question an agent asks in a terminal</span><span class="sp-t"><span class="sp-n">3</span><b>Ask for a part</b></span><span class="sp-c">0 of 1 check proven</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Hear about a component that is gone</b></span><span class="sp-c">0 of 2 checks proven</span></a>
-<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: the attribute and the lines that change in the instructions</span><span class="sp-t"><span class="sp-n">5</span><b>Link a part when its component is built</b></span><span class="sp-c">0 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>See where a part lives in the app</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>Build a story from the parts that exist</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot none">No screen: a question an agent asks in a terminal</span><span class="sp-t"><span class="sp-n">3</span><b>Ask for a part</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Hear about a component that is gone</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: the attribute and the lines that change in the instructions</span><span class="sp-t"><span class="sp-n">5</span><b>Link a part when its component is built</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 </nav>
 <details class="sp-earlier" id="earlier"><summary><b>Earlier decisions</b><span>follows 2</span></summary>
 <div class="sp-dec"><span class="id">D-51</span><span class="hl">A difference between the kit and the app doesn't stop the build</span><span class="dt">follows</span><span class="why">it stays listed until the owner says which one is right</span><span class="of"><span>From <a href="flow-shared-look.html">Shared look</a></span><span>This story: a difference between the kit and the app is listed, and doesn't stop the build</span></span></div>
@@ -878,7 +881,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="col" style="gap:0"><b class="sm">4 approved stories keep today's toast</b><div class="uses"><div class="u"><span class="strip acc" title="in development"></span><span class="t">Review a change</span><a class="stepn" title="Open step 3">3</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Hand off</span><a class="stepn" title="Open step 2">2</a><a class="stepn" title="Open step 5">5</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">API keys</span><a class="stepn" title="Open step 3">3</a><a class="stepn" title="Open step 4">4</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Export a room</span><a class="stepn" title="Open step 2">2</a></div></div></div></div><div class="ft"><span class="xs mute">Close returns to the kit</span></div></div>
     </div>
   </div>
-<div class="cap"><span class="num">1</span><div><h3>See where a part lives in the app</h3><p>The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. On desktop, the top bar counts the linked parts. A color or a text size is no component, so it says nothing. A foundation that has one, such as the buttons, can be linked like any part.</p><div class="checks"><span class="check" data-check="K22.1">K22.1 once a kit has a link, a part's panel and its card on the Design kit page name its component and file, or say that none is linked, and the top bar on desktop counts the linked parts; a foundation such as a color says nothing unless it is linked · not started</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>See where a part lives in the app</h3><p>The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. On desktop, the top bar counts the linked parts. A color or a text size is no component, so it says nothing. A foundation that has one, such as the buttons, can be linked like any part.</p><div class="checks"><span class="check" data-check="K22.1" data-proof="proven" title="proven">K22.1 once a kit has a link, a part's panel and its card on the Design kit page name its component and file, or say that none is linked, and the top bar on desktop counts the linked parts; a foundation such as a color says nothing unless it is linked · proven</span></div></div></div>
 </section>
 <section id="step-2" class="step">
 <div class="frame desktop" style="height:800px" data-screen="storybook@6"><div class="shell">
@@ -918,7 +921,7 @@ Reuse the component a part names. None linked? Look in the code before you build
 | Buttons (`btn`) | `Button` in `src/ui/button.tsx` | 2, 3 |
 | Ask card (`ask`) | none linked | 2 (estimate) |
 | Toast (`toast`) | `Toast` in `src/ui/toast.tsx` | 3 |</pre>
-<div class="cap"><span class="num">2</span><div><h3>Build a story from the parts that exist</h3><p>Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens. A part found only by its class says estimate. The row starts closed, like the others for builders; here it is open.</p><div class="checks"><span class="check" data-check="K22.2">K22.2 once a kit has a link, a story's page and its markdown twin list the kit parts its screens draw, each with its component, that it is gone or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate · not started</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Build a story from the parts that exist</h3><p>Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens. A part found only by its class says estimate. The row starts closed, like the others for builders; here it is open.</p><div class="checks"><span class="check" data-check="K22.2" data-proof="proven" title="proven">K22.2 once a kit has a link, a story's page and its markdown twin list the kit parts its screens draw, each with its component, that it is gone or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate · proven</span></div></div></div>
 </section>
 <section id="step-3" class="step" data-no-screen="a question an agent asks in a terminal">
 <pre class="term">$ <b>node kit/ask.mjs part toast</b>
@@ -943,7 +946,7 @@ $ <b>node kit/ask.mjs part toast</b>         # once it was renamed in the app
 
 $ <b>node kit/ask.mjs part swatches</b>      # a foundation nobody linked
 <span class="row-in" style="--in:9ch">Code     a foundation: link it only if the app has a component for it</span></pre>
-<div class="cap"><span class="num">3</span><div><h3>Ask for a part</h3><p>The answer an agent already gets has one more line, the component to reuse. When none is linked, or the component is gone, it says what to do. It does so in a kit with no links too, so the first link has a place to start.</p><p class="xs mute kit-reason">No screen here: a question an agent asks in a terminal</p><div class="checks"><span class="check" data-check="K22.3">K22.3 node kit/ask.mjs part &lt;name&gt; prints the component and its file, or that none is linked, and says so when it is gone · not started</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Ask for a part</h3><p>The answer an agent already gets has one more line, the component to reuse. When none is linked, or the component is gone, it says what to do. It does so in a kit with no links too, so the first link has a place to start.</p><p class="xs mute kit-reason">No screen here: a question an agent asks in a terminal</p><div class="checks"><span class="check" data-check="K22.3" data-proof="proven" title="proven">K22.3 node kit/ask.mjs part &lt;name&gt; prints the component and its file, or that none is linked, and says so when it is gone · proven</span></div></div></div>
 </section>
 <section id="step-4" class="step">
 <div class="frame desktop" style="height:800px" data-screen="storybook@6"><div class="shell">
@@ -994,7 +997,7 @@ $ <b>node kit/ask.mjs attention</b>
 <b>kit/stories/review-a-change.md, the same list</b>
 <span class="row-in" style="--in:6ch">| Work card (`wi`) | gone: `src/work/work-card.tsx` isn't there | 1, 3 (estimate) |</span>
 <span class="row-in" style="--in:6ch">| Toast (`toast`) | gone: `src/ui/toast.tsx` has no `Toast` | 3 |</span></pre>
-<div class="cap"><span class="num">4</span><div><h3>Hear about a component that is gone</h3><p>Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. The part's panel and the lists on stories say it too, so nobody is sent to a component that isn't there. A kit opened without the app checks nothing, and says which folder it missed.</p><div class="checks"><span class="check" data-check="K22.4">K22.4 a linked file that isn't there, or a name that isn't in it as a whole word, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes · not started</span><span class="check" data-check="K22.5">K22.5 links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds · not started</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Hear about a component that is gone</h3><p>Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. The part's panel and the lists on stories say it too, so nobody is sent to a component that isn't there. A kit opened without the app checks nothing, and says which folder it missed.</p><div class="checks"><span class="check" data-check="K22.4" data-proof="proven" title="proven">K22.4 a linked file that isn't there, or a name that isn't in it as a whole word, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes · proven</span><span class="check" data-check="K22.5" data-proof="proven" title="proven">K22.5 links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds · proven</span></div></div></div>
 </section>
 <section id="step-5" class="step" data-no-screen="the attribute and the lines that change in the instructions">
 <pre class="term"><b>kit/src/kit.html, in the pull request that builds the ask card</b>
@@ -1008,7 +1011,7 @@ $ <b>node kit/ask.mjs attention</b>
 
 <b>kitflow:kit-drift-audit, while it finds each part in the code</b>
 <span class="row-in" style="--in:7ch">  new  Link the component you found, and leave a part you aren't sure about unlinked.</span></pre>
-<div class="cap"><span class="num">5</span><div><h3>Link a part when its component is built</h3><p>The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A new project starts the same way, with the first component it builds. Until then, its kit looks and builds as before.</p><p class="xs mute kit-reason">No screen here: the attribute and the lines that change in the instructions</p><div class="checks"><span class="check" data-check="K22.6">K22.6 story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app · not started</span><span class="check" data-check="K22.7">K22.7 a kit with no link, and a game's kit, build the same pages as before, with no new warning · not started</span></div></div></div>
+<div class="cap"><span class="num">5</span><div><h3>Link a part when its component is built</h3><p>The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A new project starts the same way, with the first component it builds. Until then, its kit looks and builds as before.</p><p class="xs mute kit-reason">No screen here: the attribute and the lines that change in the instructions</p><div class="checks"><span class="check" data-check="K22.6" data-proof="proven" title="proven">K22.6 story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app · proven</span><span class="check" data-check="K22.7" data-proof="proven" title="proven">K22.7 a kit with no link, and a game's kit, build the same pages as before, with no new warning · proven</span></div></div></div>
 </section>
 </div>
 </div>
@@ -1075,7 +1078,11 @@ data-code="package:@acme/ui#Button"                        an installed package:
 </details>
 <details class="sp-row"><summary><b>The trial</b></summary>
 <div class="sp-in"><section class="module" id="trial">
-<p>The same small story, built with the list on its page and without it, on two projects and with two models. We count the parts that were rebuilt although the app had one. With no clear difference, the list leaves the story's page, and the link, its check and ask part stay (D-55).</p>
+<p>The same small story, built with the list on its page and without it, on two projects and with two models. We counted the linked parts that were rebuilt although the app had one. Without the list, the kit had no links either, and the instructions were the ones from before.</p>
+<table class="tbl"><tr><th>Model</th><th>Runs each way</th><th>Rebuilt without the list</th><th>Rebuilt with it</th></tr>
+<tr><td>Haiku</td><td>6</td><td>8 of 45, in 4 of the 6 runs</td><td>0 of 45</td></tr>
+<tr><td>Sonnet</td><td>2</td><td>0 of 15</td><td>0 of 15</td></tr></table>
+<p>Rebuilt were tabs, a sheet, a list picker, a field and a choice of two. So the list helps a smaller model, makes no difference to a larger one, and stays (D-55). Tokens were about the same. Linking what they found was weaker: where two components had no link yet, one run of four added them. A longer instruction didn't change that in two more runs, so it was dropped. A missing link only means that the next agent has to look. Not tried: screens drawn and approved first, a project of hundreds of components, or a second story that builds on the links of the first.</p>
 </section></div>
 </details>
 <details class="sp-row"><summary><b>Code hygiene</b><span>11 files</span></summary>
@@ -1097,11 +1104,11 @@ tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7, with a moved app,
 <details class="sp-row"><summary><b>What the screens need</b><span>5 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono" style="white-space:nowrap">K22.1</td><td>Where a part lives in the app</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K22.2</td><td>The parts a story draws, with their components</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K22.3</td><td>The question for one part</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K22.4, K22.5</td><td>A component that is gone, and a kit without the app</td><td><span class="chip">not started</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K22.6, K22.7</td><td>When a link is written, and kits with none</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.1</td><td>Where a part lives in the app</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.2</td><td>The parts a story draws, with their components</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.3</td><td>The question for one part</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.4, K22.5</td><td>A component that is gone, and a kit without the app</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.6, K22.7</td><td>When a link is written, and kits with none</td><td><span class="chip ok">proven</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>
@@ -1129,7 +1136,7 @@ document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('cli
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 const one=P.has('part')&&document.getElementById(P.get('part'));
-if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used,:scope > .kit-code').forEach(x=>x.remove());
 for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
 one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
 const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
