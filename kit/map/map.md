@@ -31,10 +31,15 @@
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
 15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · shipped · Storybook v2
     As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.
-16  Point Kitflow at your SQL files or Drizzle, and the data model stays true (ready-made-readers) · in development · Story to product
+16  Point Kitflow at your SQL files or Drizzle, and the data model stays true (ready-made-readers) · shipped · Story to product
     As a coding agent, I write one line in the kit's settings that says where the schema is, and the build reads it from then on.
+17  Ask what is left, and get it in one answer (agent-commands) · in development · Story to product
+    As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
 
 # Links: from → type → to (cites): why
+agent-commands → builds on → verified-checks (K2.14)
+agent-commands → builds on → sections-and-search
+agent-commands → relates to → storybook-shell: its home shows the owner the same list
 cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell

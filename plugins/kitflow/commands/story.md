@@ -14,4 +14,4 @@ description: Write or revise a user story for a web or app project, not a game, 
 5. **The text is about a story that has a brief (`kit/stories/<slug>.brief.md`) and no page yet:** pick it up where it stopped. `status: approved`: use **kitflow:story-build**. Any other status: use **kitflow:story-interview** from its step 5, which plays the brief back and asks. Never interview again for it.
 6. **Otherwise:** use **kitflow:story-interview**. It hands over to **kitflow:story-build** after the user approves.
 
-The text after `/story` is the request. Don't ask the user to repeat it. No text at all: name the stories that are waiting (a brief with no page, a page for approval), and ask which one, or what the new story's person does.
+The text after `/story` is the request. Don't ask the user to repeat it. No text at all: name the stories `node kit/ask.mjs next` marks `owner`, and ask which one, or what the new story's person does.

@@ -16,7 +16,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.35.0";
+export const KITFLOW_VERSION = "0.36.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -108,6 +108,11 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
       const now = storyState({ status: f.status, prs: brief.prs, ids, ...record });
       story.prWords = prWords(now, record.facts);
       story.noPr = !story.prs.length && !noPrs(brief.prs);
+      // What is left, by what has to happen (work.mjs): a failed check to fix, a done one to prove, the rest to build.
+      const failed = (id) => proofs.get(id)?.state === "failed";
+      story.left = { fix: now.held.filter(failed), prove: now.held.filter((id) => !failed(id)), build: now.toBuild };
+      story.openPrs = now.openPrs;
+      story.asksPr = now.asksPr;
       // Every named pull request merged, with checks still to build: more is coming, or somebody forgot to say so.
       story.leftToBuild = now.merged.length && !now.openPrs.length && !unseen(record.facts) ? now.toBuild.length : 0;
       return story;
@@ -224,7 +229,7 @@ export function storybookData(index) {
     proof,
     kit: kit && { title: kit.title, version: kit.version, sections: kit.sections, loose: kit.loose, findings: kit.findings, reach: kit.reach, ...(kit.needs ? { needs: kit.needs } : {}) },
     screens,
-    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, prWords: _prWords, noPr: _noPr, leftToBuild: _left, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
+    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, prWords: _prWords, noPr: _noPr, leftToBuild: _toBuild, left: _left, openPrs: _open, asksPr: _asks, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
     sections: sections.map((x) => ({ ...x, say: sayMix(stories.filter((s) => s.section === x.id)) })),

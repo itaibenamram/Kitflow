@@ -22,6 +22,7 @@ kit/
   read-sql.mjs        copied from the plugin, don't edit (reads the schema from SQL files)
   read-drizzle.mjs    copied from the plugin, don't edit (reads it through the project's own Drizzle)
   model-page.mjs      copied from the plugin, don't edit (draws the data model)
+  work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
   ask.mjs             copied from the plugin, don't edit (answers from a terminal: node kit/ask.mjs help)
