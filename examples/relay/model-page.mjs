@@ -483,7 +483,7 @@ export const MODEL_CSS = `
 .sp-steps [data-kd-n].kd-on{background-color:color-mix(in oklab,var(--h) 18%,var(--bg));box-shadow:0 0 0 3px color-mix(in oklab,var(--h) 18%,var(--bg))}
 .kd-off .sp-steps [data-kd-n]{outline:0}.kd-off .sp-steps [data-kd-n]::before,.kd-off .kd-num{display:none}
 .sp-bar .kd-tog{flex:none;display:flex;align-items:center;gap:9px;margin-left:auto;padding:0 4px 0 14px;height:32px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs-sm);cursor:pointer}.kd-tog i{position:relative;width:30px;height:18px;border-radius:9px;background:var(--acc)}.kd-tog i::after{content:"";position:absolute;top:2px;left:14px;width:14px;height:14px;border-radius:50%;background:#fff}.kd-off .kd-tog i{background:var(--line2)}.kd-off .kd-tog i::after{left:2px}
-.kd-panel.kd-panel{position:fixed;z-index:30;inset:12px 12px 12px auto;box-sizing:border-box;width:min(500px,calc(100% - 24px));display:flex;flex-direction:column;border:1px solid color-mix(in oklab,var(--h) 45%,var(--line));border-radius:var(--r-lg);background:var(--panel);color:var(--ink);box-shadow:0 24px 60px -18px rgb(0 0 0/.45);overflow:hidden;outline:none}.kd-panel.kd-panel[hidden]{display:none}.sb-stage>.kd-panel.kd-panel{position:absolute;z-index:6}
+.kd-panel.kd-panel{position:fixed;z-index:30;inset:12px 12px 12px auto;box-sizing:border-box;width:min(500px,calc(100% - 24px));display:flex;flex-direction:column;border:1px solid color-mix(in oklab,var(--h) 45%,var(--line));border-radius:var(--r-lg);background:var(--panel);color:var(--ink);box-shadow:0 24px 60px -18px rgb(0 0 0/.45);overflow:hidden;outline:none;margin:0;padding:0;height:auto;max-height:none}.kd-panel.kd-panel[hidden]{display:none}.sb-stage>.kd-panel.kd-panel{position:absolute;z-index:6}
 .kd-panel h3,.kd-panel h4,.kd-panel p{margin:0}.kd-ph{flex:none;display:grid;gap:7px;padding:12px 16px 0;border-bottom:1px solid var(--line);background:var(--wash)}.kd-ph>p{font-size:var(--fs-sm)}
 .kd-pt{display:flex;align-items:center;gap:10px;min-width:0}.kd-nm{min-width:0}.kd-nm h3{font-size:17px;line-height:1.25;overflow-wrap:break-word}.kd-nm h3.mono{font-size:15.5px}.kd-nm span{color:var(--ink2);font-size:var(--fs-xs)}
 .kd-panel button{font:inherit;color:inherit;cursor:pointer}.kd-panel .seg button{font-size:var(--fs-sm)}.kd-panel .seg button[aria-pressed=false]{color:var(--ink2)}.kd-x{flex:none;width:28px;height:28px;border:0;border-radius:var(--r-sm);background:none;font-size:20px!important;line-height:1}.kd-x:hover{background:color-mix(in oklab,var(--h) 22%,transparent)}
@@ -502,7 +502,7 @@ export const MODEL_CSS = `
 `;
 
 // A story page's own script. In the storybook a table opens in the storybook's panel; a page opened by itself has
-// its own, which reads kit/data-model.js the first time a table is pressed.
+// its own, a popover, so it lies over everything the kit draws, whatever z-index the kit's bar has, which reads kit/data-model.js the first time a table is pressed.
 export const storyScript = (slug) => `<script>/* kitflow-data */
 (()=>{${PAGE_MODEL.map(String).join("\n")}
 const inSb=new URLSearchParams(location.search).has('sb'),root=document.documentElement,up=m=>{try{parent.postMessage(m,'*')}catch{}};
@@ -513,9 +513,9 @@ const flip=()=>{setMarks(!marks);try{localStorage.setItem('kit-data-marks',marks
 if(tog){tog.addEventListener('click',flip);document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='n'||e.key==='N')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!(t.closest&&t.closest('input,textarea,select,[contenteditable]'))){e.preventDefault();flip()}})}
 let panel=null,trail=[],tab='why',last=null;
 const draw=()=>{const f=panel&&panel.contains(document.activeElement)&&document.activeElement.dataset,k=f&&(f.kdTab?'[data-kd-tab="'+f.kdTab+'"]':f.kdMode?'[data-kd-mode="'+f.kdMode+'"]':'');const n=trail[trail.length-1],D=window.KIT_DATA;if(!D||!D.tables[n])return;panel.className='kd-panel kd-c'+D.areas[D.tables[n].area].color;panel.innerHTML=kdPanel(D,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:${JSON.stringify(slug)},alone:true});wire.mark(n);const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})};
-const close=()=>{if(!panel||panel.hidden)return false;panel.hidden=true;trail=[];wire.mark('');if(last)last.focus({preventScroll:true});return true};
-const show=(name,el)=>{const go=()=>{if(!panel){panel=document.createElement('aside');panel.tabIndex=-1;panel.setAttribute('aria-label','Table');document.body.append(panel);panel.addEventListener('click',e=>{if(e.target.closest('[data-part-close]'))close()})}
-if(!panel.contains(el)){trail=[];last=el;tab='why'}if(trail[trail.length-1]!==name)trail.push(name);panel.hidden=false;draw();panel.focus({preventScroll:true})};
+const close=()=>{if(!panel||panel.hidden)return false;if(panel.popover&&panel.matches(':popover-open'))panel.hidePopover();panel.hidden=true;trail=[];wire.mark('');if(last)last.focus({preventScroll:true});return true};
+const show=(name,el)=>{const go=()=>{if(!panel){panel=document.createElement('aside');panel.tabIndex=-1;if(panel.showPopover)panel.popover='manual';panel.setAttribute('aria-label','Table');document.body.append(panel);panel.addEventListener('click',e=>{if(e.target.closest('[data-part-close]'))close()})}
+if(!panel.contains(el)){trail=[];last=el;tab='why'}if(trail[trail.length-1]!==name)trail.push(name);panel.hidden=false;if(panel.popover&&!panel.matches(':popover-open'))panel.showPopover();draw();panel.focus({preventScroll:true})};
 if(window.KIT_DATA)go();else{const s=document.createElement('script');s.src='data-model.js';s.onload=go;document.head.append(s)}};
 const wire=kdWire({open:(n,el)=>inSb?up({kitTable:n}):show(n,el),onMode:v=>inSb?up({kitMode:v}):panel&&!panel.hidden&&draw(),onTab:t=>{tab=t;draw()},onBack:()=>{trail.pop();draw()}});
 addEventListener('message',e=>{const d=e.data||{};if(d.kitMode)wire.mode(d.kitMode==='tech'?'tech':'simple');if(typeof d.kitMarks==='boolean')setMarks(d.kitMarks);if(typeof d.kitShown==='string')wire.mark(d.kitShown);if(d.kitFlip&&tog)flip()});
