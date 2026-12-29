@@ -193,6 +193,14 @@ function parseArea(source, id, file) {
       t.plans.push(plan);
       return;
     }
+    // A table no story brings: one that comes with a move to another database, or that only the system writes.
+    const own = line.match(/^Planned:\s*(.*)$/i);
+    if (own) {
+      if (!own[1]) errors.push(`${where}: say why it is planned, "Planned: comes with the move to Postgres"`);
+      plan = { story: "", why: own[1].replace(/\.$/, ""), check: "", did: "created", columns: [], rules: [], at: where };
+      t.plans.push(plan);
+      return;
+    }
     // A rule about the whole table: a key of several columns, or words no database holds ("only billing writes it").
     const rule = line.match(/^(?:[-*]\s+)?Rule:\s*(.*)$/i);
     if (rule) { if (rule[1]) (plan ?? t).rules.push({ text: rule[1].replace(/`/g, ""), at: where }); else errors.push(`${where}: write "Rule: unique (shop_id, slug)", or the rule in plain words`); return; }
@@ -338,15 +346,17 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     for (const r of w.rules) t.told.push({ text: r.text });
     for (const l of w.labels) { const c = t.columns.find((x) => x.name === l.name); if (c) c.label = l.label || c.label; else if (built) warnings.push(`${l.at}: ${w.name} has no column ${l.name}`); }
     for (const p of w.plans) {
-      const story = slugOf(p.story);
-      if (!story) { errors.push(`${p.at}: no story ${p.story}${near(p.story, [...bySlug.keys()])}`); continue; }
-      const before = t.changes.find((c) => c.story === story);
-      const change = before ?? { story, did: p.did, check: "", columns: [], at: "" };
-      if (!before) t.changes.push(change);
-      change.planned = true;
-      change.did = p.did;
-      change.check ||= p.check;
-      if (p.did === "changed") for (const c of p.columns) if (!change.columns.includes(c.name)) change.columns.push(c.name);
+      const story = p.story && slugOf(p.story);
+      if (p.story && !story) { errors.push(`${p.at}: no story ${p.story}${near(p.story, [...bySlug.keys()])}`); continue; }
+      if (story) {
+        const before = t.changes.find((c) => c.story === story);
+        const change = before ?? { story, did: p.did, check: "", columns: [], at: "" };
+        if (!before) t.changes.push(change);
+        change.planned = true;
+        change.did = p.did;
+        change.check ||= p.check;
+        if (p.did === "changed") for (const c of p.columns) if (!change.columns.includes(c.name)) change.columns.push(c.name);
+      } else t.why = p.why;
       // Of two plans for one column the later one counts.
       const settledBuilt = built && (p.did === "created" || bySlug.get(story).status === "shipped");
       for (const c of p.columns) {
@@ -361,7 +371,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
         const there = KEYED.test(r.text) ? hasRule(t, r.text) : null;
         for (const c of ruleColumns(r.text)) if (!t.columns.some((x) => x.name === c)) warnings.push(`${r.at}: ${w.name} has no column ${c}, which its rule names${near(c, t.columns.map((x) => x.name))}`);
         // One the code has is among the table's own rules already.
-        if (!there) t.told.push({ text: r.text, by: story, ...(there === false ? { planned: true } : {}), ...(there === false && settledBuilt ? { differs: "planned, not built" } : {}) });
+        if (!there) t.told.push({ text: r.text, ...(story ? { by: story } : {}), ...(there === false ? { planned: true } : {}), ...(there === false && settledBuilt ? { differs: "planned, not built" } : {}) });
       }
       // A table this story made: a column it has and the plan doesn't, unless another story brought it.
       if (p.did === "created" && built && p.columns.length) for (const c of t.columns) {
@@ -649,8 +659,8 @@ export const verbs = {
         ok: true,
         answer: `${[count(down.length, "table"), count(t.stories.length, "story", "stories"), count(t.screens.length, "marked screen")].join(", ").replace(/, ([^,]+)$/, " and $1")} depend on ${t.name}`,
         rows: [
-          ...row("started by", [t.origin ? `${t.origin.story}${t.origin.check ? ` (${t.origin.check}${t.origin.words ? `: ${t.origin.words}` : ""})` : ""}` : t.madeAt ? `${t.madeAt}, and no story says why` : "not recorded"]),
-          ...row("defined in", t.at && t.at !== t.madeAt ? [t.at] : t.origin && t.at ? [t.at] : []),
+          ...row("started by", [t.origin ? `${t.origin.story}${t.origin.check ? ` (${t.origin.check}${t.origin.words ? `: ${t.origin.words}` : ""})` : ""}` : t.why ? `no story: ${t.why}` : t.madeAt ? `${t.madeAt}, and no story says why` : "not recorded"]),
+          ...row("defined in", t.at && t.at !== t.madeAt ? [t.at] : (t.origin || t.why) && t.at ? [t.at] : []),
           ...row("driven by", up.length ? up.map((l) => label(l, l.from)) : ["nothing; it is a starting point"]),
           ...row("tables", down.map((l) => `${l.to}${l.columns.length ? `.${l.columns.join(", ")}` : l.how ? ` (${l.how})` : ""}${m.tables.get(l.to).built ? "" : ", planned"}`)),
           ...row("stories", [...did("new").map((x) => `${x.slug} created it`), ...did("changed").map((x) => `${x.slug} ${x.columns.length ? `added ${x.columns.join(", ")}` : "changed its rules"}`), ...(did("as is").length ? [`${did("as is").map((x) => x.slug).join(", ")} ${did("as is").length === 1 ? "uses" : "use"} it`] : [])]),
@@ -658,7 +668,7 @@ export const verbs = {
           ...row("columns", t.columns.map((c) => `${columnLine(c)}${c.differs ? ` (${c.differs})` : ""}`)),
           ...row("rules", ruleLines(t)),
         ],
-        json: { name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, origin: t.origin, driven_by: up.map((l) => ({ table: l.from, columns: l.columns, how: l.how, proof: l.proof })), tables: down.map((l) => ({ table: l.to, columns: l.columns, how: l.how, proof: l.proof })), stories: t.stories, screens: t.screens.map(({ slug, num, title }) => ({ story: slug, step: num, title })), columns: t.columns.map(columnJson), rules: ruleLines(t) },
+        json: { name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, origin: t.origin, ...(t.why ? { why: t.why } : {}), driven_by: up.map((l) => ({ table: l.from, columns: l.columns, how: l.how, proof: l.proof })), tables: down.map((l) => ({ table: l.to, columns: l.columns, how: l.how, proof: l.proof })), stories: t.stories, screens: t.screens.map(({ slug, num, title }) => ({ story: slug, step: num, title })), columns: t.columns.map(columnJson), rules: ruleLines(t) },
       };
     },
   },

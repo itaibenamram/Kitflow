@@ -160,6 +160,28 @@ test("a story plans rules for a whole table, and one the code lacks is listed", 
   assert.match(build(dir), /return_items has no column idd, which its rule names/);
 });
 
+test("a table no story brings is planned with its reason, and held against the code once it is built", () => {
+  const plan = "\n## audit_rows · Audit rows\nWho changed what.\nPlanned: comes with the move to Postgres.\n- id uuid pk\n- order_id uuid not null > orders\n- said text not null\nRule: unique (order_id, said)\n";
+  const dir = keep(shop());
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md") + plan);
+  assert.match(build(dir), /and 4 planned/);
+  const t = model(dir).tables.audit_rows;
+  assert.deepEqual([t.built, t.origin, t.why, t.stories], [false, null, "comes with the move to Postgres", []]);
+  assert.deepEqual(t.up.map((l) => l.t), ["orders"]);
+  assert.deepEqual(t.told, [{ text: "unique (order_id, said)", planned: true }]);
+  assert.match(read(dir, "kit/index.html"), /1 table no story explains/, "it has its reason, so it isn't listed as unexplained");
+  assert.match(ask(dir, "table", "audit_rows").stdout, /started by +no story: comes with the move to Postgres/);
+
+  put(dir, "db/migrations/0009_audit.sql", "CREATE TABLE audit_rows (id uuid PRIMARY KEY, order_id uuid NOT NULL REFERENCES orders(id), extra text);\n");
+  const out = build(dir);
+  assert.match(out, /differs {2}audit_rows\.said: planned text, not built/);
+  assert.match(out, /differs {2}audit_rows\.extra: built, not planned/);
+  assert.match(out, /differs {2}audit_rows: unique \(order_id, said\) is planned, not built/);
+
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md").replace("Planned: comes with the move to Postgres.", "Planned:"));
+  assert.match(build(dir, { ok: false }), /orders\.md:\d+: say why it is planned/);
+});
+
 test("the SQL reader ends with today's schema, keeps who made a rebuilt table, and says what it can't read", () => {
   const dir = keep(shop());
   put(dir, "db/migrations/0004_more.sql", `-- story: size-guide

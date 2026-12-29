@@ -23,11 +23,12 @@ const plugin = KIT_SCRIPTS.map((n) => contentId(readFileSync(join(WEB, n), "utf8
 const OLD = "e718c8f";
 const history = spawnSync("git", ["cat-file", "-e", `${OLD}^{commit}`], { cwd: root }).status === 0;
 const withHistory = { skip: !history && "this clone has no history" };
+const oldScripts = () => git(root, "ls-tree", "--name-only", `${OLD}:core/assets`).split("\n").filter((n) => KIT_SCRIPTS.includes(n));
 function oldShop(t, { edit } = {}) {
   const dir = project();
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const n of KIT_SCRIPTS) rmSync(join(dir, "kit", n));
-  for (const n of git(root, "ls-tree", "--name-only", `${OLD}:core/assets`).split("\n").filter((n) => KIT_SCRIPTS.includes(n))) put(dir, `kit/${n}`, git(root, "show", `${OLD}:core/assets/${n}`));
+  for (const n of oldScripts()) put(dir, `kit/${n}`, git(root, "show", `${OLD}:core/assets/${n}`));
   for (const n of ["kit.css", "src/kit.html", "kit.brief.md"]) put(dir, `kit/${n}`, git(root, "show", `${OLD}:examples/relay/${n}`).replace(/^(tracker|proof):.*\n/gm, "").replace(/^product:.*\n/m, "product: Juniper & Co\nproof: off\ndesigner: off\n"));
   if (edit) edit(dir);
   git(dir, "init", "-q");
@@ -67,6 +68,7 @@ test("a look changes nothing, and apply brings every script, rebuilds and can be
   assert.equal(git(dir, "status", "--porcelain"), "");
 
   const done = update(dir, "--apply");
+  assert.equal(done.status, 0, done.out);
   assert.equal(done.status, 0, done.out);
   assert.match(done.out, /The build is valid/);
   assert.deepEqual(scripts(dir), plugin);
@@ -144,4 +146,48 @@ for (const [engine, example] of [["godot", "game-inventory"], ["three", "three-i
   assert.match(run().stdout, /^Up to date/);
   put(dir, "kit/kit.css", `${read(dir, "kit/kit.css")}.ours{}\n`);
   assert.match(run().stdout, /^Up to date[\s\S]*own rules, so it stays/);
+});
+
+// A project whose kit/build.mjs and storybook.mjs are its own, around Kitflow's scripts in kit/vendor/kitflow/.
+function wrapped(t) {
+  const dir = project();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const n of KIT_SCRIPTS) rmSync(join(dir, "kit", n));
+  for (const n of oldScripts()) put(dir, `kit/vendor/kitflow/${n}`, git(root, "show", `${OLD}:core/assets/${n}`));
+  put(dir, "kit/storybook.mjs", 'export { storyIndex } from "./vendor/kitflow/storybook.mjs";\n');
+  put(dir, "kit/validate.mjs", 'export const ours = true;\n');
+  put(dir, "kit/build.mjs", 'import "./vendor/kitflow/storybook.mjs";\nconsole.log("\\nvalid · 0 warning(s)");\n');
+  return dir;
+}
+test("Kitflow's scripts in a folder of their own are found and updated, and the project's build stays", withHistory, (t) => {
+  const dir = wrapped(t);
+  put(dir, "lint.json", JSON.stringify(["build", "validate", "erd"].map((n) => `kit/vendor/kitflow/${n}.mjs`)));
+  put(dir, "about.html", ["build", "validate", "erd"].map((n) => `<code>kit/vendor/kitflow/${n}.mjs</code> kit/vendor/kitflow/${n}.mjs`).join("\n"));
+  git(dir, "init", "-q"); git(dir, "add", "-A"); git(dir, "commit", "-qm", "ours");
+  const look = update(dir);
+  assert.match(look.out, /^Kitflow 0\.31\.0 to /);
+  assert.match(look.out, /lint\.json: add .*ask\.mjs/);
+  assert.doesNotMatch(look.out, /about\.html|changed in this project/);
+  const done = update(dir, "--apply");
+  assert.equal(done.status, 0, done.out);
+  assert.equal(done.status, 0, `${done.status} ${done.out}`);
+  assert.deepEqual(KIT_SCRIPTS.map((n) => contentId(read(dir, `kit/vendor/kitflow/${n}`))), plugin);
+  assert.equal(git(dir, "status", "--porcelain", "--", "kit/build.mjs", "kit/storybook.mjs", "kit/validate.mjs"), "");
+  assert.match(update(dir).out, /^Up to date: kit\/vendor\/kitflow is on/);
+  assert.equal(spawnSync("sh", ["-c", done.out.match(/^To undo: (.*)$/m)[1]], { cwd: dir }).status, 0);
+  assert.equal(git(dir, "status", "--porcelain"), "");
+});
+
+test("a storybook.mjs of the project's own is an unknown version, not an ancient one, and edited scripts are not called the update's errors", withHistory, (t) => {
+  const own = oldShop(t, { edit: (d) => put(d, "kit/storybook.mjs", read(d, "kit/storybook.mjs").replace(/export const KITFLOW_VERSION.*/, "const ours = 1;")) });
+  assert.match(update(own).out, /^Kitflow of an unknown version to [\s\S]*What's new can't be told/);
+  assert.match(update(own, "--apply").out, /Nothing was changed[\s\S]*vendor\/kitflow/);
+  // The project's validate.mjs reports nothing, so every rule comes back when it is replaced.
+  const dir = oldShop(t, { edit: (d) => {
+    for (const n of [1, 2, 3, 4, 5]) put(d, `kit/src/screen-s${n}.html`, "<p>not a kit page</p>");
+    put(d, "kit/validate.mjs", read(d, "kit/validate.mjs").replace(/export function report\(\{ errors, warnings/, "export function report({ errors: theirs, warnings").replace(/(export function report[^\n]*\n)/, "$1  const errors = [];\n"));
+  } });
+  const r = update(dir, "--apply", "--replace-edited");
+  assert.match(r.out, /Errors the replaced scripts didn't report \(\d+\)/, r.out);
+  assert.match(r.out, /5 times: .*\n\s+in src\/screen-s1\.html, src\/screen-s2\.html/, r.out);
 });
