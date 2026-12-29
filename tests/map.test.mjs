@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const { parseTarget, splitTop } = await import(join(webAssets, "map.mjs"));
 let chromium = null;
@@ -21,7 +22,7 @@ try {
 function relayCopy(t) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-map-"));
   t.after(() => rmSync(dir, { recursive: true }));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }

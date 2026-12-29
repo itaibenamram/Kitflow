@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { root, WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 test("every plugin and kit folder holds the copy of core/ that sync-core writes (run node scripts/sync-core.mjs after editing core/)", () => {
   const run = spawnSync(process.execPath, [join(root, "scripts/sync-core.mjs"), "--check"], { encoding: "utf8" });
@@ -35,7 +36,7 @@ test("every file a skill or agent points at is inside its plugin", () => {
 
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-core-"));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }

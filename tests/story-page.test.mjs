@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const { arrange, childrenOf, settle } = await import(join(webAssets, "story-page.mjs"));
 const { text } = await import(join(webAssets, "validate.mjs"));
@@ -23,7 +24,7 @@ const skip = !chromium && "playwright is not installed";
 function relayCopy(t) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-story-"));
   t.after(() => rmSync(dir, { recursive: true }));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }

@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
 import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProofs, readSections, readStyle, readTracker, registryProblems, SETTLED, sinceReview, storyState, text, unseen } from "./validate.mjs";
+import { compareLook } from "./look.mjs";
 import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
 import { readApproved, readParts } from "./screens.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
@@ -37,7 +38,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         version: meta(kitPage.raw, "version") ?? "",
         // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
         // The parts, where each is used, and what in the kit needs attention (parts.mjs).
-        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "", { marked: readParts(kitDir).parts, locked: readApproved(kitDir) }),
+        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "", { marked: readParts(kitDir).parts, locked: readApproved(kitDir), look: compareLook(kitDir) }),
         ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
       }
     : null;

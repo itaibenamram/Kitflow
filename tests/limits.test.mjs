@@ -2,12 +2,13 @@
 // "unbounded resource use" and "fail-open completion" checks).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { root } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const load = (f) => import(pathToFileURL(join(root, "plugins/kitflow/assets", f)).href);
 const [V, S, M] = [await load("validate.mjs"), await load("shots.mjs"), await load("model.mjs")];
@@ -16,7 +17,7 @@ const node = (dir, ...a) => { const r = spawnSync(process.execPath, a, { cwd: di
 function copy(t) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-limits-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   return dir;
 }
 const edit = (f, a, b) => { const s = readFileSync(f, "utf8"); const n = s.replace(a, b); assert.notEqual(n, s, `${f}: nothing to change`); writeFileSync(f, n); };
@@ -71,7 +72,7 @@ test("a review without pictures is marked unseen, and the build says nobody saw 
 test("a schema script that writes nothing is an error, and a folder that links to itself is walked once", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-limits-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(join(root, "examples/relay"), join(dir, "kit"), { recursive: true });
+  copyRelay(join(dir, "kit"));
   mkdirSync(join(dir, "db"));
   writeFileSync(join(dir, "db/1.sql"), "CREATE TABLE a (id int);\n");
   symlinkSync(join(dir, "db"), join(dir, "db/one"));

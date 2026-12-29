@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gameAssets, gameExample, root, threeExample, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const node = (...args) => { const r = spawnSync(process.execPath, args, { encoding: "utf8" }); return { status: r.status, said: r.stdout + r.stderr }; };
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
@@ -18,6 +19,7 @@ function using(from, fn) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-nothing-"));
   try {
     cpSync(from, dir, { recursive: true, filter: (s) => !/node_modules|\/\.godot$/.test(s) });
+    if (from.endsWith("relay")) copyRelay(dir);
     return fn(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -56,6 +58,7 @@ test("an option that needs a value doesn't run without it", () => using(gameExam
   assert.equal(gen.status, 1, gen.said);
   assert.match(gen.said, /--version needs a number/);
   for (const args of [["--steps"], ["--steps=2"], ["--steps", "two"]]) assert.equal(node(join(gameAssets, "shots.mjs"), join(dir, "kit"), "equip-sword", ...args).status, 1, args.join(" "));
+  for (const file of [[], ["src/look.scss"]]) assert.equal(node(join(dir, "kit/build.mjs"), "--start-look", ...file).status, 1, file.join(" "));
   for (const args of [["--verify"], ["--brief"], ["--record"], ["--record", "G1.1", "maybe"]]) assert.equal(node(join(dir, "kit/validate.mjs"), ...args).status, 1, args.join(" "));
 }));
 

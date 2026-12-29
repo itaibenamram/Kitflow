@@ -14,6 +14,7 @@ include: { skeletons: true, motion: state, data_viz: false, forms: true, tables:
 stories: { check_prefix: L, decision_prefix: D-, status: [not started, partly, done], approver: the product owner }
 kit_dir: kit
 tracker: { kind: github, repo: relay-app/relay }   # off (the default) | { kind: github | gitlab, repo: owner/name, host: … }
+look: relay/app/look.css     # the app's style file, from the project's root; kit.css takes its values from there
 ---
 
 ## Product

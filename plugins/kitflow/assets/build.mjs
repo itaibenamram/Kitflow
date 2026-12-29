@@ -2,6 +2,7 @@
 // Kitflow build. Inlines kit.css and icons.svg into every src/*.html, writes the self-contained
 // pages next to this file (drawing each <pre class="model"> as a data model diagram), a markdown twin of each flow in stories/, and the storybook index.html; then validates.
 // Usage: node kit/build.mjs        (exit 1 when validation finds errors)
+//        node kit/build.mjs --start-look src/look.css   the kit's values become the app's first style file (look.mjs)
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
@@ -14,12 +15,19 @@ import { readPage, srcPages } from "./pages.mjs";
 import { kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
 import { modelNotes, refreshSchema } from "./model.mjs";
+import { drawLook, startLook } from "./look.mjs";
 import { pageData } from "./model-page.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-refuseUnknownOptions(process.argv.slice(2), ["--adopt-history"]);
-const css = readFileSync(join(here, "kit.css"), "utf8");
+refuseUnknownOptions(process.argv.slice(2), ["--adopt-history", "--start-look"]);
+if (process.argv.includes("--start-look")) {
+  try { console.log(startLook(here, process.argv[process.argv.indexOf("--start-look") + 1])); } catch (e) { stop([e.message]); }
+}
+// The app's look first: a link that no longer holds stops the build before a page is drawn, so none shows an old value.
+const look = drawLook(here);
+if (look.errors.length) stop(look.errors);
+const css = look.css;
 const icons = readFileSync(join(here, "icons.svg"), "utf8");
 const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.svg"), "utf8") : "";
 
@@ -135,7 +143,7 @@ for (const name of srcPages(here)) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
   const { raw, uses, parts: placed } = readPage(here, name, { screens, kit: kitParts, record, word: checkWord });
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
-  let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+  let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => (name === "kit.html" ? css + look.note : css)).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
   if (!page.includes("kitflow-embed")) page = withWayHome(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name);
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
@@ -242,10 +250,15 @@ const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
 if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...reading.warnings, ...index.model.warnings.filter((w) => !(reading.errors.length + reading.warnings.length) || !/ changed since the data model was read/.test(w))); }
-for (const line of [...reading.lines, ...modelNotes(model)]) console.log(line);
+for (const line of [...look.lines, ...reading.lines, ...modelNotes(model)]) console.log(line);
 if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);
 process.exit(result.errors.length ? 1 : 0);
+
+function stop(errors) {
+  report({ errors, warnings: [] });
+  process.exit(1);
+}
 
 // A new story's checks go into stories/checks.md by themselves: every check a step shows that has no row yet gets one,
 // "not started", with the page's words. Only a check the story's brief names, so a mistyped ID still fails the build.
