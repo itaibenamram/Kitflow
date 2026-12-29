@@ -91,6 +91,8 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     const tab = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
     await tab.goto(pathToFileURL(page).href);
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
+    // The bar that follows the reader would stand over the frames in every picture.
+    await tab.addStyleTag({ content: ".sp-bar{position:static!important}" });
     const steps = await tab.$$("section.step");
     for (const [s, step] of steps.entries()) {
       if (only && !only.includes(s + 1)) continue;

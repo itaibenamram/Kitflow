@@ -69,7 +69,9 @@ for (const p of PLUGINS) {
   });
 
   test(`${p}: every kit script and option its instructions and messages name exists`, () => {
-    const inKit = (name) => kitScripts.includes(name);
+    // kit/schema.mjs is the project's own: the agent writes it, as references/schema-reader.md in this plugin says.
+    const own = existsSync(join(home(p), "references/schema-reader.md")) ? ["schema.mjs"] : [];
+    const inKit = (name) => kitScripts.includes(name) || own.includes(name);
     broken(p, [...docs(p), ...scripts(p)], (text) => [
       ...[...text.matchAll(/(?<![\w/])(?:kit|<kit>)\/([\w-]+\.mjs)/g)].map(([all, name]) => [all, inKit(name) || (p === "kitflow" && GAME_KIT_SCRIPTS.includes(name))]), // shared scripts explain the game ones too
       // node kit/build.mjs --adopt-history: the option is one the script knows

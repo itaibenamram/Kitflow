@@ -143,6 +143,7 @@ export function parseFlow(html) {
     open: items(blockById(html, "open")),
     decided: items(blockById(html, "decided")),
     changed: changedHtml ? rows(changedHtml) : [],
+    namesTables: /\bdata-(?:tables|col)="[^"]/i.test(html),
     modules: all(/<section[^>]*class="[^"]*\bmodule\b[^"]*"[^>]*>([\s\S]*?)<\/section>/gi, html).map((m) => ({
       id: (m[0].slice(0, m[0].indexOf(">")).match(/\bid="([^"]*)"/i) || [])[1] ?? "",
       title: text((m[1].match(/<h2[^>]*>([\s\S]*?)<\/h2>/i) || [])[1]),
@@ -150,6 +151,7 @@ export function parseFlow(html) {
       tables: all(/<table[^>]*>([\s\S]*?)<\/table>/gi, m[1]).map((t) => rows(t[1])).filter((r) => r.length > 1),
       code: codeBlocks(m[1]),
       models: all(/<pre[^>]*class="[^"]*\bmodel\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi, m[1]).map((x) => x[1]),
+      namesTables: /\bdata-tables="[^"]/i.test(m[0].slice(0, m[0].indexOf(">"))),
       isDataModel: /\bid="data-model"/i.test(m[0].slice(0, m[0].indexOf(">"))) || /data model/i.test(text((m[1].match(/<h2[^>]*>([\s\S]*?)<\/h2>/i) || [])[1])),
       diagram: /<pre[^>]*class="[^"]*\bmodel\b|<svg[^>]*class="[^"]*\berd\b/i.test(m[1]),
     })),
@@ -1007,7 +1009,7 @@ export function validate(kitDir) {
       if ((version > 1 || flow.preset === "delta") && flow.changed.length < 2) err(f, 'version > 1 needs <section id="changed"> with a table of what changed');
       if (MODULE_PRESETS.includes(flow.preset) && !flow.modules.length) warn(f, 'blueprint/delta with no <section class="module">');
       for (const m of flow.modules.filter((x) => x.isDataModel)) {
-        if (!m.diagram || m.code.length) err(f, `Data model must be a diagram: write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
+        if ((!m.diagram && !m.namesTables) || m.code.length) err(f, `Data model must be a diagram: name its tables in data-tables="…" on the section, or write things and links in <pre class="model"> (see story-anatomy.md), not text or <pre class="code">`);
         for (const src of m.models) for (const e of checkModel(src)) err(f, `data model: ${e}`);
       }
 
@@ -1101,7 +1103,7 @@ export function validate(kitDir) {
       const contractData = flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c)));
       const dataModel = section(flow, "data-model");
       if (brief && !["yes", "no"].includes(storesData)) rule(`stories/${slug}.brief.md`, `needs stores_data: yes or no (does this flow store or read data?)${later}`);
-      if ((storesData === "yes" || (storesData === undefined && contractData)) && !dataModel) rule(f, `stores or reads data but has no Data model diagram (<section class="module" id="data-model"> with <pre class="model">)${later}`);
+      if ((storesData === "yes" || (storesData === undefined && contractData)) && !dataModel && !flow.namesTables) rule(f, `stores or reads data but has no Data model diagram and names no table: put data-tables="orders, order_items" on its steps, or add the diagram (<section class="module" id="data-model"> with <pre class="model">)${later}`);
       for (const src of dataModel?.models ?? []) {
         const { things } = parseModel(src);
         const screens = flow.steps.map((st) => `${st.title} ${st.text} ${st.screen}`).join(" ");
@@ -1391,7 +1393,16 @@ if (isMain && process.argv[2] === "--record") {
   console.log(`ERROR unknown option ${process.argv[2]}; use --verify <slug>, --record <ID> pass|fail "<evidence>", --brief <file>, or nothing to check the kit`);
   process.exit(1);
 } else if (isMain) {
-  const result = validate(dirname(script));
-  report(result);
-  process.exit(result.errors.length ? 1 : 0);
+  const kitDir = dirname(script);
+  const result = validate(kitDir);
+  const done = () => { report(result); process.exit(result.errors.length ? 1 : 0); };
+  // The data model's own problems need every story read, which model.mjs does with functions of this file; so not awaited.
+  if (["map/schema.json", "src/model"].some((f) => existsSync(join(kitDir, f))) && existsSync(join(kitDir, "model.mjs"))) {
+    Promise.all([import("./pages.mjs"), import("./storybook.mjs")]).then(([{ readPages }, { storyIndex }]) => {
+      const { model } = storyIndex(kitDir, readPages(kitDir));
+      result.errors.push(...(model?.errors ?? []));
+      result.warnings.push(...(model?.warnings ?? []));
+      done();
+    });
+  } else done();
 }

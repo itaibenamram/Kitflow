@@ -39,3 +39,7 @@
 | D-35 | "Being built" on home lists only stories in development; shipped ones stay in their section | 2026-12-29 | flow-sections-and-search |
 | D-36 | A part no story uses never fails the build; it is a line under Needs attention, since a new kit has many before its first stories | 2026-12-29 | flow-kit-in-storybook |
 | D-37 | A kit page opened by itself shows a link to the storybook and never jumps there; agents and tests open the page alone | 2026-12-29 | flow-kit-in-storybook |
+| D-38 | One command for all of Kitflow, `node kit/ask.mjs` and a verb; each module brings its own | 2026-12-29 | flow-data-model-page |
+| D-39 | The agent proposes plain names, one-line sentences and areas once, the owner checks them once, and the build lists tables added since with no name | 2026-12-29 | flow-data-model-page |
+| D-40 | A planned column that isn't in the code, or came out different, never fails the build; it shows on the column and in the build's list | 2026-12-29 | flow-data-model-page |
+| D-41 | Games get only the written example of a save file's reader, since the game bundle is frozen | 2026-12-29 | flow-data-model-page |
