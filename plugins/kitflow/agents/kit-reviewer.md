@@ -16,7 +16,7 @@ You review a UI kit you did not write. You get the kit folder (usually `kit/`). 
    - **House rules are shown.** Each house rule in the brief appears in at least one figure or caption.
    - **Real content.** Demos use the product's own nouns and realistic values, never "Lorem" or "Item 1".
    - **Light and dark.** Colors go through tokens (`light-dark()`), so both themes work.
-4. If you can open a browser, screenshot the built `<kit>/kit.html` in light and dark and add any visual breakage you see.
+4. If you can open a browser, screenshot the built `<kit>/kit.html` in light and dark and add any visual breakage you see. If you can't, say in the report that nobody saw the kit drawn.
 
 ## Report
 

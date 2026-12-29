@@ -84,7 +84,7 @@ test("a schema script that writes nothing is an error, and a folder that links t
   writeFileSync(join(dir, "kit/schema.mjs"), "console.log('done');\n");
   const r = node(dir, "kit/build.mjs");
   assert.equal(r.status, 1, r.out);
-  assert.match(r.out, /^ERROR.*wrote no kit\/map\/schema\.json/m);
+  assert.match(r.out, /^ERROR.*wrote no new kit\/map\/schema\.json/m);
 });
 
 test("with proof: off nothing is called proven", (t) => {
@@ -137,6 +137,8 @@ test("a check the page lost stops an open story, and a settled one says so", (t)
   r = node(dir, "build.mjs");
   assert.match(r.out, /^warn.*no step shows/m);
   assert.doesNotMatch(r.out, /^ERROR.*no step shows/m);
+  edit(join(dir, "kit.brief.md"), /^tracker:.*$/m, "$&\nproof: require");
+  assert.match(node(dir, "build.mjs").out, /^ERROR.*no step shows/m, "strict proof doesn't lose it with the page");
 });
 
 test("a kit brief whose settings can't be read is an error, so proof: require can't fall away in silence", (t) => {

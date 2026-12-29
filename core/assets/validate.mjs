@@ -578,6 +578,7 @@ function evidenceFound(e, kitDir, facts) {
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p) && statSync(p).isFile());
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
   // A test is named as written, or as a function: "stacks merge up to 20" is test_stacks_merge_up_to_20().
+  if (e.kind === "shot" && !statSync(file).size) return { ok: false, why: `evidence ${e.file} is an empty file` };
   if (e.kind !== "test") return { ok: true };
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
   const live = (src) => src.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)|\b(?:test|it|describe)\.(?:skip|todo)\(|\bx(?:it|test|describe)\(/.test(l)).join("\n");
@@ -1207,7 +1208,8 @@ export function validate(kitDir) {
       }
       // What a story counts comes from its page, so a check the page lost would leave it looking complete.
       const lost = [...new Set([...briefChecks(kitDir, slug, brief?.number), ...[...checks].filter(([, row]) => row.flow === `flow-${slug}`).map(([id]) => id)])].filter((id) => !ids.has(id));
-      if (lost.length) rule(f, `no step shows ${lost.join(", ")}, which the brief or stories/checks.md gives this story; draw ${lost.length > 1 ? "them" : "it"}, or take ${lost.length > 1 ? "them" : "it"} out of both${later}`);
+      // Strict proof would otherwise lose the check with the page.
+      if (lost.length) (level === "require" ? err : rule)(f, `no step shows ${lost.join(", ")}, which the brief or stories/checks.md gives this story; draw ${lost.length > 1 ? "them" : "it"}, or take ${lost.length > 1 ? "them" : "it"} out of both${level === "require" ? "" : later}`);
 
       if (prList(brief?.prs).length) namesPrs = true;
       if (story.asksPr) warn(b, `every check is ${proof ? "proven" : "done"} and no pull request is named; add prs: [<number>] and the story ships once it merges (prs: none when the project has no pull requests)`);
