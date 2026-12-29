@@ -136,3 +136,19 @@ test("verify, story-build and /story ask what is left or read the story's page, 
     assert.doesNotMatch(story, /stories that are waiting/);
   }
 });
+
+test("K21.7 the writer holds a request against earlier decisions, the reviewer holds the story against them, and an answer that replaces one is written down", () => {
+  for (const p of PLUGINS) {
+    const interview = read(join(home(p), "skills/story-interview/SKILL.md"));
+    const steps = interview.slice(interview.indexOf("1. **Read first.**"), interview.indexOf("4. **Write the story brief**"));
+    assert.match(steps, /hold the request against every row of `kit\/stories\/decisions\.md`/);
+    assert.match(steps, /changes D-n: <what>` there and ask it under \*\*Open\*\*/);
+    assert.match(interview, /^## Follows /m);
+    const reviewer = read(join(home(p), "agents/story-reviewer.md"));
+    assert.match(reviewer, /against every row of `<kit>\/stories\/decisions\.md` that isn't superseded/);
+    assert.match(reviewer, /its checks against each other, its edge cases and its screens\. Two that can't both be true are a `\[must\]`: quote both sides/);
+    const revise = read(join(home(p), "skills/story-revise/SKILL.md"));
+    assert.match(revise, /write `\(superseded by D-n\)` in the old row/);
+    assert.match(revise, /in the brief of the story it was made in, add `- D-n: <what it means there>`/);
+  }
+});

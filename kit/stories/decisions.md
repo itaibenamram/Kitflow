@@ -53,3 +53,5 @@
 | D-49 | The trial dropped the story question, so code starts from the story's own page, kit/stories/<story>.md | 2026-12-29 | flow-agent-commands |
 | D-50 | A part the kit has marked fails the build when a story waiting for approval copies it by hand, unless the step gives a reason | 2026-12-29 | flow-named-parts |
 | D-51 | A difference between the kit and the app doesn't stop the build; it stays listed until the owner says which one is right | 2026-12-29 | flow-shared-look |
+| D-52 | A decision number that means two things fails the build for a story not yet approved; approved stories get one summary line | 2026-12-29 | flow-follow-decisions |
+| D-53 | If the trial shows no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions | 2026-12-29 | flow-follow-decisions |
