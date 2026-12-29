@@ -64,6 +64,8 @@ function loadPlaywright(kitDir) {
 }
 
 export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, playwright = loadPlaywright(kitDir) } = {}) {
+  // The story's folder in .shots is emptied below, so its name must be a name: never a path to somewhere else.
+  if (/[\\/]/.test(slug) || /^\.*$/.test(slug)) throw new Error(`"${slug}" is not a story's name: give the part after flow- in its file name, such as export-room`);
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
@@ -88,15 +90,15 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     return { skipped: `Playwright's browser could not start (${e.message.split("\n")[0]}). If it isn't installed: npx playwright install chromium`, files: [], screens, since };
   }
   const out = join(kitDir, ".shots", slug);
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-  writeFileSync(join(kitDir, ".shots", ".gitignore"), "*\n");
   const files = [];
   const noFrame = [];
   const noPhone = [];
   const cutOff = [];
   let sideways = 0;
   try {
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(kitDir, ".shots", ".gitignore"), "*\n");
     const tab = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
     await tab.goto(pathToFileURL(page).href);
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
