@@ -37,6 +37,8 @@
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
+21  Write each story against the decisions already made (follow-decisions) · for approval · Story to product
+    As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
 
 # Links: from → type → to (cites): why
 agent-commands → builds on → verified-checks (K2.14)
@@ -50,6 +52,11 @@ data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
 data-model-page → builds on → verified-checks
+follow-decisions → builds on → agent-commands
+follow-decisions → builds on → data-model-page
+follow-decisions → builds on → connected-stories
+follow-decisions → changes → storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
+follow-decisions → relates to → context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
 kit-in-storybook → builds on → storybook-shell
 kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version

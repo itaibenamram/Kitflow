@@ -1,0 +1,90 @@
+---
+flow: follow-decisions
+title: Write each story against the decisions already made
+short: Follow decisions
+number: 21
+preset: blueprint
+roles: [product owner, story writer, story reviewer]
+sources:
+  - Itai (2026-12-29), "we want to concentrate on the feedback and improve based on the feedback if it's good"
+  - A review by an agent that used Kitflow on a large product, and a count of the contradictions it found
+  - Itai (2026-12-29), "I approve the brief, build the story, review it, see that another Opus agent approves it, then let's build it"
+depends_on: [flow-agent-commands, flow-data-model-page, flow-connected-stories]
+stores_data: no
+epic: 62
+section: map
+icon: info
+issues: [87]
+status: for approval
+prs: []
+version: 1
+---
+
+## Story
+
+As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it. I never approve two stories that disagree without being told.
+
+## Screens
+
+Starts from: Storybook › Decisions
+
+1. **Read a decision with what it touches.** The Decisions page shows each decision, what it is about, the decision it replaced, and the stories that follow it. (K21.1)
+2. **See which earlier decisions a new story follows or changes.** Before you approve a story, it lists them in the main list's own words. A change to an earlier decision is asked as a question, never made quietly. (K21.2, K21.3)
+3. **Replace a decision and see who still follows the old one.** Those stories are listed under Needs you until each one follows the new decision or says why nothing changes. Approved screens are never edited. (K21.4)
+4. **Ask from the terminal.** A writer or reviewer asks for the decisions that touch a story, a table or a word, and gets each with its stories. The writer asks before the brief. The reviewer holds the story against the answer, and its checks against each other and its screens, and quotes both sides of any disagreement. (K21.5, K21.7)
+5. **Stop a number that means two things.** The build fails when a story waiting for approval uses a decision's number for something else, and prints both. An approved story gets one summary line instead. (K21.6)
+
+## How it is written
+
+- A decision's row in `stories/decisions.md` gets one optional cell, **About**: tables or plain words, `limits, agents`. A list without the column works as before, and a decision without it is found by its own words and its story.
+- A replaced decision says `(superseded by D-16)` in its own row, as today. Nothing else is written: what it replaced and who follows it are worked out.
+- A brief lists what it follows under `## Follows`, by number: `- D-12`, `- changes D-9: agents may lower a limit`. The words come from the main list. A decision cited anywhere else in the brief counts as followed too.
+- A story that cites both the old decision and the new one has dealt with the change: `- D-16: nothing changes here, the hand-off never sets a limit`.
+
+## Code hygiene
+
+- `core/assets/decisions.mjs` (NEW) reads the list, who follows what, what was replaced and what a number means; owns the verb decisions
+- `core/assets/ask.mjs` (changed) sends decisions there
+- `core/assets/validate.mjs` (changed) the optional About cell; the errors and the summary line
+- `core/assets/storybook.mjs` (changed) the Decisions page and Needs you
+- `core/assets/story-page.mjs` (changed) the earlier decisions on a story's page
+- `core/assets/build.mjs` (changed) hands the page and its markdown twin the list's words
+- `core/assets/whats-new.mjs` (changed) one row for the release
+- `scripts/sync-core.mjs` (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
+- `story-interview, story-reviewer, both plugins; core/skills/story-revise` (changed) when to ask, and what to hold against what
+- `story-anatomy.md, kit-anatomy.md, README.md` (changed) the About cell, Follows and the command
+- `kit/` (changed) kit 1.11: a decision with what it is about and who follows it
+- `tests/decisions.test.mjs` (NEW) K21.1 to K21.6; `tests/instructions.test.mjs` (changed) K21.7
+- No schema change, no migration and no index file.
+
+## Connects to
+
+- changes flow-storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
+- relates flow-context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
+
+## Left out
+
+- A separate file of rules. It would repeat the decisions.
+- A build that judges whether two decisions disagree. It can check numbers and links; meaning takes a reader.
+- An extra agent. Story 7 proposed one that looks for contradictions, and it was dropped on December 28. This gives the lookup to the writer and reviewer who already run.
+- Shared example people and numbers. They come later.
+
+## Assumed
+
+- A decision without data named is still found by its words and by the story it came from, so old lists work without edits.
+- A story cites only the number. The page fills in the words.
+- What a decision is about is written once, by whoever adds the row. Kitflow never guesses it.
+- (added while drawing) The examples are made up for Relay, the example app that ships with Kitflow.
+
+## Trial
+
+The same stories go to a writer and a reviewer, with and without this, on two products of different kinds, each with known contradictions and some stories that have none. Count what each run misses, what it reports wrongly, and the tokens used.
+
+## Decided
+
+- D-52
+- D-53
+
+## Open
+
+- Approve this flow, or mark changes on it.

@@ -669,6 +669,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -809,8 +814,8 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
   <header class="sp-head">
 <h1>Hear what a new story builds on before I approve it</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 4 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/30" target="_blank" rel="noopener">#30</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 1 connected story</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 4 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/30" target="_blank" rel="noopener">#30</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 2 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-follow-decisions.html" title="the same goal, reached by the writer and reviewer who already run, without another agent">Follow decisions</a></span></span></div>
 </header>
 
   <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset blueprint · for product owner, coding agent · stores data: no.</p>

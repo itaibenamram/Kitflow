@@ -666,6 +666,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}

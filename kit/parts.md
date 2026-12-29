@@ -107,8 +107,8 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 
 - **Checks table** (`reg`): ID, status and story never wrap and shrink to their content; the check text takes the rest. The story is named ("Money movements · step 3"), never "Flow 11".
   `div(table.reg(tr(th.fit ×3) + tr(td.fit.id + td.fit(span.cst) + td.fit(a.story(span.at))) ×2))`
-- **Decision** (`dec`): Decisions are grouped by the story they were made in. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. A replaced decision is struck through and names the one that replaced it.
-  `.fold(.fh(svg.i.sm + span.meta) + .dec(span.id + span.hl + span.dt + span.why) + .dec.old(span.id + span.hl + span.dt + span.why + span.by))`
+- **Decision** (`dec`): Decisions are grouped by the story they were made in. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. A replaced decision is struck through and names the one that replaced it. The last line says what it is about, what it replaced and which stories follow it, each a link.
+  `.fold(.fh(svg.i.sm + span.meta) + .dec(span.id + span.hl + span.dt + span.why + span.of) + .dec.old(span.id + span.hl + span.dt + span.why + span.by))`
 
 ## Proof
 

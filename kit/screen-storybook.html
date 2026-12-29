@@ -662,6 +662,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -733,7 +738,7 @@ html .step>.frame.phone{order:-1}}
 <div class="kit-bar"><a class="kit-home" href="index.html#screen-storybook"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a><a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">screen · v6</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
   <div class="flow-head"><h1>The storybook shell, on one of its own pages</h1><span class="grow"></span><span class="chip line">v6</span></div>
-  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: nav, group, stories, more, title, tools, page, needs, over.</p>
+  <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: nav, group, stories, more, title, tools, page, needs, over, product.</p>
   <div class="steps">
 <div class="frame desktop" style="height:800px" data-screen="storybook@6"><div class="shell">
     <nav class="shell-side">
@@ -768,7 +773,7 @@ html .step>.frame.phone{order:-1}}
   </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>
-  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-data-model-page.html">See what each piece of data is for, what drives it and what depends on it</a></td><td>v3</td><td>shipped</td></tr><tr><td><a href="flow-kit-in-storybook.html">Ask the UI kit where a part is used and what needs attention, without leaving the story</a></td><td>v4</td><td>shipped</td></tr><tr><td><a href="flow-map-page.html">See the whole product as one map of stories</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-named-parts.html">Draw screens from the kit's own parts, by name</a></td><td>v6</td><td>shipped</td></tr><tr><td><a href="flow-sections-and-search.html">Find any story by the part of the product it belongs to, or by any word in it</a></td><td>v2</td><td>shipped</td></tr><tr><td><a href="flow-shared-look.html">Draw the kit in the app's own colors, font and corners</a></td><td>v6</td><td>shipped</td></tr><tr><td><a href="flow-style-page.html">Read the rules my comments made, and where each story bent them</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-verified-checks.html">Trust that every check was really verified</a></td><td>v4</td><td>shipped</td></tr></table>
+  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-data-model-page.html">See what each piece of data is for, what drives it and what depends on it</a></td><td>v3</td><td>shipped</td></tr><tr><td><a href="flow-follow-decisions.html">Write each story against the decisions already made</a></td><td>v6</td><td>for approval</td></tr><tr><td><a href="flow-kit-in-storybook.html">Ask the UI kit where a part is used and what needs attention, without leaving the story</a></td><td>v4</td><td>shipped</td></tr><tr><td><a href="flow-map-page.html">See the whole product as one map of stories</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-named-parts.html">Draw screens from the kit's own parts, by name</a></td><td>v6</td><td>shipped</td></tr><tr><td><a href="flow-sections-and-search.html">Find any story by the part of the product it belongs to, or by any word in it</a></td><td>v2</td><td>shipped</td></tr><tr><td><a href="flow-shared-look.html">Draw the kit in the app's own colors, font and corners</a></td><td>v6</td><td>shipped</td></tr><tr><td><a href="flow-style-page.html">Read the rules my comments made, and where each story bent them</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-verified-checks.html">Trust that every check was really verified</a></td><td>v4</td><td>shipped</td></tr></table>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
