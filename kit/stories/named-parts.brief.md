@@ -15,6 +15,7 @@ epic: 35
 section: pages
 issues: [75]
 status: approved
+screens_after: { storybook: same }
 prs: [76]
 version: 1
 ---
