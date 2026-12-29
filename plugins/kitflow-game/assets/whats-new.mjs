@@ -36,4 +36,5 @@ export const NEWS = [
   { version: "0.39.0", say: "Kitflow's own blocks are readable on any kit, and the storybook's sidebar can be resized." },
   { version: "0.40.0", say: "Story pages always have space at their sides, and no sideways scrollbar." },
   { version: "0.40.0", say: "/kit update brings a project to the newest Kitflow and offers what it doesn't use yet." },
+  { version: "0.41.0", say: "The data model shows the rules a table keeps in the database (uniqueness among some rows, row-level security, triggers, revoked rights, keys of several columns), and a story can plan them." },
 ];
