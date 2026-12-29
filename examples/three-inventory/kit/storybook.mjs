@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
 import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
-import { kitParts } from "./parts.mjs";
+import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,12 +27,14 @@ const kitflowTag = (id) => `<span${id ? ` id="${id}"` : ""} class="sb-kitflow" t
 // styleCommit is the short sha of STYLE.md's last commit, when build.mjs could read it from git.
 export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleCommit = null } = {}) {
   const kitPage = built.find((p) => p.name === "kit.html");
+  const flows = built.filter((p) => meta(p.raw, "type") === "flow").map((p) => ({ slug: p.name.replace(/^flow-|\.html$/g, ""), steps: parseFlow(p.raw).steps }));
   const kit = kitPage
     ? {
         title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit",
         version: meta(kitPage.raw, "version") ?? "",
         // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
-        parts: kitParts(kitPage.raw).map(({ id, name, section, rule }) => ({ id, name, section, rule })),
+        // The parts, where each is used, and what in the kit needs attention (parts.mjs).
+        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : ""),
         ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
       }
     : null;
@@ -219,7 +221,7 @@ export function storybookData(index) {
   const say = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   return {
     proof,
-    kit: kit && { title: kit.title, version: kit.version, ...(kit.needs ? { needs: kit.needs } : {}) },
+    kit: kit && { title: kit.title, version: kit.version, sections: kit.sections, loose: kit.loose, findings: kit.findings, reach: kit.reach, ...(kit.needs ? { needs: kit.needs } : {}) },
     screens,
     stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
@@ -302,7 +304,36 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-top button.ib { border: 0; background: none; padding: 0; font: inherit; }
 .sb-top button.ib:hover { background: var(--sunk); }
 .sb-body.framed > [data-view="page"] { display: block; height: 100%; max-width: none; }
+.sb-frames { position: relative; height: 100%; }
+.sb-frames iframe { position: absolute; inset: 0; }
 #sb-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.sb-frames iframe.off { visibility: hidden; width: 100%; height: 100%; border: 0; }
+.sb-stage { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* The kit inside the storybook (story 15): its sections under its row, the way back, and a part beside the page. */
+.sb-ksecs { display: none; }
+body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
+.sb-ksecs .sb-srow { padding-left: 33px; min-height: 26px; }
+.sb-ksecs .sb-srow::before { content: none; }
+.sb-back { display: inline-flex; align-items: center; gap: 5px; flex: none; max-width: 220px; height: 26px; padding: 0 9px 0 6px; border: 1px solid var(--line2); border-radius: var(--r); color: var(--ink2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.sb-back:hover { background: var(--sunk); color: var(--ink); }
+.sb-back span { overflow: hidden; text-overflow: ellipsis; }
+.sb-part { position: absolute; inset: 0 0 0 auto; z-index: 6; width: min(420px, 100%); display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line2); box-shadow: var(--sh); outline: none; }
+.sb-part-h { display: flex; align-items: center; gap: 8px; flex: none; padding: 9px 10px 9px 16px; border-bottom: 1px solid var(--line); }
+.sb-part-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-part-h button { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; }
+.sb-part-b { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 12px; padding: 14px 16px; }
+.sb-part-b p { margin: 0; font-size: var(--fs-sm); color: var(--ink2); }
+.sb-live { padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.sb-live iframe { display: block; width: 100%; height: 60px; border: 0; background: none; }
+.sb-uses-t { display: flex; align-items: baseline; gap: 8px; } .sb-uses-t .xs { margin-left: auto; }
+.sb-uses .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-use { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; font-size: var(--fs-sm); }
+.sb-use > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-use > .s { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60%; }
+.sb-use .s a { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.sb-use .s a:hover { background: var(--selb); }
+.sb-part-f { display: flex; align-items: center; gap: 8px; flex: none; padding: 9px 16px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
+.sb-part-f span:last-child { margin-left: auto; }
 .sb-scrim { display: none; }
 
 .sb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -535,6 +566,12 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
   .sb-hit .w { max-width: 120px; }
   .sb-scope .sb-fchip, .sb-more, .sb-hits .sb-none .btn { height: 40px; padding: 0 12px; }
   .sb-q .btn { display: inline-flex; min-height: 40px; } .sb-q .kbd, .sb-ft { display: none; }
+  .sb-ksecs .sb-srow { min-height: 44px; }
+  .sb-back { height: 44px; max-width: 45%; border: 0; padding: 0 4px 0 0; color: var(--acc); } .sb-back:hover { background: none; color: var(--acc); }
+  .sb-part { position: fixed; inset: 0; z-index: 40; width: auto; border: 0; }
+  .sb-part-h button { width: 44px; height: 44px; }
+  .sb-use { min-height: 44px; } .sb-use .s a { min-width: 44px; height: 40px; }
+  .sb-part-f .btn { height: 44px; } .sb-part-f .esc, .sb-part-f:not(:has(.btn)) { display: none; }
   .sb-map-desk { display: none; }
   .sb-map-phone { display: block; }
   .sb-topfind { display: inline-grid; }
@@ -548,16 +585,69 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const frame=$('sb-frame'),body=document.querySelector('.sb-body'),menu=$('sb-menu'),pal=$('sb-pal'),q=$('sb-q'),hits=$('sb-hits');
+const body=document.querySelector('.sb-body'),menu=$('sb-menu'),pal=$('sb-pal'),q=$('sb-q'),hits=$('sb-hits');
 const views=[...document.querySelectorAll('[data-view]')],navs=[...document.querySelectorAll('[data-route]')];
 const strip=t=>'<span class="sb-strip '+esc(t||'')+'"></span>';
 const nameOf=s=>s.short||s.title;
 const SCHEMES=['light dark','light','dark'];
-let scheme='light dark',cur='',route='home',jump=null,stepJump=null,decJump=null,ruleJump=null,scope='',width=null,lastFocus=null;
+let frame=$('sb-frame'),scheme='light dark',route='home',jump=null,stepJump=null,decJump=null,ruleJump=null,scope='',width=null,lastFocus=null;
 try{scheme=localStorage.getItem('kit-scheme')||'light dark'}catch{}
-const toFrame=m=>{try{frame.contentWindow.postMessage(m,'*')}catch{}};
-frame.addEventListener('load',()=>{toFrame({kitScheme:scheme});if(width)toFrame({kitWidth:width})});
-document.querySelectorAll('.sb-top [data-scheme]').forEach(b=>b.addEventListener('click',()=>{if(SCHEMES.includes(b.dataset.scheme)){scheme=b.dataset.scheme;toFrame({kitScheme:scheme})}}));
+const post=(el,m)=>{try{el.contentWindow.postMessage(m,'*')}catch{}},toFrame=m=>post(frame,m);
+// The last three pages stay loaded, so going back to one shows it as it was: its place, its opened rows.
+const frames=[{el:frame,file:'',used:0}];
+let used=0;
+const ready=f=>f.el.addEventListener('load',()=>{if(!f.file)return;post(f.el,{kitScheme:scheme});if(width)post(f.el,{kitWidth:width});if(f.y)post(f.el,{kitY:f.y});f.y=0});
+ready(frames[0]);
+const curFile=()=>frames.find(f=>f.el===frame).file;
+function openFile(file,hash,y){
+  let f=frames.find(x=>x.file===file);
+  const fresh=!f;
+  if(!f)f=frames.find(x=>!x.file);
+  if(!f&&frames.length<3){const el=document.createElement('iframe');el.title='Story';f={el,file:'',used:0};ready(f);frames.push(f);frame.parentNode.append(el)}
+  if(!f)f=frames.filter(x=>x.el!==frame).sort((a,b)=>a.used-b.used)[0];
+  f.used=++used;
+  if(f.el!==frame){frame.removeAttribute('id');frame.classList.add('off');frame=f.el;frame.classList.remove('off');frame.id='sb-frame'}
+  if(!fresh)return false;
+  f.file=file;f.y=y||0;
+  const u=new URL(file,location.href);u.search='?sb&scheme='+encodeURIComponent(scheme);u.hash=hash;frame.contentWindow.location.replace(u.href);
+  return true;
+}
+document.querySelectorAll('.sb-top [data-scheme]').forEach(b=>b.addEventListener('click',()=>{if(SCHEMES.includes(b.dataset.scheme)){scheme=b.dataset.scheme;frames.forEach(f=>post(f.el,{kitScheme:scheme}));if(live)post(live,{kitScheme:scheme})}}));
+
+// Where the reader is, and the way back. here is the page shown now; each entry of the browser's history keeps its
+// number (n) and where it came from, and places keeps how far down each one was read.
+const PAGES=['kit','map','checks','decisions','style'];
+const places=new Map();
+let here={n:0,hash:'#home',r:'home',slug:'',from:null,framed:false},seq=Date.now(),goingBack=null,again=false,fromPart=null,live=null,lens=0;
+const trim=(f,d)=>f&&d?{...f,from:trim(f.from,d-1)}:null;
+body.addEventListener('scroll',()=>{if(!here.framed)places.set(here.n,body.scrollTop)},{passive:true});
+function wayBack(){const b=$('sb-back'),f=here.from;b.hidden=!f;if(f){b.href=f.hash;b.lastElementChild.textContent=f.name;b.title='Back to '+f.name}}
+
+// A part of the kit beside the page: #<page>~<part>, or ~.<class> for one the kit doesn't explain.
+const panel=$('sb-part');
+const partOf=id=>D.parts.find(p=>p.id===id)||(id[0]==='.'&&D.kit?(l=>l&&{id,name:l.cls,key:'',cls:l.cls,uses:l.uses})(D.kit.loose.find(l=>'.'+l.cls===id)):null);
+function showPart(id){
+  const p=id&&partOf(id);
+  if(!p){panel.hidden=true;panel.innerHTML='';live=null;return}
+  const n=useCount(p.uses),steps=u=>u.steps.map(x=>'<a href="#flow-'+esc(u.story.slug)+'" data-step="'+esc(x)+'" data-from-part title="Open step '+esc(x)+'">'+esc(x)+'</a>').join('');
+  const like=(p.like||[]).map(partOf).filter(Boolean).map(x=>'<a href="'+esc(here.hash+'~'+encodeURIComponent(x.id))+'">'+esc(x.name)+'</a>').join(', ');
+  panel.innerHTML='<div class="sb-part-h"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(p.key?'<span class="mono xs faint">'+esc(p.key)+'</span>':'')+'<button class="ib" type="button" data-part-close aria-label="Close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button></div>'
+    +'<div class="sb-part-b">'+(p.cls?'<p>A class from kit.css that stories draw and no part of the kit explains.</p>':'<div class="sb-live"></div>'+(p.rule?'<p>'+esc(p.rule)+'</p>':''))+(like?'<p>Looks like '+like+'</p>':'')
+    +'<div><div class="sb-uses-t"><b>'+(p.key||p.cls?p.uses.length?'Used in '+useText(p.uses):'No story uses it':'No name yet')+'</b>'+(p.uses.length&&!p.exact?'<span class="xs mute" title="'+D.estimate+'">estimate</span>':'')+'</div>'
+    +(p.key||p.cls?'':'<p>Its uses can be counted once its figure says which class is the part.</p>')
+    +'<div class="sb-uses">'+usesBySection(p.uses,D).map(g=>'<div class="h">'+esc(g.title)+'</div>'+g.list.map(u=>'<div class="sb-use">'+strip(u.story.tone)+'<span class="t" title="'+esc(u.story.title)+'">'+esc(nameOf(u.story))+'</span><span class="s">'+steps(u)+'</span></div>').join('')).join('')+'</div></div></div>'
+    +'<div class="sb-part-f">'+(here.r!=='kit'&&!p.cls?'<a class="btn" href="#kit-'+esc(encodeURIComponent(p.id))+'">Open in the kit</a>':'')+'<span class="esc"><span class="kbd">esc</span> '+(here.slug?'back to the story':'close')+'</span></div>';
+  live=null;
+  if(!p.cls){live=document.createElement('iframe');live.title=p.name;live.src='kit.html?sb&scheme='+encodeURIComponent(scheme)+'&part='+encodeURIComponent(p.id);panel.querySelector('.sb-live').append(live)}
+  if(panel.hidden){panel.hidden=false;panel.focus({preventScroll:true})}
+}
+// Closing goes back when opening it was the last thing that happened, so the browser's back never opens it again.
+function closePart(){
+  if(panel.hidden)return false;
+  if(history.state&&history.state.over&&history.length===lens)history.back();
+  else{history.replaceState({n:here.n,from:here.from},'',here.hash);show()}
+  return true;
+}
 
 // The sidebar folds to a rail, remembered.
 const foldBtn=$('sb-fold');
@@ -698,6 +788,9 @@ if(sq)sq.addEventListener('input',filterStyle);
 function closeNav(){document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false')}
 if(menu)menu.addEventListener('click',()=>{const on=document.body.classList.toggle('sb-nav');menu.setAttribute('aria-expanded',String(on))});
 
+// Where a story's full name doesn't fit the bar, its short one does the job (S1).
+function fitTitle(s){const t=$('sb-title');t.textContent=s.title;t.title=s.title;if(s.short&&t.scrollWidth>t.clientWidth+1)t.textContent=s.short}
+addEventListener('resize',()=>{const s=bySlug[here.slug];if(s)fitTitle(s)});
 function crumb(t,href){const c=$('sb-crumb');c.textContent=t?t+' ›':'';if(href)c.setAttribute('href',href);else c.removeAttribute('href')}
 function pager(a,s,dir){if(s){a.href='#flow-'+s.slug;a.title=dir+': '+s.title;a.setAttribute('aria-label',dir+': '+s.title);a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.title=dir;a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
 function widths(s){
@@ -707,17 +800,35 @@ function widths(s){
 }
 function show(){
   closeNav();closePal(true);
-  let r=decodeURIComponent(location.hash.slice(1))||'home',mp='',at='',sec='';
+  const [hash,part]=[...(location.hash||'#home').split('~'),''];
+  const st=history.state,back=goingBack,over=!!part&&hash===here.hash&&!stepJump&&!jump;
+  // Only the part panel opened or closed: the page under it isn't touched.
+  if(hash===here.hash&&!stepJump&&!jump&&!again&&!back&&here.n&&(over||!panel.hidden)){
+    if(!(st&&st.n)){history.replaceState({n:here.n,from:here.from,over:over&&panel.hidden},'');lens=history.length}
+    else if(st.n!==here.n){here.n=st.n;here.from=st.from;wayBack()}
+    showPart(decodeURIComponent(part));
+    return;
+  }
+  if(!here.framed)places.set(here.n,body.scrollTop);
+  let r=decodeURIComponent(hash.slice(1))||'home',mp='',at='',sec='';
   if(r.startsWith('map/')){mp=r.slice(4);r='map'}
   if(r.startsWith('kit-')&&D.kit){at=r.slice(4);r='kit'}
   if(r.startsWith('section-')){sec=r.slice(8);r='home'}
-  if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(null,'','#decisions')}
-  if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(null,'','#style')}
+  if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(st,'','#decisions')}
+  if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(st,'','#style')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
   const page=s||kit||screen;
-  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(null,'','#home')}
+  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
+  // A place already read comes back as it was; a new one starts at its top, or where its address points.
+  const was=here,n=back?back.n:st&&st.n?st.n:++seq,y=again||!(back||st&&st.n)?undefined:places.get(n);
+  const named=x=>x.slug?nameOf(bySlug[x.slug]):'';
+  const from=back?back.from:st&&st.n?st.from:s&&fromPart?{hash:was.hash+'~'+encodeURIComponent(fromPart),name:partOf(fromPart).name,n:was.n,from:was.from}:was.n&&was.r===r?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
+  here={n,hash:location.hash.split('~')[0]||'#home',r,slug:s?s.slug:'',from:trim(from,4),framed:!!page};
+  history.replaceState({n,from:here.from},'');
+  goingBack=fromPart=null;again=false;
+  document.body.classList.toggle('sb-kit',!!kit);
   route=page?'page':r;
   navs.forEach(n=>n.classList.toggle('on',n.dataset.route===r));
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
@@ -726,28 +837,34 @@ function show(){
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
-    const file=page.file||'kit.html';
-    if(file!==cur){cur=file;const u=new URL(file,location.href);u.search='?sb&scheme='+encodeURIComponent(scheme);if(jump)u.hash='check-'+encodeURIComponent(jump);else if(stepJump)u.hash='step-'+stepJump;else if(at)u.hash=at;frame.contentWindow.location.replace(u.href)}
-    else if(jump)toFrame({kitJump:jump});
-    else if(stepJump||at)toFrame({kitGo:stepJump?'step-'+stepJump:at});
+    const file=page.file||'kit.html',other=file!==curFile(),to=jump?'check-'+encodeURIComponent(jump):stepJump?'step-'+stepJump:y===undefined?at:'';
+    if(!openFile(file,to,y)){
+      if(jump)toFrame({kitJump:jump});
+      else if(to)toFrame({kitGo:stepJump?'step-'+stepJump:at});
+      else if(y!==undefined||other)toFrame({kitY:y||0});
+      if(other)toFrame({kitHere:true});
+    }
     jump=stepJump=null;
     $('sb-own').href=file;
   }
+  wayBack();
   if(s){
-    crumb(s.sectionTitle||s.epicTitle,s.section?'#section-'+encodeURIComponent(s.section):'');
+    if(here.from)crumb('','');else crumb(s.sectionTitle||s.epicTitle,s.section?'#section-'+encodeURIComponent(s.section):'');
     const g=[...document.querySelectorAll('.sb-side [data-route]')].find(x=>x.dataset.route===r).closest('[data-fold]');if(g){g.classList.remove('shut');g.querySelector('.on').scrollIntoView({block:'nearest'})}
     save('kit-sb-recent',[s.slug,...load('kit-sb-recent',[]).filter(x=>x!==s.slug)].slice(0,9));
-    $('sb-title').textContent=s.title;$('sb-title').title=s.title;
-    $('sb-state').innerHTML=strip(s.tone)+esc(s.status);
+        $('sb-state').innerHTML=strip(s.tone)+esc(s.status);
     $('sb-meta').textContent='';
     $('sb-pos').textContent=(i+1)+' of '+D.stories.length;
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
+    fitTitle(s);
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
-    crumb(screen?'Screens':kit?'Kit':'','');
+    crumb(screen?'Screens':'','');
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
+  if(!page&&(y!==undefined||was.r!==r))body.scrollTop=y||0;
+  showPart(decodeURIComponent(part));
   if(sec){
     const el=document.querySelector('[data-section="'+CSS.escape(sec)+'"]');
     if(el){groupBy('section');el.classList.remove('shut');el.hidden=false;el.scrollIntoView({block:'start'});el.classList.add('sb-flash');setTimeout(()=>el.classList.remove('sb-flash'),2000)}
@@ -772,18 +889,18 @@ function find(){
   entries=entries||searchEntries(D);
   const raw=q.value.trim(),W=searchWords(raw),any=W.length>0;
   const mk=t=>{t=String(t==null?'':t);const at=[];for(const w of W){const m=w.re.exec(t);if(m){const a=m.index+m[1].length;at.push([a,a+(t.slice(a).toLowerCase().startsWith(w.word)?w.word.length:m[2].length)])}}at.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const [a,b] of at){if(a<p)continue;o+=esc(t.slice(p,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';p=b}return o+esc(t.slice(p))};
-  const seen=load('kit-sb-recent',[]),open=location.hash.slice(6);
+  const seen=load('kit-sb-recent',[]),open=here.slug;
   const last=seen.filter(x=>x!==open||route!=='page');
   const found=any?searchFind(entries,raw):entries.filter(e=>e.kind==='story'&&!(route==='page'&&e.id===open)).sort((a,b)=>(last.indexOf(a.id)+1||1e9)-(last.indexOf(b.id)+1||1e9)).map(entry=>({entry}));
   const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind)}));
   const chip=(k,l,n)=>'<button class="sb-fchip'+(scope===k?' on':'')+'" type="button" data-scope="'+k+'" aria-pressed="'+(scope===k)+'">'+l+(any&&n!=null?' <span class="n">'+n+'</span>':'')+'</button>';
   $('sb-scope').innerHTML=chip('','Everything')+kinds.filter(k=>entries.some(e=>e.kind===k.kind)).map(k=>chip(k.kind,k.many,k.hits.length)).join('');
-  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>['#kit-'+encodeURIComponent(e.id),'']})[e.kind];
+  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>[here.hash+'~'+encodeURIComponent(e.id),'']})[e.kind];
   const row=({entry:e,line})=>{
     const [href,attrs]=link(e)(line),story=e.kind==='story',byId=e.kind==='check'||e.kind==='decision';
     const lead=story?strip(e.tone):byId||e.kind==='rule'?'<span class="id">'+mk(e.id)+'</span>':'<svg class="i sm"><use href="#i-'+(e.icon&&$('i-'+e.icon)?esc(e.icon):'list')+'"/></svg>';
     const text=line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
-    const t=byId?'<b>'+mk(e.where.split(' · ')[0])+'</b>'+esc(e.where.includes(' · ')?' · '+e.where.split(' · ').slice(1).join(' · '):''):e.kind==='rule'?'<b>'+mk(e.second)+'</b>':'<b>'+mk(e.name)+'</b>'+(story&&e.second&&e.second!==e.name?' · '+mk(e.second):'');
+    const t=byId?'<b>'+mk(e.where.split(' · ')[0])+'</b>'+esc(e.where.includes(' · ')?' · '+e.where.split(' · ').slice(1).join(' · '):''):e.kind==='rule'?'<b>'+mk(e.second)+'</b>':'<b>'+mk(e.name)+'</b>'+(story&&e.second&&e.second!==e.name?' · '+mk(e.second):e.kind==='part'&&e.n?' · used in '+e.n+(e.n===1?' story':' stories'):'');
     const where=byId?'':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
     const inner=lead+'<span class="t">'+(byId&&!e.where?'<b>'+esc((e.flow||'')+' · not in this kit')+'</b>':t)+'</span><span class="w">'+where+'</span>'+(text?'<span class="snip">'+(text[0]?'<em>'+esc(text[0])+'</em> · ':'')+mk(searchExcerpt(text[1],W))+'</span>':'');
     return href?'<a class="sb-hit" href="'+esc(href)+'" '+attrs+'>'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>';
@@ -814,6 +931,7 @@ document.addEventListener('keydown',e=>{
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();openPal()}
   else if(e.key==='['){e.preventDefault();fold(!document.body.classList.contains('sb-folded'))}
+  else if(e.key==='Escape'&&closePart())e.preventDefault();
   else if(e.key==='Escape'){if(document.body.classList.contains('sb-nav'))closeNav();else if(route==='map'&&picked)location.hash='#map'}
 });
 
@@ -826,6 +944,7 @@ document.addEventListener('click',e=>{
   const hg=el.closest('[data-hg]');
   if(hg){save('kit-sb-group',hg.dataset.hg);groupBy(hg.dataset.hg);return}
   if(el.closest('.sb-scrim')){closeNav();return}
+  if(el.closest('[data-part-close]')){closePart();return}
   const head=el.closest('[data-fold-head]');
   if(head&&!el.closest('a')){toggleGroup(head.closest('[data-fold]'));return}
   const f=el.closest('[data-f]');
@@ -859,15 +978,23 @@ document.addEventListener('click',e=>{
   if(a.closest('.sb-side'))closeNav();
   if(a.dataset.jump)jump=a.dataset.jump;
   if(a.dataset.step)stepJump=a.dataset.step;
+  if(a.dataset.fromPart!==undefined)fromPart=decodeURIComponent((location.hash.split('~')[1]||''));
+  if(a.id==='sb-back')goingBack=here.from;
   if(a.dataset.dec)decJump=a.dataset.dec;
   if(a.dataset.rule)ruleJump=a.dataset.rule;
-  if(location.hash===a.getAttribute('href')){e.preventDefault();show()}
+  if(location.hash===a.getAttribute('href')){e.preventDefault();again=true;show()}
 });
 
 // Pages inside the frame hand keys and links to the storybook.
 addEventListener('message',e=>{
-  if(e.source!==frame.contentWindow)return;
-  const d=e.data||{};
+  const d=e.data||{},inPart=live&&e.source===live.contentWindow;
+  if(inPart&&d.kitPartH>0)live.style.height=Math.min(d.kitPartH,420)+'px';
+  if(e.source!==frame.contentWindow&&!inPart)return;
+  if(typeof d.kitAt==='number'&&!inPart){
+    places.set(here.n,d.kitAt);
+    if(here.r==='kit')document.querySelectorAll('[data-ksec]').forEach(a=>{const on=a.dataset.ksec===d.kitSec;if(on&&!a.classList.contains('on'))a.scrollIntoView({block:'nearest'});a.classList.toggle('on',on)});
+  }
+  if(d.kitEsc)closePart();
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
@@ -877,7 +1004,7 @@ addEventListener('message',e=>{
     const next=s?'#flow-'+s.slug:screen?'#'+encodeURIComponent(screen.route):f==='kit.html'?'#kit':'';
     if(!next)return;
     if(h.startsWith('#check-'))jump=decodeURIComponent(h.slice(7));
-    if(location.hash===next)show();else location.hash=next;
+    if(location.hash===next){again=true;show()}else location.hash=next;
   }
 });
 addEventListener('hashchange',show);
@@ -885,7 +1012,7 @@ show();
 })();`;
 
 // The client with the search functions and the list of kinds written in, the same ones ask.mjs imports.
-const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String)].join("\n"));
+const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String), ...PAGE_PARTS.map(String)].join("\n"));
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
   const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off" } = index;
@@ -950,7 +1077,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<button class="sb-find" type="button" data-find aria-label="Search ${esc(searches)}">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
     stories.length ? `<a class="sb-srow link" href="#map" data-route="map">${icon("link")}<span class="t">Map</span><span class="n">${stories.length}</span></a>` : "",
-    kit ? `<a class="sb-srow link" href="#kit" data-route="kit">${icon("list")}<span class="t">${esc(kit.title)}</span><span class="n">v${esc(kit.version)}</span></a>` : `<div class="sb-none">No kit page</div>`,
+    kit ? `<a class="sb-srow link" href="#kit" data-route="kit">${icon("list")}<span class="t">${esc(kit.title)}</span><span class="n">v${esc(kit.version)}</span></a>${kit.sections?.length ? `<div class="sb-ksecs">${kit.sections.map((x) => `<a class="sb-srow" href="#kit-${esc(encodeURIComponent(x.id))}" data-ksec="${esc(x.id)}" title="${esc(x.title)}"><span class="t">${esc(x.title)}</span>${x.parts ? `<span class="n">${x.parts}</span>` : ""}</a>`).join("")}</div>` : ""}` : `<div class="sb-none">No kit page</div>`,
     `<a class="sb-srow link" href="#checks" data-route="checks">${icon("check")}<span class="t">Checks</span><span class="n">${checks.length}</span></a>`,
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
     style ? `<a class="sb-srow link" href="#style" data-route="style">${icon("edit")}<span class="t">Style</span><span class="n">${style.count}</span></a>` : "",
@@ -1125,6 +1252,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const base = storybookData(index);
   const data = JSON.stringify({
     kitName,
+    estimate: ESTIMATE,
     summary,
     mapMeta: `${count(stories.length, "story", "stories")} · ${count(linkCount, "link", "links")}`,
     sort,
@@ -1154,7 +1282,8 @@ ${rail}
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span class="sb-name"><a id="sb-crumb" class="sb-crumb"></a><h3 id="sb-title">${esc(kitName)} storybook</h3></span><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><a id="sb-back" class="sb-back" hidden>${icon("arrow-left")}<span></span></a><span class="sb-name"><a id="sb-crumb" class="sb-crumb"></a><h3 id="sb-title">${esc(kitName)} storybook</h3></span><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
+<div class="sb-stage">
 <div class="sb-body">
 <section data-view="home">
 ${home}
@@ -1169,7 +1298,9 @@ ${checksView}
 <section data-view="decisions" hidden>
 ${decisionsView}
 </section>
-${style ? `<section data-view="style" hidden>\n${styleView}\n</section>\n` : ""}<section data-view="page" hidden><iframe id="sb-frame" title="Story"></iframe></section>
+${style ? `<section data-view="style" hidden>\n${styleView}\n</section>\n` : ""}<section data-view="page" hidden><div class="sb-frames"><iframe id="sb-frame" title="Story"></iframe></div></section>
+</div>
+<aside id="sb-part" class="sb-part" tabindex="-1" aria-label="Kit part" hidden></aside>
 </div>
 </div>
 </div>

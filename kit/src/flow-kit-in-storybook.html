@@ -47,7 +47,7 @@ Part -> Finding : can have
 <h2 class="sec-hd">Code hygiene</h2>
 <p>Plain Node ES modules, no dependencies. The page and the command call the same functions. Nothing is stored: uses and findings are worked out from the kit page and the stories at each build and each question. No schema change, no migration: an existing kit builds as it is, and its parts read "no name yet" until an agent names them in one change. The storybook is shared, so a game's kit gets the same; Kitflow-game's own instructions don't change.</p>
 <pre class="code">core/assets/parts.mjs        (changed) data-part, uses, findings, look-alikes; owns the verbs part and attention. A part
-                             without data-part is called by its heading, else its id, else its caption's bold words
+                             is called by its heading, else data-part, else its id, else its caption's bold words
 core/assets/ask.mjs          (changed) sends part and attention there
 core/assets/build.mjs        (changed) an address for each part and section, the attention list on top of the kit
                              page, a count under each part, the link back on a page opened by itself; the page
@@ -61,7 +61,7 @@ story-build, kit-build       (changed) ask for the part before drawing, read att
 kit-anatomy.md, README.md    data-part and data-apart, and the two commands
 kit/                         the panel, the way back, the attention list; every figure of Kitflow's own kit is named
 tests/parts.test.mjs         (NEW) and tests/storybook.test.mjs, tests/smoke.test.mjs (changed)</pre>
-<p>Tests: <span class="mono">tests/parts.test.mjs</span> covers K15.7 and K15.9 to K15.12 on the Relay kit (22 parts) and the game example (48 parts). <span class="mono">tests/storybook.test.mjs</span> covers K15.1 and K15.5. <span class="mono">tests/smoke.test.mjs</span> runs a browser at 1280 and 390 wide (K15.2 to K15.4, K15.6, K15.8).</p>
+<p>Tests: <span class="mono">tests/parts.test.mjs</span> covers K15.7 and K15.9 to K15.12 on the Relay kit (22 parts) and the game example (16 parts). <span class="mono">tests/storybook.test.mjs</span> covers K15.1 and K15.5. <span class="mono">tests/smoke.test.mjs</span> runs a browser at 1280 and 390 wide (K15.2 to K15.4, K15.6, K15.8).</p>
 </section>
 
 <h2 class="sec-hd">Screens</h2>
@@ -327,7 +327,7 @@ No part "tost". Closest: toast (Toast), icons (Icons), menu (Menus)</pre></div>
 
 <section id="open">
 <h2 class="sec-hd">Open</h2>
-<ol class="open-q"><li>Approve this flow, or mark changes on it.</li></ol>
+<ol class="open-q"><li>Approved.</li></ol>
 </section>
 </div>
 </body>

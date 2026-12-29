@@ -229,7 +229,6 @@ function gist(part) {
 const kindOf = (el) => {
   const c = classes(el.open);
   const id = idOf(el.open);
-  if (c.includes("kit-chips")) return "chips";
   if (c.includes("flow-head")) return "head";
   if (c.includes("story")) return "story";
   if (c.includes("steps")) return "steps";

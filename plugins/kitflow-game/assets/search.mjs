@@ -26,7 +26,7 @@ export function searchEntries(data) {
     ...data.checks.map((c) => ({ kind: "check", id: c.id, name: c.id, second: "", where: at(c.file, c.step), lines: [["", c.check]], story: owner.get(c.file)?.slug ?? null, flow: c.flow })),
     ...data.decisions.map((d) => ({ kind: "decision", id: d.id, name: d.id, second: "", where: at(d.file) || d.from, lines: [["", d.decision]] })),
     ...(data.style?.rules ?? []).map((r) => ({ kind: "rule", id: r.id, name: r.id, second: r.title, where: "", lines: [["", r.text]] })),
-    ...(data.parts ?? []).map((p) => ({ kind: "part", id: p.id, name: p.name, second: "", where: p.section, lines: [["", p.rule]] })),
+    ...(data.parts ?? []).map((p) => ({ kind: "part", id: p.id, name: p.name, second: "", where: p.section, lines: [["", p.rule]], n: p.uses ? p.uses.length : 0 })),
   ];
 }
 

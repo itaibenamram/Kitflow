@@ -326,7 +326,7 @@ test("the build writes the kit's parts list: rules, markup, every class and icon
   assert.ok(build(dir).ok);
   const parts = read(dir, "parts.md");
   assert.match(parts, /## Controls/);
-  assert.match(parts, /- Tabs switch a room's views[^\n]*\n {2}`\.tabs\(span\.tab\.on/);
+  assert.match(parts, /- \*\*Tabs and switches\*\* \(`tabs`\): Tabs switch a room's views[^\n]*\n {2}`\.tabs\(span\.tab\.on/);
   for (const c of read(dir, "kit.css").replace(/\/\*[\s\S]*?\*\/|url\([^)]*\)|"[^"]*"/g, "").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)) assert.match(parts, new RegExp(`[.\`]${c[1]}(?![\\w-])`), `${c[1]} is missing`);
   assert.ok(parts.length < (read(dir, "kit.css").length + read(dir, "src/kit.html").length) / 4, "much shorter than what it stands for");
 });

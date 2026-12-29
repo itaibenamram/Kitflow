@@ -115,6 +115,8 @@ export function parseFlow(html) {
         code: codeBlocks(s),
         from: text((open.match(/\bdata-from="([^"]*)"/i) || [])[1]),
         screen: text(s),
+        // The class of every element on the step's own screens, caption left out: what says which kit parts it uses.
+        drawn: /\bdata-no-screen=/i.test(open) ? [] : [...new Set(all(/\sclass="([^"]+)"/gi, captionAt(s) < 0 ? s : s.slice(0, captionAt(s))).map((m) => m[1].trim()))],
         // A game screen flow: one .shot-frame per platform, each with the input the player uses there, built from
         // kit part screenshots (<img data-part="bag-grid">).
         frames: all(/<div\b([^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*)>/gi, s).map((m, i, frames) => ({

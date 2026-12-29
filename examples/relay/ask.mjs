@@ -10,9 +10,10 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPages } from "./pages.mjs";
 import { storybookData, storyIndex } from "./storybook.mjs";
+import { verbs as parts } from "./parts.mjs";
 import { verbs as search } from "./search.mjs";
 
-const VERBS = { ...search };
+const VERBS = { ...search, ...parts };
 const LINES = 60;
 const kitDir = dirname(fileURLToPath(import.meta.url));
 
@@ -41,6 +42,7 @@ else {
   const lines = [out.answer];
   if (rows.length) lines.push("", ...rows.slice(0, shown).flat());
   if (shown < rows.length) lines.push("", `${rows.length - shown} more: add --all`);
+  if (out.after) lines.push("", out.after);
   if (out.next) lines.push("", `Next: ${out.next}`);
   console.log(lines.join("\n"));
 }

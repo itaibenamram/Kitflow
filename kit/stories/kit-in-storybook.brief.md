@@ -20,7 +20,9 @@ stores_data: yes
 epic: 9
 section: style
 issues: [66]
-status: for approval
+status: in development
+prs: [67]
+screens_after: { storybook: 4 }
 version: 1
 ---
 
@@ -64,12 +66,12 @@ Starts from: Storybook › sidebar › the kit
 ## Code hygiene
 
 - Changed: `core/assets/build.mjs` (reads `data-part`, works out uses and findings, an address for each part, the link back on a page of its own, the page tells the storybook its scroll and section), `core/assets/storybook.mjs` (the kit's rows, the back button, the part panel, scroll kept per page), kit-build and story-build (hand over the storybook's address, `kit/index.html#kit`, never `kit/kit.html`), `README.md`.
-- A part's name is its heading, else its part id, else the bold words of its caption, else the caption's first words. A kit's section with no address gets one from its title. No kit has to be rewritten.
+- A part's name is its heading (the figure's own `<h3>`, or the one above it), else its `data-part`, else its part id, else the bold words its caption starts with, else the caption's first words. A figure under Foundations (colors, type, icons) needs no name and no use. A kit's section with no address gets one from its title. No kit has to be rewritten.
 - The panel is one component, shared with the data model's table panel (story 13).
 - Changed too: `core/assets/parts.mjs` (from story 14; uses, findings and the two commands), `core/assets/ask.mjs`, `core/assets/search.mjs` (a part's number of stories), kit-anatomy.md, and every figure of Kitflow's own kit gets its name.
 - Added: `tests/parts.test.mjs` (K15.7, K15.9 to K15.12).
 - Tests: `tests/storybook.test.mjs` (K15.1, K15.5), `tests/smoke.test.mjs` (K15.2 to K15.4, K15.6 and K15.8, at 1280 and 390 wide).
-- Tests run on the Relay kit (22 parts) and the game example (48 parts), not on Sunup.
+- Tests run on the Relay kit (22 parts) and the game example (16 parts), not on Sunup.
 - Migration: an existing kit builds as it is. Its parts read "no name yet" until the agent names them, once, in one change. A game kit's page gets the same from the shared storybook, with no work inside kitflow-game.
 
 ## Left out
@@ -90,7 +92,7 @@ Starts from: Storybook › sidebar › the kit
 
 ## Open
 
-- Approve this flow, or mark changes on it.
+- Approved.
 
 ## Design review
 

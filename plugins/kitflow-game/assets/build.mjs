@@ -11,7 +11,7 @@ import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs";
 import { readPage, srcPages } from "./pages.mjs";
-import { withPartIds } from "./parts.mjs";
+import { kitPage, partNameProblems, readKit, skeleton } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
@@ -23,12 +23,13 @@ const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.
 
 // Runs first thing in <head>, before anything paints: inside the storybook the page's own bar and the
 // storybook's theme are settled before the first frame, so nothing jumps or flashes while the page loads.
-const EMBED = `<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
-<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>`;
+const EMBED = `<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(P.has('part'))r.classList.add('kit-one');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-home{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 9px 0 6px;border:1px solid var(--line2);border-radius:var(--r);color:var(--ink2);font-size:var(--fs-sm);font-weight:500;text-decoration:none;white-space:nowrap}.kit-home:hover{color:var(--ink)}@media (max-width:640px){.kit-home{height:44px}html .kit-bar nav{display:none}}html.kit-one body{visibility:hidden;margin:0;background:var(--bg)}html.kit-one.ready body{visibility:visible}</style>`;
 
 // Every page gets this runtime: the theme switch, jumping to a check, and the width toggle. Inside the storybook
-// (opened as page.html?sb) the page hides its own bar, turns the bar's section links into chips, takes theme and
-// width from the storybook, and hands search keys and links to other pages back to it.
+// (opened as page.html?sb) the page hides its own bar, takes theme, width and place from the storybook, tells it how
+// far down it is and which kit section is in view, and hands search keys and links to other pages back to it.
+// kit.html?sb&part=<id> shows that one part alone, for the storybook's part panel.
 const RUNTIME = `<script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
 const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
@@ -37,19 +38,32 @@ let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
 const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
-const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start'})};
+const secs=[...document.querySelectorAll('[data-kit-sec]')];let pin=null,tell=()=>{};
+const secOf=el=>{const own=secs.find(h=>h.dataset.kitSec===el.id);if(own)return el.id;let s='';for(const h of secs)if(h.compareDocumentPosition(el)&4)s=h.dataset.kitSec;return s};
+const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start',behavior:secs.length?'instant':'auto'});pin={id:secOf(el),y:scrollY};tell()};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
-addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo))});
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo));if(Number.isFinite(d.kitY))scrollTo({top:d.kitY,behavior:'instant'});if(d.kitHere||Number.isFinite(d.kitY))tell()});
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+const one=P.has('part')&&document.getElementById(P.get('part'));
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
+one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
+const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
+document.documentElement.classList.add('ready')}
+else{let due=false;const secNow=()=>{if(pin&&pin.y===scrollY)return pin.id;let s='';for(const h of secs){if(h.getBoundingClientRect().top<=90)s=h.dataset.kitSec;else break}return s};
+tell=()=>up({kitAt:Math.round(scrollY),kitSec:secNow()});
+addEventListener('scroll',()=>{if(due)return;due=true;requestAnimationFrame(()=>{due=false;tell()})},{passive:true});
+if(secs.length&&location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)));else tell()}
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
-else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}
+else if(!typing&&e.key==='Escape')up({kitEsc:true})});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\\w-]+|kit|index)\\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>`;
 
@@ -100,6 +114,7 @@ if (process.argv.includes("--adopt-history")) adoptHistory();
 const fail = [];
 const built = [];
 const stories = [];
+let kitHtml = ""; // written after the stories are read: it says where each part is used
 const checkRows = readChecks(here);
 const facts = proof?.facts ?? gitFacts(here);
 const checkWord = (id) => (checkRows.has(id) ? proof?.proofs.get(id)?.state ?? checkRows.get(id).status : undefined);
@@ -116,13 +131,13 @@ for (const name of srcPages(here)) {
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
-  if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
+  if (!page.includes("kitflow-embed")) page = withWayHome(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name);
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
   if (kitRender?.renderPage) { const r = kitRender.renderPage(page, { here, name }); page = r.page; fail.push(...(r.errors ?? [])); }
   page = withNames(page, names);
-  if (meta(raw, "type") === "kit") page = withPartIds(page);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   if (meta(raw, "type") === "flow") stories.push({ name, raw, page });
+  else if (name === "kit.html") kitHtml = page;
   else writeFileSync(join(here, name), page);
   built.push({ name, raw, uses });
   if (meta(raw, "type") === "flow") for (const u of uses.values()) {
@@ -145,10 +160,10 @@ if (kitRender) {
   if (out.page) {
     let page = out.page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
     if (!page.includes("kitflow-runtime")) page = withRuntime(page);
-    if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
+    if (!page.includes("kitflow-embed")) page = withWayHome(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), "kit.html");
     if (hasOutsideLink(page, ownIssueLink)) fail.push("kit.html: outside link, not built");
     else {
-      writeFileSync(join(here, "kit.html"), withPartIds(page));
+      kitHtml = page;
       built.push({ name: "kit.html", raw: out.page });
       console.log(`built kit.html with kit-render.mjs (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
     }
@@ -163,7 +178,7 @@ for (const slug of briefOnly(here)) {
   const name = `flow-${slug}.html`;
   const raw = briefSource(here, slug, { kitTitle: product });
   let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
-  page = withNames(withIssues(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), raw), names);
+  page = withNames(withIssues(withWayHome(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name), raw), names);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
   stories.push({ name, raw, page });
   built.push({ name, raw });
@@ -176,7 +191,7 @@ for (const base of new Set([...screens.values()].map((s) => s.name).filter(Boole
   if (existsSync(join(here, "src", name))) { fail.push(`src/${name}: a base screen in src/screens/ has the same name; rename one`); continue; }
   const raw = screenPage(screens, base, screenUsers.get(base) ?? [], { kitTitle: product });
   let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
-  page = withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`);
+  page = withWayHome(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/screens/${base}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
@@ -187,6 +202,11 @@ noteApproved(here, approvedScreens);
 markPastVersions();
 
 const index = storyIndex(here, built, { dates: gitDates(), styleCommit: styleCommit() });
+if (kitHtml) {
+  const names = new Map(index.stories.map((s) => [s.slug, s.short || s.title]));
+  writeFileSync(join(here, "kit.html"), index.kit ? kitPage(kitHtml, index.kit, (slug) => names.get(slug) ?? slug) : kitHtml);
+  if (!kitRender) kitWarnings.push(...partNameProblems(readKit(kitHtml)));
+}
 // Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
 // because its rule and its numbers are what the owner reads.
 const layout = [];
@@ -209,6 +229,7 @@ if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built pa
 const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
+if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);
 process.exit(result.errors.length ? 1 : 0);
 
@@ -247,40 +268,13 @@ function registerChecks() {
 function partsList() {
   const file = join(here, "src", "kit.html");
   if (kitRender || !existsSync(file)) return "";
-  const kit = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, "");
-  const VOID = /^(?:area|br|col|hr|img|input|link|meta|source|use|wbr|path|circle|rect|line)$/;
-  const tree = (html) => {
-    const root = { kids: [] };
-    const open = [root];
-    for (const [, close, tag, attrs, self] of html.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*?)(\/?)>/gi)) {
-      const name = tag.toLowerCase();
-      if (close) { const at = open.findLastIndex((n) => n.name === name); if (at > 0) open.length = at; continue; }
-      const node = { name, classes: (attrs.match(/\bclass="([^"]*)"/)?.[1] ?? "").split(/\s+/).filter(Boolean), kids: [] };
-      open.at(-1).kids.push(node);
-      if (!self && !VOID.test(name)) open.push(node);
-    }
-    return root;
-  };
-  // Elements that carry no class and hold none are left out; the same shape several times in a row is written once, "×n".
-  const shape = (nodes) => {
-    const out = [];
-    for (const n of nodes) {
-      const inner = n.name === "svg" ? "" : shape(n.kids);
-      if (!n.classes.length && !inner) continue;
-      const line = `${n.name === "div" && n.classes.length ? "" : n.name}${n.classes.map((c) => `.${c}`).join("")}${inner ? `(${inner})` : ""}`;
-      if (out.at(-1)?.line === line) out.at(-1).n++;
-      else out.push({ line, n: 1 });
-    }
-    return out.map((o) => (o.n > 1 ? `${o.line} ×${o.n}` : o.line)).join(" + ");
-  };
+  const kit = readFileSync(file, "utf8");
   const out = [];
-  const shown = new Set();
-  for (const m of kit.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>|<figure\b[^>]*>([\s\S]*?)<\/figure>/gi)) {
-    if (m[1] !== undefined) { out.push("", `## ${text(m[1])}`, ""); continue; }
-    const caption = text(m[2].match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] ?? "");
-    const body = m[2].replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "");
-    for (const c of body.matchAll(/\bclass="([^"]*)"/g)) c[1].split(/\s+/).forEach((x) => shown.add(x));
-    out.push(`- ${caption || "(no caption)"}`, `  \`${shape(tree(body).kids) || "tokens only"}\``);
+  const { parts: all, sections } = readKit(kit);
+  const shown = new Set(all.flatMap((p) => p.classes));
+  for (const x of sections) {
+    const mine = all.filter((p) => p.at > x.at && p.at < (sections[sections.indexOf(x) + 1]?.at ?? Infinity));
+    out.push("", `## ${x.title}`, "", ...mine.flatMap((p) => [`- ${p.key ? `**${p.name}** (\`${p.key}\`): ` : ""}${p.rule || "(no caption)"}`, `  \`${skeleton(p.body) || "tokens only"}\``]));
   }
   // The other classes under the heading kit.css keeps them in, each once, where it comes first.
   const rest = [];
@@ -294,7 +288,7 @@ function partsList() {
     "<!-- Generated by kit/build.mjs from src/kit.html, kit.css and icons.svg. Don't edit. -->",
     `# ${product}: the kit's parts`,
     "",
-    "Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class=\"b\">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.",
+    "Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class=\"b\">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.",
     ...out,
     "",
     "## Classes in kit.css that no figure shows",
@@ -355,14 +349,11 @@ function adoptHistory() {
   }
 }
 
-// The bar's section links, drawn again as chips at the top of the page. They show only inside the storybook,
-// where the bar is hidden; built into the page so they don't appear late and push the page down.
-function withChips(page) {
-  const nav = (page.match(/<div class="kit-bar[^"]*">[\s\S]*?<nav>([\s\S]*?)<\/nav>/i) || [])[1];
-  const links = nav ? [...nav.matchAll(/<a\s+href="(#[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)] : [];
-  if (!links.length) return page;
-  const chips = `<nav class="kit-chips" aria-label="Sections">${links.map((m) => `<a class="chip line" href="${m[1]}">${m[2]}</a>`).join("")}</nav>`;
-  return page.replace(/(<div class="page[^"]*">)/i, `$1\n  ${chips}`);
+// A page opened as its own file starts its bar with the way to the storybook, on this same page. Inside the storybook
+// the whole bar is hidden.
+function withWayHome(page, name) {
+  const to = name === "kit.html" ? "kit" : name.replace(/\.html$/, "");
+  return page.replace(/<div class="kit-bar[^"]*">/i, (bar) => `${bar}<a class="kit-home" href="index.html#${to}"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>`);
 }
 
 // Story titles by number, so a link the source writes as "Flow 7" (or "Flow 7, step 3") reads as the story's name.

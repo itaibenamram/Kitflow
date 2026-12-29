@@ -60,5 +60,19 @@
       "stories": "1de56930f67f",
       "title": "8495c46c17db"
     }
+  },
+  "storybook@4": {
+    "look": "2033468c1ee4",
+    "slots": {
+      "group": "34cee6c68e26",
+      "more": "5c93ba741224",
+      "nav": "02736cc577e6",
+      "needs": "b637f28818de",
+      "over": "f4c98882e361",
+      "page": "9c81982eeece",
+      "stories": "6d0b663f2dfe",
+      "title": "ac0bbda3d192",
+      "tools": "c4b70ccfef11"
+    }
   }
 }
