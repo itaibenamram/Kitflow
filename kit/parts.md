@@ -85,6 +85,19 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d Ã
 - **Map timeline** (`tl`): On a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
   `.col(.tl-epics(span.fchip(span.n) + span.fchip.on(span.n)) + .tl(a.tl-item.s-ok(span.t + span.by) + .tl-item.open.s-acc(span.t + span.by + span.h + a.tl-row(span.t + span.xs + svg.i.sm) + span.btn)))`
 
+## Data model
+
+- **What drives what** (`dm-chain`): The chain: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.
+  `.col(.dm-head(span.dm-count Ã—2) + .dm-chain.dm-c5.lit(svg.dm-lines + a.dm-node.dm-1.hit(span.t(span.dm-sq.dm-1(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.hit(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.on(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-5(span.t(span.dm-sq.dm-5(svg.i.sm) + span.nm) + span.by)) + .dm-list(a.dm-node.dm-3(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by)))`
+- **Area** (`dm-area`): An area is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.
+  `.dm-map(a.dm-area.dm-1(span.h(span.dm-sq.dm-1.big(svg.i.sm) + span.n) + span.w) + a.dm-area.dm-3.to(span.h(span.dm-sq.dm-3.big(svg.i.sm) + span.n) + span.w + span.by) + a.dm-area.dm-6.mid(span.h(span.dm-sq.dm-6.big(svg.i.sm) + span.n) + span.w))`
+- **Table panel** (`dm-panel`): The panel opens over the page and never moves it. On a phone it is a sheet from the bottom.
+  `div(.dm-panel.dm-3(.dm-ph(.row(span.dm-sq.dm-3.big(svg.i.sm) + div(span.mono.xs.mute) + span.grow + span.ib(svg.i)) + .dm-tabs(span.on)) + .dm-pb(.dm-q(.dm-path(a.dm-tag.dm-3(span.dm-sq.dm-3(svg.i.sm)))) + .dm-q(.dm-dep(a(span.dm-sq.dm-5(svg.i.sm) + span.say) + a(span.no))))))`
+- **Fields of a screen** (`dm-fields`): Fields: the number on the row is the number on the screen. No lines between them.
+  `.dm-two(.dm-shot.ph(.pad(.dm-pin.dm-3.on(span.input + span.dm-num))) + .dm-fields.dm-3(.h(span.dm-sq.dm-3(svg.i.sm) + span.new.r) + .dm-f.on(span.mono + span.dm-num)))`
+- **Column** (`dm-col`): A column in the technical view. Amber means it came out different from what you approved.
+  `div(.dm-col(span.n + span.ty + span.x) + .dm-col.diff(span.n + span.ty + span.x))`
+
 ## Checks and decisions
 
 - **Checks table** (`reg`): ID, status and story never wrap and shrink to their content; the check text takes the rest. The story is named ("Money movements Â· step 3"), never "Flow 11".
@@ -134,14 +147,14 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d Ã
 ## Classes in kit.css that no figure shows
 
 - Base: `sep`
-- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `src` `new`
+- Page chrome (kit and flow pages): `kit-bar` `page` `flow-head` `brand-bar` `lede` `sec-hd` `spec` `full` `src`
 - Foundations: `logo`
-- Controls: `strong` `danger` `block` `lbl` `err` `ph` `check-box` `switch` `tabs` `tab` `hot`
+- Controls: `strong` `danger` `block` `lbl` `err` `check-box` `switch` `tabs` `tab`
 - Data: `hover`
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `up`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up`
 
 ## Icons
 

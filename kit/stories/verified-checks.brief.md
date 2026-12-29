@@ -21,7 +21,7 @@ section: proof
 issues: [11, 17, 18, 29, 68]
 status: approved
 prs: [69]
-screens_after: { storybook: 5, story: 4 }
+screens_after: { storybook: 6, story: 5 }
 version: 5
 ---
 
@@ -72,7 +72,7 @@ Dropped: K2.10, recording against another commit.
 ## Code hygiene
 
 - Changed: `core/assets/validate.mjs` (parseVerified, proofOf, recordVerified, and storyState, one function for the status and the gate; commit lookups removed), `storybook.mjs`, `story-page.mjs`, `map.mjs`, `search.mjs`, `pages.mjs`, `build.mjs`, the verify, story-revise, story-build and story-interview skills in both plugins (text the build replaces goes), both `commands/story.md`, `.github/workflows/test.yml` (a comment), `README.md`, `kit/STYLE.md` (S2), `tests/verify.test.mjs`, `tests/lifecycle.test.mjs`, `tests/smoke.test.mjs`.
-- After the code: base screens `storybook.v5`, `story.v4`.
+- After the code: base screens `storybook.v6`, `story.v5`.
 - Migration: none. No row or brief is rewritten.
 - The changed instructions are tried on the same story with two models before they ship.
 

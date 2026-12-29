@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.8">
-<title>Kitflow design kit · v1.8</title>
+<meta name="kit:version" content="1.9">
+<title>Kitflow design kit · v1.9</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.8 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.9 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.8</h1>
+  <h1>Kitflow design kit · v1.9</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -302,6 +302,35 @@
       <h3>Map timeline</h3>
       <div class="col" style="gap:10px;max-width:390px"><div class="tl-epics"><span class="fchip">Everyday app <span class="n">20</span></span><span class="fchip on">Investments <span class="n">11</span></span></div><div class="tl"><a class="tl-item s-ok"><span class="t">Share the household with people and agents</span><span class="by">builds on 2 · built on by 10</span></a><div class="tl-item open s-acc"><span class="t">See whether our money matches the plan</span><span class="by">builds on 2 · built on by 10</span><span class="h">Builds on</span><a class="tl-row"><span class="t">Read the dashboard at a glance</span><span class="xs">Everyday app</span><svg class="i sm"><use href="#i-right"/></svg></a><span class="btn">Open story</span></div></div></div>
       <figcaption>On a phone the map is a <b>timeline</b>: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="data">Data model</h2>
+  <div class="spec">
+    <figure data-part="dm-chain" class="surface pad full">
+      <h3>What drives what</h3>
+      <div class="col" style="gap:14px"><div class="dm-head"><h3>What data drives this story</h3><span class="dm-count"><b>1</b> new</span><span class="dm-count"><b>2</b> used as is</span></div><div class="dm-chain dm-c5 lit" style="grid-template-rows:50px"><svg class="dm-lines" viewBox="0 0 1000 50" preserveAspectRatio="none" aria-hidden="true"><path class="dm-1 hot" d="M176 25 L206 25"/><path class="dm-3 hot" d="M382 25 L412 25"/></svg><a class="dm-node dm-1 hit"><span class="t"><span class="dm-sq dm-1"><svg class="i sm"><use href="#i-user"/></svg></span><span class="nm">Customers</span></span><span class="by">Customers</span></a><a class="dm-node dm-3 to hit"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Orders</span></span><span class="by">Orders</span></a><a class="dm-node dm-3 to on"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Returns</span></span><span class="by"><b>new</b></span></a><a class="dm-node dm-5"><span class="t"><span class="dm-sq dm-5"><svg class="i sm"><use href="#i-send"/></svg></span><span class="nm">Parcels</span></span><span class="by">Delivery</span></a></div><div class="dm-list"><a class="dm-node dm-3"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Returns</span></span><span class="by">driven by Orders</span></a></div></div>
+      <figcaption><span class="new">new</span>The <b>chain</b>: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.</figcaption>
+    </figure>
+    <figure data-part="dm-area" class="surface pad full">
+      <h3>Area</h3>
+      <div class="dm-map" style="gap:14px 2.6667%"><a class="dm-area dm-1"><span class="h"><span class="dm-sq dm-1 big"><svg class="i sm"><use href="#i-user"/></svg></span>Customers<span class="n">9 tables</span></span><span class="w">Who buys from us.</span></a><a class="dm-area dm-3 to"><span class="h"><span class="dm-sq dm-3 big"><svg class="i sm"><use href="#i-copy"/></svg></span>Orders<span class="n">17 tables</span></span><span class="w">What someone bought.</span><span class="by"></span></a><a class="dm-area dm-6 mid"><span class="h"><span class="dm-sq dm-6 big"><svg class="i sm"><use href="#i-bell"/></svg></span>Messages<span class="n">10 tables</span></span><span class="w">What we tell the customer.</span></a></div>
+      <figcaption><span class="new">new</span>An <b>area</b> is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.</figcaption>
+    </figure>
+    <figure data-part="dm-panel" class="surface pad">
+      <h3>Table panel</h3>
+      <div style="position:relative;height:330px"><div class="dm-panel dm-3" style="left:0;right:0;top:0;bottom:0;width:auto"><div class="dm-ph"><div class="row"><span class="dm-sq dm-3 big"><svg class="i sm"><use href="#i-copy"/></svg></span><div><h3>Order items</h3><span class="mono xs mute">order_items</span></div><span class="grow"></span><span class="ib"><svg class="i"><use href="#i-close"/></svg></span></div><div class="dm-tabs"><span class="on">Why it's here</span><span>Columns 7</span></div></div><div class="dm-pb"><div class="dm-q"><h4>What drives it</h4><div class="dm-path"><a class="dm-tag dm-3"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span>Orders</a><span>›</span><b>Order items</b></div></div><div class="dm-q"><h4>What depends on it: 1 table</h4><div class="dm-dep"><a><span class="dm-sq dm-5"><svg class="i sm"><use href="#i-send"/></svg></span><span>Packed items</span><span class="say">what went in each box</span></a><a><span class="no">2</span><span>Say how many and why</span></a></div></div></div></div></div>
+      <figcaption><span class="new">new</span>The <b>panel</b> opens over the page and never moves it. On a phone it is a sheet from the bottom.</figcaption>
+    </figure>
+    <figure data-part="dm-fields" class="surface pad">
+      <h3>Fields of a screen</h3>
+      <div class="dm-two" style="grid-template-columns:1fr 1.3fr"><div class="dm-shot ph" style="width:auto"><div class="pad"><div class="dm-pin dm-3 on"><span class="input">1 of 2</span><span class="dm-num">2</span></div></div></div><div class="dm-fields dm-3"><div class="h"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span>Returned items<span class="new r">new</span></div><div class="dm-f on"><span>How many</span><span class="mono">quantity</span><span class="dm-num">2</span></div></div></div>
+      <figcaption><span class="new">new</span><b>Fields</b>: the number on the row is the number on the screen. No lines between them.</figcaption>
+    </figure>
+    <figure data-part="dm-col" class="surface pad">
+      <h3>Column</h3>
+      <div><div class="dm-col"><span class="n">order_id</span><span class="ty">uuid</span><span class="x">foreign key to orders.id</span></div><div class="dm-col diff"><span class="n">quantity</span><span class="ty">smallint</span><span class="x">planned integer, built smallint</span></div></div>
+      <figcaption><span class="new">new</span>A <b>column</b> in the technical view. Amber means it came out different from what you approved.</figcaption>
     </figure>
   </div>
 

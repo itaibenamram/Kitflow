@@ -695,6 +695,7 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
 <button class="sb-find" type="button" data-find aria-label="Search stories, checks, decisions, rules and kit parts"><svg class="i sm"><use href="#i-search"/></svg><span>Search</span><span class="kbd">⌘K</span></button>
 <a class="sb-srow link" href="#home" data-route="home"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
 <a class="sb-srow link" href="#map" data-route="map"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">2</span></a>
+
 <a class="sb-srow link" href="#kit" data-route="kit"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Lantern Keep</span><span class="n">v1.0</span></a><div class="sb-ksecs"><a class="sb-srow" href="#kit-house-rules" data-ksec="house-rules" title="House rules"><span class="t">House rules</span></a><a class="sb-srow" href="#kit-base" data-ksec="base" title="Base"><span class="t">Base</span><span class="n">6</span></a><a class="sb-srow" href="#kit-items" data-ksec="items" title="Items"><span class="t">Items</span><span class="n">4</span></a><a class="sb-srow" href="#kit-inventory" data-ksec="inventory" title="Inventory"><span class="t">Inventory</span><span class="n">6</span></a><a class="sb-srow" href="#kit-drift" data-ksec="drift" title="Drift: game vs kit"><span class="t">Drift: game vs kit</span></a></div>
 <a class="sb-srow link" href="#checks" data-route="checks"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">15</span></a>
 <a class="sb-srow link" href="#decisions" data-route="decisions"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">3</span></a>
@@ -800,7 +801,7 @@ else if(!typing&&e.key==='Escape')up({kitEsc:true})});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>
 <script>(()=>{
-const KINDS=[{"kind":"section","one":"section","many":"Sections"},{"kind":"story","one":"story","many":"Stories"},{"kind":"check","one":"check","many":"Checks"},{"kind":"decision","one":"decision","many":"Decisions"},{"kind":"rule","one":"rule","many":"Rules"},{"kind":"part","one":"kit part","many":"Kit parts"}];
+const KINDS=[{"kind":"section","one":"section","many":"Sections"},{"kind":"story","one":"story","many":"Stories"},{"kind":"check","one":"check","many":"Checks"},{"kind":"decision","one":"decision","many":"Decisions"},{"kind":"rule","one":"rule","many":"Rules"},{"kind":"part","one":"kit part","many":"Kit parts"},{"kind":"table","one":"table","many":"Tables"},{"kind":"field","one":"field","many":"Fields"}];
 function searchEntries(data) {
   const owner = new Map(data.stories.map((s) => [s.file, s]));
   const at = (file, step) => { const s = owner.get(file); return s ? `${s.short || s.title}${step ? ` · step ${step}` : ""}` : ""; };
@@ -811,6 +812,9 @@ function searchEntries(data) {
     ...data.decisions.map((d) => ({ kind: "decision", id: d.id, name: d.id, second: "", where: at(d.file) || d.from, lines: [["", d.decision]] })),
     ...(data.style?.rules ?? []).map((r) => ({ kind: "rule", id: r.id, name: r.id, second: r.title, where: "", lines: [["", r.text]] })),
     ...(data.parts ?? []).map((p) => ({ kind: "part", id: p.id, name: p.name, second: "", where: p.section, lines: [["", p.rule]], n: p.uses ? p.uses.length : 0 })),
+    // Tables and fields go by their plain and their real names; a field says which table it is in.
+    ...(data.tables ?? []).map((t) => ({ kind: "table", id: t.name, name: t.plain, second: t.name, where: t.area, lines: [["", t.about], ["", t.name.replace(/[_.]/g, " ")]], icon: t.icon })),
+    ...(data.tables ?? []).flatMap((t) => t.columns.map((c) => ({ kind: "field", id: `${t.name}.${c.name}`, table: t.name, name: `${t.plain}: ${c.label}`, second: `${t.name}.${c.name}`, where: t.area, lines: [["", c.name.replace(/_/g, " ")]], icon: t.icon }))),
   ];
 }
 function searchWords(query) {
@@ -882,7 +886,125 @@ function usesBySection(uses, data) {
   }
   return [...groups].filter((g) => g[1].length).map(([title, list]) => ({ title, list }));
 }
-const D=JSON.parse(document.getElementById('sb-data').textContent);
+function kdPanel(D, name, at) {
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const t = D.tables[name], tech = at.tech, n = (k, one, many) => k + " " + (k === 1 ? one : many || one + "s");
+  if (!t) return "";
+  const call = (x) => (tech ? x.name : x.plain), area = D.areas[t.area];
+  const sq = (a, big) => '<span class="kd-sq kd-c' + a.color + (big ? " big" : "") + '">' + (a.icon && document.getElementById("i-" + a.icon) ? '<svg class="i sm"><use href="#i-' + esc(a.icon) + '"/></svg>' : esc(a.name[0])) + "</span>";
+  const link = (x) => 'href="#data~t:' + esc(encodeURIComponent(x.name)) + '" data-table="' + esc(x.name) + '"';
+  const tag = (x) => '<a class="kd-tag kd-c' + D.areas[x.area].color + '" ' + link(x) + ">" + sq(D.areas[x.area]) + "<span>" + esc(call(x)) + "</span></a>";
+  const q = (h, body) => '<div class="kd-q"><h4>' + h + "</h4>" + body + "</div>";
+  const none = (s) => '<p class="kd-none">' + s + "</p>";
+  const rows = (list) => '<div class="kd-dep">' + list.slice(0, 8).join("") + (list.length > 8 ? '<button type="button" data-kd-more>' + (list.length - 8) + " more</button>" + list.slice(8).map((r) => r.replace("<a ", '<a class="kd-hid" ')).join("") : "") + "</div>";
+  const story = (s) => D.stories[s] || { name: s, tone: "" };
+  const go = (s, step, id) => 'href="' + (at.alone ? "flow-" + esc(s) + ".html" + (step ? "#" + esc(id || "step-" + step) : "") : "#flow-" + esc(s)) + '" data-from-part' + (step ? ' data-step="' + esc(step) + '"' : "");
+  const mine = (a, b) => (b.slug === at.slug) - (a.slug === at.slug);
+  const tabs = [["why", "Why it's here"], ["cols", tech ? "Columns " + t.columns.length : "What it holds " + t.columns.length]].concat(tech && t.sql ? [["sql", "SQL"]] : []);
+  const tab = tabs.some((x) => x[0] === at.tab) ? at.tab : tabs[at.tab === "sql" ? 1 : 0][0];
+  let body = "";
+  if (tab === "why") {
+    const o = t.origin;
+    body = q("Where it started", "<p>" + (o ? "The story <a " + go(o.story) + ">" + esc(story(o.story).name) + "</a> " + (t.built ? "created" : "plans") + " it" + (o.check ? ' for check <span class="mono">' + esc(o.check) + "</span>" + (o.words ? ": " + esc(o.words.replace(/\.$/, "")) : "") : "") + "." : "No story says why it was made.") + (tech && t.madeAt ? '<br><span class="mono kd-say">' + esc(t.madeAt) + "</span>" : "") + "</p>")
+      + q("What drives it", t.paths.length ? t.paths.map((p) => '<div class="kd-path">' + p.map((x, i) => { const gt = i ? '<span aria-hidden="true">›</span>' : ""; return x === name ? '<span class="kd-end">' + gt + "<b>" + esc(call(t)) + "</b></span>" : gt + tag(D.tables[x]); }).join("") + "</div>").join("") + (t.up.length > t.paths.length ? '<div class="kd-path"><span class="kd-say">and also</span>' + t.up.filter((l) => !t.paths.some((p) => p[p.length - 2] === l.t)).map((l) => tag(D.tables[l.t])).join("") + "</div>" : "") : t.up.length ? '<div class="kd-path">' + t.up.map((l) => tag(D.tables[l.t])).join("") + "</div>" : none("Nothing. It is a starting point."))
+      + q("What depends on it: " + (t.down.length ? n(t.down.length, "table") : "no table"), t.down.length ? rows(t.down.map((l) => { const x = D.tables[l.t]; return "<a " + link(x) + ">" + sq(D.areas[x.area]) + "<span>" + esc(call(x)) + '</span><span class="say' + (tech && l.columns.length ? " mono" : "") + '">' + esc([tech ? l.columns.join(", ") || l.how : l.how, x.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span></a>"; })) : "")
+      + q(n(t.stories.length, "story", "stories"), t.stories.length ? rows([...t.stories].sort((a, b) => (a.role === "new" ? -1 : b.role === "new" ? 1 : 0) || mine(a, b)).map((s) => "<a " + go(s.slug) + '><span class="kd-tone ' + esc(story(s.slug).tone) + '"></span><span>' + esc(story(s.slug).name) + '</span><span class="say">' + (s.role === "new" ? (t.built ? "created it" : "plans it") : s.role === "changed" ? (s.columns.length ? "added " + (tech ? esc(s.columns.join(", ")) : n(s.columns.length, "field")) : "changed it") : s.slug === at.slug ? "this story uses it" : "uses it") + "</span></a>")) : none("No story explains this table."))
+      + q(t.screens.length ? n(t.screens.length, "screen") : "Screens", t.screens.length ? rows([...t.screens].sort(mine).map((s) => "<a " + go(s.slug, s.num, s.id) + '><span class="no">' + esc(s.num) + "</span><span>" + esc(s.title || "Step " + s.num) + '</span><span class="say">' + (s.slug === at.slug ? "this story" : esc(story(s.slug).name)) + "</span></a>")) : none(t.stories.length ? "No screen is marked with it yet, so this isn't known." : "None is marked with it."));
+  } else if (tab === "sql") {
+    body = '<pre class="kd-sql">' + esc(t.sql) + "</pre>";
+  } else if (!tech) {
+    const kind = (c) => { const ref = c.ref && D.tables[c.ref] || c.ref && D.tables[c.ref.replace(/\.[^.]+$/, "")], y = c.type.toLowerCase(); return ref ? "one of " + ref.plain : /^bool/.test(y) ? "yes or no" : /^(timestamp|datetime)/.test(y) ? "date and time" : /^date/.test(y) ? "date" : /^time/.test(y) ? "time" : /^interval/.test(y) ? "a length of time" : /uuid|objectid/.test(y) || c.key === "primary" ? "its own number" : /^(tiny|small|medium|big)?(int|serial)|^(num|real|double|float|dec|money)/.test(y) ? "number" : /json|\{|object/.test(y) ? "a few values together" : /\[\]|array/.test(y) ? "a list" : /bytea|blob/.test(y) ? "a file" : "text"; };
+    const diff = t.columns.filter((c) => c.differs).length;
+    body = (diff ? '<div class="kd-diff"><b>' + n(diff, "field") + " came out different</b><br>from what you approved. The technical view shows how.</div>" : "") + '<div class="kd-cols">' + t.columns.map((c) => '<div class="kd-col"><span class="n plain">' + esc(c.label) + '</span><span class="ty plain">' + esc(kind(c)) + "</span>" + (c.note || !c.built ? '<span class="x">' + esc([c.note, c.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span>" : "") + "</div>").join("") + "</div>";
+  } else {
+    const diff = t.columns.filter((c) => c.differs), two = t.built && t.columns.some((c) => c.planned);
+    const facts = (c) => [c.key === "primary" ? "primary key" : c.key === "unique" ? "unique" : "", c.ref ? "points to " + c.ref : "", c.null === true ? "can be null" : c.null === false && c.key !== "primary" ? "not null" : "", c.default ? "default " + c.default : "", c.rule, c.note].filter(Boolean).join(" · ");
+    body = (diff.length ? '<div class="kd-diff"><b>' + n(diff.length, "column") + " came out different</b><br>from what you approved. " + (diff.length === 1 ? "It is" : "They are") + " marked below.</div>" : "")
+      + '<div class="kd-cols' + (two ? " two" : "") + '">' + (two ? '<div class="kd-col kd-colh"><span>column</span><span class="pl">planned</span><span class="ty">built</span></div>' : "")
+      + t.columns.map((c) => '<div class="kd-col' + (c.differs ? " diff" : "") + '"><span class="n">' + esc(c.name) + "</span>" + (two ? '<span class="pl">' + esc(c.planned || (c.differs ? "not planned" : "")) + "</span>" : "") + '<span class="ty">' + esc(c.built || !t.built ? c.type : "not built") + '</span><span class="x">' + (c.differs ? "<b>" + esc(c.differs) + "</b>" + (facts(c) ? " · " : "") : "") + esc(facts(c)) + "</span></div>").join("") + "</div>"
+      + (t.rules.length ? q("Rules", t.rules.map((r) => '<p class="mono">' + esc(r) + "</p>").join("")) : "")
+      + (t.at ? q(t.built ? "In the code" : "In the plan", '<p class="mono">' + esc(t.at) + "</p>") : "");
+    const by = {};
+    t.up.concat(t.down).forEach((l) => l.proof.forEach((p) => { (by[p] = by[p] || []).push(l.t); }));
+    if (Object.keys(by).length) body += q("What proves its links", Object.keys(by).map((p) => "<p>" + '<span class="mono">' + esc([...new Set(by[p])].join(", ")) + "</span>: " + esc(p) + "</p>").join(""));
+  }
+  return '<div class="kd-ph">' + (at.back ? '<button type="button" class="kd-back" data-kd-back>‹ ' + esc(call(D.tables[at.back])) + "</button>" : "")
+    + '<div class="kd-pt">' + sq(area, true) + '<div class="kd-nm"><h3' + (tech ? ' class="mono"' : "") + ">" + esc(call(t)).replace(/([_.])/g, "$1<wbr>") + "</h3><span" + (tech ? "" : ' class="mono"') + ">" + esc(tech ? t.plain : t.name) + '</span></div><span class="seg kd-mode" role="group" aria-label="Names and types"><button type="button" data-kd-mode="simple" aria-pressed="' + !tech + '">Simple</button><button type="button" data-kd-mode="tech" aria-pressed="' + !!tech + '">Technical</button></span><button type="button" class="kd-x" data-part-close aria-label="Close" title="Close (Esc)">×</button></div>'
+    + (t.about ? "<p>" + esc(t.about) + "</p>" : "") + '<div class="kd-tabs" role="tablist">' + tabs.map((x) => '<button type="button" role="tab" data-kd-tab="' + x[0] + '" aria-selected="' + (x[0] === tab) + '">' + x[1] + "</button>").join("") + "</div></div>"
+    + '<div class="kd-pb" tabindex="0" role="region" aria-label="' + esc(call(t)) + '">' + body + "</div>";
+}
+function kdWire({ open, onMode, onTab, onBack }) {
+  const root = document.documentElement, KEY = "kit-data-mode";
+  const near = (e, s) => (e.target.closest ? e.target.closest(s) : null);
+  const mode = (v) => { root.classList.toggle("kd-tech", v === "tech"); document.querySelectorAll("[data-kd-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kdMode === v))); };
+  try { mode(localStorage.getItem(KEY) === "tech" ? "tech" : "simple"); } catch { mode("simple"); }
+  // From the table pointed at, its lines back to the start and on to the end. Between two tables nothing changes.
+  let lit = null;
+  const light = (box, node) => {
+    if (lit && lit !== box) { lit.classList.remove("lit"); lit.dataset.at = ""; }
+    lit = node ? box : null;
+    if (!node) return;
+    const at = node.dataset.n;
+    if (box.dataset.at === at && box.classList.contains("lit")) return;
+    box.dataset.at = at;
+    const paths = [...box.querySelectorAll("path[data-a]")], hit = new Set([at]), hot = new Set();
+    for (const down of [true, false]) {
+      const seen = new Set([at]), next = [at];
+      while (next.length) {
+        const n = next.pop();
+        for (const p of paths) for (const [a, b] of p.dataset.two === undefined ? [[p.dataset.a, p.dataset.b]] : [[p.dataset.a, p.dataset.b], [p.dataset.b, p.dataset.a]]) {
+          const [from, to] = down ? [a, b] : [b, a];
+          if (from !== n) continue;
+          hot.add(p); hit.add(to);
+          if (!seen.has(to)) { seen.add(to); next.push(to); }
+        }
+      }
+    }
+    paths.forEach((p) => p.classList.toggle("hot", hot.has(p)));
+    box.querySelectorAll("[data-n]").forEach((x) => { x.classList.toggle("on", x === node); x.classList.toggle("hit", hit.has(x.dataset.n)); });
+    box.classList.add("lit");
+  };
+  // The table whose panel is open stays outlined where it stands on the page.
+  const mark = (name) => {
+    document.querySelectorAll(".open:is(.kd-node,.kd-tag,.kd-fields)").forEach((x) => x.classList.remove("open"));
+    if (name) document.querySelectorAll("[data-table]:not(.kd-panel *)").forEach((x) => { if (x.dataset.table === name) (x.closest(".kd-fields") || x).classList.add("open"); });
+  };
+  // A field and its row light together, inside their own step.
+  let pair = [];
+  const match = (el) => {
+    const n = el && (el.dataset.kdN || el.dataset.kdRow), step = el && el.closest(".step");
+    const now = n && step && !root.classList.contains("kd-off") ? [...step.querySelectorAll('[data-kd-n="' + n + '"],[data-kd-row="' + n + '"]')] : [];
+    if (now.length === pair.length && now.every((x, i) => x === pair[i])) return;
+    pair.forEach((x) => x.classList.remove("kd-on"));
+    now.forEach((x) => x.classList.add("kd-on"));
+    pair = now;
+  };
+  const point = (e) => {
+    const box = near(e, ".kd-chain"), node = near(e, ".kd-chain [data-n]");
+    if (node) light(box, node); else if (!box) light(null, null);
+    match(near(e, "[data-kd-n],[data-kd-row]"));
+  };
+  document.addEventListener("pointerover", point);
+  document.addEventListener("focusin", point);
+  document.documentElement.addEventListener("pointerleave", () => { light(null, null); match(null); });
+  document.addEventListener("click", (e) => {
+    const m = near(e, "[data-kd-mode]");
+    if (m) { try { localStorage.setItem(KEY, m.dataset.kdMode); } catch {} mode(m.dataset.kdMode); if (onMode) onMode(m.dataset.kdMode); return; }
+    const more = near(e, "[data-kd-more]");
+    if (more) { more.parentElement.classList.add("kd-all"); const next = more.nextElementSibling; more.remove(); if (next) next.focus(); return; }
+    const tab = near(e, "[data-kd-tab]");
+    if (tab) { onTab(tab.dataset.kdTab); return; }
+    if (near(e, "[data-kd-back]")) { onBack(); return; }
+    const t = near(e, "[data-table]");
+    if (t && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); open(t.dataset.table, t); }
+  });
+  return { mode, mark, tech: () => root.classList.contains("kd-tech") };
+}
+function tableList(data) {
+  return Object.values(data.tables).map((t) => ({ name: t.name, plain: t.plain, about: t.about, area: data.areas[t.area].name, icon: data.areas[t.area].icon, columns: t.columns.map((c) => ({ name: c.name, label: c.label })) }));
+}
+const D=JSON.parse(document.getElementById('sb-data').textContent),KD=window.KIT_DATA||null;
+if(KD)D.tables=tableList(KD);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
@@ -898,7 +1020,7 @@ const post=(el,m)=>{try{el.contentWindow.postMessage(m,'*')}catch{}},toFrame=m=>
 // The last three pages stay loaded, so going back to one shows it as it was: its place, its opened rows.
 const frames=[{el:frame,file:'',used:0}];
 let used=0;
-const ready=f=>f.el.addEventListener('load',()=>{if(!f.file)return;post(f.el,{kitScheme:scheme});if(width)post(f.el,{kitWidth:width});if(f.y)post(f.el,{kitY:f.y});f.y=0});
+const ready=f=>f.el.addEventListener('load',()=>{if(!f.file)return;post(f.el,{kitScheme:scheme});if(here.part&&tableOf(here.part))post(f.el,{kitShown:tableOf(here.part).name});if(width)post(f.el,{kitWidth:width});if(f.y)post(f.el,{kitY:f.y});f.y=0});
 ready(frames[0]);
 const curFile=()=>frames.find(f=>f.el===frame).file;
 function openFile(file,hash,y){
@@ -918,7 +1040,7 @@ document.querySelectorAll('.sb-top [data-scheme]').forEach(b=>b.addEventListener
 
 // Where the reader is, and the way back. here is the page shown now; each entry of the browser's history keeps its
 // number (n) and where it came from, and places keeps how far down each one was read.
-const PAGES=['kit','map','checks','decisions','style'];
+const PAGES=['kit','map','data','checks','decisions','style'];
 const places=new Map();
 let here={n:0,hash:'#home',r:'home',slug:'',from:null,framed:false},seq=Date.now(),goingBack=null,again=false,fromPart=null,live=null,lens=0;
 const trim=(f,d)=>f&&d?{...f,from:trim(f.from,d-1)}:null;
@@ -927,10 +1049,35 @@ function wayBack(){const b=$('sb-back'),f=here.from;b.hidden=!f;if(f){b.href=f.h
 
 // A part of the kit beside the page: #<page>~<part>, or ~.<class> for one the kit doesn't explain.
 const panel=$('sb-part');
-const partOf=id=>D.parts.find(p=>p.id===id)||(id[0]==='.'&&D.kit?(l=>l&&{id,name:l.cls,key:'',cls:l.cls,uses:l.uses})(D.kit.loose.find(l=>'.'+l.cls===id)):null);
+const tableOf=id=>KD&&id.startsWith('t:')&&KD.tables[id.slice(2)]?KD.tables[id.slice(2)]:null;
+const partOf=id=>tableOf(id)?{id,name:tableOf(id).plain}:D.parts.find(p=>p.id===id)||(id[0]==='.'&&D.kit?(l=>l&&{id,name:l.cls,key:'',cls:l.cls,uses:l.uses})(D.kit.loose.find(l=>'.'+l.cls===id)):null);
+// A table of the data model in the same panel: #<page>~t:<table>. A name pressed inside it opens in its place, and one
+// press back, or the browser's, returns to the one before.
+let trail=[],tab='why';
+function drawTable(top){const b=panel.querySelector('.kd-pb'),y=b&&!top?b.scrollTop:0,n=trail[trail.length-1],f=panel.contains(document.activeElement)&&document.activeElement,k=f&&(f.dataset.kdTab?'[data-kd-tab="'+f.dataset.kdTab+'"]':f.dataset.kdMode?'[data-kd-mode="'+f.dataset.kdMode+'"]':'');
+  const same=panel.dataset.open===n;panel.dataset.open=n;
+  panel.innerHTML=kdPanel(KD,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:here.slug});
+  if(same&&y)panel.querySelector('.kd-pb').scrollTop=y;
+  const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})}
+const openTable=(name,el)=>{if(!KD||!KD.tables[name])return;if(panel.hidden){tab='why';trail=[]}if(el&&el.dataset&&el.dataset.field)tab='cols';location.hash=here.hash+'~t:'+encodeURIComponent(name)};
+const wire=kdWire({open:openTable,onMode:v=>{frames.forEach(f=>post(f.el,{kitMode:v}));if(here.part&&tableOf(here.part))drawTable()},onTab:t=>{tab=t;drawTable(true)},onBack:()=>history.back()});
 function showPart(id){
-  const p=id&&partOf(id);
-  if(!p){panel.hidden=true;panel.innerHTML='';live=null;return}
+  const p=id&&partOf(id),table=p&&tableOf(id);
+  wire.mark(table?table.name:'');frames.forEach(f=>post(f.el,{kitShown:table?table.name:''}));
+  here.part=p?id:'';
+  if(!p){panel.hidden=true;panel.innerHTML='';live=null;trail=[];return}
+  panel.className=table?'sb-part kd-panel kd-c'+KD.areas[table.area].color:'sb-part';
+  panel.setAttribute('aria-label',table?'Table':'Kit part');
+  if(table){
+    live=null;
+    // The way here is kept with the browser's own history, so its back and the panel's always agree.
+    const st=history.state||{};
+    if(st.trail&&st.trail[st.trail.length-1]===table.name)trail=st.trail;
+    else{if(trail[trail.length-1]!==table.name)trail=trail.concat(table.name);history.replaceState({...st,trail},'')}
+    drawTable();
+    if(panel.hidden){panel.hidden=false;panel.focus({preventScroll:true})}
+    return;
+  }
   const n=useCount(p.uses),steps=u=>u.steps.map(x=>'<a href="#flow-'+esc(u.story.slug)+'" data-step="'+esc(x)+'" data-from-part title="Open step '+esc(x)+'">'+esc(x)+'</a>').join('');
   const like=(p.like||[]).map(partOf).filter(Boolean).map(x=>'<a href="'+esc(here.hash+'~'+encodeURIComponent(x.id))+'">'+esc(x.name)+'</a>').join(', ');
   panel.innerHTML='<div class="sb-part-h"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(p.key?'<span class="mono xs faint">'+esc(p.key)+'</span>':'')+'<button class="ib" type="button" data-part-close aria-label="Close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button></div>'
@@ -1112,7 +1259,8 @@ function show(){
     return;
   }
   if(!here.framed)places.set(here.n,body.scrollTop);
-  let r=decodeURIComponent(hash.slice(1))||'home',mp='',at='',sec='';
+  let r=decodeURIComponent(hash.slice(1))||'home',mp='',at='',sec='',area='';
+  if((r==='data'||r.startsWith('data/'))&&D.dataMeta){area=r.slice(5);r='data';if(area&&!D.dataAreas.includes(area)){area='';history.replaceState(st,'','#data'+(part?'~'+part:''))}}
   if(r.startsWith('map/')){mp=r.slice(4);r='map'}
   if(r.startsWith('kit-')&&D.kit){at=r.slice(4);r='kit'}
   if(r.startsWith('section-')){sec=r.slice(8);r='home'}
@@ -1122,13 +1270,13 @@ function show(){
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
   const page=s||kit||screen;
-  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
+  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.dataMeta?['data']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
   // A place already read comes back as it was; a new one starts at its top, or where its address points.
   const was=here,n=back?back.n:st&&st.n?st.n:++seq,y=again||!(back||st&&st.n)?undefined:places.get(n);
   const named=x=>x.slug?nameOf(bySlug[x.slug]):'';
-  const from=back?back.from:st&&st.n?st.from:s&&fromPart?{hash:was.hash+'~'+encodeURIComponent(fromPart),name:partOf(fromPart).name,n:was.n,from:was.from}:was.n&&was.r===r?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
+  const from=back?back.from:st&&st.n?st.from:(s||r!==was.r)&&(fromPart||was.part&&tableOf(was.part))?{hash:was.hash+'~'+encodeURIComponent(fromPart||was.part),name:partOf(fromPart||was.part).name,n:was.n,from:was.from}:was.n&&was.r===r&&r!=='data'?was.from:r==='data'&&was.r==='data'?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
   here={n,hash:location.hash.split('~')[0]||'#home',r,slug:s?s.slug:'',from:trim(from,4),framed:!!page};
-  history.replaceState({n,from:here.from},'');
+  history.replaceState({n,from:here.from,...(part&&st&&st.trail?{trail:st.trail}:{})},'');
   goingBack=fromPart=null;again=false;
   document.body.classList.toggle('sb-kit',!!kit);
   route=page?'page':r;
@@ -1136,6 +1284,7 @@ function show(){
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
   body.classList.toggle('framed',!!page);
   if(r==='map'){fitNames();pickMap(mp)}
+  if(r==='data')document.querySelectorAll('[data-kd-view]').forEach(v=>{v.hidden=v.dataset.kdView!==area});
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
@@ -1162,10 +1311,10 @@ function show(){
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     crumb(screen?'Screens':'','');
-    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='data'?'Data model':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='data'?D.dataMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
-  if(!page&&(y!==undefined||was.r!==r))body.scrollTop=y||0;
+  if(!page&&(y!==undefined||was.r!==r||was.hash!==here.hash&&r==='data'))body.scrollTop=y||0;
   showPart(decodeURIComponent(part));
   if(sec){
     const el=document.querySelector('[data-section="'+CSS.escape(sec)+'"]');
@@ -1194,16 +1343,18 @@ function find(){
   const seen=load('kit-sb-recent',[]),open=here.slug;
   const last=seen.filter(x=>x!==open||route!=='page');
   const found=any?searchFind(entries,raw):entries.filter(e=>e.kind==='story'&&!(route==='page'&&e.id===open)).sort((a,b)=>(last.indexOf(a.id)+1||1e9)-(last.indexOf(b.id)+1||1e9)).map(entry=>({entry}));
-  const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind)}));
+  // The story being read has its own tables first.
+  const own=h=>KD&&here.slug&&(h.entry.kind==='table'||h.entry.kind==='field')&&KD.tables[h.entry.table||h.entry.id].stories.some(x=>x.slug===here.slug)?0:1;
+  const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind).sort((a,b)=>own(a)-own(b))}));
   const chip=(k,l,n)=>'<button class="sb-fchip'+(scope===k?' on':'')+'" type="button" data-scope="'+k+'" aria-pressed="'+(scope===k)+'">'+l+(any&&n!=null?' <span class="n">'+n+'</span>':'')+'</button>';
   $('sb-scope').innerHTML=chip('','Everything')+kinds.filter(k=>entries.some(e=>e.kind===k.kind)).map(k=>chip(k.kind,k.many,k.hits.length)).join('');
-  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>[here.hash+'~'+encodeURIComponent(e.id),'']})[e.kind];
+  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>[here.hash+'~'+encodeURIComponent(e.id),''],table:()=>[here.hash+'~t:'+encodeURIComponent(e.id),'data-table="'+esc(e.id)+'"'],field:()=>[here.hash+'~t:'+encodeURIComponent(e.table),'data-table="'+esc(e.table)+'" data-field="1"']})[e.kind];
   const row=({entry:e,line})=>{
     const [href,attrs]=link(e)(line),story=e.kind==='story',byId=e.kind==='check'||e.kind==='decision';
     const lead=story?strip(e.tone):byId||e.kind==='rule'?'<span class="id">'+mk(e.id)+'</span>':'<svg class="i sm"><use href="#i-'+(e.icon&&$('i-'+e.icon)?esc(e.icon):'list')+'"/></svg>';
-    const text=line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
+    const data=e.kind==='table'||e.kind==='field',text=data?null:line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
     const t=byId?'<b>'+mk(e.where.split(' · ')[0])+'</b>'+esc(e.where.includes(' · ')?' · '+e.where.split(' · ').slice(1).join(' · '):''):e.kind==='rule'?'<b>'+mk(e.second)+'</b>':'<b>'+mk(e.name)+'</b>'+(story&&e.second&&e.second!==e.name?' · '+mk(e.second):e.kind==='part'&&e.n?' · used in '+e.n+(e.n===1?' story':' stories'):'');
-    const where=byId?'':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
+    const where=byId?'':data?'<span class="mono">'+mk(e.second)+'</span>':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
     const inner=lead+'<span class="t">'+(byId&&!e.where?'<b>'+esc((e.flow||'')+' · not in this kit')+'</b>':t)+'</span><span class="w">'+where+'</span>'+(text?'<span class="snip">'+(text[0]?'<em>'+esc(text[0])+'</em> · ':'')+mk(searchExcerpt(text[1],W))+'</span>':'');
     return href?'<a class="sb-hit" href="'+esc(href)+'" '+attrs+'>'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>';
   };
@@ -1232,6 +1383,7 @@ document.addEventListener('keydown',e=>{
   if(t&&t.matches&&t.matches('[data-fold-head][role="button"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(t.closest('[data-fold]'));return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();openPal()}
+  else if((e.key==='n'||e.key==='N')&&route==='page')toFrame({kitFlip:true});
   else if(e.key==='['){e.preventDefault();fold(!document.body.classList.contains('sb-folded'))}
   else if(e.key==='Escape'&&closePart())e.preventDefault();
   else if(e.key==='Escape'){if(document.body.classList.contains('sb-nav'))closeNav();else if(route==='map'&&picked)location.hash='#map'}
@@ -1241,6 +1393,9 @@ document.addEventListener('click',e=>{
   const el=e.target;
   if(el.closest('[data-find]')){openPal();return}
   if(el.closest('[data-close]')){e.preventDefault();closePal();return}
+  // A hit that is open already changes no address, so nothing else would close the search.
+  const same=el.closest('a.sb-hit');
+  if(same&&same.getAttribute('href')===location.hash&&(same.dataset.table||!Object.keys(same.dataset).length)){e.preventDefault();closePal();return}
   const sc=el.closest('[data-scope]');
   if(sc){scope=sc.dataset.scope;find();q.focus();return}
   const hg=el.closest('[data-hg]');
@@ -1280,6 +1435,7 @@ document.addEventListener('click',e=>{
   if(a.closest('.sb-side'))closeNav();
   if(a.dataset.jump)jump=a.dataset.jump;
   if(a.dataset.step)stepJump=a.dataset.step;
+  if(a.dataset.table!==undefined)return;
   if(a.dataset.fromPart!==undefined)fromPart=decodeURIComponent((location.hash.split('~')[1]||''));
   if(a.id==='sb-back')goingBack=here.from;
   if(a.dataset.dec)decJump=a.dataset.dec;
@@ -1297,6 +1453,9 @@ addEventListener('message',e=>{
     if(here.r==='kit')document.querySelectorAll('[data-ksec]').forEach(a=>{const on=a.dataset.ksec===d.kitSec;if(on&&!a.classList.contains('on'))a.scrollIntoView({block:'nearest'});a.classList.toggle('on',on)});
   }
   if(d.kitEsc)closePart();
+  if(d.kitTable)openTable(String(d.kitTable));
+  if(d.kitMode){wire.mode(d.kitMode==='tech'?'tech':'simple');frames.forEach(f=>post(f.el,{kitMode:d.kitMode}));if(here.part&&tableOf(here.part))drawTable()}
+  if(typeof d.kitMarks==='boolean')frames.forEach(f=>post(f.el,{kitMarks:d.kitMarks}));
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){

@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.8">
-<title>Kitflow design kit · v1.8</title>
+<meta name="kit:version" content="1.9">
+<title>Kitflow design kit · v1.9</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -509,6 +509,82 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 /* A long check wraps inside its step instead of pushing the page sideways. */
 .cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 
+/* Data model (kit 1.8). Color means the area a table belongs to and nothing else; the area's icon and name always stand
+   next to it. Columns and gaps are in %, heights are fixed, so a line lands on its table at any width. */
+[class*="dm-"] { --wash: light-dark(color-mix(in oklab, var(--h) 13%, var(--panel)), color-mix(in oklab, var(--h) 24%, var(--panel))); }
+.dm-1 { --h: light-dark(#257de0, #338ced); } .dm-2 { --h: light-dark(#f47230, #e76624); } .dm-3 { --h: light-dark(#00b894, #00a888); }
+.dm-4 { --h: light-dark(#6a4ce2, #9887ef); } .dm-5 { --h: light-dark(#ee7fac, #e24d8b); } .dm-6 { --h: light-dark(#008a17, #0aac23); }
+.dm-sq { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: light-dark(color-mix(in oklab, var(--h) 26%, var(--panel)), color-mix(in oklab, var(--h) 50%, var(--panel))); color: var(--ink); }
+.dm-sq .i { width: 11px; height: 11px; }
+.dm-sq.big { width: 30px; height: 30px; border-radius: 9px; } .dm-sq.big .i { width: 16px; height: 16px; }
+.dm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.dm-head h3 { font-size: 16px; }
+.dm-count { color: var(--mute); font-size: var(--fs-sm); } .dm-count b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.dm-chain, .dm-map { isolation: isolate; }
+.dm-chain { position: relative; display: grid; gap: 24px 3%; min-width: 0; }
+.dm-c5 { grid-template-columns: repeat(5, minmax(0, 17.6%)); } .dm-c6 { grid-template-columns: repeat(6, minmax(0, 14.1667%)); }
+.dm-node { position: relative; z-index: 1; display: grid; align-content: center; gap: 1px; height: 50px; min-width: 0; padding: 0 5px 0 7px; border: 1px solid color-mix(in oklab, var(--h) 42%, var(--line)); border-radius: var(--r); background: var(--wash); color: var(--ink); }
+.dm-node > .t { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.dm-node > .t > .nm { overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by { padding-left: 23px; color: var(--ink2); font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by b { color: var(--ink); font-weight: 700; }
+.dm-node .new, .dm-fields .new { flex: none; padding: 0; background: none; color: var(--ink); font-size: 11px; font-weight: 700; } .dm-node .as { color: var(--ink2); font-size: 11px; font-weight: 400; }
+.dm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: var(--fs-xs); } .dm-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.dm-node.to::before, .dm-area.to::before { content: ""; position: absolute; border: 5px solid transparent; }
+.dm-node.to::before { left: -7px; top: 50%; margin-top: -5px; border-left: 7px solid var(--line-to, var(--mute)); border-right: 0; }
+.dm-node.on { border-color: var(--h); box-shadow: 0 0 0 1px var(--h); }
+.dm-chain.lit .dm-node:not(.on, .hit) { opacity: .4; }
+.dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dm-lines path { fill: none; stroke: var(--h); stroke-width: 1.6; opacity: .75; vector-effect: non-scaling-stroke; }
+.dm-chain.lit .dm-lines path { opacity: .16; } .dm-chain.lit .dm-lines path.hot { opacity: 1; stroke-width: 2.4; }
+.dm-map { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 23%)); gap: 40px 2.6667%; max-width: 860px; margin: 0 auto; width: 100%; }
+.dm-area { position: relative; z-index: 1; grid-column: span 2; display: grid; align-content: start; gap: 3px; height: 76px; padding: 9px 13px; border: 1px solid color-mix(in oklab, var(--h) 34%, var(--line)); border-radius: var(--r-lg); background: var(--wash); color: var(--ink); }
+.dm-area.mid { grid-column: 2 / span 2; }
+.dm-area.to::before { top: -7px; left: 50%; margin-left: -5px; border-top: 7px solid var(--mute); border-bottom: 0; }
+.dm-area > .h { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; } .dm-area > .h .n { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.dm-area > .w { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.4; }
+.frame.phone .dm-area { height: auto; } .frame.phone .dm-area > .by { color: var(--mute); font-size: var(--fs-xs); }
+/* On a phone the chain is a list in the same order; each table says what drives it. */
+.dm-list { display: grid; gap: 7px; isolation: isolate; }
+.dm-list > .dm-node { margin-left: calc(var(--d, 0) * 13px); height: auto; min-height: 50px; padding: 7px 12px; }
+.dm-list > .dm-node > .t { font-size: var(--fs); }
+/* The panel: over the page, never instead of it. */
+.dm-panel { position: absolute; z-index: 5; top: 12px; right: 12px; bottom: 12px; width: 500px; display: flex; flex-direction: column; border: 1px solid color-mix(in oklab, var(--h) 45%, var(--line)); border-radius: var(--r-lg); background: var(--panel); box-shadow: 0 24px 60px -18px rgb(0 0 0 / .45); overflow: hidden; }
+.dm-ph { display: grid; gap: 7px; padding: 12px 16px 0; border-bottom: 1px solid var(--line); background: var(--wash); }
+.dm-ph .mute, .dm-ph .dm-tabs, .dm-fields > .h .mute, .dm-ph .seg > :not([aria-pressed="true"]) { color: var(--ink2); }
+.dm-ph h3 { font-size: 17px; line-height: 1.25; }
+.dm-tabs { display: flex; gap: 16px; font-size: var(--fs-sm); color: var(--mute); }
+.dm-tabs > * { padding: 6px 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; } .dm-tabs > .on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.dm-pb { display: grid; align-content: start; gap: 15px; padding: 14px 16px 18px; min-height: 0; overflow: hidden; }
+.dm-q { display: grid; gap: 6px; } .dm-q > h4 { font-size: var(--fs); }
+.dm-path { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; color: var(--mute); }
+.dm-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 4px; border: 1px solid color-mix(in oklab, var(--h) 38%, transparent); border-radius: 7px; background: var(--wash); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; }
+.dm-dep { display: grid; border: 1px solid var(--line); border-radius: var(--r); } .dm-dep > * { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 11px; min-width: 0; color: var(--ink); } .dm-dep > * + * { border-top: 1px solid var(--line); }
+.dm-dep .say { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); text-align: right; } .dm-dep .no { flex: none; width: 14px; color: var(--mute); font-size: var(--fs-xs); }
+.frame.phone .dm-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 90%; border-radius: 18px 18px 0 0; }
+.frame.phone .dm-dep > *, .frame.phone .dm-tabs > * { min-height: 44px; } .frame.phone .dm-tabs > * { display: grid; align-items: center; } .frame.phone .dm-tag { min-height: 44px; }
+/* Fields: the number on the row is the number on the screen. */
+.dm-fields { border: 1px solid color-mix(in oklab, var(--h) 40%, var(--line)); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
+.dm-fields > .h { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 12px; background: var(--wash); font-weight: 600; } .dm-fields > .h .r { margin-left: auto; }
+.dm-f { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 3px 12px; border-top: 1px solid var(--line); min-width: 0; } .dm-f .mono { margin-left: auto; color: var(--mute); font-size: 11.5px; }
+.dm-f.on { background: color-mix(in oklab, var(--h) 22%, var(--panel)); } .frame.phone .dm-f { min-height: 44px; }
+.dm-num { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: color-mix(in oklab, var(--h) 62%, #000); color: #fff; font-size: 11px; font-weight: 700; }
+.dm-pin { position: relative; border-radius: var(--r); outline: 2px solid color-mix(in oklab, var(--h) 75%, transparent); outline-offset: 3px; } .dm-pin > .dm-num { position: absolute; z-index: 1; top: -12px; right: -11px; } .dm-pin.on { background: color-mix(in oklab, var(--h) 18%, var(--bg)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--h) 18%, var(--bg)); }
+.dm-shot { position: relative; border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; } .dm-shot > .app { height: 470px; }
+.dm-shot.ph { width: 330px; border-radius: 26px; border-width: 6px; border-color: var(--line2); } .dm-two { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
+/* Columns, in Technical: name, type, then key, rule and where it came from. Planned and built differ in place. */
+.dm-col { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 7px 0; border-top: 1px solid var(--line); } .dm-col:first-of-type { border-top: 0; }
+.dm-col > .n { font-family: var(--mono); font-size: 12.5px; font-weight: 600; } .dm-col > .ty { font-family: var(--mono); font-size: 12px; color: var(--ink2); text-align: right; } .dm-col > .x { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
+.dm-col.diff { margin: 0 -8px; padding-inline: 8px; background: var(--warnb); border-radius: var(--r-sm); } .dm-col.diff > .x { color: var(--warn); }
+.frame.phone .dm-area, .frame.phone .dm-node { min-width: 0; }
+.dm-bk { justify-self: start; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 500; } .frame.phone .dm-bk { min-height: 44px; }
+.dm-col.two { grid-template-columns: minmax(0, 1fr) 92px 96px; } .dm-col.hd > * { color: var(--mute); font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; }
+.frame.phone :is(.dm-head, .dm-ph, .dm-mode) .seg > *, .frame.phone .dm-find .hit, .frame.phone .dm-path > .btn { min-height: 44px; } .frame.phone .dm-ph .ib { width: 44px; height: 44px; }
+.shell-top .xs.mute { white-space: nowrap; }
+.frame.phone .dm-head { gap: 2px 12px; } .frame.phone .dm-head > .grow { display: none; } .frame.phone .dm-head > .seg { margin-left: auto; } .frame.phone .dm-head > .dm-count { order: 1; }
+.frame.phone .dm-head .seg > * { padding-inline: 8px; }
+.stepbar > .dm-tog { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 0; color: var(--ink); }
+
 /* Sections and search (kit 1.7). A section has an icon and a bar of how far its stories are; never a color of its own. */
 .srow.ic { padding-left: 14px; } .srow.ic > .i { flex: none; color: var(--faint); } .srow.ic.on > .i { color: var(--sel); }
 .mix { display: inline-flex; flex: none; gap: 1px; width: 22px; height: 4px; }
@@ -664,24 +740,24 @@ html .step>.frame.phone{order:-1}}
 </svg>
 
 <div class="kit-bar"><a class="kit-home" href="index.html#kit"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
-  <b>Kitflow design kit</b><span class="chip line">v1.8 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.9 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.8</h1>
+  <h1>Kitflow design kit · v1.9</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
-  <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>8</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-vbar"><b>Proof bar</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.drawer"><b class="cls">drawer</b><i>in 5 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.stack-row"><b class="cls">stack-row</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.top-line"><b class="cls">top-line</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.up"><b class="cls">up</b><i>in 2 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.rest"><b class="cls">rest</b><i>in 2 stories, first in Trust that every check was really verified</i><em>Show where</em></a><details><summary>1 more</summary><a href="index.html#kit~.crow-in"><b class="cls">crow-in</b><i>in 1 story, first in Visual story page</i><em>Show where</em></a></details></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-srow"><b>Story row</b><i>11 stories, 52 steps</i><em>Show where</em></a><a href="index.html#kit~part-seg"><b>Segmented control</b><i>11 stories, 51 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-top"><b>Top bar</b><i>11 stories, 48 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-side"><b>Sidebar</b><i>11 stories, 48 steps</i><em>Show where</em></a></div>
+  <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>15</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-vbar"><b>Proof bar</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.drawer"><b class="cls">drawer</b><i>in 5 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.stack-row"><b class="cls">stack-row</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.top-line"><b class="cls">top-line</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.up"><b class="cls">up</b><i>in 2 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.rest"><b class="cls">rest</b><i>in 2 stories, first in Trust that every check was really verified</i><em>Show where</em></a><details><summary>8 more</summary><a href="index.html#kit~.dm-4"><b class="cls">dm-4</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-2"><b class="cls">dm-2</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-key"><b class="cls">dm-key</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-tog"><b class="cls">dm-tog</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-bk"><b class="cls">dm-bk</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.as"><b class="cls">as</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.crow-in"><b class="cls">crow-in</b><i>in 1 story, first in Visual story page</i><em>Show where</em></a><a href="index.html#kit~.dm-mode"><b class="cls">dm-mode</b><i>in 1 story, first in Data model</i><em>Show where</em></a></details></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-srow"><b>Story row</b><i>12 stories, 59 steps</i><em>Show where</em></a><a href="index.html#kit~part-seg"><b>Segmented control</b><i>12 stories, 58 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-top"><b>Top bar</b><i>12 stories, 55 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-side"><b>Sidebar</b><i>12 stories, 55 steps</i><em>Show where</em></a></div>
 <h2 data-kit-sec="foundations" id="foundations">Foundations</h2>
   <div class="spec">
     <figure id="part-chip" data-part="chip" class="surface pad">
       <h3>Mark and title</h3>
       <div class="row"><span class="ib" title="Storybook"><svg class="i"><use href="#i-list"/></svg></span><b style="font-size:15px">Sunup storybook</b><span class="chip line">kit v2.8</span></div>
       <figcaption>The storybook is <b>titled with the product's name</b> and takes the product's accent. Kitflow appears in the chrome only once: its 14px mark and the faint version tag at the end of the top bar. The same mark is the browser tab's icon.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-chip">Used in 8 stories, 25 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-chip">Used in 9 stories, 29 steps</a></p></figure>
     <figure id="part-swatches" data-part="swatches" class="surface pad">
       <h3>Color tokens</h3>
       <div class="swatches">
@@ -703,7 +779,7 @@ html .step>.frame.phone{order:-1}}
       <div class="mute">Body 13.5 · secondary 12.5 · meta 11.5</div>
       <div class="mono xs">H2.4 · D-14 · #60 · 2026-11-22</div>
       <figcaption>System font. <b>IDs, dates and issue numbers are mono and small</b>; they tag a name, they never replace it.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-mono">Used in 5 stories, 15 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-mono">Used in 6 stories, 19 steps</a></p></figure>
     <figure id="part-ib" data-part="ib" class="surface pad">
       <h3>Icon buttons and shortcuts</h3>
       <div class="row wrap" style="gap:4px">
@@ -718,7 +794,7 @@ html .step>.frame.phone{order:-1}}
       </div>
       <div class="row wrap" style="margin-top:10px"><span class="kbd">/</span><span class="kbd">⌘K</span><span class="kbd">[</span><span class="kbd">←</span><span class="kbd">→</span><span class="xs mute">every shortcut is printed where it acts</span></div>
       <figcaption>Icon buttons carry their name in a tooltip. <b>Every shortcut is shown on the control it triggers</b>, so nobody has to learn it from a help page.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-ib">Used in 11 stories, 55 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-ib">Used in 12 stories, 62 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="controls" id="controls">Controls</h2>
@@ -727,17 +803,17 @@ html .step>.frame.phone{order:-1}}
       <h3>Buttons</h3>
       <div class="row wrap"><span class="btn primary">Approve</span><span class="btn">Open alone</span><span class="btn ghost">Clear filters</span><span class="btn dis">Approve</span></div>
       <figcaption>The storybook is read-only, so <b>the only primary button is on a page that waits on you</b>. Everything else is plain or ghost.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-btn">Used in 9 stories, 24 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-btn">Used in 10 stories, 30 steps</a></p></figure>
     <figure id="part-seg" data-part="seg" class="surface pad">
       <h3>Segmented control</h3>
       <div class="row wrap"><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span></div>
       <figcaption>Theme and width are segmented controls <b>in the storybook's top bar only</b>. A page shown inside the storybook never draws its own.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-seg">Used in 11 stories, 51 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-seg">Used in 12 stories, 58 steps</a></p></figure>
     <figure id="part-input" data-part="input" class="surface pad">
       <h3>Search field</h3>
       <div class="field"><label>Search</label><div class="input focus"><svg class="i sm"><use href="#i-search"/></svg>money mov<span class="grow"></span><span class="kbd">esc</span></div><span class="hint">Stories, checks and decisions. Type a check ID like H2.4 to jump to its step.</span></div>
       <figcaption>One search box for everything. <b>It matches names first</b>, then IDs, then text.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-input">Used in 5 stories, 9 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-input">Used in 6 stories, 14 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="shell" id="shell">Shell</h2>
@@ -754,12 +830,12 @@ html .step>.frame.phone{order:-1}}
         </div>
       </div>
       <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>. Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell-top">Used in 11 stories, 48 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell-top">Used in 12 stories, 55 steps</a></p></figure>
     <figure id="part-facts" data-part="facts" class="surface pad full">
       <h3>Facts line</h3>
       <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
       <figcaption>The <b>facts line</b> of a story ends with its connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-facts">Used in 5 stories, 14 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-facts">Used in 6 stories, 18 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="sidebar" id="sidebar">Sidebar</h2>
@@ -778,7 +854,7 @@ html .step>.frame.phone{order:-1}}
         <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
       </div>
       <figcaption><b>One line per story</b>, name only, cut with an ellipsis; the full name is in the tooltip. Status is the strip on the leading edge, <b>never a badge</b>, and the legend sits at the bottom. Epics fold, and keep their count.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell-side">Used in 11 stories, 48 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell-side">Used in 12 stories, 55 steps</a></p></figure>
     <figure id="part-rail-btn" data-part="rail-btn" class="surface pad">
       <h3>Folded sidebar</h3>
       <div class="row" style="gap:16px;align-items:flex-start">
@@ -803,7 +879,7 @@ html .step>.frame.phone{order:-1}}
         <a class="srow s-ok on"><span class="t">the page you're on</span></a>
       </div>
       <figcaption>Five strip states, <b>one per lifecycle group</b>. The page you're on adds the selection background; the strip keeps its own color.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-srow">Used in 11 stories, 52 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-srow">Used in 12 stories, 59 steps</a></p></figure>
     <figure id="part-mix" data-part="mix" class="surface pad">
       <h3>Sidebar section</h3>
       <div class="shell-side" style="height:250px;border:1px solid var(--line);border-radius:var(--r)">
@@ -848,7 +924,7 @@ html .step>.frame.phone{order:-1}}
         <div class="ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div>
       </div>
       <figcaption>Opened by <span class="kbd">/</span> or <span class="kbd">⌘K</span> from anywhere, including inside a page. <b>Results are grouped: stories, checks, decisions</b>, and each hit says which story it belongs to by name.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-palette">Used in 5 stories, 7 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-palette">Used in 6 stories, 8 steps</a></p></figure>
     <figure id="part-snip" data-part="snip" class="surface pad full">
       <h3>Search result</h3>
       <div class="palette wide">
@@ -912,7 +988,7 @@ html .step>.frame.phone{order:-1}}
         <div class="sline"><span class="strip ok"></span><div><div class="nm">See what you spent at the same place before</div><div class="fx"><span>shipped</span><span>3 of 3 proven</span></div></div><div class="dt">changed Dec 27</div></div>
       </div>
       <figcaption><span class="new">new</span>A <b>section</b> on home: its icon, one line on what it's for, and the same bar larger, with the counts in words beside it.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-say">Used in 3 stories, 8 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-say">Used in 4 stories, 10 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="story-page" id="story-page">Story page</h2>
@@ -921,17 +997,17 @@ html .step>.frame.phone{order:-1}}
       <h3>Story header</h3>
       <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
       <figcaption>The <b>top of a story</b>: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-story-top">Used in 4 stories, 11 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-story-top">Used in 5 stories, 15 steps</a></p></figure>
     <figure id="part-shots" data-part="shots" class="surface pad full">
       <h3>Screen strip</h3>
       <div class="shots"><a class="shot on"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">1 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="words">No screen: the call an agent makes, nothing on screen</div></div><div class="nm"><span class="n">4</span>The agent reads the list</div><div class="ck">1 check</div></a></div>
       <figcaption>The <b>screen strip</b>: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. <b>The last one is cut</b>, so it reads as a row that moves sideways. A step with no screen says why.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shots">Used in 2 stories, 6 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shots">Used in 3 stories, 10 steps</a></p></figure>
     <figure id="part-stepbar" data-part="stepbar" class="surface pad">
       <h3>Step bar</h3>
       <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div>
       <figcaption>The <b>step bar</b> stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-stepbar">Used in 3 stories, 11 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-stepbar">Used in 4 stories, 15 steps</a></p></figure>
     <figure id="part-crows" data-part="crows" class="surface pad">
       <h3>Closed rows</h3>
       <div class="crows"><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>8 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div>
@@ -956,6 +1032,35 @@ html .step>.frame.phone{order:-1}}
       <div class="col" style="gap:10px;max-width:390px"><div class="tl-epics"><span class="fchip">Everyday app <span class="n">20</span></span><span class="fchip on">Investments <span class="n">11</span></span></div><div class="tl"><a class="tl-item s-ok"><span class="t">Share the household with people and agents</span><span class="by">builds on 2 · built on by 10</span></a><div class="tl-item open s-acc"><span class="t">See whether our money matches the plan</span><span class="by">builds on 2 · built on by 10</span><span class="h">Builds on</span><a class="tl-row"><span class="t">Read the dashboard at a glance</span><span class="xs">Everyday app</span><svg class="i sm"><use href="#i-right"/></svg></a><span class="btn">Open story</span></div></div></div>
       <figcaption>On a phone the map is a <b>timeline</b>: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-tl">Used in 2 stories, 5 steps</a></p></figure>
+  </div>
+
+  <h2 data-kit-sec="data" id="data">Data model</h2>
+  <div class="spec">
+    <figure id="part-dm-chain" data-part="dm-chain" class="surface pad full">
+      <h3>What drives what</h3>
+      <div class="col" style="gap:14px"><div class="dm-head"><h3>What data drives this story</h3><span class="dm-count"><b>1</b> new</span><span class="dm-count"><b>2</b> used as is</span></div><div class="dm-chain dm-c5 lit" style="grid-template-rows:50px"><svg class="dm-lines" viewBox="0 0 1000 50" preserveAspectRatio="none" aria-hidden="true"><path class="dm-1 hot" d="M176 25 L206 25"/><path class="dm-3 hot" d="M382 25 L412 25"/></svg><a class="dm-node dm-1 hit"><span class="t"><span class="dm-sq dm-1"><svg class="i sm"><use href="#i-user"/></svg></span><span class="nm">Customers</span></span><span class="by">Customers</span></a><a class="dm-node dm-3 to hit"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Orders</span></span><span class="by">Orders</span></a><a class="dm-node dm-3 to on"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Returns</span></span><span class="by"><b>new</b></span></a><a class="dm-node dm-5"><span class="t"><span class="dm-sq dm-5"><svg class="i sm"><use href="#i-send"/></svg></span><span class="nm">Parcels</span></span><span class="by">Delivery</span></a></div><div class="dm-list"><a class="dm-node dm-3"><span class="t"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span><span class="nm">Returns</span></span><span class="by">driven by Orders</span></a></div></div>
+      <figcaption><span class="new">new</span>The <b>chain</b>: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-dm-chain">Used in 1 story, 5 steps</a></p></figure>
+    <figure id="part-dm-area" data-part="dm-area" class="surface pad full">
+      <h3>Area</h3>
+      <div class="dm-map" style="gap:14px 2.6667%"><a class="dm-area dm-1"><span class="h"><span class="dm-sq dm-1 big"><svg class="i sm"><use href="#i-user"/></svg></span>Customers<span class="n">9 tables</span></span><span class="w">Who buys from us.</span></a><a class="dm-area dm-3 to"><span class="h"><span class="dm-sq dm-3 big"><svg class="i sm"><use href="#i-copy"/></svg></span>Orders<span class="n">17 tables</span></span><span class="w">What someone bought.</span><span class="by"></span></a><a class="dm-area dm-6 mid"><span class="h"><span class="dm-sq dm-6 big"><svg class="i sm"><use href="#i-bell"/></svg></span>Messages<span class="n">10 tables</span></span><span class="w">What we tell the customer.</span></a></div>
+      <figcaption><span class="new">new</span>An <b>area</b> is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-dm-area">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-dm-panel" data-part="dm-panel" class="surface pad">
+      <h3>Table panel</h3>
+      <div style="position:relative;height:330px"><div class="dm-panel dm-3" style="left:0;right:0;top:0;bottom:0;width:auto"><div class="dm-ph"><div class="row"><span class="dm-sq dm-3 big"><svg class="i sm"><use href="#i-copy"/></svg></span><div><h3>Order items</h3><span class="mono xs mute">order_items</span></div><span class="grow"></span><span class="ib"><svg class="i"><use href="#i-close"/></svg></span></div><div class="dm-tabs"><span class="on">Why it's here</span><span>Columns 7</span></div></div><div class="dm-pb"><div class="dm-q"><h4>What drives it</h4><div class="dm-path"><a class="dm-tag dm-3"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span>Orders</a><span>›</span><b>Order items</b></div></div><div class="dm-q"><h4>What depends on it: 1 table</h4><div class="dm-dep"><a><span class="dm-sq dm-5"><svg class="i sm"><use href="#i-send"/></svg></span><span>Packed items</span><span class="say">what went in each box</span></a><a><span class="no">2</span><span>Say how many and why</span></a></div></div></div></div></div>
+      <figcaption><span class="new">new</span>The <b>panel</b> opens over the page and never moves it. On a phone it is a sheet from the bottom.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-dm-panel">Used in 1 story, 2 steps</a></p></figure>
+    <figure id="part-dm-fields" data-part="dm-fields" class="surface pad">
+      <h3>Fields of a screen</h3>
+      <div class="dm-two" style="grid-template-columns:1fr 1.3fr"><div class="dm-shot ph" style="width:auto"><div class="pad"><div class="dm-pin dm-3 on"><span class="input">1 of 2</span><span class="dm-num">2</span></div></div></div><div class="dm-fields dm-3"><div class="h"><span class="dm-sq dm-3"><svg class="i sm"><use href="#i-copy"/></svg></span>Returned items<span class="new r">new</span></div><div class="dm-f on"><span>How many</span><span class="mono">quantity</span><span class="dm-num">2</span></div></div></div>
+      <figcaption><span class="new">new</span><b>Fields</b>: the number on the row is the number on the screen. No lines between them.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-dm-fields">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-dm-col" data-part="dm-col" class="surface pad">
+      <h3>Column</h3>
+      <div><div class="dm-col"><span class="n">order_id</span><span class="ty">uuid</span><span class="x">foreign key to orders.id</span></div><div class="dm-col diff"><span class="n">quantity</span><span class="ty">smallint</span><span class="x">planned integer, built smallint</span></div></div>
+      <figcaption><span class="new">new</span>A <b>column</b> in the technical view. Amber means it came out different from what you approved.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-dm-col">Used in 1 story, 1 step</a></p></figure>
   </div>
 
   <h2 data-kit-sec="registries" id="registries">Checks and decisions</h2>
@@ -1047,7 +1152,7 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
       <h3>Broken row warning</h3>
       <div class="alert warn"><svg class="i"><use href="#i-warn"/></svg><div><b>decisions.md row D-14 has 6 cells, expected 4.</b><div class="xs">A "|" in the text splits the row. Write it as \| .</div></div></div>
       <figcaption>A broken source row is <b>a build warning that names the row and the fix</b>, never a silently shifted table.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-alert">Used in 3 stories, 6 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-alert">Used in 4 stories, 7 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="frames" id="frames">Frames</h2>
@@ -1080,7 +1185,7 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
         </div>
       </div>
       <figcaption>The desktop frame is the storybook shell at <b>1280×800</b>; the phone frame is <b>390×844</b> with the sidebar as a drawer. Stories draw one of each where both matter, and the width toggle shows exact sizes.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell">Used in 11 stories, 48 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell">Used in 12 stories, 55 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="drift" id="drift">Drift</h2>

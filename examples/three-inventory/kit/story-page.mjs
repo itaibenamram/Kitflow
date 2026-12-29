@@ -5,6 +5,7 @@
 // It works on the finished HTML, so a story written before this gets the page with the next build.
 // Imported by build.mjs and storybook.mjs; copied from the plugin, don't edit.
 import { parseModel } from "./erd.mjs";
+import { dataToggle, MODEL_CSS, numberFields, stepData, storyData, storyScript } from "./model-page.mjs";
 import { BUILT, meta, STATUSES, text } from "./validate.mjs";
 
 const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -186,11 +187,25 @@ function stripOf(stepsHtml, story, state) {
 
 const stepId = (open, i) => idOf(open) || `step-${i + 1}`;
 
-function stepsOf(html, story) {
+function stepsOf(html, story, model, icons) {
   let i = -1;
-  const steps = html.replace(STEP, (open) => { i++; return idOf(open) ? open : open.replace(/^<section\b/i, `<section id="step-${i + 1}"`); });
+  const named = html.replace(STEP, (open) => { i++; return idOf(open) ? open : open.replace(/^<section\b/i, `<section id="step-${i + 1}"`); });
   const links = [...html.matchAll(STEP)].map((m, k) => `<a href="#${esc(stepId(m[0], k))}"${story.steps[k]?.title ? ` title="${esc(story.steps[k].title)}"` : ""}>${esc(story.steps[k]?.num || k + 1)}</a>`);
-  return `<div class="sp-steps">\n<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a>${links.join("")}</nav>\n${steps}\n</div>`;
+  // The fields of each screen: numbered on the screen and listed under it, before the step's words.
+  const opens = [...named.matchAll(STEP)];
+  const steps = opens.length && model?.used?.has(story.slug) ? named.slice(0, opens[0].index) + opens.map((m, k) => withData(named.slice(m.index, opens[k + 1]?.index), m[0], model, story.slug, k, icons)).join("") : named;
+  const marked = model?.used?.get(story.slug)?.steps.some((s) => s.fields.some((f) => f.n));
+  return `<div class="sp-steps">\n<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a>${links.join("")}${marked ? dataToggle : ""}</nav>\n${steps}\n</div>`;
+}
+
+function withData(part, open, model, slug, k, icons) {
+  const list = stepData(model, slug, k, icons);
+  const html = numberFields(part, model, slug, k);
+  if (!list) return html;
+  const { kids, end } = childrenOf(html, open.length);
+  const last = kids.findLast((x) => classes(x.open).includes("cap")) ?? kids.findLast((x) => /<h3\b/i.test(x.html));
+  const at = last ? html.lastIndexOf(last.html, end) : end;
+  return `${html.slice(0, at)}${list}\n${html.slice(at)}`;
 }
 
 // What the owner is asked: the approval while the story waits for one, and its open questions.
@@ -249,7 +264,7 @@ const thingsIn = (raw, id) => {
 
 // The page in its owner's order. story is its entry in the storybook's index, state(id) how a check stands, and rows
 // the extra lines under its facts. A page this can't read (no .page, story or steps) comes back as it was, with why.
-export function arrange(page, { story, state, raw = page, rows = [], facts = [] }) {
+export function arrange(page, { story, state, raw = page, rows = [], facts = [], model = null, icons = "" }) {
   const open = page.match(/<(?:div|main)\b[^>]*class="(?:[^"]*\s)?page(?:\s[^"]*)?"[^>]*>/i);
   if (!open) return { page, problem: 'has no <div class="page">, so it keeps its old layout' };
   const from = open.index + open[0].length;
@@ -277,7 +292,14 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [] 
   // Anything in the header besides its name and chips is kept with the notes.
   const extra = childrenOf(innerOf(head)).kids.filter((k) => !["h1", "a"].includes(k.tag) && !classes(k.open).some((c) => ["chip", "grow", "row"].includes(c)));
   const kept = (kind) => all(kind).map((p) => `${p.heading ? `${p.heading.html}\n` : ""}${p.html}`);
-  const builder = [...all("roles"), ...all("ops"), ...all("module"), ...all("needs"), ...parts.filter((p) => p.kind === "other" && p.title)];
+  // The real tables take the place of a hand-drawn data model once the build found all it shows.
+  const used = model?.used?.get(story.slug);
+  const modules = all("module").flatMap((p) => {
+    if (!used?.replaces || !(p.id === "data-model" || /^data model$/i.test(p.title))) return [p];
+    const html = p.html.replace(/<div class="erd-wrap">[\s\S]*?<\/svg>\s*<\/div>/gi, "");
+    return text(html.replace(H2, "")) ? [{ ...p, html }] : [];
+  });
+  const builder = [...all("roles"), ...all("ops"), ...modules, ...all("needs"), ...parts.filter((p) => p.kind === "other" && p.title)];
   const notes = [...extra, ...parts.filter((p) => p.kind === "other" && !p.title)];
   const row = (p) => {
     const sum = gist({ ...p, things: p.kind === "module" && p.id ? thingsIn(raw, p.id) : 0 });
@@ -290,22 +312,23 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [] 
     storyHead(story, { rows, facts }),
     said.html,
     stripOf(steps.html, story, state),
+    storyData(model, story, icons),
     forYou(all("open")[0], story.status),
-    stepsOf(steps.html, story),
+    stepsOf(steps.html, story, model, icons),
     ...moreSteps.map((p) => p.html),
     ...kept("changed"), ...kept("decided"), ...kept("left-out"),
     closed.length ? `<section class="sp-builders" id="builders">\n<h2 class="sec-hd">For builders</h2>\n${closed.join("\n")}\n</section>` : "",
     ...all("code").map((p) => p.html),
   ].filter(Boolean);
-  return { page: withParts(`${page.slice(0, from)}\n${body.join("\n")}\n${page.slice(end)}`) };
+  return { page: withParts(`${page.slice(0, from)}\n${body.join("\n")}\n${page.slice(end)}`, used && story.slug) };
 }
 
 // A story that is only a brief gets the same name and facts above the brief itself.
-export function arrangeBrief(page, { story, rows = [] }) {
-  return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => storyHead(story, { rows })));
+export function arrangeBrief(page, { story, rows = [], model = null, icons = "" }) {
+  return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => `${storyHead(story, { rows })}\n${storyData(model, story, icons)}`), model?.used?.has(story.slug) && story.slug);
 }
 
-const withParts = (page) => page.replace(/<\/head>/i, () => `${CSS}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}\n${close}`);
+const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
 
 // Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
 const CSS = `<style>/* kitflow-story */
@@ -383,7 +406,7 @@ const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
 const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
-[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
 copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
 hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
 root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});

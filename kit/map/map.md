@@ -23,6 +23,8 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
+13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · in development · Story to product
+    As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema.
 14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · shipped · Storybook v2
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
 15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · shipped · Storybook v2
@@ -33,6 +35,10 @@ cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
+data-model-page → builds on → map-page
+data-model-page → builds on → connected-stories
+data-model-page → builds on → visual-story-page
+data-model-page → builds on → verified-checks
 kit-in-storybook → builds on → storybook-shell
 kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version

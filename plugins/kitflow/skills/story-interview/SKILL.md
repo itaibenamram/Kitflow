@@ -21,6 +21,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
    - Anything the user pointed at.
    - Stories that already say the same: `node kit/ask.mjs find <two or three words of the request>`, and again with another word for it. A hit is a story to build on, link to or revise.
+   - What the product already knows, when the kit has a data model (`kit/map/schema.json` or `kit/src/model/`): `node kit/ask.mjs find <a thing the request names>` finds its table, and `node kit/ask.mjs table <name>` lists everything that depends on it. Read those, not the migrations. A change that reaches other stories is said in the playback.
    - The sections, when the kit has `kit/stories/sections.md`: put the story in the one it belongs to (`section:`) and say which in the playback. None fits? Propose a new row under Open. No file and a dozen stories or fewer: say nothing about sections. Past a dozen, offer once to group them: propose the list (id, title, one line, icon) and each story's place, write it when the user agrees, and never color a section.
    - `kit/map/map.md`: every story in two lines and every link. Name in `depends_on` the stories this one builds on, with any check or decision it leans on in brackets. A story it changes, relates to or conflicts with goes under `## Connects to`; a conflict stays under Needs you until a decision is cited on it, `conflicts flow-x (D-12)`.
 2. **Pick the preset and say so.** Don't ask.
@@ -49,7 +50,7 @@ preset: ux                   # ux | blueprint | delta
 roles: [developer]
 sources: [what the user said, files read]
 depends_on: [flow-open-room (L1.13)]   # the stories this one builds on; a check or decision it leans on goes in brackets
-stores_data: yes             # yes | no: does the flow store or read data? yes means a Data model diagram
+stores_data: yes             # yes | no: does the flow store or read data? yes means its steps name their tables, or a Data model diagram
 epic: 32                     # tracker on: the epic's issue number (required); off: optional, a short name from stories/epics.md
 section: rooms                # when the kit has stories/sections.md: the part of the product it belongs to
 icon: download               # optional: a symbol in kit/icons.svg, beside its name in the sidebar
@@ -65,7 +66,9 @@ As a <role>, I … (2–4 sentences, plain words; the build requires the first w
 Starts from: <screen> › <control>             # where the person is before step 1
 1. <what the person sees or does> (L9.1)     # <check_prefix><number>.<n>
 2. … (L9.2, L9.3)
-## Data model         (when stores_data: yes) the things and how they link, in the screens' words
+   Shows: rooms.title "Room" Refunds bug          # with a data model: table.column "label" example value
+   Fills in: exports.format "Format" Markdown      # `ask.mjs fields` turns both lines into markup
+## Data model         (when stores_data: yes) the things and how they link, in the screens' words; new tables and columns go in kit/src/model/<area>.md with `New in:` or `Changed in: <slug> (<check>)`
 ## Code hygiene       (blueprint/delta) files added, changed, removed; migration; tests
 ## Connects to        (optional) other links: - <changes | relates | conflicts> flow-<slug> [(D-n)]: why
 ## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges)
