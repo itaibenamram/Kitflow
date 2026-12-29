@@ -13,7 +13,7 @@ The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off
 
 ## Steps
 
-1. **Read.** The story's brief `kit/stories/<slug>.brief.md`, its page `kit/src/flow-<slug>.html`, and its rows in `kit/stories/checks.md` (the Flow column is `flow-<slug>`).
+1. **Ask.** `node kit/ask.mjs next <slug>` lists each check left, its step and why it isn't proven.
 2. **Find the evidence for each check.** In this order:
    - The Evidence cell, if it names one.
    - A test whose title names the check ID (for example `test("… (H11.3)")`). Write it as `tests/x.test.ts › the test's full title`.

@@ -38,8 +38,8 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
-  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  read-sql.mjs  read-drizzle.mjs
-  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (find, section, part, attention, data, table, fields)
+  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
+  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, data, table, fields)
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
   schema.mjs           optional, yours: reads a schema that the schema: line can't
@@ -63,6 +63,8 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 **Sections and search.** Past a dozen stories, group them by the part of the product they belong to: one row each in `stories/sections.md` (`| Section | Title | What it's for | Icon |`), and `section: <id>` in a brief. The sidebar, home and the map then follow your sections, in your order, each with a bar of how far its stories are; "Group by" goes back to epics. Past 30 stories sections start folded, except the open story's and any that waits on you. A story with no section shows under "Not yet placed" with a warning, never an error, and a kit with no `sections.md` groups by epic. Search takes any words in any order, matches the start of a word in a story's name, section, text or steps, and shows the line it found.
 
 **The same answers in a terminal.** `node kit/ask.mjs find <words>` prints what the search box finds, in the same order, and `node kit/ask.mjs section <name>` a section's stories with their status, proof and file. It reads the kit's own files when asked, never your code, and writes nothing. The first line is the answer; long answers stop at about 60 lines (`--all` prints the rest), `--json` is for tools, and a name it doesn't know lists the closest ones and exits 1.
+
+**What is left.** `node kit/ask.mjs next` lists every story with something left, by what has to happen: fix a failed check, prove a done one, build, or wait for the owner. `node kit/ask.mjs next <story>` lists that story's checks left and why each isn't proven. The status and counts are the storybook's own. It needs no issue tracker, no pull requests and no git; where there is git, it knows merges made on GitHub, GitLab, Bitbucket and Azure DevOps.
 
 **The kit answers questions.** Name each part of `kit/src/kit.html` once, `<figure data-part="toast"><h3>Toast</h3>`, and the build works out which steps draw it. The kit page then shows "Used in 14 stories" under each part and starts with what needs attention: parts no story uses, classes stories draw that the kit doesn't explain, parts that look alike, parts with no name. It never fails a build. A part opens beside the page you are reading, so you keep your place, and the kit, map and rules pages have a way back to the story you came from. Agents ask the same with `node kit/ask.mjs part <name>` and `node kit/ask.mjs attention`. A web kit's count goes by the part's class, so it is an estimate; a game kit's is exact.
 
@@ -104,7 +106,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `parts.mjs` (where a kit part is used and what needs attention), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
@@ -197,7 +199,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `read-sql.mjs`, `read-drizzle.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

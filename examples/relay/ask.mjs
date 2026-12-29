@@ -6,17 +6,22 @@
 //   --json   the same answer for a tool
 // Exit code: 0 with an answer, 1 without one (an unknown name lists the closest ones).
 // Copied from the plugin, don't edit.
-import { dirname } from "node:path";
+import { dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPages } from "./pages.mjs";
 import { storybookData, storyIndex } from "./storybook.mjs";
 import { verbs as parts } from "./parts.mjs";
 import { verbs as search } from "./search.mjs";
 import { verbs as model } from "./model.mjs";
+import { verbs as work } from "./work.mjs";
 
-const VERBS = { ...search, ...parts, ...model };
+const VERBS = { ...work, ...search, ...parts, ...model };
 const LINES = 60;
 const kitDir = dirname(fileURLToPath(import.meta.url));
+// The kit may sit in any folder, so a command in an answer names it as the person asking would.
+const at = relative(process.cwd(), kitDir).replace(/\\/g, "/") || ".";
+const script = (file) => { const path = at === "." ? file : `${at}/${file}`; return /\s/.test(path) ? `"${path}"` : path; };
+const here = (line) => (typeof line === "string" ? line.replace(/\bnode kit\/([\w-]+\.mjs)/g, (_, file) => `node ${script(file)}`) : line);
 
 const flags = {};
 const words = [];
@@ -30,11 +35,12 @@ for (let i = 0; i < argv.length; i++) {
 }
 const help = () => ["node kit/ask.mjs <verb> <name> [--all] [--json]", "", ...Object.values(VERBS).flatMap((v) => [`  ${v.use}`, `      ${v.does}`])].join("\n");
 const [name, ...args] = words;
-if (!name || name === "help" || name === "--help") { console.log(help()); process.exit(name ? 0 : 1); }
+if (!name || name === "help" || name === "--help") { console.log(here(help())); process.exit(name ? 0 : 1); }
 if (!Object.hasOwn(VERBS, name)) stop(`No verb "${name}".\n\n${help()}`);
 
-const data = storybookData(storyIndex(kitDir, readPages(kitDir)));
-const out = VERBS[name].run(args, { data, kitDir, flags });
+const index = storyIndex(kitDir, readPages(kitDir));
+const out = VERBS[name].run(args, { data: storybookData(index), index, kitDir, at, flags });
+for (const k of ["answer", "after", "next"]) out[k] = here(out[k]);
 if (flags.json) console.log(JSON.stringify(Array.isArray(out.json) ? out.json : { answer: out.answer, ...(out.json ?? { error: out.answer }), ...(out.next ? { next: out.next } : {}) }, null, 2));
 else {
   const rows = out.rows ?? [];
@@ -50,6 +56,6 @@ else {
 process.exitCode = out.ok ? 0 : 1;
 
 function stop(message) {
-  console.error(message);
+  console.error(here(message));
   process.exit(1);
 }
