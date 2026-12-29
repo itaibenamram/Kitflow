@@ -7,9 +7,10 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { copyRelay } from "./relay.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let chromium = null;
@@ -22,8 +23,8 @@ const skip = !chromium && "playwright is not installed";
 
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  copyRelay(dir);
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -805,3 +806,30 @@ const panelOf = (device, viewport) => () =>
   }, olderStories);
 test("desktop: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)", { skip }, panelOf("desktop", { width: 1280, height: 800 }));
 test("phone: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)", { skip }, panelOf("phone", { width: 390, height: 844 }));
+
+// Relay's kit beside an app that has another font, accent, corner, shadow and a long value.
+const besideAnApp = (dir) => {
+  writeFileSync(join(dir, "app.css"), `:root { --font: "Averylongfontname Condensed Display", serif; --acc: #0a66c2; --fs-h1: 44px; --r: 2px; --sh: 0 1px 2px rgb(0 0 0 / .4), 0 18px 44px -12px rgb(0 0 0 / .5); --brand: linear-gradient(120deg, #0a66c2, #12b886 40%, #ffd43b 80%); --line: #dddddd; }
+[data-theme="dark"] { --acc: #74b3f0; --line: #333333; }`);
+  writeFileSync(join(dir, "kit.brief.md"), readFileSync(join(dir, "kit.brief.md"), "utf8").replace("product:", `look: ${basename(dir)}/app.css\nproduct:`));
+};
+for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]]) test(`${device}: the Kit and app card opens from the attention list, with both sides whole and nothing on top of anything (K19.1)`, { skip }, () =>
+  open(viewport, async (page, url) => {
+    await page.goto(`${url}#kit`);
+    const kit = await frameOf(page, "kit.html?sb");
+    await kit.locator("#kit-attention a", { hasText: "values differ from the app" }).click();
+    await kit.waitForFunction(() => { const r = document.getElementById("kit-and-app").getBoundingClientRect(); return r.top >= 0 && r.top < 200; });
+    const seen = await kit.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const card = document.getElementById("kit-and-app"), rows = [...card.querySelectorAll(".kit-lk")];
+      const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const bits = rows.flatMap((r) => [...r.querySelectorAll("b, code, i, .kit-lk-s > span")]);
+      const over = bits.flatMap((a, i) => bits.slice(i + 1).filter((b) => hit(box(a), box(b))).map((b) => `${a.textContent} / ${b.textContent}`));
+      return { rows: rows.map((r) => r.querySelector("code").textContent), over, out: bits.filter((b) => box(b).right > box(card).right || b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).display !== "inline").map((b) => b.textContent), beside: rows.every((r) => { const [k, a] = [...r.querySelectorAll(".kit-lk-s")].map(box); return Math.abs(k.top + k.height / 2 - a.top - a.height / 2) < 2; }), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    assert.deepEqual(seen.rows.toSorted(), ["--acc", "--brand", "--font", "--fs-h1", "--line", "--r", "--sh"]);
+    assert.deepEqual([seen.over, seen.out], [[], []]);
+    assert.equal(seen.beside, device === "desktop", "side by side on a desktop, one under the other on a phone");
+    assert.ok(seen.wide <= 0, `scrolls sideways by ${seen.wide}`);
+    if (process.env.KITFLOW_SHOTS) await kit.locator("#kit-and-app").screenshot({ path: join(process.env.KITFLOW_SHOTS, `look-${device}.png`) });
+  }, besideAnApp));

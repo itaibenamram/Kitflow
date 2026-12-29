@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PLUGINS = ["kitflow", "kitflow-game"];
 // The build scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin.
-export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
+export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
 const KITS = ["kit", "examples/relay", "examples/game-inventory/kit", "examples/three-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
 const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }, { dir: "examples/three-inventory/kit", engine: "three" }];
@@ -27,7 +27,7 @@ export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/ass
 
 // The worked examples each plugin carries: what an agent reads (briefs, sources, stories), not the built pages.
 const EXAMPLES = {
-  kitflow: ["relay/kit.brief.md", "relay/STYLE.md", "relay/kit.css", "relay/src", "relay/stories"],
+  kitflow: ["relay/kit.brief.md", "relay/STYLE.md", "relay/kit.css", "relay/app", "relay/src", "relay/stories"],
   "kitflow-game": ["game-inventory", "three-inventory"].flatMap((g) => ["kit/kit.brief.md", "kit/STYLE.md", "kit/src", "kit/stories", "kit/shots/manifest.json", "game/ui/kit"].map((f) => `${g}/${f}`)),
 };
 

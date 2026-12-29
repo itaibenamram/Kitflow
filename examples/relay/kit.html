@@ -27,8 +27,8 @@
   --acc: light-dark(#5a57d6, #8d8aff);
   --acc-ink: light-dark(#ffffff, #0f1014);
   --accb: light-dark(#ededfd, #24234a);
-  --sel: var(--acc);   /* selection and focus; set to var(--ink) when the accent means something narrower */
-  --selb: var(--accb);
+  --sel: light-dark(#5a57d6, #8d8aff);   /* selection and focus; set to var(--ink) when the accent means something narrower */
+  --selb: light-dark(#ededfd, #24234a);
   --ok: light-dark(#178a4c, #4cc98a);
   --okb: light-dark(#e7f6ee, #12271c);
   --warn: light-dark(#b0650a, #f0b35a);
@@ -338,6 +338,8 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .erd text.e { fill: var(--mute); font-size: 11px; }
 .erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
 .erd marker path { fill: var(--line2); stroke: none; }
+
+/* kitflow-look {"values":{"--bg":["app(--bg)","#f7f7f9","#0f1014"],"--panel":["app(--panel)","#ffffff","#17181d"],"--sunk":["app(--sunk)","#f0f0f4","#1e1f26"],"--line":["app(--line)","#e5e5ec","#2b2c35"],"--line2":["app(--line2)","#d5d5df","#383a46"],"--ink":["app(--ink)","#17171c","#ececf2"],"--ink2":["app(--ink2)","#3c3c48","#c4c4d0"],"--mute":["app(--mute)","#6d6d7b","#8f8f9e"],"--faint":["app(--faint)","#a1a1ae","#5e5f6c"],"--acc":["app(--acc)","#5a57d6","#8d8aff"],"--acc-ink":["app(--acc-ink)","#ffffff","#0f1014"],"--accb":["app(--accb)","#ededfd","#24234a"],"--sel":["app(--sel)","#5a57d6","#8d8aff"],"--selb":["app(--selb)","#ededfd","#24234a"],"--ok":["app(--ok)","#178a4c","#4cc98a"],"--okb":["app(--okb)","#e7f6ee","#12271c"],"--warn":["app(--warn)","#b0650a","#f0b35a"],"--warnb":["app(--warnb)","#fdf2e2","#2b2210"],"--bad":["app(--bad)","#cc2f2f","#f27a7a"],"--badb":["app(--badb)","#fdecec","#2c1515"],"--brand":["app(--brand)","linear-gradient(90deg, #b8a6ff, #6d69ef 50%, #ffb38a)","linear-gradient(90deg, #b8a6ff, #6d69ef 50%, #ffb38a)"],"--font":["app(--font)","-apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif","-apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"],"--mono":["app(--mono)","ui-monospace, SFMono-Regular, Menlo, monospace","ui-monospace, SFMono-Regular, Menlo, monospace"],"--fs":["app(--fs)","13px","13px"],"--fs-sm":["app(--fs-sm)","12px","12px"],"--fs-xs":["app(--fs-xs)","11px","11px"],"--fs-h1":["app(--fs-h1)","26px","26px"],"--fs-title":["app(--fs-title)","19px","19px"],"--r-sm":["app(--r-sm)","5px","5px"],"--r":["app(--r)","8px","8px"],"--r-lg":["app(--r-lg)","12px","12px"],"--h-control":["app(--h-control)","30px","30px"],"--tap":["app(--tap)","0px","0px"],"--switch-h":["app(--switch-h)","18px","18px"],"--h-icon":["app(--h-icon)","26px","26px"],"--sh":["app(--sh)","0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18)","0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .18)"]},"fonts":[]} */
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -377,6 +379,14 @@ html .step>.frame.phone{order:-1}}
 .kit-used a{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink2);font-size:var(--fs-xs);font-weight:500;text-decoration:none;position:relative}
 .kit-used a:hover{border-color:var(--line2);color:var(--ink)}
 @media (max-width:720px){.kit-att a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;min-height:44px;align-content:center}.kit-att b,.kit-att i{grid-column:1}.kit-att em{grid-area:1/2/3/3;align-self:center}.kit-att summary{min-height:44px;box-sizing:border-box;padding-top:14px}.kit-used a::after{content:"";position:absolute;inset:-12px 0}}
+.kit-look{margin-bottom:14px}
+.kit-lk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.kit-lk-w{min-width:0}.kit-lk-w>*{display:block}.kit-lk-w>b{color:var(--ink)}.kit-lk-w>code{font-family:var(--mono);font-size:var(--fs-xs);color:var(--mute)}
+.kit-lk-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.kit-lk-s>span{min-width:0;overflow-wrap:anywhere}.kit-lk-s>span:first-child{flex:none;min-width:24px;color:var(--mute);font-size:var(--fs-xs)}
+.kit-lk-s>span:last-child{flex:1 1 90px}
+.kit-lk-s>i{flex:none;width:44px;height:34px;box-sizing:border-box;background:var(--sunk);border:1px solid var(--line2)}
+.kit-lk-f{font-size:17px}.kit-lk-t{line-height:1.2}
+@media (max-width:720px){.kit-lk{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -435,6 +445,7 @@ html .step>.frame.phone{order:-1}}
 
   <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>9</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-agent"><b>Agent</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-ask"><b>Ask card</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-composer"><b>Composer</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-typed"><b>Private reply</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-menu"><b>Menu</b><i>never drawn in a story</i><em>Open</em></a><details><summary>3 more</summary><a href="index.html#kit-part-toast"><b>Toast</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-sk"><b>Skeleton</b><i>never drawn in a story</i><em>Open</em></a></details><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.origin"><b class="cls">origin</b><i>in 1 story, first in Hand off from planning to a worker room</i><em>Show where</em></a></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-window"><b>Window</b><i>2 stories, 8 steps</i><em>Show where</em></a><a href="index.html#kit~part-sheet"><b>Sheet</b><i>2 stories, 4 steps</i><em>Show where</em></a><a href="index.html#kit~part-field"><b>Field</b><i>2 stories, 3 steps</i><em>Show where</em></a><a href="index.html#kit~part-av"><b>Agent state</b><i>1 story, 4 steps</i><em>Show where</em></a></div>
 <h2 data-kit-sec="foundations" id="foundations">Foundations</h2>
+<div class="kit-att kit-look" id="kit-and-app"><div class="kit-att-t">Kit and app</div><p>Compared with relay/app/look.css. Nothing differs.</p><p>36 values come from the app.</p></div>
   <div class="spec">
     <figure id="part-brand-bar" data-part="brand-bar" class="surface pad">
       <h3>Wordmark</h3>

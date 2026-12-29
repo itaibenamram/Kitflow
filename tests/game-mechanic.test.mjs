@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { gameExample, root, WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 function gameCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-game-"));
@@ -78,7 +79,7 @@ test("a mechanic with no Edge cases section, or an edge case without a check, fa
 test("mechanic and screen-flow are game presets: a web kit refuses them", () => {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-web-"));
   try {
-    cpSync(join(root, "examples/relay"), dir, { recursive: true });
+    copyRelay(dir);
     for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
     edit(join(dir, "src/flow-hand-off.html"), '<meta name="kit:preset" content="ux">', '<meta name="kit:preset" content="mechanic">');
     const run = build(dir);

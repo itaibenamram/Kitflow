@@ -12,13 +12,14 @@ import { readParts, readScreens } from "../core/assets/screens.mjs";
 import { drawPage, coversPhone, readDesignReviews, reviewedAs, screensOf, sinceReview } from "../core/assets/validate.mjs";
 import { frameName, shoot } from "../core/assets/shots.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 let playwright = null;
 try { playwright = createRequire(import.meta.url)("playwright"); } catch { playwright = null; }
 
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-designer-"));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
@@ -18,7 +18,7 @@ const KITS = { relay: "examples/relay", kitflow: "kit" };
 
 // Built outside git on purpose: no dates and no proof from commits, so the output depends on the sources alone.
 function buildCopy(src) {
-  const dir = mkdtempSync(join(tmpdir(), "kitflow-golden-"));
+  const dir = join(mkdtempSync(join(tmpdir(), "kitflow-golden-")), basename(src)); // Relay names its app from the folder it is in
   cpSync(join(root, src), dir, { recursive: true });
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
@@ -39,7 +39,7 @@ test("the web plugin builds relay and Kitflow's own kit byte-identical to the pr
   const now = {};
   for (const [name, src] of Object.entries(KITS)) {
     const dir = buildCopy(src);
-    try { now[name] = outputs(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+    try { now[name] = outputs(dir); } finally { rmSync(dirname(dir), { recursive: true, force: true }); }
   }
   if (process.env.UPDATE_FIXTURES) writeFileSync(fixture, JSON.stringify(now, null, 2) + "\n");
   const want = JSON.parse(readFileSync(fixture, "utf8"));

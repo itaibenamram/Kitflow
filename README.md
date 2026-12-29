@@ -24,6 +24,7 @@ Works in Cursor, Claude Code and Codex.
 In Claude Code and Cursor, the plugin installs one hook. After every file the agent writes or edits (Claude Code's `PostToolUse` on Write, Edit and MultiEdit; Cursor's `afterFileEdit`), it runs `hooks/rebuild.mjs`:
 
 - **A source file of a Kitflow kit** (`.html`, `.css`, `.svg` or `.md` under the kit's `src/`): it runs that kit's own `build.mjs` with Node, which rewrites the generated files in the kit folder. If the build fails, the agent sees the errors.
+- **A CSS file the kit takes its look from** (the `look:` line below, and what that file imports): the same, so the screens follow the app.
 - **Any other file:** it does nothing.
 
 `build.mjs` is a file in your project, so the hook runs code from the repo you have open, as `node kit/build.mjs` would. The build works offline: it reads your files and git history and calls no server.
@@ -38,8 +39,9 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
-  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
-  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, screen, data, table, fields)
+  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  look.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
+  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, screen, look, data, table, fields)
+  fonts/               the app's font files, when the kit is linked to its font; a kit with fonts of its own keeps them here too
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
   schema.mjs           optional, yours: reads a schema that the schema: line can't
@@ -76,6 +78,8 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 
 Agents ask the same model: `node kit/ask.mjs data <story>` prints a story's tables and columns, `table <name>` everything that depends on a table, and `fields <story> <step>` a step's fields as kit markup already tied to their columns.
 
+**One look for the kit and the app.** `look: src/styles/tokens.css` in `kit/kit.brief.md` names the app's style file, or several in the order the app loads them. The Design kit page then shows each value where the kit and the app differ, side by side. That is never an error: you say which side is right. In `kit.css`, `--r-lg: app(--r-tile);` takes the value from the app, so every screen is drawn with it, in light and dark, with the app's real font when its files are in the project. `node kit/ask.mjs look` prints the lines to paste. When the app's file changes, the next build draws every page again and says what changed; when a link no longer holds, the build stops. No app yet? `node kit/build.mjs --start-look src/look.css` writes the kit's values as the app's first style file. It reads CSS variables, with any framework or none; it can't read Sass, or a theme set in JavaScript.
+
 **STYLE.md, the rulebook.** Kit-build starts `kit/STYLE.md` from the brief's house rules; after that, each UI comment the owner makes that holds beyond one story becomes a numbered rule there (S1, S2, …), grouped as Words, Layout, Look, and Phone and feedback, and ending with its source: *(who, when, where: "their words")*. A choice about one story stays a `D-` decision. Rules are sharpened before new ones are added, an overturned rule moves to `## Retired` with what replaced it, numbers are never reused, and the file stays under 150 lines; the build warns when it doesn't. `style: ../STYLE.md` in the kit brief keeps it somewhere else, relative to the kit folder.
 
 **The Designer.** Kitflow ships a Designer agent (`agents/designer.md`) that keeps the rulebook and holds stories to it, always started fresh so `STYLE.md` is its only memory. In *review mode*, after the story reviewer and before the owner sees a first drawing, it screenshots every frame (`node <plugin>/assets/shots.mjs kit <slug>`, Playwright, into a git-ignored `kit/.shots/`), judges them against `STYLE.md` (whether each screen is real and whole is the story reviewer's job, settled before it starts), fixes looks and words itself, and records the review in the brief's `## Design review` table: version, date, the STYLE.md commit it judged against, a fingerprint of each step and base screen it saw, what it fixed, each `deviation: S<n>, because …`, and the questions only the owner can answer (with the tracker on, also as one PR comment). In *learn mode*, story-revise hands it each UI comment that holds beyond one story, and it turns that comment into a new or sharper rule, committed in that story's pull request. The writing agent reads `STYLE.md` before drawing and lists the rules it leans on in the hand-over. The build warns when a story goes for approval with no design review of its version, or when a step is new, or drawn on a base screen that is new, since the review; `designer: off` in the kit brief turns the Designer off and keeps the rulebook.
@@ -108,7 +112,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `look.mjs` (the app's look), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
@@ -201,7 +205,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `look.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

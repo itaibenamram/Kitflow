@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.9">
-<title>Kitflow design kit · v1.9</title>
+<meta name="kit:version" content="1.10">
+<title>Kitflow design kit · v1.10</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.9 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.10 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.9</h1>
+  <h1>Kitflow design kit · v1.10</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -42,6 +42,11 @@
         <div class="sw"><i style="background:var(--line2)"></i><b>line2</b>draft, not started</div>
       </div>
       <figcaption>Each color has one job. <b>Amber means it waits on you</b> (for approval, changed, reopened). Red appears only for a check that failed its verification.</figcaption>
+    </figure>
+    <figure data-part="lk" class="surface pad full">
+      <h3>Kit and app, side by side</h3>
+      <div class="lks"><kit-part name="lk"><div class="lk"><div class="w"><b><kit-slot name="what">Card corners</kit-slot></b><span class="mono xs mute"><kit-slot name="value">--r</kit-slot></span></div><div class="s"><span class="k">Kit</span><kit-slot name="kit"><i style="border-radius:12px"></i>12px</kit-slot></div><div class="s"><span class="k">App</span><kit-slot name="app"><i style="border-radius:7px"></i>7px</kit-slot></div></div></kit-part></div>
+      <figcaption><span class="new">new</span> One value where the kit and the app differ. <b>Neither side is marked wrong</b>, because which one is right is the owner's choice.</figcaption>
     </figure>
     <figure data-part="mono" class="surface pad">
       <h3>Type</h3>

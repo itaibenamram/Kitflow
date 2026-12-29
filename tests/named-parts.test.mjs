@@ -11,6 +11,7 @@ import { kitUse } from "../core/assets/parts.mjs";
 import { expandScreens, readParts, readScreens } from "../core/assets/screens.mjs";
 import { parseFlow, screensOf } from "../core/assets/validate.mjs";
 import { ask, build, relayKit, takeMarksOff } from "./made-up-kit.mjs";
+import { relayCss } from "./relay.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (dir, f) => readFileSync(join(dir, f), "utf8");
@@ -34,7 +35,7 @@ const TOAST = '<kit-part name="toast"><span class="toast"><svg class="i"></svg><
 function parts(t, ...marked) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-parts-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(join(root, "examples/relay/kit.css"), join(dir, "kit.css"));
+  writeFileSync(join(dir, "kit.css"), relayCss());
   cpSync(join(root, "examples/relay/src/screens"), join(dir, "src/screens"), { recursive: true });
   writeFileSync(join(dir, KIT), marked.map((m) => `<figure data-part="${m.match(/name="([^"]*)"/)[1]}">${m}<figcaption>A rule.</figcaption></figure>`).join("\n"));
   return readParts(dir);

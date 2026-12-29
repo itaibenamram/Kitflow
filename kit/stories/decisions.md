@@ -52,3 +52,4 @@
 | D-48 | The story question stays only if agents read less with it than with the story's own page and nothing gets worse; else only next stays | 2026-12-29 | flow-agent-commands |
 | D-49 | The trial dropped the story question, so code starts from the story's own page, kit/stories/<story>.md | 2026-12-29 | flow-agent-commands |
 | D-50 | A part the kit has marked fails the build when a story waiting for approval copies it by hand, unless the step gives a reason | 2026-12-29 | flow-named-parts |
+| D-51 | A difference between the kit and the app doesn't stop the build; it stays listed until the owner says which one is right | 2026-12-29 | flow-shared-look |

@@ -8,6 +8,7 @@ import { dirname, isAbsolute, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
+import { lookProblems } from "./look.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved, written in its brief. From there the build works out the rest
@@ -1015,6 +1016,7 @@ export function validate(kitDir) {
   if (tracker?.error) err("kit.brief.md", tracker.error);
   const schema = existsSync(join(kitDir, "schema.mjs")) ? null : readSchemaSetting(kitDir);
   if (schema?.error) err("kit.brief.md", schema.error);
+  for (const p of lookProblems(kitDir)) err(p.file, p.message);
   const epics = readEpics(kitDir);
   const level = readProof(kitDir);
   if (!PROOF_LEVELS.includes(level)) err("kit.brief.md", `proof: "${level}" must be one of: ${PROOF_LEVELS.join(", ")} (missing means show)`);

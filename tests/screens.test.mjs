@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { WEB_KIT_FILES, root, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const { approvedProblems, baseProblems, expandScreens, noteApproved, readApproved, readScreens, screenProblems, thinBases, thinSteps } = await import(join(webAssets, "screens.mjs"));
 const { parseFlow } = await import(join(webAssets, "validate.mjs"));
@@ -14,7 +15,7 @@ const { parseFlow } = await import(join(webAssets, "validate.mjs"));
 function relayCopy(t) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-screens-"));
   t.after(() => rmSync(dir, { recursive: true }));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }
