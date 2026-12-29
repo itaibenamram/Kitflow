@@ -23,7 +23,7 @@ Given steps ("Steps 3, 5 only"), the rest was reviewed before: take pictures wit
    - **Screen flow: one way per input.** Each action has exactly one gesture on each input; two ways to do the same thing on phone is a `[should]`.
    - **Screen flow: back and close.** Every opened panel says how it closes on each input (Esc or the close button on PC; the close button or a tap outside on phone).
    - **Tiers never by colour alone**, on every step that shows rarity.
-   - **Nothing contradicts.** Hold the story against each decision `node kit/ask.mjs decisions <slug>` lists, the ones it doesn't cite too, and hold its checks against each other, its edge cases and its screens. Two that can't both be true are a `[must]`: quote both sides, with where each one is. A decision the story means to change is fine when it says `changes D-n` and asks under Open.
+   - **Nothing contradicts.** Hold the story against every row of `<kit>/stories/decisions.md` that isn't superseded, the ones it doesn't cite too, and hold its checks against each other, its edge cases and its screens. Two that can't both be true are a `[must]`: quote both sides, with where each one is. A decision the story means to change is fine when it says `changes D-n` and asks under Open.
    - **Open questions are questions**, the first being the approval line.
 
 ## Report

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:status" content="in development">
-<meta name="kit:version" content="1">
+<meta name="kit:version" content="2">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:epic" content="62">
 <meta name="kit:issues" content="87">
@@ -827,7 +827,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Write each story against the decisions already made</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:86%"></i></i>6 of 7 proven · 1 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/87" target="_blank" rel="noopener">#87</a></span><span class="sp-x">PR #88 open</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">4 fixed</span><span class="chip">0 deviations</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li><span class="mono">S6</span> step 2: &quot;would change&quot; was a badge in a list, now an amber dot and the word</li><li>steps 1 and 2: headlines moved sideways between D-9 and D-12, now every number takes the same width (`kit.css`)</li><li>step 2: the small screens' limit bar was blue past 80% while the text says amber, now amber; the same spend read 82% of both $40 and $36, now 91% of $36</li><li>Steps 4 and 5, phone: wrapped terminal lines fell under the wrong column, now they line up</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 5 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/87" target="_blank" rel="noopener">#87</a></span><span class="sp-x">PR #88 open</span><span class="sp-x">Past versions <a href="history/flow-follow-decisions.v1.html" target="_blank" title="approved · The trial it asked for: &quot;If the trial shows no clear difference, … the lookup leaves the instructions&quot; (D-53), and it showed none">v1</a></span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, past versions, design review, 5 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-agent-commands.html">Agent commands</a></span><span class="sb-cn"><a href="flow-data-model-page.html">Data model</a></span><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-storybook-shell.html" title="a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one">Find any story by name in one calm storybook that scales</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-context-scout.html" title="the same goal, reached by the writer and reviewer who already run, without another agent">Context scout</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I answer a question once and every later story follows my answer, or tells me that it wants to change it. I never approve two stories that disagree without being told.</p>
@@ -835,7 +835,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Read a decision with what it touches</b></span><span class="sp-c">1 of 1 check proven</span></a>
 <a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>See what a new story follows or changes</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 <a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>See who still follows the old decision</b></span><span class="sp-c">1 of 1 check proven</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</span><span class="sp-t"><span class="sp-n">4</span><b>Ask which decisions touch a story</b></span><span class="sp-c">1 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</span><span class="sp-t"><span class="sp-n">4</span><b>Ask which decisions touch a story</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 <a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: what the build prints in a terminal</span><span class="sp-t"><span class="sp-n">5</span><b>Stop a number that means two things</b></span><span class="sp-c">1 of 1 check proven</span></a>
 </nav>
 <details class="sp-earlier" id="earlier"><summary><b>Earlier decisions</b><span>follows 2</span></summary>
@@ -942,6 +942,8 @@ Not in the story yet, and may touch it: 1
 <span class="row-in" style="--in:15ch">look     D-13  An agent says in the room what it stopped doing, and why</span>
 <span class="row-in" style="--in:15ch">               about agents, messages · from review-a-change · followed by review-a-change · matches agents, messages</span>
 
+Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all
+
 $ <b>node kit/ask.mjs decisions "agent spending limit"</b>          # before there is a story, by its words
 4 decisions touch "agent spending limit"
 
@@ -954,14 +956,14 @@ $ <b>node kit/ask.mjs decisions "agent spending limit"</b>          # before the
 <span class="row-in" style="--in:6ch">D-13  An agent says in the room what it stopped doing, and why</span>
 <span class="row-in" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span></pre>
 <pre class="term"><b>kitflow:story-interview, before the brief</b>
-<span class="row-in" style="--in:7ch">  new  Ask node kit/ask.mjs decisions with the request's own words, and again with the story's name once the brief is there. List what the story follows or changes under ## Follows. A change is also a question under Open.</span>
+<span class="row-in" style="--in:7ch">  new  Hold the request against every row of kit/stories/decisions.md that isn't superseded. List what the story follows or changes under ## Follows. A change is also a question under Open.</span>
 
 <b>kitflow:story-reviewer</b>
-<span class="row-in" style="--in:7ch">  new  Hold the story against each decision the answer lists, and hold its checks against each other and against its screens. Two that can't both be true are a [must]: quote both sides, with where each one is.</span>
+<span class="row-in" style="--in:7ch">  new  Hold the story against every row of kit/stories/decisions.md that isn't superseded, and hold its checks against each other and against its screens. Two that can't both be true are a [must]: quote both sides, with where each one is.</span>
 
 <b>kitflow:story-revise, when an answer replaces a decision</b>
 <span class="row-in" style="--in:7ch">  new  Write (superseded by D-n) in the old row. In the brief of the story it came from, add - D-n: and what that means there, or reopen that story when its screens must change.</span></pre>
-<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. The writer asks before the brief. The reviewer holds the story against the answer and quotes both sides of a disagreement.</p><p class="xs mute kit-reason">No screen here: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</p><div class="checks"><span class="check" data-check="K21.5" data-proof="proven" title="proven">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written · proven</span><span class="check" data-check="K21.7">K21.7 story-interview asks for decisions before the brief, and the story reviewer holds the story against them and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced · not started</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. It goes by words, and says so. The writer and the reviewer hold a story against the whole list instead, and the reviewer quotes both sides of a disagreement.</p><p class="xs mute kit-reason">No screen here: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</p><div class="checks"><span class="check" data-check="K21.5" data-proof="proven" title="proven">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written · proven</span><span class="check" data-check="K21.7" data-proof="proven" title="proven">K21.7 story-interview holds a request against the decisions already made and lists what the story follows or changes; the story reviewer holds the story against them, and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced · proven</span></div></div></div>
 </section>
 <section id="step-5" class="step" data-no-screen="what the build prints in a terminal">
 <pre class="term">$ <b>node kit/build.mjs</b>
@@ -980,6 +982,10 @@ valid · 0 warning(s)</pre>
 </section>
 </div>
 </div>
+<section id="changed">
+<h2 class="sec-hd">What changed in version 2</h2>
+<table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr><tr><td>The writer and the reviewer ask node kit/ask.mjs decisions (K21.7)</td><td>They hold the story against every row of the list. The question stays for whoever wants it</td><td>The trial: "If the trial shows no clear difference, … the lookup leaves the instructions" (D-53, #87)</td></tr><tr><td>The answer looks complete</td><td>It says it goes by words, and how to list them all (K21.5)</td><td>In the trial it left out decisions written in other words</td></tr></table>
+</section>
 <section id="decided">
 <h2 class="sec-hd">Decided</h2>
 <ol class="decided">
@@ -1045,7 +1051,12 @@ A story that is not affected, once D-16 is there:
 </details>
 <details class="sp-row"><summary><b>The trial</b></summary>
 <div class="sp-in"><section class="module" id="trial">
-<p>The same stories go to a writer and a reviewer, with and without this, on two products of different kinds. Each has known contradictions, and some stories that have none. We count what each run misses, what it reports wrongly, and the tokens used. If there is no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions (D-53).</p>
+<p>Twelve runs on two made-up products, a clinic app with 41 decisions and a co-op game with 35: a writer and a reviewer for each, without this, with the question in their instructions, and with the question and the whole list. 16 contradictions were planted, and one story in three had none.</p>
+<table class="tbl"><tr><th>Instructions</th><th>Contradictions found</th><th>Tokens, four runs</th></tr>
+<tr><td>Before this story</td><td>16 of 16</td><td>422,000</td></tr>
+<tr><td>With the question</td><td>16 of 16</td><td>393,000</td></tr>
+<tr><td>With the question and the whole list</td><td>16 of 16</td><td>411,000</td></tr></table>
+<p>There was no clear difference, so the question left the instructions (D-53). Asked by a story's words, it also left out most of the decisions that mattered, because they were written in other words; the runs found them by reading the list. Not tried: a list of hundreds of decisions, or a smaller model.</p>
 </section></div>
 </details>
 <details class="sp-row"><summary><b>Code hygiene</b><span>15 files</span></summary>
@@ -1073,7 +1084,7 @@ tests/instructions.test.mjs    (changed) K21.7</pre>
 <tr><td class="mono" style="white-space:nowrap">K21.1</td><td>Decisions with what they touch</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.2, K21.3</td><td>What a new story follows or changes</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.4</td><td>Who still follows a replaced decision</td><td><span class="chip ok">proven</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K21.5, K21.7</td><td>The question, and the instructions that ask it</td><td><span class="chip warn">partly</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K21.5, K21.7</td><td>The question, and the instructions that ask it</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.6</td><td>A number that means two things</td><td><span class="chip ok">proven</span></td></tr>
 </table></div>
 </details>

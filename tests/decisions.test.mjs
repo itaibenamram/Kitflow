@@ -166,7 +166,7 @@ test("K21.5 ask decisions with a story: what it changes and follows, then what m
   const lines = r.stdout.trimEnd().split("\n");
   assert.equal(lines[0], "3 decisions touch this story: it follows 2 and would change 1");
   assert.match(r.stdout, /^changes  D-9   Only a person changes a room's limit\. An agent sees the limit and never sets it\.\n +about limits, agents · from watch-spend · followed by hand-over, watch-spend · here: agents may lower a limit$/m);
-  assert.match(r.stdout, /Not in the story yet, and may touch it: 1\nlook     D-13  .*\n +about agents, messages · from review-change · followed by review-change · matches agents, messages$/m);
+  assert.match(r.stdout, /Not in the story yet, and may touch it: 1\nlook     D-13  .*\n +about agents, messages · from review-change · followed by review-change · matches agents, messages\n\nMatched by words, and a decision can touch this in other words: node .*decisions lists them all\n$/m);
   assert.doesNotMatch(r.stdout, /D-5 /, "a replaced decision isn't offered");
   const j = JSON.parse(ask(base, "decisions", "pause-early", "--json").stdout);
   assert.deepEqual(j.decisions.map((d) => [d.id, d.how]), [["D-9", "changes"], ["D-8", "follows"], ["D-4", "follows"]]);
@@ -184,7 +184,7 @@ test("K21.5 ask decisions with words, a number or nothing", () => {
   assert.equal(ids().length, 6);
   const none = ask(base, "decisions", "invoices");
   assert.equal(none.status, 0);
-  assert.equal(none.stdout.trim(), 'No decision touches "invoices". node ask.mjs decisions lists all 6'.replace("node ask.mjs", none.stdout.match(/node \S+/)[0]));
+  assert.equal(none.stdout.trim(), 'No decision shares words with "invoices". node ask.mjs decisions lists all 6'.replace("node ask.mjs", none.stdout.match(/node \S+/)[0]));
   const slip = ask(base, "decisions", "pause-erly");
   assert.equal(slip.status, 1);
   assert.match(slip.stdout, /No story "pause-erly"\. Closest: pause-early/);
@@ -196,7 +196,7 @@ test("K21.5 ask decisions with words, a number or nothing", () => {
 test("K21.5 a long answer stops at eight and says how many are left", () => {
   const many = Array.from({ length: 12 }, (_, i) => `| D-${30 + i} | Rule ${"abcdefghijkl"[i]} for the invoice of a ${["shop", "room", "team", "user"][i % 4]} | 2026-11-01 | flow-api-keys | invoices |`);
   const dir = kit({ rows: [...ROWS, ...many] });
-  assert.match(ask(dir, "decisions", "invoices").stdout, /^12 decisions touch[\s\S]*\n4 more: add --all\n$/);
+  assert.match(ask(dir, "decisions", "invoices").stdout, /^12 decisions touch[\s\S]*\n4 more: add --all\nMatched by words/);
   assert.doesNotMatch(ask(dir, "decisions", "invoices", "--all").stdout, /more: add/);
 });
 

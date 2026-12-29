@@ -242,6 +242,7 @@ export const decisionWords = (kitDir) => new Map(readDecisions(kitDir).map((d) =
 // ---- the question ----
 
 const MOST = 8;
+const WORDS_ONLY = "Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all";
 
 // The decisions that touch some words and tables, best match first. What a decision is about counts most; among its
 // own words a rare one counts more, and from ten decisions up a word that over a third of them use doesn't count.
@@ -332,9 +333,9 @@ export const verbs = {
         if (shown.length && listed.length) shown[0] = ["", `Not in the story yet, and may touch it: ${maybe.length}`, ...shown[0]];
         return {
           ok: true,
-          answer: total ? `${total === 1 ? "1 decision touches" : `${total} decisions touch`} this story: it ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}` : maybe.length ? `${slug} cites no decision. ${maybe.length} may touch it` : `No decision touches ${slug}. ${every}`,
+          answer: total ? `${total === 1 ? "1 decision touches" : `${total} decisions touch`} this story: it ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}` : maybe.length ? `${slug} cites no decision. ${maybe.length} may touch it` : `${slug} cites no decision, and none shares its words. ${every}`,
           rows: [...listed, ...shown],
-          after: rest(maybe),
+          after: [rest(maybe), WORDS_ONLY].filter(Boolean).join("\n"),
           json: { story: slug, decisions: [...cited.map((d) => ({ ...shape(d, slug), how: d.how, note: d.note || null })), ...made.map((d) => ({ ...shape(d, slug), how: "made", note: null }))], maybe: cap(maybe).map((m) => ({ ...shape(m.d, slug), why: why(m) })), more: maybe.length - cap(maybe).length },
         };
       }
@@ -346,9 +347,9 @@ export const verbs = {
       const found = touching(list, { words: wordsOf(table ? `${table.name} ${table.plain}` : name, 3), tables: table ? [table.name, table.plain] : [name], asked: true });
       return {
         ok: true,
-        answer: found.length ? `${found.length === 1 ? "1 decision touches" : `${found.length} decisions touch`} "${name}"` : `No decision touches "${name}". ${every}`,
+        answer: found.length ? `${found.length === 1 ? "1 decision touches" : `${found.length} decisions touch`} "${name}"` : `No decision shares words with "${name}". ${every}`,
         rows: cap(found).map((m) => row(m.d)),
-        after: rest(found),
+        after: found.length ? [rest(found), WORDS_ONLY].filter(Boolean).join("\n") : "",
         json: { [table ? "table" : "words"]: table ? table.name : name, decisions: cap(found).map((m) => shape(m.d)), more: found.length - cap(found).length },
       };
     },

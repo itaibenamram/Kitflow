@@ -17,7 +17,7 @@ icon: info
 issues: [87]
 status: approved
 prs: [88]
-version: 1
+version: 2
 ---
 
 ## Story
@@ -31,7 +31,7 @@ Starts from: Storybook › Decisions
 1. **Read a decision with what it touches.** The Decisions page shows each decision, what it is about, the decision it replaced, and the stories that follow it. (K21.1)
 2. **See which earlier decisions a new story follows or changes.** Before you approve a story, it lists them in the main list's own words. A change to an earlier decision is asked as a question, never made quietly. (K21.2, K21.3)
 3. **Replace a decision and see who still follows the old one.** Those stories are listed under Needs you until each one follows the new decision or says why nothing changes. Approved screens are never edited. (K21.4)
-4. **Ask from the terminal.** A writer or reviewer asks for the decisions that touch a story, a table or a word, and gets each with its stories. The writer asks before the brief. The reviewer holds the story against the answer, and its checks against each other and its screens, and quotes both sides of any disagreement. (K21.5, K21.7)
+4. **Ask from the terminal.** A writer or reviewer asks for the decisions that touch a story, a table or a word, and gets each with its stories. It goes by words, and says so. The writer and the reviewer hold a story against the whole list. The reviewer also holds its checks against each other and its screens, and quotes both sides of any disagreement. (K21.5, K21.7)
 5. **Stop a number that means two things.** The build fails when a story waiting for approval uses a decision's number for something else, and prints both. An approved story gets one summary line instead. (K21.6)
 
 ## How it is written
@@ -86,7 +86,7 @@ Starts from: Storybook › Decisions
 
 ## Trial
 
-The same stories go to a writer and a reviewer, with and without this, on two products of different kinds, each with known contradictions and some stories that have none. Count what each run misses, what it reports wrongly, and the tokens used.
+Twelve runs on two made-up products: every run found all 16 planted contradictions, with and without the question, for 393,000 to 422,000 tokens. No clear difference, so the question left the instructions (D-53).
 
 ## Decided
 
@@ -102,3 +102,9 @@ The same stories go to a writer and a reviewer, with and without this, on two pr
 | v | date | STYLE | screens | fixed | deviations | for owner |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-29 | 3bc5ea2 | 3734142d e695:9172 d535:09bd 0c14:8b3b 7447:5f4d 24b8:a631 storybook@6=6aa1 | S6 step 2: "would change" was a badge in a list, now an amber dot and the word · Steps 1 and 2: headlines moved sideways between D-9 and D-12, now every number takes the same width (`kit.css`) · Step 2: the small screens' limit bar was blue past 80% while the text says amber, now amber; the same spend read 82% of both $40 and $36, now 91% of $36 · Steps 4 and 5, phone: wrapped terminal lines fell under the wrong column, now they line up | none | none |
+
+## History
+
+| Version | Date | Status | Why it changed | Issues |
+|---|---|---|---|---|
+| v1 | 2026-12-29 | approved | The trial it asked for: "If the trial shows no clear difference, … the lookup leaves the instructions" (D-53), and it showed none | 87 |
