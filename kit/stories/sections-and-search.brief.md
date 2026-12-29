@@ -31,7 +31,7 @@ As a product owner, I see my stories under the parts of the product I think in, 
 Starts from: Storybook › sidebar
 
 1. **Sections in the sidebar.** Stories sit under their section, in the order the owner gave the sections. A story shows its short name, its icon and its number as a small tag; the strip still says its status. A section's head has its count and a thin bar of how many stories are approved or shipped, being built, or waiting. Opening a story unfolds its section. Past 30 stories, sections start folded, except the open story's and any with a story waiting on the owner. (K14.1, K14.2)
-2. **Home by section.** Each section is a group with its icon, one line about what it's for, the same bar larger, and the counts in words, "2 shipped · 2 being built · 1 approved". "Group by" switches to epics and back. "Being built" lists only what is being built, so the sections come up sooner. (K14.3, K14.4)
+2. **Home by section.** Each section is a group with its icon, one line about what it's for, the same bar larger, and the counts in words, "2 shipped · 1 approved · 2 being built". "Group by" switches to epics and back. "Being built" lists only what is being built, so the sections come up sooner. (K14.3, K14.4)
 3. **Where a story belongs.** The bar over a story starts with its section, a link to that section on Home. The map's lanes are sections too. The epic stays on the story page and as a filter. (K14.5)
 4. **Search by any words.** `/` or ⌘K, as today. Words can be in any order and match the start of a word. A story is found by its name, section, story text, or any step, and the result shows the line that matched, "Step 5 · Example Co is $48.12 on the watchlist". Names come first, then sections, then text. (K14.6, K14.7)
 5. **Narrow it down.** Chips under the box give the count for each kind (stories, checks, decisions, rules, kit parts, and tables and fields once the data model is in) and keep to one. Before typing, the stories opened last are on top. No result says so, and offers to search everything. (K14.8)
@@ -91,3 +91,9 @@ Starts from: Storybook › sidebar
 ## Open
 
 - Approve this flow, or mark changes on it.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | fbdb371 | 6d5e113e eec0:1b5a 0b4c:5345 cc1d:8f96 e1af:eece 2f7c:0d6a c24b:97ab 2f2b:1132 storybook@2=227c | S5 step 2 phone: home had filters and groups but no sort; Sort now sits under Group by · step 2 desktop: the section bars started at a different place on every row; they now line up, and the counts read in the bar's order (shipped, approved, being built, for you) · step 2 phone: the date cut story names to half; names now show whole, with the date beside the status · steps 1 to 5 desktop: "Household & everywhere" was cut in the sidebar; the bar is shorter so it fits, and every section's full name shows on hover · step 1: the third screen said 37 stories but Map said 36; now 37 · steps 4 to 6: chips follow the order in the box, the brief and the kit (stories, checks, decisions, rules, kit parts) · steps 4 and 5 desktop: the section over the story was plain text, in step 3 a link; now a link in all · step 6: results had lost the section that step 4 shows; added · phone steps 2 to 6: filters, Group by, Search everything, Cancel and the section link were 15 to 34px targets; now 40 to 44px | none | Step 5: before you type, the first result is the story you already have open, so Enter goes nowhere new. Start the list with the one opened before it? |
