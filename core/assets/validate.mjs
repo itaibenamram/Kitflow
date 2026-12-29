@@ -10,11 +10,13 @@ import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps } from "./screens.mjs";
 
-// A story's life: draft → for approval → approved → in development → shipped. A change request on an
-// approved, in-development or shipped story makes it changed (small) or reopened (a new issue or a redesign),
-// and both lead to the next version, for approval.
+// A story's life: draft → for approval → approved, written in its brief. From there the build works out the rest
+// (storyState): in development → built, not proven → shipped. A change request on an approved or later story makes it
+// changed (small) or reopened (a new issue or a redesign), and both lead to the next version, for approval.
+// Older briefs say in development or shipped; both read as approved, with the code started.
 export const STATUSES = ["draft", "for approval", "approved", "in development", "shipped", "changed", "reopened"];
-export const SETTLED = ["approved", "in development", "shipped"];
+export const BUILT = "built, not proven";
+export const SETTLED = ["approved", "in development", BUILT, "shipped"];
 export const PRESETS = ["ux", "blueprint", "delta"];
 // Story presets for a game kit (kit.brief.md says engine:). A mechanic is the rules as states and numbers; a screen
 // flow is what the player sees and does, on PC and phone side by side.
@@ -449,13 +451,13 @@ export function readProof(kitDir) {
   return v === undefined || v === "" ? "show" : String(v);
 }
 
-// The Verified cell: pass|fail <date> @<short sha> by <who>.
-const VERIFIED = /^(pass|fail)\s+(\d{4}-\d{2}-\d{2})\s+@([0-9a-f]{4,40})\s+by\s+(\S.*)$/i;
+// The Verified cell: pass|fail <date> by <who>. Older rows name a commit too (@<sha>); it is read and ignored.
+const VERIFIED = /^(pass|fail)\s+(\d{4}-\d{2}-\d{2})(?:\s+@[0-9a-f]{4,40})?\s+by\s+(\S.*)$/i;
 export function parseVerified(cell = "") {
   const v = String(cell).trim();
   if (!v) return null;
   const m = v.match(VERIFIED);
-  return m ? { result: m[1].toLowerCase(), date: m[2], sha: m[3].toLowerCase(), by: m[4].trim() } : { error: v };
+  return m ? { result: m[1].toLowerCase(), date: m[2], by: m[3].trim() } : { error: v };
 }
 
 // The Evidence cell: items joined by " · ". "PR #84" is a pull request; "file › test name" (or " > ") is a test;
@@ -474,17 +476,16 @@ export function parseEvidence(cell = "") {
     });
 }
 
-// What git knows, read once per kit: merged pull requests (from merge and squash commit subjects), whether a commit
-// resolves, when a file last changed, and since when proof: require has been on. Without git, nothing is known.
-// In a shallow clone (CI's usual fetch-depth: 1) older commits and merges are missing, so none of this can be
-// trusted: shallow is true, and proof doesn't judge by git until the clone has its history.
+// What git knows, read once per kit: merged pull requests (from merge and squash commit subjects), when a file last
+// changed, and since when proof: require has been on. In a shallow clone (CI's usual fetch-depth: 1) older merges are
+// missing, and without git there are none to see: see isMerged.
 export function gitFacts(kitDir) {
   const git = (args, input) => {
     const r = spawnSync("git", args, { cwd: kitDir, encoding: "utf8", input });
     return r.status === 0 ? r.stdout : null;
   };
   const top = git(["rev-parse", "--show-toplevel"])?.trim() || null;
-  if (!top) return { top: null, shallow: false, merged: new Map(), resolves: () => false, changedAt: () => null, requireSince: null };
+  if (!top) return { top: null, shallow: false, merged: new Map(), changedAt: () => null, requireSince: null };
   const shallow = git(["rev-parse", "--is-shallow-repository"])?.trim() === "true";
   const merged = new Map();
   for (const line of (git(["log", "--format=%cI%x09%s", "HEAD"]) ?? "").split("\n")) {
@@ -492,12 +493,6 @@ export function gitFacts(kitDir) {
     const n = (subject.match(/^Merge pull request #(\d+)\b/) || subject.match(/\(#(\d+)\)\s*$/) || [])[1];
     if (n && !merged.has(n)) merged.set(n, when);
   }
-  const seen = new Map();
-  const resolves = (sha) => {
-    if (!sha) return false;
-    if (!seen.has(sha)) seen.set(sha, git(["cat-file", "-e", `${sha}^{commit}`]) !== null);
-    return seen.get(sha);
-  };
   const changedAt = (...files) => git(["log", "-1", "--format=%cI", "--", ...files])?.trim() || null;
   // When the unbroken run of proof: require began. An edit to that line that keeps it on (a comment, a move) must not
   // restart it, or every older story would be excused again.
@@ -508,30 +503,33 @@ export function gitFacts(kitDir) {
     committed = when;
   }
   const now = readProof(kitDir) === "require" && !(git(["show", "HEAD:./kit.brief.md"]) ?? "").match(/^proof:\s*require\b/m);
-  return { top, shallow, merged, resolves, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
+  return { top, shallow, merged, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
 }
 
-// The proof of one check: proven, unproven or failed, else its own status (not started, partly).
-// A commit that doesn't resolve proves nothing, at any level; only a shallow clone, which can't tell, is let through.
+// Merges can't be seen in a clone without its history, or without git. A named pull request then counts as merged.
+export const unseen = (facts) => facts.shallow || facts.top === null;
+const isMerged = (facts, n) => unseen(facts) || facts.merged.has(n);
+
+// The proof of one check: failed when its last run failed; proven when it passed and all its evidence is there; a
+// check marked done with neither is unproven. Any other keeps its own status (not started, partly).
 export function proofOf(row, { kitDir, facts, slug }) {
   const evidence = parseEvidence(row.evidence).map((e) => ({ ...e, ...evidenceFound(e, kitDir, facts) }));
   const verified = parseVerified(row.verified);
-  const base = { evidence, verified, note: "" };
-  if (verified?.result === "fail") return { ...base, state: "failed", why: `failed on @${verified.sha}` };
+  const base = { evidence, verified };
+  if (verified?.result === "fail") return { ...base, state: "failed", why: `failed on ${verified.date}` };
   const missing = evidence.find((e) => !e.ok);
   const why =
     !evidence.length ? "no evidence named; add a screenshot or a test"
     : missing ? missing.why
-    : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> @<sha> by <who>`
+    : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> by <who>`
     : !verified ? `not verified yet; run ${verifySkill()} ${slug ?? "<story>"}`
-    : !facts.resolves(verified.sha) && facts.top && !facts.shallow ? `commit @${verified.sha} doesn't resolve; verify again on the merged code`
     : "";
-  if (!why) return { ...base, state: "proven", why: "", note: facts.resolves(verified.sha) ? "" : facts.shallow ? "commit not in this shallow clone" : "commit unknown" };
+  if (!why) return { ...base, state: "proven", why: "" };
   return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, why: "" };
 }
 
 function evidenceFound(e, kitDir, facts) {
-  if (e.kind === "pr") return facts.merged.has(e.pr) || facts.shallow ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
+  if (e.kind === "pr") return isMerged(facts, e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
   // A game kit's tests live in the game folder too.
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
   const bases = [kitDir, facts.top, dirname(kitDir), ...(brief.engine !== undefined ? [gameDir(kitDir, brief)] : [])].filter(Boolean);
@@ -549,12 +547,13 @@ function evidenceFound(e, kitDir, facts) {
   return { ok: true };
 }
 
-// Every check's proof, and each story's counts, merged PRs and whether the gate holds it.
+// Every check's proof. With proof: off a check's state is its own status.
 export function readProofs(kitDir, { level = readProof(kitDir), facts = gitFacts(kitDir) } = {}) {
+  const on = ["show", "require"].includes(level);
   const checks = readChecks(kitDir);
   const proofs = new Map();
-  for (const [id, row] of checks) proofs.set(id, level === "off" ? { state: row.status, evidence: [], verified: null, why: "", note: "" } : proofOf(row, { kitDir, facts, slug: row.flow?.replace(/^flow-/, "") }));
-  return { level, facts, checks, proofs };
+  for (const [id, row] of checks) proofs.set(id, on ? proofOf(row, { kitDir, facts, slug: row.flow?.replace(/^flow-/, "") }) : { state: row.status, evidence: [], verified: null, why: "" });
+  return { level: on ? level : "off", facts, checks, proofs };
 }
 
 export function proofCounts(ids, proofs) {
@@ -566,38 +565,50 @@ export function proofCounts(ids, proofs) {
   return { total: ids.length, proven, unproven, failed, partly, todo, sentence };
 }
 
-// The gate: a story is built when one of its PRs merged (or it shipped) or all its checks are done. A built story
-// with checks that aren't proven is "built, not proven". Under require it fails the build, unless it was built before
-// proof: require was turned on; that one only warns, and its next version must pass.
-// A story built across several PRs stays "in development" (or changed, reopened) until its last part ships. While it
-// does, only the checks already delivered must be proven: those marked done whose PR evidence, if any, has merged.
-// The rest are still to build and never fail the build. Shipped, or any other status, holds every check to proof.
-export const PARTLY_BUILT = ["in development", "changed", "reopened"];
-export function storyGate({ slug, status, prs, ids, checks, proofs, facts }) {
-  const merged = prs.filter((n) => facts.merged.has(n));
-  const shipped = status === "shipped";
-  const allDone = ids.length > 0 && ids.every((id) => checks.get(id)?.status === "done");
-  const built = merged.length > 0 || shipped || allDone;
-  const waitsOn = (id) => parseEvidence(checks.get(id)?.evidence).filter((e) => e.kind === "pr" && !facts.merged.has(e.pr) && !facts.shallow).map((e) => e.pr);
-  const delivered = (id) => checks.get(id)?.status === "done" && !waitsOn(id).length;
-  const partly = PARTLY_BUILT.includes(status) && !ids.every(delivered);
-  // A check that was run and failed is never "still to build", whatever its status says.
-  const toBuild = partly ? ids.filter((id) => !delivered(id) && proofs.get(id)?.state !== "failed") : [];
-  const open = ids.filter((id) => !toBuild.includes(id) && proofs.get(id)?.state !== "proven");
-  // Git dates carry their own time zone, so they are compared as times, never as text.
-  const when = merged.length ? Math.max(...merged.map((n) => Date.parse(facts.merged.get(n)))) : Date.parse(facts.changedAt(`stories/${slug}.brief.md`, `src/flow-${slug}.html`) ?? "");
-  const before = Boolean(facts.requireSince) && when < Date.parse(facts.requireSince);
-  const reason = merged.length ? `PR ${merged.map((n) => `#${n}`).join(", ")} merged` : shipped ? "shipped" : "all checks done";
-  return { built, notProven: built && open.length > 0, open, toBuild, waitsOn, merged, reason, before, partly };
+// Where a story stands, from its brief (status, prs), its checks' proof and the merged pull requests. The one place
+// that works it out: the pages, the storybook, the map, search and the gate all read this.
+//   status    what the story reads. Whatever waits for the owner reads as written; an approved story moves on by itself
+//   merged, openPrs   its pull requests, by whether git has their merge
+//   toBuild   checks still to build. One done on the word of a pull request alone waits here until that one merges
+//   held      checks proof: require holds: marked done and not proven, or failed
+//   asksPr    everything is proven and no pull request is named, so nothing says the code is in
+//   lenient   why the gate only warns about this story, or ""
+export function storyState({ status, prs: named, ids, checks, proofs, facts }) {
+  const prs = prList(named);
+  const merged = prs.filter((n) => isMerged(facts, n));
+  const openPrs = prs.filter((n) => !isMerged(facts, n));
+  const state = (id) => proofs.get(id)?.state;
+  const row = (id) => checks.get(id);
+  // With proof: off a done check's state is "done", and that is enough.
+  const good = (id) => ["proven", "done"].includes(state(id));
+  const waitsOnPr = (id) => !good(id) && parseEvidence(row(id)?.evidence).some((e) => e.kind === "pr" && !isMerged(facts, e.pr));
+  const built = (id) => good(id) || (row(id)?.status === "done" && !waitsOnPr(id));
+  const toBuild = ids.filter((id) => !built(id) && state(id) !== "failed");
+  const held = ids.filter((id) => state(id) === "failed" || (state(id) === "unproven" && !waitsOnPr(id)));
+  const allGood = ids.every(good);
+  const out = { status, merged, openPrs, toBuild, held, asksPr: false, lenient: lenient({ prs, merged, openPrs, facts }) };
+  if (!SETTLED.includes(status) || !ids.length) return out;
+  if (!ids.every(built)) return { ...out, status: status === "approved" && !prs.length && !noPrs(named) ? "approved" : "in development" };
+  if (openPrs.length) return { ...out, status: "in development" };
+  if (!allGood) return { ...out, status: BUILT };
+  if (!prs.length && !noPrs(named)) return { ...out, status: "in development", asksPr: true };
+  return { ...out, status: "shipped" };
 }
 
-// The status a story shows. A story whose pull requests have all merged, with every check delivered and none failed, has shipped: nobody
-// needs a pull request of its own to say so. The brief keeps "in development" until someone next edits it.
-export function liveStatus({ status, prs, ids, checks, facts }) {
-  if (status !== "in development" || !prs.length || !ids.length || facts.shallow) return status;
-  if (ids.some((id) => parseVerified(checks.get(id)?.verified)?.result === "fail")) return status;
-  const { merged, partly } = storyGate({ status, prs, ids, checks, proofs: new Map(), facts });
-  return merged.length === prs.length && !partly ? "shipped" : status;
+function lenient({ prs, merged, openPrs, facts }) {
+  if (!prs.length) return "It names no pull request, so this only warns.";
+  if (unseen(facts)) return "Merges can't be seen here, so this only warns.";
+  // Git dates carry their own time zone, so they are compared as times, never as text.
+  const last = Math.max(...merged.map((n) => Date.parse(facts.merged.get(n))));
+  return !openPrs.length && facts.requireSince && last < Date.parse(facts.requireSince) ? "It merged before proof: require, so this only warns; its next version must pass." : "";
+}
+
+// A story's pull requests in words: "PRs #361 merged, #365 open". Without history nothing is said of a merge.
+export function prWords({ merged, openPrs }, facts) {
+  const all = [...merged, ...openPrs];
+  if (!all.length) return "";
+  const list = (xs, word) => (xs.length ? `${xs.map((n) => `#${n}`).join(", ")}${word}` : "");
+  return `PR${all.length > 1 ? "s" : ""} ${unseen(facts) ? list(all, "") : [list(merged, " merged"), list(openPrs, " open")].filter(Boolean).join(", ")}`;
 }
 
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
@@ -931,9 +942,12 @@ export function validate(kitDir) {
   const epics = readEpics(kitDir);
   const level = readProof(kitDir);
   if (!PROOF_LEVELS.includes(level)) err("kit.brief.md", `proof: "${level}" must be one of: ${PROOF_LEVELS.join(", ")} (missing means show)`);
-  const proof = PROOF_LEVELS.includes(level) && level !== "off" ? readProofs(kitDir, { level }) : null;
-  const facts = proof?.facts ?? gitFacts(kitDir);
+  const record = readProofs(kitDir, { level });
+  const proof = record.level === "off" ? null : record;
+  const facts = record.facts;
   const builtNotProven = [];
+  const mergedToBuild = [];
+  let namesPrs = false;
   const twice = (ids, file) => ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => err(file, `${id} is used twice; give the newer one the next free number`));
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
@@ -1013,6 +1027,7 @@ export function validate(kitDir) {
 
       // Story rules added in 0.3.0. An approved flow written before them gets a warning; its next version must pass.
       const settled = SETTLED.includes(flow.status);
+      const story = storyState({ status: flow.status, prs: brief?.prs, ids: [...new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)))], checks, proofs: record.proofs, facts });
       const rule = settled ? warn : err;
       const later = settled ? " (fix it in the next version)" : "";
       if (!brief) warn(f, `no story brief at stories/${slug}.brief.md`);
@@ -1032,7 +1047,7 @@ export function validate(kitDir) {
         }
         // Fresh reviewers look at the first drawing, at a screen nobody reviewed, and once more before the code. What
         // changes in between is the writer's to check, so a story revised many times isn't reviewed in full each time.
-        flow.status = liveStatus({ status: flow.status, prs: prList(brief.prs), ids: [...new Set(flow.steps.flatMap((s) => s.checks.map((c) => c.id)))], checks, facts });
+        flow.status = story.status;
         if (designer === "on" && style && ["for approval", "approved", "in development"].includes(flow.status)) {
           const last = reviews.at(-1);
           const now = last && sinceReview(raw, uses, last.screens);
@@ -1058,8 +1073,7 @@ export function validate(kitDir) {
         else for (const m of partial) err(f, m);
         if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
         // The base screens are brought up to date in the pull request that ships the code, so ask once every check is done.
-        const ids = flow.steps.flatMap((s) => s.checks.map((c) => c.id));
-        const shipping = flow.status === "shipped" || (flow.status === "in development" && ids.length > 0 && ids.every((id) => checks.get(id)?.status === "done"));
+        const shipping = ["in development", BUILT, "shipped"].includes(flow.status) && !story.toBuild.length;
         for (const m of screenDebts(uses, screens, { status: flow.status, settled, shipping, after: brief?.screens_after })) warn(shipping ? `stories/${slug}.brief.md` : f, m);
       }
 
@@ -1095,8 +1109,6 @@ export function validate(kitDir) {
           if (!fresh.length) err(f, `reopened, but every issue in kit:issues was already in v${before?.version ?? "?"}; add the issue that reopens it`);
         }
       }
-      if (["in development", "shipped"].includes(flow.status) && !noPrs(brief?.prs) && !prList(brief?.prs).length) err(b, `a flow that is ${flow.status} names its pull requests: prs: [<number>, …] (or prs: none when the project has no pull requests)`);
-
       const storesData = brief?.stores_data;
       const contractData = flow.modules.some((m) => /contract/i.test(m.title) && m.code.some((c) => /\b(?:GET|POST|PUT|PATCH|DELETE) \/|CREATE TABLE|\bmigration/i.test(c)));
       const dataModel = section(flow, "data-model");
@@ -1142,36 +1154,32 @@ export function validate(kitDir) {
         else if (row && !CHECK_STATES.includes(row.status)) err("stories/checks.md", `${id} status "${row.status}" must be one of: ${CHECK_STATES.join(", ")}`);
       }
 
-      if (proof) {
-        const gate = storyGate({ slug, status: flow.status, prs: prList(brief?.prs), ids: [...ids], checks, proofs: proof.proofs, facts: proof.facts });
-        if (gate.notProven) {
-          builtNotProven.push({ slug, prs: gate.merged, failed: gate.open.filter((id) => proof.proofs.get(id)?.state === "failed").length });
-          if (level === "require" && !proof.facts.shallow) {
-            const lines = gate.open.map((id) => `    ${id}  ${proof.proofs.get(id).why || proof.proofs.get(id).state}`);
-            const later = gate.toBuild.length ? `\n    Still to build (not held to proof while ${flow.status}): ${gate.toBuild.map((id) => `${id}${gate.waitsOn(id).length ? ` (waits on PR ${gate.waitsOn(id).map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.` : "";
-            const split = gate.merged.length && ![...PARTLY_BUILT, "shipped"].includes(flow.status) ? `\n    If this story is built across several PRs, set status: in development; then only checks already done must be proven.` : "";
-            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run ${verifySkill()} ${slug}.${later}${split}`;
-            if (gate.before) warn(f, `${say}\n    It was built before proof: require, so this only warns; its next version must pass.`);
-            else err(f, say);
-          }
-        }
+      if (prList(brief?.prs).length) namesPrs = true;
+      if (story.asksPr) warn(b, `every check is ${proof ? "proven" : "done"} and no pull request is named; add prs: [<number>] and the story ships once it merges (prs: none when the project has no pull requests)`);
+      if (settled && story.merged.length && !story.openPrs.length && story.toBuild.length && !unseen(facts)) mergedToBuild.push(`${slug} (${prWords(story, facts)} · ${story.toBuild.length} to build)`);
+      if (story.status === BUILT) builtNotProven.push(`${slug}${story.merged.length ? ` (${prWords(story, facts)})` : ""}`);
+      if (level === "require" && story.held.length) {
+        const done = story.held.every((id) => checks.get(id).status === "done");
+        const say = [
+          `${slug}: ${story.held.length === 1 ? "1 check is" : `${story.held.length} checks are`} ${done ? "marked done and " : ""}not proven:`,
+          ...story.held.map((id) => `  ${id}  ${record.proofs.get(id).why}`),
+          `Fix them and run ${verifySkill()} ${slug}.`,
+          story.toBuild.length ? `Still to build: ${story.toBuild.join(", ")}.` : "",
+          story.lenient,
+        ].filter(Boolean).join("\n    ");
+        if (story.lenient) warnings.push(say);
+        else errors.push(say);
       }
     }
   }
-  if (proof?.facts.shallow) {
-    const say = `proof: git history is shallow, so merged PRs and verified commits can't be checked${level === "require" ? " and the proof gate is off for this build" : ""}; fetch with fetch-depth: 0 (actions/checkout) to check proof.`;
-    if (level === "require") warnings.unshift(say);
-    else notes.push(say);
-  }
+  if (proof && namesPrs && unseen(facts)) warnings.unshift(`${facts.top ? "this clone has no history" : "there is no git history here"}, so merges can't be seen. Named pull requests are taken as merged, and unproven checks only warn.${facts.top ? " Fetch with fetch-depth: 0 to check both." : ""}`);
+  if (mergedToBuild.length) notes.push(`merged, with checks still to build: ${mergedToBuild.join(", ")}.\n       Record the checks that are done, or add the next pull request to prs.`);
   if (proof) {
     const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
     const failed = [...proof.proofs].filter(([, p]) => p.state === "failed").map(([id]) => id);
-    const bare = unproven.filter(([id]) => !proof.checks.get(id).evidence.trim()).length;
-    if (unproven.length)
-      notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done ${bare === unproven.length ? "with no evidence" : "but not proven"} and ${unproven.length === 1 ? "reads" : "now read"} as unproven.\n       Run ${verifySkill()} <story> to prove them, story by story.`);
+    if (unproven.length) notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done and not proven.\n       Run ${verifySkill()} <story> to prove them, story by story.`);
     if (failed.length) notes.push(`proof: ${failed.length === 1 ? "1 check failed" : `${failed.length} checks failed`}: ${failed.join(", ")}.`);
-    if (builtNotProven.length && level === "show")
-      notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.map((b) => `${b.slug}${b.prs.length ? ` (PR ${b.prs.map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.`);
+    if (builtNotProven.length) notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.join(", ")}.`);
   }
   // Links between stories (map.mjs): errors under ## Connects to, warnings in depends_on.
   {
@@ -1197,23 +1205,20 @@ export function report({ errors, warnings, notes = [] }) {
   console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s)` : `\nvalid · ${warnings.length} warning(s)`);
 }
 
-// Writes one check's Evidence and Verified cells: what the verify skill calls after running a check's evidence.
+// Writes one check's Evidence and Verified cells, and marks it done on a pass: what the verify skill and an agent
+// that builds a story call after running a check's evidence. A failed run leaves the status as it is.
 // Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
-// as empty). The commit is the current HEAD, or sha when given (after a squash merge, the merged commit on main);
-// a sha must resolve here and is written short. A pass needs evidence that is there: a named file, or a test in its
-// file. (A pull request may still be open; the build judges it once it merges.)
-export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10), sha } = {}) {
+// as empty). A pass needs evidence that is there: a named file, or a test in its file. A pull request number may
+// stand beside it, never alone.
+export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10) } = {}) {
   if (!["pass", "fail"].includes(result)) throw new Error(`result must be pass or fail, not "${result}"`);
   const file = join(kitDir, "stories", "checks.md");
   if (!existsSync(file)) throw new Error("stories/checks.md is missing");
-  const commit = sha === undefined ? shortSha(kitDir, "HEAD") : shortSha(kitDir, String(sha).trim());
-  if (!commit && sha !== undefined) throw new Error(`commit ${sha} doesn't resolve here; fetch it first (git fetch origin main)`);
-  if (!commit) throw new Error("no commit to record; commit first, or pass --sha <commit>");
   if (result === "pass") {
-    const items = parseEvidence(evidence);
+    const items = parseEvidence(evidence).filter((e) => e.kind !== "pr");
     if (!items.length) throw new Error(`${id}: a pass names its evidence, a test or a screenshot; nothing was recorded`);
     const facts = gitFacts(kitDir);
-    const bad = items.filter((e) => e.kind !== "pr").map((e) => evidenceFound(e, kitDir, facts)).find((e) => !e.ok);
+    const bad = items.map((e) => evidenceFound(e, kitDir, facts)).find((e) => !e.ok);
     if (bad) throw new Error(`${id}: ${bad.why}; nothing was recorded`);
   }
   const esc = (v) => String(v).replace(/\|/g, "\\|");
@@ -1227,11 +1232,12 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
     if (inner[0] !== id) return line;
     found = true;
     const keep = line.split(/(?<!\\)\|/).slice(1, 5).map((x) => x.trim());
-    return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} @${commit} by ${by} |`;
+    if (result === "pass") keep[2] = "done";
+    return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} by ${by} |`;
   });
   if (!found) throw new Error(`${id} is not in stories/checks.md`);
   writeFileSync(file, out.join("\n"));
-  return `${result} ${date} @${commit} by ${by}`;
+  return `${result} ${date} by ${by}${result === "pass" ? " · marked done" : ""}`;
 }
 
 // Engine tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a test that the
@@ -1301,16 +1307,6 @@ export function verifyExitCode({ error, results = [], skipped = [] }) {
   return skipped.length ? 2 : 0;
 }
 
-// Files changed since HEAD outside the kit: the commit a record names doesn't hold them.
-export function uncommitted(kitDir) {
-  const r = spawnSync("git", ["status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude)."], { cwd: kitDir, encoding: "utf8" });
-  return r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => l.slice(3)) : [];
-}
-function warnUncommitted(kitDir) {
-  const files = uncommitted(kitDir);
-  if (files.length) console.log(`warn  ${files.length} changed file(s) are not committed (${files.slice(0, 3).join(", ")}${files.length > 3 ? ", …" : ""}), so the commit recorded is not what was tested; commit, then verify again`);
-}
-
 // Stops a script on an option it doesn't know: a mistyped one must not be skipped while the run reports success.
 export function refuseUnknownOptions(argv, known = []) {
   const bad = argv.find((a) => a.startsWith("-") && !known.includes(a));
@@ -1326,7 +1322,8 @@ function shortSha(kitDir, ref) {
   return r.status === 0 ? r.stdout.trim() || null : null;
 }
 
-// The arguments after --record: <ID> pass|fail "<evidence>", and the flags --by <who> and --sha <commit>.
+// The arguments after --record: <ID> pass|fail "<evidence>", and the flag --by <who>. --sha <commit> is
+// still taken, from scripts written when proof named a commit, and ignored.
 export function recordArgs(argv) {
   const flags = {};
   const rest = [];
@@ -1337,19 +1334,17 @@ export function recordArgs(argv) {
     else flags[m[1]] = argv[++i] ?? "";
   }
   const [id, result, evidence = ""] = rest;
-  const opts = { result, evidence, by: flags.by || "agent" };
-  if (flags.sha !== undefined) opts.sha = flags.sha;
-  return { id, opts };
+  return { id, opts: { result, evidence, by: flags.by || "agent" }, sha: flags.sha !== undefined };
 }
 
 const script = fileURLToPath(import.meta.url);
 const isMain = process.argv[1] && existsSync(process.argv[1]) && realpathSync(script) === realpathSync(process.argv[1]);
 if (isMain && process.argv[2] === "--record") {
-  // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>] [--sha <commit>]
-  const { id, opts } = recordArgs(process.argv.slice(3));
+  // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>]
+  const { id, opts, sha } = recordArgs(process.argv.slice(3));
   try {
     console.log(`${id}  ${recordVerified(dirname(script), id, opts)}`);
-    if (opts.sha === undefined) warnUncommitted(dirname(script));
+    if (sha) console.log("--sha isn't needed: proof names no commit, so it was ignored");
   } catch (e) {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
@@ -1371,7 +1366,6 @@ if (isMain && process.argv[2] === "--record") {
     const r = verifyTests(kitDir, process.argv[3] ?? "", runner, { by });
     if (r.error) console.log(`ERROR ${r.error}`);
     if (r.skipped?.length) console.log(`not run here (evidence is not a ${runner.label} test): ${r.skipped.join(", ")}`);
-    if (r.ran) warnUncommitted(kitDir);
     if (r.ran) console.log(`${r.results.filter((x) => x.pass).length} of ${r.ran} passed`);
     else if (!r.error) console.log("no check ran, so nothing was proven");
     const code = verifyExitCode(r);

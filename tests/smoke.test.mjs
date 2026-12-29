@@ -569,3 +569,43 @@ test("phone: the drawer has the kit's sections as 44px rows, a part fills the sc
       assert.ok((await page.$eval(".kit-home", (a) => a.getBoundingClientRect().height)) >= 44);
     }
   }));
+
+// Relay's local-api: every check done, one proven, one failed, no pull request named.
+const builtNotProven = (dir) => {
+  const edit = (f, a, b) => writeFileSync(join(dir, f), readFileSync(join(dir, f), "utf8").replace(a, b));
+  edit("stories/local-api.brief.md", /^status: .*$/m, "status: approved");
+  edit("stories/checks.md", "| ID | Check | Status | Flow |\n| --- | --- | --- | --- |", "| ID | Check | Status | Flow | Evidence | Verified |\n| --- | --- | --- | --- | --- | --- |");
+  edit("stories/checks.md", /\| [^|]+ \| flow-local-api \|$/gm, "| done | flow-local-api | | |");
+  edit("stories/checks.md", /(\| L6\.1 .*flow-local-api \|) \| \|$/m, "$1 kit.brief.md | pass 2026-12-01 @a1b2c3d by agent |");
+};
+
+test("built, not proven: one line on home opens to each story with its reason, under the name on a phone (K2.4, K2.13)", { skip }, async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await open(viewport, async (page) => {
+      await page.click("#sb-needs .sb-roll > summary");
+      const row = page.locator("#sb-needs .sb-roll > a.sb-need");
+      const [name, why] = [await row.locator(".sb-nm").boundingBox(), await row.locator(".sb-why").boundingBox()];
+      assert.match(await row.locator(".sb-why").innerText(), /^1 of 5 proven · no PR named$/);
+      if (viewport.width === 390) {
+        assert.ok(why.y >= name.y + name.height - 1 && Math.abs(why.x - name.x) <= 1, "the reason sits under the name");
+        assert.ok((await row.boundingBox()).height >= 44);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      } else assert.ok(why.x > name.x + name.width, "beside it on a wide screen");
+      if (process.env.KITFLOW_SHOTS) await page.screenshot({ path: join(process.env.KITFLOW_SHOTS, `home-${viewport.width}.png`) });
+    }, builtNotProven);
+  }
+});
+
+test("a proof chip opens to its evidence, result, date and who, with no commit (K2.2)", { skip }, async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await open(viewport, async (page) => {
+      await page.evaluate(() => { location.hash = "checks"; });
+      const chip = page.locator('[data-by="story"] [data-ev="L6.1"]');
+      await chip.click();
+      const text = await page.locator('[data-by="story"] #ev-L6\\.1').innerText();
+      assert.match(text, /kit\.brief\.md[\s\S]*pass · Dec 1 · by agent/);
+      assert.doesNotMatch(text, /@|a1b2c3d/);
+      if (process.env.KITFLOW_SHOTS) await page.screenshot({ path: join(process.env.KITFLOW_SHOTS, `chip-${viewport.width}.png`) });
+    }, builtNotProven);
+  }
+});

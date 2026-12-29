@@ -91,14 +91,14 @@ gate (require) := no check marked done is unproven, and no check failed
 <h2 class="sec-hd">Code hygiene</h2>
 <p>Plain Node ES modules, no dependencies. The status is worked out in one function that the build, the storybook and the search command all read. Nothing is stored that can be worked out.</p>
 <pre class="code">core/assets/validate.mjs     (changed) parseVerified() reads the cell with or without a commit; proofOf() no longer
-                             looks at one; liveStatus() works out all three states; storyGate() holds every done
-                             check; recordVerified() writes no commit, marks a pass done; --sha is ignored
+                             looks at one; storyState() works out the status and what the gate holds;
+                             recordVerified() writes no commit, marks a pass done; --sha is ignored
                              REMOVED: resolving commits in gitFacts(), "commit unknown"
 core/assets/storybook.mjs    (changed) chip without a commit; "built, not proven" as a status, filter and strip;
                              a phone shows the reason under a name in Needs you and Being built
 core/assets/story-page.mjs   (changed) the same status in the facts line
 core/assets/map.mjs, search.mjs  (changed) the same status on the map, in map.md and in find
-core/assets/pages.mjs, build.mjs (changed) the status comes from liveStatus()
+core/assets/pages.mjs, build.mjs (changed) the status comes from storyState()
 core/skills/verify, story-revise, both story-build and story-interview skills
                              (changed) the text on commits, squash merges, --sha, writing "in development" and
                              "shipped" goes, because the build does it now
@@ -280,6 +280,10 @@ valid · 1 warning(s)</pre>
 <li><b>D-11</b> Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.</li>
 <li><b>D-12</b> No stale detection and no post-commit hook in this version; replaces D-5 and D-7.</li>
 <li><b>D-13</b> Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.</li>
+<li><b>D-42</b> A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.</li>
+<li><b>D-43</b> The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words.</li>
+<li><b>D-44</b> Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do.</li>
+<li><b>D-45</b> In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn.</li>
 </ol>
 </section>
 
@@ -291,8 +295,7 @@ valid · 1 warning(s)</pre>
 <section id="open">
 <h2 class="sec-hd">Open for you</h2>
 <ol class="open-q">
-<li>Approve this flow, or mark changes on it.</li>
-<li><span>Under <span class="mono">require</span>, should a check marked done without proof fail the build right away, before the merge? Proposed: yes. It is stricter than today, and it keeps the main branch from going red afterwards.</span></li>
+<li>Approved.</li>
 </ol>
 </section>
 </div>

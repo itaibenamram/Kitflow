@@ -1,4 +1,4 @@
-// A story's life past approval: in development and shipped name their PRs; changed and reopened keep the
+// A story's life past approval: the build works out in development and shipped; changed and reopened keep the
 // version they change in kit/history/ with a ## History row; a reopen names its new issue when the tracker is on.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -48,17 +48,15 @@ function changedRow(dir, slug, why) {
   edit(dir, `src/flow-${slug}.html`, '<h2 class="sec-hd">What this flow needs</h2>', `<section id="changed"><h2 class="sec-hd">What changed</h2><table class="tbl"><tr><th>Was</th><th>Now</th><th>Why</th></tr><tr><td>v1: every room</td><td>reopened</td><td>${why}</td></tr></table></section>\n  <h2 class="sec-hd">What this flow needs</h2>`);
 }
 
-test("a flow in development or shipped names its pull requests", () => {
+test("a brief that still says in development or shipped reads as approved with the code started, and the build works out the rest", () => {
   const dir = relayCopy();
-  setStatus(dir, "local-api", "in development");
-  let r = run(dir, "validate.mjs");
-  assert.equal(r.status, 1);
-  assert.match(out(r), /ERROR stories\/local-api\.brief\.md: a flow that is in development names its pull requests: prs: \[/);
-  edit(dir, "stories/local-api.brief.md", /^status: .*$/m, "status: in development\nprs: [41]");
-  r = run(dir, "validate.mjs");
-  assert.equal(r.status, 0, out(r));
-  setStatus(dir, "local-api", "shipped");
-  assert.equal(run(dir, "validate.mjs").status, 0);
+  const status = () => JSON.parse(readFileSync(join(dir, "index.html"), "utf8").match(/id="sb-data">([\s\S]*?)<\/script>/)[1].replace(/\\u003c/g, "<")).stories.find((s) => s.slug === "local-api").status;
+  for (const word of ["in development", "shipped"]) {
+    setStatus(dir, "local-api", word);
+    const r = run(dir, "build.mjs");
+    assert.equal(r.status, 0, out(r));
+    assert.equal(status(), "in development", `${word}, with checks still to build`);
+  }
   rmSync(dir, { recursive: true });
 });
 

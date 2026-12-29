@@ -5,11 +5,11 @@
 // It works on the finished HTML, so a story written before this gets the page with the next build.
 // Imported by build.mjs and storybook.mjs; copied from the plugin, don't edit.
 import { parseModel } from "./erd.mjs";
-import { meta, STATUSES, text } from "./validate.mjs";
+import { BUILT, meta, STATUSES, text } from "./validate.mjs";
 
 const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const TONE = { approved: "ok", shipped: "ok", "in development": "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
+const TONE = { approved: "ok", shipped: "ok", "in development": "acc", [BUILT]: "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
 export const NEEDS_OWNER = ["for approval", "changed", "reopened"];
 
 // ---- reading HTML ----
@@ -83,7 +83,7 @@ export function settle(html, { status, version, word }) {
     else page = page.replace(new RegExp(`<meta\\b[^>]*name="kit:${name}"[^>]*>`, "i"), () => tag);
   }
   if (status) page = page.replace(/(<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, (_, open, head, close) =>
-    open + head.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${STATUSES.join("|")})(\\s*·\\s*v\\d+)?\\s*</span>`, "gi"), (_m, v) => `<span class="chip ${TONE[status] ?? ""}">${esc(status)}${v ? ` · v${esc(version ?? "")}` : ""}</span>`) + close);
+    open + head.replace(new RegExp(`<span\\b[^>]*class="chip[^"]*"[^>]*>\\s*(?:${[...STATUSES, BUILT].join("|")})(\\s*·\\s*v\\d+)?\\s*</span>`, "gi"), (_m, v) => `<span class="chip ${TONE[status] ?? ""}">${esc(status)}${v ? ` · v${esc(version ?? "")}` : ""}</span>`) + close);
   return needsWords(checkWords(page, word), word);
 }
 
@@ -132,7 +132,7 @@ export function storyHead(story, { rows = [], facts: extra = [] } = {}) {
   const say = (what, html) => { about.push(what); more.push(`<span class="sp-x">${html}</span>`); };
   if (story.epic) say("epic", `Epic ${link(story.epicUrl, story.epicTitle || `#${story.epic}`)}`);
   if (story.issueLinks?.length) say(story.issueLinks.length === 1 ? "issue" : "issues", `${story.issueLinks.length === 1 ? "Issue" : "Issues"} ${story.issueLinks.map((i) => link(i.url, `#${i.n}`)).join(", ")}`);
-  if (story.prs?.length) say(story.prs.length === 1 ? "pull request" : "pull requests", `Built in ${story.prs.map((n) => `PR #${esc(n)}`).join(", ")}`);
+  if (story.prs?.length) say(story.prs.length === 1 ? "pull request" : "pull requests", esc(story.prWords));
   if (story.history?.length) say("past versions", `Past versions ${story.history.map((h) => `<a href="${esc(h.file)}" target="_blank" title="${esc(h.status + (h.why ? ` · ${h.why}` : ""))}">v${esc(h.version)}</a>`).join(" ")}`);
   for (const f of extra) if (f?.html) say(f.what, f.html);
   const linked = [...(story.conn ?? "").matchAll(/class="sb-cn\b/g)].length;

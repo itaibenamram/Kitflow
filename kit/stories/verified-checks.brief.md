@@ -19,8 +19,9 @@ stores_data: yes
 epic: 9
 section: proof
 issues: [11, 17, 18, 29, 68]
-status: for approval
-prs: []
+status: approved
+prs: [69]
+screens_after: { storybook: 5, story: 4 }
 version: 5
 ---
 
@@ -70,7 +71,7 @@ Dropped: K2.10, recording against another commit.
 
 ## Code hygiene
 
-- Changed: `core/assets/validate.mjs` (parseVerified, proofOf, liveStatus, storyGate, recordVerified; commit lookups removed), `storybook.mjs`, `story-page.mjs`, `map.mjs`, `search.mjs`, `pages.mjs`, `build.mjs`, the verify, story-revise, story-build and story-interview skills in both plugins (text the build replaces goes), both `commands/story.md`, `.github/workflows/test.yml` (a comment), `README.md`, `kit/STYLE.md` (S2), `tests/verify.test.mjs`, `tests/lifecycle.test.mjs`, `tests/smoke.test.mjs`.
+- Changed: `core/assets/validate.mjs` (parseVerified, proofOf, recordVerified, and storyState, one function for the status and the gate; commit lookups removed), `storybook.mjs`, `story-page.mjs`, `map.mjs`, `search.mjs`, `pages.mjs`, `build.mjs`, the verify, story-revise, story-build and story-interview skills in both plugins (text the build replaces goes), both `commands/story.md`, `.github/workflows/test.yml` (a comment), `README.md`, `kit/STYLE.md` (S2), `tests/verify.test.mjs`, `tests/lifecycle.test.mjs`, `tests/smoke.test.mjs`.
 - After the code: base screens `storybook.v5`, `story.v4`.
 - Migration: none. No row or brief is rewritten.
 - The changed instructions are tried on the same story with two models before they ship.
@@ -95,12 +96,16 @@ Dropped: K2.10, recording against another commit.
 - D-11 Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.
 - D-12 No stale detection and no post-commit hook in this version; replaces D-5 and D-7.
 - D-13 Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.
+- D-42 A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.
+- D-43 The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words.
+- D-44 Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do.
+- D-45 In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn.
 
-Replaced by this version once approved: D-14, D-15, D-17, D-18, D-23.
+Replaced: D-14, D-15, D-17, D-18, D-23.
 
 ## Open
 
-- Under `require`, should a check marked done without proof fail the build right away, before the merge? Proposed: yes. Stricter than today, and it keeps the main branch from going red afterwards.
+Approved (Itai, 2026-12-29).
 
 ## History
 

@@ -15,16 +15,16 @@
 | D-11 | Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require | 2026-12-01 | flow-verified-checks |
 | D-12 | No stale detection and no post-commit hook in this version; replaces D-5 and D-7 | 2026-12-01 | flow-verified-checks |
 | D-13 | Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed | 2026-12-01 | flow-verified-checks |
-| D-14 | Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped | 2026-12-01 | flow-verified-checks |
-| D-15 | Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven | 2026-12-01 | flow-verified-checks |
+| D-14 | (superseded by D-44) Under require, the gate fires when all checks are done or the story's PR has merged, not only on shipped | 2026-12-01 | flow-verified-checks |
+| D-15 | (superseded by D-42) Evidence must exist: the test file and name, the screenshot file, the commit; otherwise the check is unproven | 2026-12-01 | flow-verified-checks |
 | D-16 | A brief with no flow page is a story from the start; it opens to its rendered brief where the flow page will be, and never fails the build | 2026-12-01 | flow-storybook-shell |
-| D-17 | In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build | 2026-12-01 | flow-verified-checks |
-| D-18 | --record --sha records proof against a given commit, such as the squash commit on main; it must resolve | 2026-12-01 | flow-verified-checks |
+| D-17 | (superseded by D-45) In a shallow clone proof doesn't judge by git: the build says so in one line, and under require the gate is off for that build | 2026-12-01 | flow-verified-checks |
+| D-18 | (superseded by D-42) --record --sha records proof against a given commit, such as the squash commit on main; it must resolve | 2026-12-01 | flow-verified-checks |
 | D-19 | The storybook shows the Kitflow version it was built with as plain text at the end of the top bar, and at the foot of the drawer on a phone; no update check | 2026-12-02 | flow-kitflow-version |
 | D-20 | The version comes from the copied storybook.mjs, not the installed plugin, so an old kit/ reads as old | 2026-12-02 | flow-kitflow-version |
 | D-21 | The Kitflow mark is the storybook's tab icon and leads the version tag; it is the only Kitflow branding in the chrome, and the title stays the product's | 2026-12-03 | flow-kitflow-logo |
 | D-22 | The mark ships inside storybook.mjs as an inline SVG data URL, so a storybook stays one offline file; brand/ holds the source files | 2026-12-03 | flow-kitflow-logo |
-| D-23 | A story built across several PRs stays in development until the last part ships; until then the gate holds only checks marked done whose PR evidence, if any, has merged. Shipped holds every check | 2026-12-04 | flow-verified-checks |
+| D-23 | (superseded by D-43) A story built across several PRs stays in development until the last part ships; until then the gate holds only checks marked done whose PR evidence, if any, has merged. Shipped holds every check | 2026-12-04 | flow-verified-checks |
 | D-24 | An approved story keeps the version of each screen it was approved with; a changed screen is a new version | 2026-12-22 | flow-reusable-screens |
 | D-25 | A missing or partial screen fails the build for stories not yet approved; the ones approved before this get one summary line, and their next version must pass | 2026-12-22 | flow-reusable-screens |
 | D-26 | When a kit draws both devices, a step that shows only one says why, in the caption | 2026-12-22 | flow-reusable-screens |
@@ -39,3 +39,7 @@
 | D-35 | "Being built" on home lists only stories in development; shipped ones stay in their section | 2026-12-29 | flow-sections-and-search |
 | D-36 | A part no story uses never fails the build; it is a line under Needs attention, since a new kit has many before its first stories | 2026-12-29 | flow-kit-in-storybook |
 | D-37 | A kit page opened by itself shows a link to the storybook and never jumps there; agents and tests open the page alone | 2026-12-29 | flow-kit-in-storybook |
+| D-42 | A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored | 2026-12-29 | flow-verified-checks |
+| D-43 | The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words | 2026-12-29 | flow-verified-checks |
+| D-44 | Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do | 2026-12-29 | flow-verified-checks |
+| D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn | 2026-12-29 | flow-verified-checks |

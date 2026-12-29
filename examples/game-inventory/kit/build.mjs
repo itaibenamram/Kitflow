@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, gitFacts, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
+import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs";
@@ -100,8 +100,8 @@ const ownIssueLink = issueUrl ? new RegExp(`^${issueUrl("\u0000").replace(/[.*+?
 
 // proof: off | show | require in kit.brief.md (missing means show). Under show and require each check chip on a
 // page takes its proof state, and the markdown twin ticks a check only when it is proven.
-const level = readProof(here);
-const proof = level === "show" || level === "require" ? readProofs(here, { level }) : null;
+const record = readProofs(here);
+const proof = record.level === "off" ? null : record;
 const PROOF_CSS = `<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>`;
 
 // The kit page's renderer. A plugin whose kit is not an HTML page (Kitflow-game: screenshots of the game engine's kit) copies
@@ -116,7 +116,6 @@ const built = [];
 const stories = [];
 let kitHtml = ""; // written after the stories are read: it says where each part is used
 const checkRows = readChecks(here);
-const facts = proof?.facts ?? gitFacts(here);
 const checkWord = (id) => (checkRows.has(id) ? proof?.proofs.get(id)?.state ?? checkRows.get(id).status : undefined);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
@@ -127,7 +126,7 @@ const approvedScreens = [];
 
 for (const name of srcPages(here)) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
-  const { raw, uses } = readPage(here, name, { screens, checks: checkRows, facts, word: checkWord });
+  const { raw, uses } = readPage(here, name, { screens, record, word: checkWord });
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);

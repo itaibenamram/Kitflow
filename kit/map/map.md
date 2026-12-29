@@ -3,7 +3,7 @@
 
 1   Find any story by name in one calm storybook that scales (storybook-shell) · shipped · Storybook v2
     As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name.
-2   Trust that every check was really verified (verified-checks) · for approval · Storybook v2
+2   Trust that every check was really verified (verified-checks) · in development · Storybook v2
     As a product owner, I see which checks are proven, with the test or screenshot that proves them, and whether a story is really finished, without anyone keeping its status up to date.
 3   See which Kitflow version a storybook was built with (kitflow-version) · shipped · Storybook v2
     As a product owner with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version.
