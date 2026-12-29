@@ -617,6 +617,40 @@ export function readEpics(kitDir) {
   );
 }
 
+// The parts of the product stories are grouped by, in the order the owner gave them: stories/sections.md,
+// | Section | Title | What it's for | Icon |. Empty when the kit has no such file.
+export function readSections(kitDir) {
+  const file = join(kitDir, "stories", "sections.md");
+  if (!existsSync(file)) return new Map();
+  return new Map(
+    readFileSync(file, "utf8")
+      .split("\n")
+      .map(cells)
+      .filter((c) => c.length >= 5 && c[1] && !/^:?-+:?$/.test(c[1]) && !/^section$/i.test(c[1]))
+      .map((c) => [c[1], { title: c[2] || c[1], purpose: c[3] ?? "", icon: c.length > 5 ? c[4] : "" }]),
+  );
+}
+
+// What a build says about sections: a story with none, or with one the list doesn't have, and an icon the kit lacks.
+// Only ever a warning (D-34): the story shows under "Not yet placed".
+export function sectionProblems(kitDir) {
+  const out = [];
+  const sections = readSections(kitDir);
+  const icons = existsSync(join(kitDir, "icons.svg")) ? readFileSync(join(kitDir, "icons.svg"), "utf8") : "";
+  const missing = (icon) => icon && !icons.includes(`id="i-${icon}"`);
+  for (const [id, x] of sections) if (missing(x.icon)) out.push({ file: "stories/sections.md", message: `section ${id}: no icon "${x.icon}" in icons.svg` });
+  const dir = join(kitDir, "stories");
+  for (const n of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".brief.md")).sort() : []) {
+    const b = frontmatter(join(dir, n)) ?? {};
+    const section = String(b.section ?? "").trim();
+    const file = `stories/${n}`;
+    if (section && !sections.has(section)) out.push({ file, message: `section "${section}" has no row in stories/sections.md, so the story shows under Not yet placed${sections.size ? `; it has ${[...sections.keys()].join(", ")}` : `; add | ${section} | title | what it's for | icon |`}` });
+    else if (!section && sections.size) out.push({ file, message: `no section, so the story shows under Not yet placed; add section: with one of ${[...sections.keys()].join(", ")}` });
+    if (missing(String(b.icon ?? "").trim())) out.push({ file, message: `no icon "${b.icon}" in icons.svg` });
+  }
+  return out;
+}
+
 // A module counts as one of the required sections by its id, or by an older title agents have used.
 export const SECTIONS = {
   "data-model": { ids: ["data-model"], title: /^data model$/i },
@@ -902,6 +936,7 @@ export function validate(kitDir) {
   twice(readDecisions(kitDir).map((d) => d.id), "stories/decisions.md");
   twice(registryRows(kitDir, "checks.md").map((c) => c[1]), "stories/checks.md");
   for (const p of registryProblems(kitDir)) warn(p.file, problemText(p));
+  for (const p of sectionProblems(kitDir)) warn(p.file, p.message);
   const designer = readDesigner(kitDir);
   const styleFacts = { top: spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: kitDir }).status === 0, shallow: spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: kitDir, encoding: "utf8" }).stdout?.trim() === "true" };
   if (!DESIGNER_LEVELS.includes(designer)) err("kit.brief.md", `designer: "${designer}" must be on or off (missing means on)`);

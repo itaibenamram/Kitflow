@@ -6,13 +6,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
-import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
+import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
+import { kitParts } from "./parts.mjs";
+import { KINDS, PAGE_SEARCH } from "./search.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.31.7";
+export const KITFLOW_VERSION = "0.32.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -30,6 +32,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit",
         version: meta(kitPage.raw, "version") ?? "",
         // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
+        parts: kitParts(kitPage.raw).map(({ id, name, section, rule }) => ({ id, name, section, rule })),
         ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
       }
     : null;
@@ -50,6 +53,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   const tracker = readTracker(kitDir);
   const issueUrl = tracker?.url ?? null;
   const epics = readEpics(kitDir);
+  const sectionRows = readSections(kitDir);
   const designerOn = readDesigner(kitDir) !== "off";
   const stories = built
     .filter((p) => ["flow", "brief"].includes(meta(p.raw, "type")))
@@ -77,6 +81,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         epic,
         epicTitle: epic && epics.has(epic) ? epics.get(epic).title : null,
         epicUrl: epic && issueUrl && /^\d+$/.test(epic) ? issueUrl(epic) : null,
+        section: sectionRows.has(String(brief.section ?? "").trim()) ? String(brief.section).trim() : null,
+        icon: String(brief.icon ?? "").trim(),
+        lines: isBrief ? briefLines(kitDir, slug) : [["Story", f.story], ...f.steps.map((s) => [`Step ${s.num}`, `${s.title}. ${s.text}`, s.num])].filter((l) => l[1]),
         issues: issueList(f.issues),
         created: DAY.test(String(brief.created ?? "")) ? String(brief.created) : DAY.test(git.created ?? "") ? git.created : null,
         changed: DAY.test(git.changed ?? "") ? git.changed : null,
@@ -116,6 +123,8 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   // Chapters follow stories/epics.md; a story whose epic isn't there, or that has none, is "Not yet placed".
   const chapters = [...epics].map(([id, e]) => ({ id, title: e.title, purpose: e.purpose, url: issueUrl && /^\d+$/.test(id) ? issueUrl(id) : null, stories: stories.filter((s) => s.epic === id).map((s) => s.file) }));
   const unplaced = stories.filter((s) => !s.epic || !epics.has(s.epic)).map((s) => s.file);
+  const sections = [...sectionRows].map(([id, x]) => ({ id, ...x, stories: stories.filter((s) => s.section === id).map((s) => s.file) }));
+  for (const s of stories) s.sectionTitle = s.section ? sectionRows.get(s.section).title : null;
   for (const s of stories) s.issueLinks = s.issues.map((n) => ({ n, url: issueUrl ? issueUrl(n) : null }));
 
   // Connections: each story's links both ways, written once in the brief they start from (map.mjs).
@@ -133,7 +142,16 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
 
   const style = styleIndex(kitDir, stories, { commit: styleCommit });
 
-  return { kit, stories, screens, checks, decisions, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+  return { kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+}
+
+// What search reads of a story that is only a brief: its story sentence and each screen it plans.
+function briefLines(kitDir, slug) {
+  const body = readFileSync(join(kitDir, "stories", `${slug}.brief.md`), "utf8");
+  const part = (h) => (body.split(new RegExp(`^## ${h}[^\\n]*$`, "m"))[1] ?? "").split(/^## /m)[0].trim();
+  const plain = (t) => t.replace(/[*`]/g, "").replace(/\s*\((?:[A-Z]{1,3}\d+\.\d+(?:, )?)+\)/g, "").replace(/\s+/g, " ").trim();
+  const planned = part("Screens").split(/\n(?=\d+\.\s)/).filter((l) => /^\d+\.\s/.test(l)).map((l) => [`Screen ${parseInt(l, 10)}, planned`, plain(l.replace(/^\d+\.\s+/, ""))]);
+  return [["Story", plain(part("Story"))], ...planned].filter((l) => l[1]);
 }
 
 // A story's newest design review, read for the owner: what the Designer fixed, the rules it let the story bend and
@@ -189,6 +207,28 @@ const WHY = { "for approval": "waits for your approval", changed: "changed, wait
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const CHECK_ORDER = ["not started", "partly", "done"];
 const PROOF_ORDER = ["proven", "unproven", "failed", "partly", "not started"];
+
+// How far a group of stories is: its share of each status, in the order the bar draws them, and the same in words.
+const MIX = [["ok", "approved or shipped"], ["acc", "being built"], ["warn", "waits on you"], ["", "draft"]];
+const SAY = [[["shipped"], "shipped"], [["approved"], "approved"], [["in development"], "being built"], [NEEDS_YOU, "for you"], [["draft", ""], "draft"]];
+const sayMix = (list) => SAY.map(([st, word]) => [list.filter((s) => st.includes(s.status)).length, word]).filter(([n]) => n).map((x) => x.join(" ")).join(", ");
+
+// What the storybook's page and ask.mjs both know: every story, check, decision, rule, section and kit part.
+export function storybookData(index) {
+  const { kit, stories, screens = [], checks, decisions, sections = [], style = null, proof = "off" } = index;
+  const say = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
+  return {
+    proof,
+    kit: kit && { title: kit.title, version: kit.version, ...(kit.needs ? { needs: kit.needs } : {}) },
+    screens,
+    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
+    checks: checks.map(({ proof: _proof, ...c }) => c),
+    decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
+    sections: sections.map((x) => ({ ...x, say: sayMix(stories.filter((s) => s.section === x.id)) })),
+    parts: kit?.parts ?? [],
+    style: style ? { file: style.file, rules: style.groups.flatMap((g) => g.rules).map(({ id, title, text }) => ({ id, title, text })) } : null,
+  };
+}
 
 const SHELL_CSS = `
 html:has(body.sb), body.sb { height: 100%; }
@@ -348,18 +388,42 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 .sb-roll[open] > summary .sb-rollchev { transform: rotate(180deg); }
 .sb-roll > .sb-need { padding-left: 28px; }
 
+/* Sections (story 14): an icon and a bar of how far the stories are, never a color of their own. */
+.sb-srow.ic { padding-left: 14px; }
+.sb-srow.ic > .i { flex: none; color: var(--faint); } .sb-srow.ic.on > .i { color: var(--sel); }
+.sb-mix { display: inline-flex; flex: none; gap: 1px; width: 26px; height: 4px; }
+.sb-mix i { min-width: 3px; border-radius: 2px; background: var(--line2); }
+.sb-mix .ok { background: var(--ok); } .sb-mix .acc { background: var(--acc); } .sb-mix .warn { background: var(--warn); }
+.sb-side-head .sb-mix { margin-left: auto; } .sb-side-head .sb-mix + .n { margin-left: 2px; min-width: 16px; text-align: right; }
+.sb-secs .sb-fh .sb-meta { flex: 1; margin-left: 0; }
+.sb-say { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; flex: none; min-width: 320px; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.sb-say .sb-mix { width: 72px; height: 6px; }
+.sb-by:not([hidden]) { display: grid; gap: 14px; }
+.sb-pick { display: inline-flex; align-items: center; gap: 6px; } .sb-pick .lbl { margin-left: 0; } .sb-pick:first-of-type { margin-left: auto; }
+.sb-name { display: contents; }
+a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
+
 .sb-pal-wrap { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
-.sb-pal { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
+.sb-pal { width: min(680px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
 .sb-q { display: flex; align-items: center; gap: 10px; flex: none; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--mute); }
 .sb-q input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; color: var(--ink); padding: 0; }
 .sb-hits { overflow: auto; min-height: 0; }
 .sb-grp { padding: 8px 8px 4px; }
 .sb-grp > .h { padding: 2px 8px 4px; font-size: var(--fs-xs); color: var(--mute); }
-.sb-hit { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 8px; border-radius: var(--r-sm); color: var(--ink2); font-size: var(--fs-sm); cursor: pointer; }
+.sb-hit { align-items: center; min-width: 0; padding: 7px 8px; border-radius: var(--r-sm); color: var(--ink2); font-size: var(--fs-sm); cursor: pointer; }
 .sb-hit .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-hit .id { flex: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
 .sb-hit .w { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--mute); }
 .sb-hit.hi { background: var(--selb); color: var(--ink); }
+.sb-hit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 10px; }
+.sb-hit .t b { font-weight: 500; color: var(--ink); }
+.sb-hit .w { max-width: 190px; }
+.sb-hit .snip { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-hit .snip em { font-style: normal; color: var(--ink2); }
+.sb-scope { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.sb-more { margin: 2px 8px 6px; }
+.sb-hits .sb-none { display: grid; justify-items: start; gap: 8px; }
+.sb-q .btn { display: none; }
 .sb-hit mark { background: none; color: var(--acc); font-weight: 600; }
 .sb-hits .sb-none { padding: 14px 16px; }
 .sb-ft { display: flex; gap: 14px; flex: none; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
@@ -458,7 +522,19 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
   .sb-reg td.txt { grid-area: 2 / 1 / 3 / 4; }
   .sb-dec { grid-template-columns: auto minmax(0, 1fr); }
   .sb-dec .dt { grid-column: 2; }
+  .sb-name { display: grid; flex: 1 1 190px; min-width: 0; }
+  .sb-name h3 { min-width: 0; }
+  a.sb-crumb[href] { display: block; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; position: relative; }
+  a.sb-crumb[href]::after { content: ""; position: absolute; inset: -14px 0 -4px; }
+  .sb-secs .sb-fh { flex-wrap: wrap; } .sb-secs .sb-fh .sb-meta { text-align: right; } .sb-say { width: 100%; min-width: 0; padding-left: 46px; white-space: normal; }
+  .sb-pick:first-of-type { margin-left: 0; }
+  .sb-pick .seg button { min-height: 40px; }
   .sb-pal-wrap { padding: 8px; }
+  .sb-hits .sb-hit { min-height: 44px; }
+  .sb-hit .snip { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .sb-hit .w { max-width: 120px; }
+  .sb-scope .sb-fchip, .sb-more, .sb-hits .sb-none .btn { height: 40px; padding: 0 12px; }
+  .sb-q .btn { display: inline-flex; min-height: 40px; } .sb-q .kbd, .sb-ft { display: none; }
   .sb-map-desk { display: none; }
   .sb-map-phone { display: block; }
   .sb-topfind { display: inline-grid; }
@@ -466,6 +542,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 `;
 
 const CLIENT = `(()=>{
+${"/*search*/"}
 const D=JSON.parse(document.getElementById('sb-data').textContent);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -476,7 +553,7 @@ const views=[...document.querySelectorAll('[data-view]')],navs=[...document.quer
 const strip=t=>'<span class="sb-strip '+esc(t||'')+'"></span>';
 const nameOf=s=>s.short||s.title;
 const SCHEMES=['light dark','light','dark'];
-let scheme='light dark',cur='',route='home',jump=null,decJump=null,ruleJump=null,width=null,lastFocus=null;
+let scheme='light dark',cur='',route='home',jump=null,stepJump=null,decJump=null,ruleJump=null,scope='',width=null,lastFocus=null;
 try{scheme=localStorage.getItem('kit-scheme')||'light dark'}catch{}
 const toFrame=m=>{try{frame.contentWindow.postMessage(m,'*')}catch{}};
 frame.addEventListener('load',()=>{toFrame({kitScheme:scheme});if(width)toFrame({kitWidth:width})});
@@ -502,6 +579,8 @@ function toggleGroup(el){const k=el.dataset.fold,set=startsShut(el)?opened:shut;
 // Home: filter chips narrow the list; sort by changed, created or number.
 const F=load('kit-sb-filter',{});
 const DIMS=['status','epic','preset','platform'];
+const groupBy=v=>{const bs=[...document.querySelectorAll('[data-hby]')];if(!bs.some(b=>b.dataset.hby===v))v=bs.length?bs[0].dataset.hby:'';bs.forEach(b=>{b.hidden=b.dataset.hby!==v});document.querySelectorAll('[data-hg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hg===v)))};
+groupBy(load('kit-sb-group','section'));
 const numOf=el=>el.dataset.num===''?1e9:Number(el.dataset.num);
 const cmp=(a,b,k)=>k==='number'?numOf(a)-numOf(b):String(b.dataset[k]||'').localeCompare(String(a.dataset[k]||''))||numOf(a)-numOf(b);
 function filterHome(){
@@ -546,13 +625,13 @@ if(dq)dq.addEventListener('input',filterDecisions);
 // On a phone the same pick opens the story in place in its epic's timeline.
 const map=$('sb-map'),mapPanel=$('sb-map-panel'),mapLines=map?map.querySelector('.sb-map-lines'):null;
 const bySlug={};D.stories.forEach(s=>{bySlug[s.slug]=s});
-const M=load('kit-sb-map',{tone:'',epic:''});
+const M=load('kit-sb-map',{tone:'',lane:'',epic:''});
 let picked='',tlEpic=null;
 const sel=k=>'[data-story="'+CSS.escape(k)+'"]';
 function filterMap(){
   if(!map)return;
   document.querySelectorAll('[data-mf]').forEach(s=>{s.value=M[s.dataset.mf]||'';if(s.value!==(M[s.dataset.mf]||''))M[s.dataset.mf]='';s.closest('.sb-msel').classList.toggle('on',!!s.value)});
-  map.querySelectorAll('.sb-mcard').forEach(c=>c.classList.toggle('fade',!!((M.tone&&c.dataset.tone!==M.tone)||(M.epic&&c.dataset.epic!==M.epic))));
+  map.querySelectorAll('.sb-mcard').forEach(c=>c.classList.toggle('fade',!!((M.tone&&c.dataset.tone!==M.tone)||(M.lane&&c.dataset.lane!==M.lane)||(M.epic&&c.dataset.epic!==M.epic))));
 }
 function drawLines(){
   if(!mapLines)return;
@@ -619,6 +698,7 @@ if(sq)sq.addEventListener('input',filterStyle);
 function closeNav(){document.body.classList.remove('sb-nav');if(menu)menu.setAttribute('aria-expanded','false')}
 if(menu)menu.addEventListener('click',()=>{const on=document.body.classList.toggle('sb-nav');menu.setAttribute('aria-expanded',String(on))});
 
+function crumb(t,href){const c=$('sb-crumb');c.textContent=t?t+' ›':'';if(href)c.setAttribute('href',href);else c.removeAttribute('href')}
 function pager(a,s,dir){if(s){a.href='#flow-'+s.slug;a.title=dir+': '+s.title;a.setAttribute('aria-label',dir+': '+s.title);a.classList.remove('dis');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.title=dir;a.classList.add('dis');a.setAttribute('aria-disabled','true')}}
 function widths(s){
   const w=$('sb-width'),list=s&&s.widths?s.widths:[];
@@ -627,8 +707,10 @@ function widths(s){
 }
 function show(){
   closeNav();closePal(true);
-  let r=decodeURIComponent(location.hash.slice(1))||'home',mp='';
+  let r=decodeURIComponent(location.hash.slice(1))||'home',mp='',at='',sec='';
   if(r.startsWith('map/')){mp=r.slice(4);r='map'}
+  if(r.startsWith('kit-')&&D.kit){at=r.slice(4);r='kit'}
+  if(r.startsWith('section-')){sec=r.slice(8);r='home'}
   if(r.startsWith('decisions-')){decJump=r.slice(10);r='decisions';history.replaceState(null,'','#decisions')}
   if(r.startsWith('style-')&&D.style){ruleJump=r.slice(6);r='style';history.replaceState(null,'','#style')}
   const i=D.stories.findIndex(x=>'flow-'+x.slug===r),s=D.stories[i];
@@ -645,13 +727,16 @@ function show(){
   widths(s);
   if(page){
     const file=page.file||'kit.html';
-    if(file!==cur){cur=file;const u=new URL(file,location.href);u.search='?sb&scheme='+encodeURIComponent(scheme);if(jump)u.hash='check-'+encodeURIComponent(jump);frame.contentWindow.location.replace(u.href)}
+    if(file!==cur){cur=file;const u=new URL(file,location.href);u.search='?sb&scheme='+encodeURIComponent(scheme);if(jump)u.hash='check-'+encodeURIComponent(jump);else if(stepJump)u.hash='step-'+stepJump;else if(at)u.hash=at;frame.contentWindow.location.replace(u.href)}
     else if(jump)toFrame({kitJump:jump});
-    jump=null;
+    else if(stepJump||at)toFrame({kitGo:stepJump?'step-'+stepJump:at});
+    jump=stepJump=null;
     $('sb-own').href=file;
   }
   if(s){
-    $('sb-crumb').textContent=s.epicTitle?s.epicTitle+' ›':'';
+    crumb(s.sectionTitle||s.epicTitle,s.section?'#section-'+encodeURIComponent(s.section):'');
+    const g=[...document.querySelectorAll('.sb-side [data-route]')].find(x=>x.dataset.route===r).closest('[data-fold]');if(g){g.classList.remove('shut');g.querySelector('.on').scrollIntoView({block:'nearest'})}
+    save('kit-sb-recent',[s.slug,...load('kit-sb-recent',[]).filter(x=>x!==s.slug)].slice(0,9));
     $('sb-title').textContent=s.title;$('sb-title').title=s.title;
     $('sb-state').innerHTML=strip(s.tone)+esc(s.status);
     $('sb-meta').textContent='';
@@ -659,9 +744,13 @@ function show(){
     pager($('sb-prev'),D.stories[i-1],'Previous');pager($('sb-next'),D.stories[i+1],'Next');
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
-    $('sb-crumb').textContent=screen?'Screens ›':kit?'Kit ›':'';
+    crumb(screen?'Screens':kit?'Kit':'','');
     $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
     $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version:r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+  }
+  if(sec){
+    const el=document.querySelector('[data-section="'+CSS.escape(sec)+'"]');
+    if(el){groupBy('section');el.classList.remove('shut');el.hidden=false;el.scrollIntoView({block:'start'});el.classList.add('sb-flash');setTimeout(()=>el.classList.remove('sb-flash'),2000)}
   }
   if(r==='decisions'&&decJump){
     const el=document.querySelector('[data-dec-id="'+decJump.replace(/"/g,'')+'"]');decJump=null;
@@ -675,26 +764,37 @@ function show(){
   }
 }
 
-// One search over stories, checks and decisions.
-function openPal(){if(!pal.hidden)return;lastFocus=document.activeElement;pal.hidden=false;q.value='';find();q.focus()}
+// One search over everything the storybook knows (search.mjs matches and orders; this only draws).
+let entries=null;
+function openPal(){if(!pal.hidden)return;lastFocus=document.activeElement;pal.hidden=false;q.value='';scope='';find();q.focus()}
 function closePal(quiet){if(pal.hidden)return;pal.hidden=true;q.blur();if(!quiet&&lastFocus&&lastFocus.focus&&lastFocus.offsetParent)lastFocus.focus()}
 function find(){
-  const raw=q.value.trim(),ql=raw.toLowerCase();
-  const has=t=>String(t==null?'':t).toLowerCase().includes(ql);
-  const mk=t=>{const s=String(t==null?'':t);const k=ql?s.toLowerCase().indexOf(ql):-1;return k<0?esc(s):esc(s.slice(0,k))+'<mark>'+esc(s.slice(k,k+ql.length))+'</mark>'+esc(s.slice(k+ql.length))};
-  const ss=(ql?D.stories.filter(s=>has(s.title)||has(s.short)||String(s.num)===ql):D.stories).slice(0,8);
-  const cs=ql?D.checks.filter(c=>has(c.id)||has(c.check)).sort((a,b)=>Number(has(b.id))-Number(has(a.id))).slice(0,8):[];
-  const ds=ql?D.decisions.filter(d=>has(d.id)||has(d.decision)).slice(0,6):[];
-  const exact=r=>Number(r.id.toLowerCase()===ql);
-  const rs=ql&&D.style?D.style.rules.filter(r=>has(r.id)||has(r.title)||has(r.text)).sort((a,b)=>exact(b)-exact(a)).slice(0,6):[];
-  const grp=(h,items)=>items.length?'<div class="sb-grp"><div class="h">'+h+'</div>'+items.join('')+'</div>':'';
-  const si=s=>'<a class="sb-hit" href="#'+(route==='map'?'map/':'flow-')+esc(s.slug)+'">'+strip(s.tone)+'<span class="t">'+mk(s.title)+(s.short&&ql&&has(s.short)&&!has(s.title)?' · '+mk(s.short):'')+'</span><span class="w">'+esc(s.status)+'</span></a>';
-  const ci=c=>{const s=D.stories.find(x=>x.file===c.file);const where=s?nameOf(s)+(c.step?' · step '+c.step:''):c.flow+' · not in this kit';const inner='<span class="id">'+mk(c.id)+'</span><span class="t">'+mk(c.check)+'</span><span class="w">'+esc(where)+'</span>';return s?'<a class="sb-hit" href="#flow-'+esc(s.slug)+'" data-jump="'+esc(c.id)+'">'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>'};
-  const di=d=>{const s=D.stories.find(x=>x.file===d.file);return '<a class="sb-hit" href="#decisions" data-dec="'+esc(d.id)+'"><span class="id">'+mk(d.id)+'</span><span class="t">'+mk(d.headline)+'</span><span class="w">'+esc(s?nameOf(s):d.from)+'</span></a>'};
-  // A rule found by words in its text shows those words after its title.
-  const ri=r=>{let t=mk(r.title);if(!has(r.id)&&!has(r.title)){const k=r.text.toLowerCase().indexOf(ql),a=Math.max(0,k-30);t+=' · '+(a?'…':'')+mk(r.text.slice(a,k+ql.length+40))}return '<a class="sb-hit" href="#style" data-rule="'+esc(r.id)+'"><span class="id">'+mk(r.id)+'</span><span class="t">'+t+'</span></a>'};
-  const html=grp('Rules',rs.map(ri))+grp('Stories',ss.map(si))+grp('Checks',cs.map(ci))+grp('Decisions',ds.map(di));
-  hits.innerHTML=html||'<div class="sb-none">Nothing has "'+esc(raw)+'". Try a story name, a check ID like '+esc(D.checks.length?D.checks[0].id:'K1.1')+(D.style?', a decision, or a rule like '+esc(D.style.rules.length?D.style.rules[0].id:'S1'):', or a decision')+'.</div>';
+  entries=entries||searchEntries(D);
+  const raw=q.value.trim(),W=searchWords(raw),any=W.length>0;
+  const mk=t=>{t=String(t==null?'':t);const at=[];for(const w of W){const m=w.re.exec(t);if(m){const a=m.index+m[1].length;at.push([a,a+(t.slice(a).toLowerCase().startsWith(w.word)?w.word.length:m[2].length)])}}at.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const [a,b] of at){if(a<p)continue;o+=esc(t.slice(p,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';p=b}return o+esc(t.slice(p))};
+  const seen=load('kit-sb-recent',[]),open=location.hash.slice(6);
+  const last=seen.filter(x=>x!==open||route!=='page');
+  const found=any?searchFind(entries,raw):entries.filter(e=>e.kind==='story'&&!(route==='page'&&e.id===open)).sort((a,b)=>(last.indexOf(a.id)+1||1e9)-(last.indexOf(b.id)+1||1e9)).map(entry=>({entry}));
+  const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind)}));
+  const chip=(k,l,n)=>'<button class="sb-fchip'+(scope===k?' on':'')+'" type="button" data-scope="'+k+'" aria-pressed="'+(scope===k)+'">'+l+(any&&n!=null?' <span class="n">'+n+'</span>':'')+'</button>';
+  $('sb-scope').innerHTML=chip('','Everything')+kinds.filter(k=>entries.some(e=>e.kind===k.kind)).map(k=>chip(k.kind,k.many,k.hits.length)).join('');
+  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>['#kit-'+encodeURIComponent(e.id),'']})[e.kind];
+  const row=({entry:e,line})=>{
+    const [href,attrs]=link(e)(line),story=e.kind==='story',byId=e.kind==='check'||e.kind==='decision';
+    const lead=story?strip(e.tone):byId||e.kind==='rule'?'<span class="id">'+mk(e.id)+'</span>':'<svg class="i sm"><use href="#i-'+(e.icon&&$('i-'+e.icon)?esc(e.icon):'list')+'"/></svg>';
+    const text=line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
+    const t=byId?'<b>'+mk(e.where.split(' · ')[0])+'</b>'+esc(e.where.includes(' · ')?' · '+e.where.split(' · ').slice(1).join(' · '):''):e.kind==='rule'?'<b>'+mk(e.second)+'</b>':'<b>'+mk(e.name)+'</b>'+(story&&e.second&&e.second!==e.name?' · '+mk(e.second):'');
+    const where=byId?'':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
+    const inner=lead+'<span class="t">'+(byId&&!e.where?'<b>'+esc((e.flow||'')+' · not in this kit')+'</b>':t)+'</span><span class="w">'+where+'</span>'+(text?'<span class="snip">'+(text[0]?'<em>'+esc(text[0])+'</em> · ':'')+mk(searchExcerpt(text[1],W))+'</span>':'');
+    return href?'<a class="sb-hit" href="'+esc(href)+'" '+attrs+'>'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>';
+  };
+  const html=kinds.filter(k=>k.hits.length&&(!scope||scope===k.kind)).map(k=>{
+    const cap=scope?100:!any?8:k.kind==='story'?7:4;
+    return '<div class="sb-grp"><div class="h">'+(any?k.many:last.length?'Stories, last opened first':'Stories')+'</div>'+k.hits.slice(0,cap).map(row).join('')+(any&&k.hits.length>cap?scope?'<div class="sb-none">'+(k.hits.length-cap)+' more. Add a word to narrow them down.</div>':'<button class="sb-fchip sb-more" type="button" data-scope="'+k.kind+'">All '+k.hits.length+' '+k.many.toLowerCase()+'</button>':'')+'</div>';
+  }).join('');
+  const name=(KINDS.find(k=>k.kind===scope)||{}).many;
+  hits.innerHTML=html||(scope&&(found.length||!any)?'<div class="sb-none"><span>'+(any?'Nothing in '+name+' has "'+esc(raw)+'".':'Type a word to search '+name.toLowerCase()+'.')+'</span>'+(any?'<button class="btn" type="button" data-scope="">Search everything</button>':'')+'</div>':'<div class="sb-none">Nothing has "'+esc(raw)+'". Try fewer words, or the start of one.</div>');
+  hits.scrollTop=0;
   const first=hits.querySelector('a.sb-hit');if(first)first.classList.add('hi');
 }
 function move(d){const items=[...hits.querySelectorAll('a.sb-hit')];if(!items.length)return;let k=items.findIndex(x=>x.classList.contains('hi'));items.forEach(x=>x.classList.remove('hi'));k=(k+d+items.length)%items.length;items[k].classList.add('hi');items[k].scrollIntoView({block:'nearest'})}
@@ -707,7 +807,7 @@ document.addEventListener('keydown',e=>{
   if(!pal.hidden){
     if(e.key==='Escape'){e.preventDefault();closePal()}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();move(e.key==='ArrowDown'?1:-1)}
-    else if(e.key==='Enter'){const hi=hits.querySelector('a.sb-hit.hi');if(hi){e.preventDefault();hi.click()}}
+    else if(e.key==='Enter'&&!t.closest('button')){const hi=hits.querySelector('a.sb-hit.hi');if(hi){e.preventDefault();hi.click()}}
     return;
   }
   if(t&&t.matches&&t.matches('[data-fold-head][role="button"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(t.closest('[data-fold]'));return}
@@ -720,6 +820,11 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   const el=e.target;
   if(el.closest('[data-find]')){openPal();return}
+  if(el.closest('[data-close]')){e.preventDefault();closePal();return}
+  const sc=el.closest('[data-scope]');
+  if(sc){scope=sc.dataset.scope;find();q.focus();return}
+  const hg=el.closest('[data-hg]');
+  if(hg){save('kit-sb-group',hg.dataset.hg);groupBy(hg.dataset.hg);return}
   if(el.closest('.sb-scrim')){closeNav();return}
   const head=el.closest('[data-fold-head]');
   if(head&&!el.closest('a')){toggleGroup(head.closest('[data-fold]'));return}
@@ -753,6 +858,7 @@ document.addEventListener('click',e=>{
   if(!a)return;
   if(a.closest('.sb-side'))closeNav();
   if(a.dataset.jump)jump=a.dataset.jump;
+  if(a.dataset.step)stepJump=a.dataset.step;
   if(a.dataset.dec)decJump=a.dataset.dec;
   if(a.dataset.rule)ruleJump=a.dataset.rule;
   if(location.hash===a.getAttribute('href')){e.preventDefault();show()}
@@ -778,8 +884,11 @@ addEventListener('hashchange',show);
 show();
 })();`;
 
+// The client with the search functions and the list of kinds written in, the same ones ask.mjs imports.
+const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String)].join("\n"));
+
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, screens = [], checks, decisions, chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off" } = index;
+  const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off" } = index;
   const proofOn = proof !== "off";
   const proven = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
@@ -801,12 +910,23 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const summary = [count(stories.length, "story", "stories"), count(checks.length, "check", "checks"), count(decisions.length, "decision", "decisions")].join(" · ");
   const byFile = new Map(stories.map((s) => [s.file, s]));
   const pick = (files) => files.map((f) => byFile.get(f)).filter(Boolean);
-  const groups = chapters.length
+  const epicGroups = chapters.length
     ? [...chapters.map((c) => ({ ...c, stories: pick(c.stories) })), { id: null, title: "Not yet placed", purpose: "", url: null, stories: pick(unplaced) }].filter((g) => g.id !== null || g.stories.length)
     : [{ id: null, title: "Stories", purpose: "", url: null, stories }];
+  // Sections when the kit has them, else epics as before. Many stories start folded, except what waits on the owner.
+  const sectioned = sections.length > 0;
+  const groups = sectioned
+    ? [...sections.map((x) => ({ ...x, section: true, url: null, stories: pick(x.stories) })), { id: null, section: true, title: "Not yet placed", purpose: "", icon: "", url: null, stories: stories.filter((s) => !s.section) }].filter((g) => g.id !== null || g.stories.length)
+    : epicGroups;
+  const long = stories.length > 30;
+  const startShut = (g) => (g.section && long && !g.stories.some((s) => NEEDS_YOU.includes(s.status)) ? ` data-fold-default="shut"` : "");
+  const mix = (list) => {
+    const parts = MIX.map(([tone, word]) => [tone, word, list.filter((s) => (STRIP[s.status] ?? "") === tone).length]).filter((x) => x[2]);
+    return `<span class="sb-mix" title="${esc(parts.map((x) => `${x[2]} ${x[1]}`).join(", "))}">${parts.map(([tone, , n]) => `<i${tone ? ` class="${tone}"` : ""} style="flex:${n}"></i>`).join("")}</span>`;
+  };
   const key = (g) => esc(g.id ?? (g.title === "Stories" ? "all" : "none"));
   const waiting = stories.filter((s) => NEEDS_YOU.includes(s.status));
-  const building = stories.filter((s) => s.status === "in development" || s.status === "shipped");
+  const building = stories.filter((s) => s.status === "in development");
   const dated = stories.some((s) => s.changed || s.created);
   const sort = stories.some((s) => s.changed) ? "changed" : stories.some((s) => s.created) ? "created" : "number";
 
@@ -815,13 +935,19 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const storyTip = (s) => `${s.title} · ${s.status}${s.brief ? " · brief, no screens yet" : ""}`;
   const navRoute = (path) => `href="#${esc(encodeURIComponent(path))}" data-route="${esc(path)}"`;
   const navRow = (cls, path, label, tip = label, n = "") => `<a class="sb-srow ${cls}" ${navRoute(path)} title="${esc(tip)}"><span class="t">${esc(label)}</span>${n ? `<span class="n">${esc(n)}</span>` : ""}</a>`;
-  const storyRow = (s) => navRow(`s-${STRIP[s.status] ?? "none"}`, route(s), s.title, storyTip(s));
+  // Under sections a story shows its icon (its own, else its section's), its short name and its number.
+  const hasIcon = (id) => id && icons.includes(`id="i-${id}"`);
+  const iconOf = (s) => [s.icon, sections.find((x) => x.id === s.section)?.icon, "list"].find(hasIcon);
+  const storyRow = (s) => sectioned
+    ? `<a class="sb-srow ic s-${STRIP[s.status] ?? "none"}" ${navRoute(route(s))} title="${esc(storyTip(s))}">${iconOf(s) ? icon(iconOf(s)) : ""}<span class="t">${esc(nameOf(s))}</span><span class="n">${s.num ?? ""}</span></a>`
+    : navRow(`s-${STRIP[s.status] ?? "none"}`, route(s), s.title, storyTip(s));
   const screenRow = (screen) => navRow("link", screen.route, screen.title, screen.title, screen.version && `v${screen.version}`);
-  const sideGroup = (title, id, rows) => `<div class="sb-sgroup" data-fold="${id}"><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t">${esc(title)}</span><span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
+  const sideGroup = (title, id, rows, { bar = "", shut = "" } = {}) => `<div class="sb-sgroup" data-fold="${id}"${shut}><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t" title="${esc(title)}">${esc(title)}</span>${bar}<span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
   const railDot = (path, label, tip, tone) => `<a ${navRoute(path)} title="${esc(tip)}" aria-label="${esc(label)}"><span class="dot${tone ? ` ${tone}` : ""}"></span></a>`;
   const railDots = (dots) => dots.length ? `<div class="sb-rail-dots">${dots.join("")}</div>` : "";
+  const searches = ["stories", "checks", "decisions", style && "rules", kit?.parts?.length && "kit parts"].filter(Boolean).join(", ").replace(/, ([^,]+)$/, " and $1");
   const side = [
-    `<button class="sb-find" type="button" data-find aria-label="Search ${style ? "stories, checks, decisions and rules" : "stories, checks and decisions"}">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
+    `<button class="sb-find" type="button" data-find aria-label="Search ${esc(searches)}">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
     stories.length ? `<a class="sb-srow link" href="#map" data-route="map">${icon("link")}<span class="t">Map</span><span class="n">${stories.length}</span></a>` : "",
     kit ? `<a class="sb-srow link" href="#kit" data-route="kit">${icon("list")}<span class="t">${esc(kit.title)}</span><span class="n">v${esc(kit.version)}</span></a>` : `<div class="sb-none">No kit page</div>`,
@@ -829,7 +955,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
     style ? `<a class="sb-srow link" href="#style" data-route="style">${icon("edit")}<span class="t">Style</span><span class="n">${style.count}</span></a>` : "",
     ...(stories.length
-      ? groups.map((g) => sideGroup(g.title, `side-${key(g)}`, g.stories.map(storyRow)))
+      ? groups.map((g) => sideGroup(g.title, `side-${g.section ? "section-" : ""}${key(g)}`, g.stories.map(storyRow), g.section ? { bar: g.stories.length ? mix(g.stories) : `<span class="sb-mix"></span>`, shut: startShut(g) } : {}))
       : [`<div class="sb-side-head">Stories</div>`, `<div class="sb-none">None yet</div>`]),
     ...(screens.length ? [sideGroup("Screens", "screens", screens.map(screenRow))] : []),
     `<div class="sb-side-foot">${legend.map(([t, l]) => `<span><span class="sb-strip ${t}"></span>${l}</span>`).join("")}${kitflowTag()}</div>`,
@@ -842,7 +968,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
     style ? `<a class="sb-rail-btn" href="#style" data-route="style" title="Style" aria-label="Style">${icon("edit", "")}</a>` : "",
-    railDots(stories.map((s) => railDot(route(s), s.title, storyTip(s), STRIP[s.status]))),
+    railDots(groups.flatMap((g) => g.stories).map((s) => railDot(route(s), s.title, storyTip(s), STRIP[s.status]))),
     railDots(screens.map((screen) => railDot(screen.route, screen.title, screen.title))),
   ].filter(Boolean).join("\n");
 
@@ -883,25 +1009,27 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     for (const s of stories) if (s[k]) seen.set(s[k], (seen.get(s[k]) ?? 0) + 1);
     return [...seen].map(([v, n]) => `<button class="sb-fchip" type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="false">${esc(label(v))} <span class="n">${n}</span></button>`);
   };
-  const epicLabel = (id) => groups.find((g) => g.id === id)?.title ?? `#${id}`;
+  const epicLabel = (id) => epicGroups.find((g) => g.id === id)?.title ?? `#${id}`;
   const dims = [values("status", (v) => v.charAt(0).toUpperCase() + v.slice(1)), values("epic", epicLabel), values("preset", (v) => v), values("platform", (v) => v)].filter((d) => d.length > 1);
   const sorts = [...(dated ? [["changed", "Changed"], ["created", "Created"]] : []), ["number", "Number"]];
   const chapter = (g) => {
     const meta = [count(g.stories.length, "story", "stories"), g.purpose].filter(Boolean).join(" · ");
-    return `<div class="sb-fold sb-chapter"${g.id ? ` data-epic="${esc(g.id)}"` : ""} data-fold="epic-${key(g)}"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true">${icon("down", "sm sb-chev")}<b>${esc(g.title)}</b>${g.id && /^\d+$/.test(g.id) ? (g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">#${esc(g.id)}</a>` : `<span class="mono xs faint">#${esc(g.id)}</span>`) : ""}<span class="sb-meta" title="${esc(meta)}"><span class="sb-count">${count(g.stories.length, "story", "stories")}</span>${g.purpose ? `<span class="sb-purpose"> · ${esc(g.purpose)}</span>` : ""}</span></div><div class="sb-fold-body">${g.stories.map(sline).join("") || (g.id ? `<p>No stories yet.</p>` : "")}</div></div>`;
+    return `<div class="sb-fold sb-chapter"${g.id ? ` data-epic="${esc(g.id)}"` : ""} data-fold="${g.section ? "section" : "epic"}-${key(g)}"${g.section ? ` data-section="${key(g)}"${startShut(g)}` : ""}><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true">${icon("down", "sm sb-chev")}${g.section && hasIcon(g.icon) ? icon(g.icon) : ""}<b>${esc(g.title)}</b>${!g.section && g.id && /^\d+$/.test(g.id) ? (g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">#${esc(g.id)}</a>` : `<span class="mono xs faint">#${esc(g.id)}</span>`) : ""}<span class="sb-meta" title="${esc(meta)}"><span class="sb-count">${count(g.stories.length, "story", "stories")}</span>${g.purpose ? `<span class="sb-purpose"> · ${esc(g.purpose)}</span>` : ""}</span>${g.section ? `<span class="sb-say">${mix(g.stories)}<span>${esc(sayMix(g.stories).replaceAll(", ", " · "))}</span></span>` : ""}</div><div class="sb-fold-body">${g.stories.map(sline).join("") || (g.id ? `<p>No stories yet.</p>` : "")}</div></div>`;
   };
+  // Two ways to group only when the kit has both.
+  const both = sectioned && chapters.length > 0;
   const home = stories.length
     ? [
-        `<div class="sb-kpis">${kpi("Stories", stories.length, chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
+        `<div class="sb-kpis">${kpi("Stories", stories.length, sectioned ? count(sections.length, "section", "sections") : chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
         `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${conflicts.join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : "", ...asks(s)].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened, no two stories conflict${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
         building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
-        dims.length || sorts.length > 1 ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${sorts.length > 1 ? `<span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span>` : ""}</div>` : "",
-        ...groups.map(chapter),
+        dims.length || sorts.length > 1 || both ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${both ? `<span class="sb-pick"><span class="lbl">Group by</span><span class="seg"><button type="button" data-hg="section" aria-pressed="true">Section</button><button type="button" data-hg="epic" aria-pressed="false">Epic</button></span></span>` : ""}${sorts.length > 1 ? `<span class="sb-pick"><span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span></span>` : ""}</div>` : "",
+        ...(both ? [`<div class="sb-by sb-secs" data-hby="section">${groups.map(chapter).join("\n")}</div>`, `<div class="sb-by" data-hby="epic" hidden>${epicGroups.map(chapter).join("\n")}</div>`] : sectioned ? [`<div class="sb-by sb-secs">${groups.map(chapter).join("\n")}</div>`] : groups.map(chapter)),
       ].join("\n")
     : `${kitNeeds.length ? `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${kitNeeds.length}</span></div>${kitNeeds.map(kitNeed).join("")}</div>` : ""}<div class="empty">${icon("list")}<b>No stories yet</b><span>${kitNeeds.length ? "Fix what the kit needs above, then write" : "The kit is ready. Write"} the first story with <span class="mono">/story &lt;what a user does&gt;</span>.</span>${kit ? `<a class="btn" href="#kit">Open the kit</a>` : ""}</div>`;
 
   // Map: every story by epic, its builds-on links drawn when picked (map.mjs draws the markup, the client the lines).
-  const mapView = stories.length ? mapHtml(groups.map((g) => ({ ...g, stories: g.stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })) }))) : "";
+  const mapView = stories.length ? mapHtml(groups.map((g) => ({ ...g, stories: g.stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })) })), sectioned ? { epics: chapters.map((c) => [c.id, c.title]) } : {}) : "";
   const linkCount = stories.reduce((n, s) => n + (s.buildsOn?.length ?? 0), 0);
 
   // Checks: grouped by story (or by status); ID, status and where never wrap.
@@ -960,7 +1088,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   }).sort((a, b) => String(b.latest).localeCompare(String(a.latest)) || (a.s?.num ?? Infinity) - (b.s?.num ?? Infinity));
   const decRow = (d, s) =>
     `<div class="sb-dec${d.by ? " old" : ""}" data-dec-id="${esc(d.id)}" data-epic="${esc(s?.epic ?? "")}" data-text="${esc(`${d.id} ${d.decision}`.toLowerCase())}"><span class="id">${esc(d.id)}</span><span class="hl">${esc(d.headline)}</span><span class="dt">${esc(day(d.date) || d.date)}</span>${d.why ? `<span class="why">${esc(d.why)}</span>` : ""}${d.by ? `<span class="by">superseded by ${esc(d.by)}</span>` : ""}</div>`;
-  const decEpics = groups.filter((g) => g.id && decGroups.some((x) => x.s?.epic === g.id));
+  const decEpics = epicGroups.filter((g) => g.id && decGroups.some((x) => x.s?.epic === g.id));
   const decisionsView = decisions.length
     ? [
         `<div class="sb-bar"><button class="sb-fchip" type="button" data-df="" aria-pressed="true">All stories</button>${decEpics.length > 1 ? decEpics.map((g) => `<button class="sb-fchip" type="button" data-df="${esc(g.id)}" aria-pressed="false">${esc(g.title)}</button>`).join("") : ""}${decisions.some((d) => d.by) ? `<button class="sb-fchip" type="button" data-df="hide" aria-pressed="false">Hide superseded</button>` : ""}<label class="input sm">${icon("search")}<input id="sb-dq" type="search" placeholder="Search decisions" autocomplete="off" aria-label="Search decisions"></label></div>`,
@@ -994,18 +1122,14 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
       ].join("\n")
     : "";
 
+  const base = storybookData(index);
   const data = JSON.stringify({
     kitName,
     summary,
     mapMeta: `${count(stories.length, "story", "stories")} · ${count(linkCount, "link", "links")}`,
-    proof,
     sort,
-    kit,
-    screens,
-    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
-    checks: checks.map(({ proof: _proof, ...c }) => c),
-    decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
-    style: style ? { meta: styleMeta, rules: rules.map(({ id, title, text }) => ({ id, title, text })) } : null,
+    ...base,
+    style: base.style && { meta: styleMeta, ...base.style },
   }).replace(/</g, "\\u003c");
 
   return `<!doctype html>
@@ -1030,7 +1154,7 @@ ${rail}
 </nav>
 </div>
 <div class="sb-main">
-<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span id="sb-crumb" class="sb-crumb"></span><h3 id="sb-title">${esc(kitName)} storybook</h3><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
+<div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><span class="sb-name"><a id="sb-crumb" class="sb-crumb"></a><h3 id="sb-title">${esc(kitName)} storybook</h3></span><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
 <div class="sb-body">
 <section data-view="home">
 ${home}
@@ -1050,10 +1174,10 @@ ${style ? `<section data-view="style" hidden>\n${styleView}\n</section>\n` : ""}
 </div>
 </div>
 <div class="sb-scrim"></div>
-<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog" aria-modal="true" aria-label="Search"><label class="sb-q">${icon("search", "")}<input id="sb-q" type="text" placeholder="Search ${style ? "stories, checks, decisions and rules" : "stories, checks and decisions"}" autocomplete="off" aria-label="Search ${style ? "stories, checks, decisions and rules" : "stories, checks and decisions"}"><span class="kbd">esc</span></label><div id="sb-hits" class="sb-hits"></div><div class="sb-ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div></div>
+<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog" aria-modal="true" aria-label="Search"><label class="sb-q">${icon("search", "")}<input id="sb-q" type="text" placeholder="Search ${esc(searches)}" autocomplete="off" aria-label="Search ${esc(searches)}"><span class="kbd">esc</span><button class="btn ghost" type="button" data-close>Cancel</button></label><div id="sb-scope" class="sb-scope" role="group" aria-label="Search in"></div><div id="sb-hits" class="sb-hits"></div><div class="sb-ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div></div>
 <script type="application/json" id="sb-data">${data}</script>
 ${runtime}
-${client ? `<script>${client}</script>` : ""}
+${client ? `<script>${withSearch(client)}</script>` : ""}
 </body>
 </html>
 `;

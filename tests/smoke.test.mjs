@@ -1,5 +1,6 @@
 // The storybook in a real browser: the Relay example at 1280×800 and on a 390×844 phone (story K1).
 // Needs Playwright; where it isn't installed, these are skipped rather than failed.
+import { build as buildKit, madeUpKit } from "./made-up-kit.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ const skip = !chromium && "playwright is not installed";
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -82,7 +83,7 @@ test("desktop: / and Ctrl+K open one search, and Enter on a check opens its stor
     await page.keyboard.press("/");
     assert.equal(await page.isVisible("#sb-pal"), true);
     await page.keyboard.type("L6.3");
-    assert.match(await page.textContent("#sb-hits"), /Checks[\s\S]*L6\.3[\s\S]*the secret is shown once[\s\S]*Read room status from scripts with a personal API key · step 3/);
+    assert.match(await page.textContent("#sb-hits"), /Checks[\s\S]*L6\.3[\s\S]*Read room status from scripts with a personal API key · step 3[\s\S]*the secret is shown once/);
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => location.hash === "#flow-local-api");
     assert.equal(await page.isVisible("#sb-pal"), false);
@@ -341,4 +342,73 @@ test("desktop: search finds a rule by its number or its words, and Enter opens t
     await page.goto(page.url().replace(/#.*$/, "#style-S2"));
     await page.waitForSelector('[data-rule-id="S2"].sb-flash');
     assert.equal(await page.isVisible('[data-rule-id="S2"]'), true);
+  }));
+
+// Sections and search (K14) on 182 made-up stories, typed for real.
+async function bigStorybook(viewport, fn) {
+  const dir = madeUpKit();
+  const run = buildKit(dir);
+  assert.equal(run.status, 0, run.out);
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${pathToFileURL(join(dir, "index.html")).href}#home`);
+    await fn(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(dir, { recursive: true });
+  }
+}
+const typed = async (page, words) => {
+  await page.fill("#sb-q", "");
+  await page.locator("#sb-q").pressSequentially(words);
+  return page.$$eval("#sb-hits .sb-hit", (hs) => hs.map((h) => ({ name: h.querySelector(".t b").textContent, line: h.querySelector(".snip")?.textContent ?? "" })));
+};
+
+test("desktop: a story is found by any words in any order, each the start of a word in its name, section or steps (K14.6)", { skip }, () =>
+  bigStorybook({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    for (const words of ["heavy couriers", "couriers heavy", "cour hea parcel", "import couriers", "checkout weigh"]) assert.deepEqual((await typed(page, words)).map((h) => h.name), ["Checkout import"], words);
+    assert.deepEqual(await typed(page, "ouriers"), [], "the start of a word, not its middle");
+    assert.deepEqual((await typed(page, "import stock")).map((h) => h.name)[0], "Stock import");
+    await typed(page, "heavy couriers");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#flow-checkout-import-52");
+  }));
+
+test("desktop: a result found by its text shows the step and the line that matched, and names come before sections before text (K14.7)", { skip }, () =>
+  bigStorybook({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    const [hit] = await typed(page, "heavy couriers");
+    assert.match(hit.line, /^Screen 2, planned · Weigh the parcel\. .*heavy parcel needs two couriers/);
+    assert.deepEqual(await page.$$eval("#sb-hits .snip mark", (ms) => ms.map((m) => m.textContent)), ["heavy", "couriers"]);
+    const names = await typed(page, "catalog history");
+    assert.equal(names[0].name, "Catalog history");
+    assert.equal(names[0].line, "", "found by its name: no line");
+    await typed(page, "hand");
+    assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /Hand off from planning/);
+  }));
+
+test("phone: the drawer has the sections, the search the same results in one column, rows are 44px and nothing scrolls sideways (K14.9)", { skip }, () =>
+  bigStorybook({ width: 390, height: 844 }, async (page) => {
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    const low = (selector) => page.$$eval(selector, (els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim().slice(0, 40)));
+    assert.equal(await sideways(), 0);
+    await page.click("#sb-menu");
+    assert.equal(await page.locator('.sb-side .sb-sgroup[data-fold^="side-section-"]').count(), 14);
+    assert.deepEqual(await low(".sb-side .sb-srow, .sb-side .sb-side-head"), []);
+    await page.locator(".sb-side .sb-find").click();
+    assert.deepEqual((await typed(page, "heavy couriers")).map((h) => h.name), ["Checkout import"]);
+    assert.equal((await typed(page, "delivery")).filter((h) => h.name.startsWith("Delivery ")).length, 7);
+    assert.deepEqual(await low("#sb-hits .sb-hit"), []);
+    const lefts = await page.$$eval("#sb-hits .sb-hit", (hs) => [...new Set(hs.map((h) => Math.round(h.getBoundingClientRect().left)))]);
+    assert.equal(lefts.length, 1, "one column");
+    assert.equal(await sideways(), 0);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#section-delivery");
+    assert.ok(await page.locator('[data-section="delivery"]').isVisible());
+    assert.equal(await sideways(), 0);
   }));

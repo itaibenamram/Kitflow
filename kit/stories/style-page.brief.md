@@ -13,6 +13,7 @@ sources:
 depends_on: [flow-storybook-shell, flow-verified-checks]
 stores_data: yes
 epic: 39
+section: style
 issues: [38]
 status: in development
 prs: [50]

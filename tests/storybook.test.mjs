@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -360,7 +360,7 @@ test("one search index holds stories by name and short name, checks with their s
   assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", state: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
   assert.deepEqual(d.decisions, [{ id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", from: "flow-first-launch", file: null }]);
   assert.match(html, /<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog"/);
-  assert.match(html, /data-find aria-label="Search stories, checks, decisions and rules">[\s\S]*?<span class="kbd">⌘K<\/span>/);
+  assert.match(html, /data-find aria-label="Search stories, checks, decisions, rules and kit parts">[\s\S]*?<span class="kbd">⌘K<\/span>/);
   // In the checks view a story named by short: reads by that name.
   assert.match(rowOf(view(html, "checks").split('data-by="status"')[1], "L6.3"), />Room status API · step 3</);
   rmSync(dir, { recursive: true });
@@ -408,7 +408,7 @@ test("a link a page writes as Flow N reads as that story's name; the bar and pag
   assert.match(page, /<a href="flow-x\.html">Flow 99<\/a>/);
   assert.match(readFileSync(join(dir, "src/flow-hand-off.html"), "utf8"), />Flow 6<\/a>/, "the source is left alone");
   assert.match(html, /a\.title=dir\+': '\+s\.title/);
-  assert.match(html, /\$\('sb-crumb'\)\.textContent=s\.epicTitle\?s\.epicTitle\+' ›'/);
+  assert.match(html, /crumb\(s\.sectionTitle\|\|s\.epicTitle,/);
   assert.equal(dataOf(html).stories[0].epicTitle, "Rooms that work together");
   rmSync(dir, { recursive: true });
 });

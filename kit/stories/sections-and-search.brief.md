@@ -17,8 +17,11 @@ sources:
 depends_on: [flow-storybook-shell, flow-map-page]
 stores_data: yes
 epic: 9
+section: shell
 issues: [65]
-status: for approval
+status: in development
+prs: [67]
+screens_after: { storybook: 4 }
 version: 1
 ---
 
@@ -34,7 +37,7 @@ Starts from: Storybook › sidebar
 2. **Home by section.** Each section is a group with its icon, one line about what it's for, the same bar larger, and the counts in words, "2 shipped · 1 approved · 2 being built". "Group by" switches to epics and back. "Being built" lists only what is being built, so the sections come up sooner. (K14.3, K14.4)
 3. **Where a story belongs.** The bar over a story starts with its section, a link to that section on Home. The map's lanes are sections too. The epic stays on the story page and as a filter. (K14.5)
 4. **Search by any words.** `/` or ⌘K, as today. Words can be in any order and match the start of a word. A story is found by its name, section, story text, or any step, and the result shows the line that matched, "Step 5 · Example Co is $48.12 on the watchlist". Names come first, then sections, then text. (K14.6, K14.7)
-5. **Narrow it down.** Chips under the box give the count for each kind (stories, checks, decisions, rules, kit parts, and tables and fields once the data model is in) and keep to one. Before typing, the stories opened last are on top. No result says so, and offers to search everything. (K14.8)
+5. **Narrow it down.** Chips under the box give the count for each kind (stories, checks, decisions, rules, kit parts, and tables and fields once the data model is in) and keep to one. Before typing, the stories opened last are on top, without the one you are in. No result says so, and offers to search everything. (K14.8)
 6. **Phone.** The same sections in the drawer, the same search from the bar's icon, results in one column with the matched line under the name. (K14.9)
 
 7. **The same answers for an agent.** `node kit/ask.mjs section spending` prints the section's stories, each with its status and file. `node kit/ask.mjs find "buy watchlist"` prints the hits of the search box in the same order, one a line, with the kind, the name, where it is and the line that matched. (K14.10, K14.11)
@@ -47,7 +50,7 @@ Starts from: Storybook › sidebar
 
 ## Code hygiene
 
-- Added: `core/assets/search.mjs` (entries, matching and order, used by the page and the command), `core/assets/ask.mjs` (only sends each verb to the file that owns it), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
+- Added: `core/assets/search.mjs` (entries, matching and order, used by the page and the command), `core/assets/ask.mjs` (only sends each verb to the file that owns it), `core/assets/pages.mjs` (reads the pages and briefs, for the build and the command), `core/assets/parts.mjs` (the kit's parts by name), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
 - Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), `core/assets/build.mjs` (reads the pages through one function the command uses too), `scripts/sync-core.mjs` (copies the new files), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
 - Kit: new parts for the section head with its bar, the story row with an icon, and the search result with its matched line.
 - Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8, K14.10, K14.11), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
@@ -90,7 +93,7 @@ Starts from: Storybook › sidebar
 
 ## Open
 
-- Approve this flow, or mark changes on it.
+- Approved.
 
 ## Design review
 

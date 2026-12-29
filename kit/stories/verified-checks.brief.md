@@ -15,6 +15,7 @@ sources:
 depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 9
+section: proof
 issues: [11, 17, 18, 29]
 status: shipped
 prs: [14, 19, 30]

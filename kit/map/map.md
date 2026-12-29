@@ -23,7 +23,7 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
-14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · for approval · Storybook v2
+14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · in development · Storybook v2
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
 15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · for approval · Storybook v2
     As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.

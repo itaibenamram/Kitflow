@@ -18,6 +18,7 @@ sources:
 depends_on: [flow-storybook-shell, flow-sections-and-search]
 stores_data: yes
 epic: 9
+section: style
 issues: [66]
 status: for approval
 version: 1

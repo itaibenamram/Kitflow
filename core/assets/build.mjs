@@ -6,12 +6,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, gitFacts, hasOutsideLink, issueList, prList, liveStatus, meta, parseFlow, proofCounts, readBrief, readChecks, readHistory, readProof, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
+import { frontmatter, gitFacts, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProof, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
-import { cssClasses, expandScreens, noteApproved, readScreens, screenPage } from "./screens.mjs";
+import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs";
+import { readPage, srcPages } from "./pages.mjs";
+import { withPartIds } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
-import { arrange, arrangeBrief, reviewRow, settle } from "./story-page.mjs";
+import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 refuseUnknownOptions(process.argv.slice(2), ["--adopt-history"]);
@@ -35,9 +37,10 @@ let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
 const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start'})};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
-addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo))});
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
@@ -107,15 +110,9 @@ const screens = readScreens(here);
 const screenUsers = new Map(); // base screen name → the stories drawn with it
 const approvedScreens = [];
 
-for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".html") && !(kitRender && n === "kit.html")).sort()) {
+for (const name of srcPages(here)) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
-  const { html, uses } = expandScreens(readFileSync(join(here, "src", name), "utf8"), screens);
-  // Status words come from the record, whatever the page says: the brief for the story, checks.md for each check.
-  const brief = meta(html, "type") === "flow" ? readBrief(here, name.replace(/^flow-|\.html$/g, "")) : null;
-  // A story whose pull requests have merged reads as shipped from then on (validate.mjs liveStatus).
-  const ids = brief ? [...new Set(parseFlow(html).steps.flatMap((s) => s.checks.map((c) => c.id)))] : [];
-  const status = brief && liveStatus({ status: brief.status, prs: prList(brief.prs), ids, checks: checkRows, facts });
-  const raw = meta(html, "type") === "flow" ? settle(html, { status: status ?? undefined, version: brief?.version, word: checkWord }) : html;
+  const { raw, uses } = readPage(here, name, { screens, checks: checkRows, facts, word: checkWord });
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
@@ -123,6 +120,7 @@ for (const name of readdirSync(join(here, "src")).filter((n) => n.endsWith(".htm
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
   if (kitRender?.renderPage) { const r = kitRender.renderPage(page, { here, name }); page = r.page; fail.push(...(r.errors ?? [])); }
   page = withNames(page, names);
+  if (meta(raw, "type") === "kit") page = withPartIds(page);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   if (meta(raw, "type") === "flow") stories.push({ name, raw, page });
   else writeFileSync(join(here, name), page);
@@ -150,7 +148,7 @@ if (kitRender) {
     if (!page.includes("kitflow-embed")) page = withChips(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`));
     if (hasOutsideLink(page, ownIssueLink)) fail.push("kit.html: outside link, not built");
     else {
-      writeFileSync(join(here, "kit.html"), page);
+      writeFileSync(join(here, "kit.html"), withPartIds(page));
       built.push({ name: "kit.html", raw: out.page });
       console.log(`built kit.html with kit-render.mjs (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
     }
