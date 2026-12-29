@@ -37,7 +37,7 @@
     As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
 18  Draw screens from the kit's own parts, by name (named-parts) · shipped · Real screens, visual stories
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
-19  Draw the kit in the app's own colors, font and corners (shared-look) · in development · Story to product
+19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
 
 # Links: from → type → to (cites): why

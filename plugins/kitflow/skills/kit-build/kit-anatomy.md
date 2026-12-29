@@ -23,6 +23,7 @@ kit/
   read-drizzle.mjs    copied from the plugin, don't edit (reads it through the project's own Drizzle)
   model-page.mjs      copied from the plugin, don't edit (draws the data model)
   look.mjs            copied from the plugin, don't edit (takes colors, fonts and sizes from the app's style file)
+  kit-tokens.mjs      copied from the plugin, don't edit (stand-ins for base names kit.css lacks)
   fonts/              the app's font files, copied by the build when a font is linked
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)

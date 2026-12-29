@@ -18,7 +18,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.38.0";
+export const KITFLOW_VERSION = "0.39.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -252,13 +252,21 @@ html:has(body.sb), body.sb { height: 100%; }
 body.sb { overflow: hidden; margin: 0; }
 [hidden] { display: none !important; }
 .sb a { text-decoration: none; }
-.sb-app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.sb-app { --sb-w: min(var(--sb-side, 248px), 60vw); position: relative; display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr); height: 100vh; height: 100dvh; }
 body.sb-folded .sb-app { grid-template-columns: 56px minmax(0, 1fr); }
-/* The sidebar and its rail share one column that slides between 248px and 56px; one fades out as the other fades in. */
+/* The sidebar and its rail share one column that slides between its width (248px, or what the reader dragged it to) and 56px; one fades out as the other fades in. */
 .sb-navcol { position: relative; min-width: 0; overflow: hidden; background: var(--sunk); border-right: 1px solid var(--line); }
 .sb-side, .sb-rail { position: absolute; inset: 0 auto 0 0; overflow-y: auto; overflow-x: hidden; }
-.sb-side { width: 248px; display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; }
+.sb-side { width: var(--sb-w); display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; }
 .sb-rail { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0; opacity: 0; visibility: hidden; }
+/* The sidebar's edge, dragged to make it wider or narrower. It stands just outside, clear of the scrollbar. */
+.sb-grip { position: absolute; z-index: 7; top: 0; bottom: 0; left: calc(var(--sb-w) - 1px); width: 9px; cursor: col-resize; touch-action: none; outline: none; }
+.sb-grip::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--sel); opacity: 0; transition: opacity .12s ease; }
+.sb-grip:hover::before, .sb-grip:focus-visible::before, body.sb-drag .sb-grip::before { opacity: 1; }
+body.sb-folded .sb-grip { display: none; }
+body.sb-drag { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+body.sb-drag.sb-anim .sb-app { transition: none; }
+body.sb-drag iframe { pointer-events: none; }
 body.sb-folded .sb-side { opacity: 0; visibility: hidden; }
 body.sb-folded .sb-rail { opacity: 1; visibility: visible; }
 body.sb-anim .sb-app { transition: grid-template-columns .22s cubic-bezier(.2, .8, .2, 1); }
@@ -537,6 +545,7 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 720px) {
   .sb-app, body.sb-folded .sb-app { grid-template-columns: minmax(0, 1fr); }
   .sb-navcol { display: contents; }
+  .sb-grip { display: none; }
   .sb-side, body.sb-folded .sb-side { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; box-shadow: var(--sh); background: var(--sunk); opacity: 1; visibility: visible; }
   body.sb-nav .sb-side { display: flex; }
   body.sb-nav .sb-scrim { display: block; position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -710,6 +719,19 @@ function fold(on){document.body.classList.toggle('sb-folded',on);save('kit-sb-fo
 fold(load('kit-sb-folded',false)===true);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('sb-anim')));
 foldBtn.addEventListener('click',()=>fold(!document.body.classList.contains('sb-folded')));
+
+// Its width is dragged, or moved with the arrow keys, and remembered. A small window shows it narrower and keeps the number.
+const grip=$('sb-grip'),SIDE=248,room=()=>Math.max(180,Math.min(600,Math.floor(innerWidth*.6)));
+let side=SIDE;
+function sideTo(w,keep){side=Math.round(Math.max(180,Math.min(keep?room():600,Number(w)||SIDE)));grip.parentNode.style.setProperty('--sb-side',side+'px');grip.setAttribute('aria-valuenow',String(side));if(keep){save('kit-sb-width',side);dispatchEvent(new Event('resize'))}}
+sideTo(load('kit-sb-width',SIDE));
+let drag=null;
+grip.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();grip.setPointerCapture(e.pointerId);drag={x:e.clientX,w:Math.min(side,room()),was:side};document.body.classList.add('sb-drag')});
+grip.addEventListener('pointermove',e=>{if(drag)sideTo(Math.min(drag.w+e.clientX-drag.x,room()))});
+const drop=()=>{if(!drag)return;const moved=side!==drag.was;drag=null;document.body.classList.remove('sb-drag');if(moved)sideTo(side,true)};
+grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);grip.addEventListener('lostpointercapture',drop);
+grip.addEventListener('dblclick',()=>sideTo(SIDE,true));
+grip.addEventListener('keydown',e=>{const to={ArrowLeft:Math.min(side,room())-16,ArrowRight:side+16,Home:180,End:600,Enter:SIDE}[e.key];if(to===undefined||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();sideTo(to,true)});
 
 // Groups fold (sidebar epics, home epics, checks, decisions, rules), remembered. A group may start folded
 // (data-fold-default="shut"), or start folded on a phone only ("phone"); for those the ones opened are remembered.
@@ -1357,6 +1379,7 @@ ${side}
 ${rail}
 </nav>
 </div>
+<div id="sb-grip" class="sb-grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Sidebar width" aria-valuemin="180" aria-valuemax="600" aria-valuenow="248" title="Drag to resize, double-click to reset"></div>
 <div class="sb-main">
 <div class="sb-top"><button id="sb-menu" class="ib" type="button" aria-label="Stories" aria-expanded="false">${icon("menu", "")}</button><button id="sb-fold" class="ib" type="button" aria-label="Fold the sidebar" aria-pressed="false" title="Fold the sidebar ( [ )">${icon("left", "")}</button><a id="sb-back" class="sb-back" hidden>${icon("arrow-left")}<span></span></a><span class="sb-name"><a id="sb-crumb" class="sb-crumb"></a><h3 id="sb-title">${esc(kitName)} storybook</h3></span><span id="sb-state" class="sb-state"></span><span id="sb-meta" class="xs mute">${esc(summary)}</span><span class="grow"></span><span id="sb-width" class="seg" hidden></span><span id="sb-pager" class="row" hidden><a id="sb-prev" class="ib" title="Previous">${icon("arrow-left", "")}</a><span id="sb-pos" class="xs mute"></span><a id="sb-next" class="ib" title="Next">${icon("arrow-right", "")}</a><a id="sb-own" class="ib" title="Open on its own" target="_blank">${icon("external", "")}</a></span><button class="ib sb-topfind" type="button" data-find aria-label="Search">${icon("search", "")}</button><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>${kitflowTag("sb-kitflow")}</div>
 <div class="sb-stage">

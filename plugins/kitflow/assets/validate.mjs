@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
 import { lookProblems } from "./look.mjs";
+import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved, written in its brief. From there the build works out the rest
@@ -1046,7 +1047,16 @@ export function validate(kitDir) {
   const kit = readParts(kitDir);
   const screens = readScreens(kitDir, kit);
   for (const m of new Set(kit.problems)) err("src/kit.html", m);
-  const known = cssClasses(existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "");
+  const kitCss = existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "";
+  const known = cssClasses(kitCss);
+  // A var() that nothing sets is drawn as nothing: no background, no line. Said here, because the build can't see it.
+  const names = namesSet(kitCss.replace(/\/\*[\s\S]*?\*\//g, ""));
+  const lacks = kitCss ? standIns(kitCss).missing : [];
+  if (lacks.length) warn("kit.css", `:root doesn't set ${lacks.join(", ")}. Kitflow's own blocks (the storybook, a story's header, the data drawer) are drawn with ${lacks.length === 1 ? "it, so it gets a stand-in" : "these, so they get stand-ins"}; set each from the kit's own values, such as --panel: var(--surface);`);
+  // A value a page gives one element (style="--in: 7ch") is set by that page.
+  const setByPages = pages.map((n) => readFileSync(join(srcDir, n), "utf8")).concat([...screens.values()].map((s) => s.source)).join("\n");
+  const inCss = unknownNames(kitCss, new Set([...names, ...namesSet(setByPages)]));
+  if (inCss.length) warn("kit.css", `uses ${sayUnknown(inCss)}, which nothing sets, so it is drawn as nothing`);
   for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
   for (const p of thinBases(screens, { brief: kitBrief, lock: readApproved(kitDir) })) warn(p.file, p.message);
   for (const s of screens.values()) {
@@ -1066,6 +1076,8 @@ export function validate(kitDir) {
     if (hasOutsideLink(raw)) err(f, "outside link found; pages must be self-contained");
     if (/<link[^>]+stylesheet|<script[^>]+src=/i.test(raw)) err(f, "external stylesheet or script; use kit.css only");
     for (const c of lintColors(raw)) err(f, `raw color outside kit.css (${c}); use a token, or wrap a drift sample in <!-- drift:start --> … <!-- drift:end -->`);
+    const blank = unknownNames(raw, names, { page: true });
+    if (blank.length) warn(f, `uses ${sayUnknown(blank)}, which kit.css doesn't set, so it is drawn as nothing (a drawer with no background, a line that isn't there); use a name the kit has`);
 
     if (type === "kit" && !meta(raw, "version")) err(f, 'needs <meta name="kit:version">');
     if (type === "kit" || type === "screen") {
