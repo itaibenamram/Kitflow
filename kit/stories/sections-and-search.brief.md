@@ -47,7 +47,7 @@ Starts from: Storybook › sidebar
 
 ## Code hygiene
 
-- Added: `core/assets/ask.mjs` (only sends each verb to the file that owns it), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
+- Added: `core/assets/search.mjs` (entries, matching and order, used by the page and the command), `core/assets/ask.mjs` (only sends each verb to the file that owns it), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
 - Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
 - Kit: new parts for the section head with its bar, the story row with an icon, and the search result with its matched line.
 - Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8, K14.10, K14.11), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
@@ -82,8 +82,12 @@ Starts from: Storybook › sidebar
 - Dragging stories between sections in the browser; the storybook stays read-only.
 - Forgiving typos.
 
+## Decided
+
+- D-33 The agent proposes the sections once, from the stories, and the owner corrects the list; after that a new story picks one of them at its interview.
+- D-34 A story without a section never fails the build: it shows under "Not yet placed" and the build warns.
+- D-35 "Being built" on home lists only stories in development; shipped ones stay in their section.
+
 ## Open
 
-- Who decides the sections? Proposed: the agent proposes them from the stories, once, and you correct the list; after that a new story picks one of them at its interview.
-- Should a story without a section fail the build? Proposed: no; it shows under "Not yet placed" and the build warns.
-- Should "Being built" on Home stop listing shipped stories? Proposed: yes; on Sunup it goes from 21 lines to 7, and shipped stories stay in their section.
+- Approve this flow, or mark changes on it.

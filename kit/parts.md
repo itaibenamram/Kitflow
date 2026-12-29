@@ -38,11 +38,15 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
   `.row(.shell-side(span.rail-btn(svg.i) ×3 + .rail-dots(span.dot.ok + span.dot.warn + span.dot.ok ×7) + span.rail-btn.on(span.dot.ok)) + p.sm.mute(span.kbd))`
 - Five strip states, one per lifecycle group. The page you're on adds the selection background; the strip keeps its own color.
   `.col(a.srow.s-ok(span.t) + a.srow.s-warn(span.t) + a.srow.s-acc(span.t) + a.srow(span.t) + a.srow.s-ok.on(span.t))`
+- newWith sections, stories sit under the part of the product they belong to. A section's head has its count and a thin bar: approved or shipped, being built, waiting on you. Its stories show their icon, short name and number; the strip still says the status. Color never marks the section itself.
+  `.shell-side(.side-head(svg.i.sm + span.mix(i.ok + i.warn) + span.n) + a.srow.ic.s-warn(svg.i.sm + span.t + span.n) + a.srow.ic.s-ok.on(svg.i.sm + span.t + span.n) + .side-head(svg.i.sm + span.mix(i.ok + i.acc) + span.n) ×2)`
 
 ## Search
 
 - Opened by / or ⌘K from anywhere, including inside a page. Results are grouped: stories, checks, decisions, and each hit says which story it belongs to by name.
   `.palette(.q(svg.i + span.grow + span.kbd) + .grp(.h + .hit.hi(span.strip.ok + span.t + span.kbd) + .hit(span.strip.ok + span.t)) + .grp(.h + .hit(span.mono.xs.faint + span.t + span.xs.mute)) ×2 + .ft(span(span.kbd ×2) + span(span.kbd) ×2))`
+- newA result shows the line that matched under its name, with the step it is on, so you know why it is there. Chips under the box count each kind and keep to one.
+  `.palette.wide(.q(svg.i + span.grow + span.kbd) + .scope(span.fchip.on + span.fchip(span.n) ×5) + .grp(.h + .hit.two.hi(span.strip.acc + span.t + span.xs.mute + span.snip) + .hit.two(span.strip.ok + span.t + span.xs.mute + span.snip)))`
 
 ## Home
 
@@ -54,25 +58,27 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
   `.fold(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.warn + div(.nm + .fx) + .dt) + .sline(span.strip.ok + div(.nm + .fx) + .dt)) + .fold.shut(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.ok + .nm + .dt))`
 - Needs you comes first on home, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.
   `.fold(.need(span.strip.warn + span.nm + span.why + span.grow + span.btn) ×2)`
+- newA section on home: its icon, one line on what it's for, and the same bar larger, with the counts in words beside it.
+  `.fold(.fh(svg.i.sm ×2 + span.for + span.say(span.mix.big(i.ok + i.warn))) + .sline(span.strip.ok + div(.nm + .fx) + .dt))`
 
 ## Story page
 
-- newThe top of a story: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.
+- The top of a story: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.
   `.story-top(.facts.in(span.now(span.strip.warn) + span(span.meter)) + .facts.in(span.conn ×2))`
-- newThe screen strip: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. The last one is cut, so it reads as a row that moves sideways. A step with no screen says why.
+- The screen strip: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. The last one is cut, so it reads as a row that moves sideways. A step with no screen says why.
   `.shots(a.shot.on(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.chip.line ×2) + .body(.row(span.grow + span.btn) + .col(.row(span.grow + span.tnum) + .progress) ×6))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.tnum.mute + span.btn) + .body(table.tbl(tr(th.num ×5) + tr(td.num ×5) ×10)))))) + .nm(span.n) + .ck) + a.shot(.pic(.mini(.app(.side(b.pad + span.nav(svg.i.sm) + span.nav.on(svg.i.sm) + span.nav(svg.i.sm) ×3) + .main(.top(span.grow + span.xs.mute) + .body(div(.surface.pad.metric(.k + .v) ×4) + .surface.pad.col(.row(.col(span.xs.mute) ×6) + span.xs.mute) + .surface.pad(.list-row(span.grow + span.tnum) ×4)))))) + .nm(span.n) + .ck) + a.shot(.pic(.words) + .nm(span.n) + .ck))`
-- newThe step bar stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.
+- The step bar stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.
   `.stepbar(a.on)`
-- newA closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
+- A closed row for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.
   `.crows(.crow(svg.i.sm) ×3)`
 
 ## Map
 
-- newThe map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
+- The map: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the picked story: what it builds on in ink, what was built on it in the accent; every other card fades.
   `.map.picked(.map-lane(h4(span.n) + .map-cards(a.mcard.s-ok.on-to(span.t + span.by) + a.mcard.s-acc.on(span.t + span.by) + a.mcard.s-ok.on-from(span.t + span.by) + a.mcard.s-ok(span.t + span.by))) + svg.map-lines + .map-key(span(i.from)))`
-- newThe picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
+- The picked story's panel floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.
   `.map-panel(span.xs.mute(i.strip.acc) + span.btn)`
-- newOn a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
+- On a phone the map is a timeline: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.
   `.col(.tl-epics(span.fchip(span.n) + span.fchip.on(span.n)) + .tl(a.tl-item.s-ok(span.t + span.by) + .tl-item.open.s-acc(span.t + span.by + span.h + a.tl-row(span.t + span.xs + svg.i.sm) + span.btn)))`
 
 ## Checks and decisions
@@ -84,11 +90,11 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 
 ## Proof
 
-- newOnly a proven check is green. "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.
+- Only a proven check is green. "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.
   `.row.wrap(span.cst.verified(svg.i.sm) + span.cst + span.cst.failed + span.cst ×2)`
 - Evidence is a test, a PR or a screenshot, written as a path or number and linked. A check with no evidence says so in plain words.
   `.col(span.evid(svg.i.sm) ×3 + span.evid.none)`
-- newA story's proof is one bar and one sentence: proven in green, the rest empty.
+- A story's proof is one bar and one sentence: proven in green, the rest empty.
   `.col(.row.xs(span.grow + span.mute) + .vbar(i.v))`
 - A verify run prints one line per check: result, evidence, commit. It writes the same lines to checks.md, so the page and the file agree.
   `pre.term(span.ok ×2 + span.bad)`
@@ -129,8 +135,8 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `say` `rest` `crow-in` `fade`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade`
 
 ## Icons
 
-`<svg class="i"><use href="#i-NAME"/></svg>`: plus, close, check, down, right, left, arrow-left, arrow-right, search, more, menu, settings, home, user, users, bell, trash, edit, copy, external, download, upload, filter, calendar, clock, warn, info, lock, key, chart, list, eye, refresh, camera, send, link, play, stop.
+`<svg class="i"><use href="#i-NAME"/></svg>`: plus, close, check, down, right, left, arrow-left, arrow-right, search, more, menu, settings, home, user, users, bell, trash, edit, copy, external, download, upload, filter, calendar, clock, warn, info, lock, key, chart, list, eye, refresh, camera, send, link, play, stop, cart, card, phone, target, trend, sparkles.
