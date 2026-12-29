@@ -29,6 +29,7 @@ const edit = (f, a, b) => { const s = readFileSync(f, "utf8"); assert.match(s, a
 const COMMANDS = {
   "build.mjs": { kit: true },
   "validate.mjs": { kit: true },
+  "ask.mjs": { kit: true },
   "drift.mjs": { kit: true },
   "capture.mjs": { kit: true },
   "scan.mjs": { file: join(gameAssets, "scan.mjs"), args: (dir) => [join(dir, "game")] },

@@ -15,6 +15,7 @@ sources:
 depends_on: [flow-connected-stories]
 stores_data: yes
 epic: 28
+section: map
 issues: [52]
 status: for approval
 version: 1

@@ -108,7 +108,7 @@ test("high-impact findings come first, and the counts add up", async () => {
 test("the example game has no UI files to audit yet, and its kit page says nothing was checked, not 'no drift'", async () => {
   const ex = await D.audit(join(gameExample, "kit"));
   assert.deepEqual(ex.findings, []);
-  assert.match(readFileSync(join(gameExample, "kit/kit.html"), "utf8"), /<section class="sec" id="drift"><h2 class="sec-hd">Drift: game vs kit<\/h2><p class="sm mute">Nothing was checked: no UI files found/);
+  assert.match(readFileSync(join(gameExample, "kit/kit.html"), "utf8"), /<section class="sec" id="drift"><h2[^>]* class="sec-hd">Drift: game vs kit<\/h2><p class="sm mute">Nothing was checked: no UI files found/);
 });
 
 test("with drift, the kit page lists counts, the top three fixes and every finding", async () => {

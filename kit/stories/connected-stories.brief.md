@@ -14,6 +14,7 @@ sources:
 depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 28
+section: map
 issues: [29]
 status: shipped
 prs: [45]

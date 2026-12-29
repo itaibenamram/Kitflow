@@ -11,6 +11,7 @@ sources:
 depends_on: [flow-storybook-shell]
 stores_data: no
 epic: 9
+section: shell
 issues: [20]
 status: shipped
 prs: [21]

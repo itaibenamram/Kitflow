@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
-<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(P.has('part'))r.classList.add('kit-one');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-home{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 9px 0 6px;border:1px solid var(--line2);border-radius:var(--r);color:var(--ink2);font-size:var(--fs-sm);font-weight:500;text-decoration:none;white-space:nowrap}.kit-home:hover{color:var(--ink)}@media (max-width:640px){.kit-home{height:44px}html .kit-bar nav{display:none}}html.kit-one body{visibility:hidden;margin:0;background:var(--bg)}html.kit-one.ready body{visibility:visible}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -357,6 +357,27 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:437px){html .page .frame.phone{zoom:.88}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-kit-page */
+.kit-att{margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overflow:hidden;font-size:var(--fs-sm)}
+.kit-att-t{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--sunk);font-weight:600}
+.kit-att-t span{padding:0 7px;border-radius:6px;background:var(--warnb);color:var(--warn);font-size:var(--fs-xs)}
+.kit-att-h{padding:10px 14px 2px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--mute)}
+.kit-att a{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 14px;border-top:1px solid var(--line);color:var(--ink2);text-decoration:none}
+.kit-att .kit-att-h+a{border-top:0}
+.kit-att a:hover{background:var(--sunk)}
+.kit-att b{flex:0 1 auto;min-width:0;color:var(--ink);font-weight:500}
+.kit-att b.cls{font-family:var(--mono);font-size:var(--fs-xs)}
+.kit-att i{flex:1;min-width:0;font-style:normal;font-size:var(--fs-xs);color:var(--mute)}
+.kit-att em{flex:none;font-style:normal;font-size:var(--fs-xs);color:var(--acc)}
+.kit-att p{margin:0;padding:10px 14px;border-top:1px solid var(--line);color:var(--mute)}
+.kit-att details{border-top:1px solid var(--line)}
+.kit-att summary{padding:8px 14px;font-size:var(--fs-xs);color:var(--acc);cursor:pointer}
+.page figure>h3:first-child{margin:0 0 10px}
+.kit-used{margin:8px 0 0}
+.kit-used a{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink2);font-size:var(--fs-xs);font-weight:500;text-decoration:none;position:relative}
+.kit-used a:hover{border-color:var(--line2);color:var(--ink)}
+@media (max-width:720px){.kit-att a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;min-height:44px;align-content:center}.kit-att b,.kit-att i{grid-column:1}.kit-att em{grid-area:1/2/3/3;align-self:center}.kit-att summary{min-height:44px;box-sizing:border-box;padding-top:14px}.kit-used a::after{content:"";position:absolute;inset:-12px 0}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -400,27 +421,29 @@ html .step>.frame.phone{order:-1}}
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
 </svg>
 
-<div class="kit-bar">
+<div class="kit-bar"><a class="kit-home" href="index.html#kit"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
   <b>Relay design kit</b><span class="chip line">v1.0 · desktop app</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#agents">Agents</a><a href="#messages">Messages</a><a href="#work">Work</a><a href="#composer">Composer</a><a href="#window">Window</a><a href="#overlays">Overlays</a><a href="#states">Empty, error, loading</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#agents">Agents</a><a class="chip line" href="#messages">Messages</a><a class="chip line" href="#work">Work</a><a class="chip line" href="#composer">Composer</a><a class="chip line" href="#window">Window</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">Empty, error, loading</a></nav>
   <h1>Relay design kit · v1.0</h1>
   <div class="brand-bar"></div>
   <p class="lede">The pieces every Relay screen and every story is built from. Quiet everywhere: 12–13px type, soft surfaces, one indigo accent that means "you". The brand gradient appears only on what is alive: a working agent, a handoff, work in progress. Messages are rows, never cards. Controls are icons with a tooltip. Light and dark follow the system.</p>
   <p class="lede xs mute">Source: <span class="mono">kit/kit.css</span> and <span class="mono">kit/icons.svg</span>, inlined into every page by <span class="mono">node kit/build.mjs</span>.</p>
 
-  <h2 id="foundations">Foundations</h2>
+  <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>9</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-agent"><b>Agent</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-ask"><b>Ask card</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-composer"><b>Composer</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-typed"><b>Private reply</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-menu"><b>Menu</b><i>never drawn in a story</i><em>Open</em></a><details><summary>3 more</summary><a href="index.html#kit-part-toast"><b>Toast</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-sk"><b>Skeleton</b><i>never drawn in a story</i><em>Open</em></a></details><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.origin"><b class="cls">origin</b><i>in 1 story, first in Hand off from planning to a worker room</i><em>Show where</em></a></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-window"><b>Window</b><i>2 stories, 8 steps</i><em>Show where</em></a><a href="index.html#kit~part-sheet"><b>Sheet</b><i>2 stories, 4 steps</i><em>Show where</em></a><a href="index.html#kit~part-field"><b>Field</b><i>2 stories, 3 steps</i><em>Show where</em></a><a href="index.html#kit~part-av"><b>Agent state</b><i>1 story, 4 steps</i><em>Show where</em></a></div>
+<h2 data-kit-sec="foundations" id="foundations">Foundations</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure id="part-brand-bar" data-part="brand-bar" class="surface pad">
+      <h3>Wordmark</h3>
       <div class="row" style="gap:12px"><span class="av lg c6">R</span><b style="font-size:15px">Relay</b></div>
       <div class="brand-bar" style="margin:10px 0 0"></div>
       <figcaption>No logo yet: the wordmark sits next to an indigo orb. The gradient bar is for brand moments and for what is alive, <b>never for a warning</b>.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-brand-bar">No story uses it</a></p></figure>
+    <figure id="part-swatches" data-part="swatches" class="surface pad">
+      <h3>Color tokens</h3>
       <div class="swatches">
         <div class="sw"><i style="background:var(--bg)"></i><b>bg</b>canvas</div>
         <div class="sw"><i style="background:var(--panel)"></i><b>panel</b>surfaces</div>
@@ -432,15 +455,17 @@ html .step>.frame.phone{order:-1}}
         <div class="sw"><i style="background:var(--bad)"></i><b>bad</b>failed, remove</div>
       </div>
       <figcaption>Eight colors, each with one job. <b>The accent means "you"</b> (your turn, a card for you, your selection) and nothing else.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-swatches">No story uses it</a></p></figure>
+    <figure id="part-mono" data-part="mono" class="surface pad">
+      <h3>Type</h3>
       <div style="font-size:19px;font-weight:600">Room title 19</div>
       <div style="font-weight:600">Lead sentence 13 semibold</div>
       <div class="mute">Body 13 · secondary 12 · meta 11</div>
       <div class="mono">WI-12 · model-a · $0.42</div>
       <figcaption>System font only. <b>Ids, models and money are mono</b>, so they line up in lists.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-mono">Used in 2 stories, 7 steps</a></p></figure>
+    <figure id="part-btn" data-part="btn" class="surface pad">
+      <h3>Icon buttons and buttons</h3>
       <div class="row wrap" style="gap:2px">
         <span class="ib" title="Start"><svg class="i"><use href="#i-play"/></svg></span>
         <span class="ib" title="Stop"><svg class="i"><use href="#i-stop"/></svg></span>
@@ -453,35 +478,39 @@ html .step>.frame.phone{order:-1}}
       </div>
       <div class="row" style="margin-top:10px"><span class="btn primary">Add to room</span><span class="btn">Cancel</span><span class="btn ghost">Skip</span></div>
       <figcaption>Icon buttons are 26px with the name in a tooltip. <b>Only three word buttons exist</b>: primary (one per screen), plain and ghost.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-btn">Used in 2 stories, 6 steps</a></p></figure>
   </div>
 
-  <h2 id="controls">Controls</h2>
+  <h2 data-kit-sec="controls" id="controls">Controls</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure id="part-field" data-part="field" class="surface pad">
+      <h3>Field</h3>
       <div class="col">
         <div class="field"><label>Room name</label><div class="input focus">billing<span class="grow"></span></div><span class="hint">Lowercase, one word. Shown in the sidebar.</span></div>
         <div class="field"><label>Daily budget</label><div class="input bad"><span class="mono">$0</span></div><span class="err">A room needs at least $1 a day.</span></div>
       </div>
       <figcaption>A field is a label, the input, and one line under it: a hint, or the error in plain words that <b>says how to fix it</b>.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-field">Used in 2 stories, 3 steps</a></p></figure>
+    <figure id="part-tabs" data-part="tabs" class="surface pad">
+      <h3>Tabs and switches</h3>
       <div class="tabs"><span class="tab on">Conversation</span><span class="tab">For you <span class="n hot">2</span></span><span class="tab">Activity <span class="n">31</span></span></div>
       <div class="row" style="margin-top:12px"><span class="seg"><span class="on">Working now</span><span>Decisions</span><span>Files</span></span></div>
       <div class="row" style="margin-top:12px"><span class="switch on"></span><span class="sm">Hide side messages</span></div>
       <figcaption>Tabs switch a room's views; a segmented control switches a side panel. <b>A count turns accent only when it waits on you.</b></figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-tabs">Used in 1 story, 3 steps</a></p></figure>
   </div>
 
-  <h2 id="agents">Agents</h2>
+  <h2 data-kit-sec="agents" id="agents">Agents</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure id="part-agent" data-part="agent" class="surface pad">
+      <h3>Agent</h3>
       <div class="row" style="gap:9px"><span class="av lg c1 run">A</span><div><div class="agent"><b>Ava</b><span class="mute">lead</span></div><div class="spec-line">Harness A<span>·</span><span class="mono">model-a</span><span>·</span>high</div></div></div>
       <div class="sep"></div>
       <div class="row" style="gap:7px"><span class="av c1">A</span><span class="av c2">B</span><span class="av c3">C</span><span class="av c4">D</span><span class="av c5">E</span><span class="av c6">F</span><span class="av me">Y</span></div>
       <figcaption>The agent chip: the orb, the name and the job, with harness · model · effort in one grey line. Six hues; <b>you are the grey orb</b>.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-agent">No story uses it</a></p></figure>
+    <figure id="part-av" data-part="av" class="surface pad">
+      <h3>Agent state</h3>
       <div class="col sm">
         <div class="row"><span class="av c1 run">A</span>running · 4m</div>
         <div class="row"><span class="av c2 listen">B</span>listening</div>
@@ -490,28 +519,31 @@ html .step>.frame.phone{order:-1}}
         <div class="row"><span class="av c5 pause">E</span>paused by you</div>
       </div>
       <figcaption>State lives on the orb: a green ring while it works, a soft ring while it listens, faded when off, <b>a slow amber pulse only for a real stall</b>, a dashed ring when you paused it. The words stay next to it.</figcaption>
-    </figure>
-    <figure class="surface" style="padding:4px">
+    <p class="kit-used"><a href="index.html#kit~part-av">Used in 1 story, 4 steps</a></p></figure>
+    <figure id="part-roster-row" data-part="roster-row" class="surface" style="padding:4px">
+      <h3>Roster row</h3>
       <div class="roster-row"><span class="av c1 run">A</span><div class="grow"><div><b>Ava</b> <span class="mute">lead</span></div><div class="spec-line">Harness A · <span class="mono">model-a</span> · high</div></div><span class="st">running · 4m</span></div>
       <div class="roster-row hover"><span class="av c2 listen">B</span><div class="grow"><div><b>Ben</b> <span class="mute">reviewer</span></div><div class="spec-line">Harness B · <span class="mono">model-b</span> · high</div></div><span class="st">listening</span><span class="ctl"><span class="ib" title="Stop"><svg class="i"><use href="#i-stop"/></svg></span><span class="ib" title="Restart"><svg class="i"><use href="#i-refresh"/></svg></span><span class="ib bad" title="Remove from room"><svg class="i"><use href="#i-trash"/></svg></span></span></div>
       <figcaption style="padding:0 8px 6px">Roster row. <b>On hover the status gives way to icon controls</b> (second row shows hover).</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-roster-row">Used in 1 story, 3 steps</a></p></figure>
   </div>
 
-  <h2 id="messages">Messages</h2>
+  <h2 data-kit-sec="messages" id="messages">Messages</h2>
   <div class="spec">
-    <figure class="surface full" style="padding:4px">
+    <figure id="part-msg" data-part="msg" class="surface full" style="padding:4px">
+      <h3>Message</h3>
       <div class="msg"><span class="av c1">A</span><div><div class="who"><b>Ava</b><span class="mute">lead</span><span class="t">14:02</span></div><div class="lead">WI-12 is split into 3 tracks; Cy starts the schema.</div><div class="body">Ben reviews each track as it lands. Expected: 40 min, about $1.80.</div><div class="turn"><span>Harness A · model-a · high</span><span>2.1k out</span><span>$0.06</span></div></div></div>
       <div class="note"><svg class="i sm"><use href="#i-plus"/></svg>Ben joined as reviewer</div>
       <div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">14:04</span></div><div class="body"><span class="mention"><span class="av sm c1">A</span>Ava</span> keep it under $1.50, skip the docs track.</div></div></div>
       <div class="msg"><span class="av c3">C</span><div><div class="who"><b>Cy</b><span class="mute">implementer</span><span class="t">14:31</span></div><div class="lead">Schema track done: 2 tables, migration tested.</div><div class="spec-line"><span class="mono">wi-12/schema</span>·<span style="color:var(--ok)">tests 14/14</span>·<span class="mono">+182 −9</span></div><div class="turn"><span>Harness B · model-b</span><span class="hot">$0.31 · over its share</span></div></div></div>
       <figcaption style="padding:0 10px 8px">An agent message: <b>the lead sentence is bold</b>, the rest folds, and the footer is the turn (harness, tokens, cost). App notes are one grey line. Evidence is one grey line, not pills. A cost over its share turns amber.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-msg">Used in 1 story, 4 steps</a></p></figure>
   </div>
 
-  <h2 id="work">Work and decisions</h2>
+  <h2 data-kit-sec="work" id="work">Work and decisions</h2>
   <div class="spec">
-    <figure>
+    <figure id="part-wi" data-part="wi">
+      <h3>Work card</h3>
       <div class="wi">
         <div class="hd"><span class="id">WI-12</span><span class="title">Export a room to markdown</span><span class="grow"></span><span class="chip acc">building</span></div>
         <div class="track"><span class="av sm c3">C</span>Schema · Cy<span class="grow"></span><span class="chip ok">done</span></div>
@@ -520,8 +552,9 @@ html .step>.frame.phone{order:-1}}
         <div class="foot"><span>Lead: Ava</span><span class="mono">$0.94 of $1.50</span></div>
       </div>
       <figcaption>Work card. Each track shows its agent's orb; the progress bar is the brand gradient. <b>It changes in place and is never re-posted.</b></figcaption>
-    </figure>
-    <figure>
+    <p class="kit-used"><a href="index.html#kit~part-wi">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-hcard" data-part="hcard">
+      <h3>Card that waits for you</h3>
       <div class="hcard">
         <div class="row xs mute"><svg class="i sm"><use href="#i-external"/></svg>Handoff to <b style="color:var(--ink)">billing</b><span class="grow"></span><span class="chip warn">not sent</span></div>
         <div class="g">Export invoices to CSV from the invoices page.</div>
@@ -529,8 +562,9 @@ html .step>.frame.phone{order:-1}}
         <div class="row"><span class="btn primary">Send to billing</span><span class="btn">Edit</span><span class="btn ghost">Not now</span></div>
       </div>
       <figcaption>A card that waits for you has the <b>accent border</b>. Once acted on, it loses the border and keeps its result ("sent 15:05").</figcaption>
-    </figure>
-    <figure>
+    <p class="kit-used"><a href="index.html#kit~part-hcard">Used in 1 story, 3 steps</a></p></figure>
+    <figure id="part-ask" data-part="ask">
+      <h3>Ask card</h3>
       <div class="ask">
         <div class="top"><span class="av sm c1">A</span><b style="color:var(--ink)">Ava asks</b><span>· WI-12 waits</span><span class="grow"></span><span>1 of 3</span></div>
         <div class="qt">Where should the export button live?</div>
@@ -540,24 +574,27 @@ html .step>.frame.phone{order:-1}}
         <div class="ft"><span><span class="kbd">1</span>–<span class="kbd">3</span> choose · <span class="kbd">↵</span> next</span><span class="grow"></span><span class="btn primary">Next</span></div>
       </div>
       <figcaption>Ask card: <b>one question at a time</b>, the recommended answer pre-picked, Other always last. All answers go together so the agent is woken once.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-ask">No story uses it</a></p></figure>
   </div>
 
-  <h2 id="composer">Composer</h2>
+  <h2 data-kit-sec="composer" id="composer">Composer</h2>
   <div class="spec">
-    <figure>
+    <figure id="part-composer" data-part="composer">
+      <h3>Composer</h3>
       <div class="composer"><div class="to">To <span class="av sm c1">A</span><span class="av sm c2">B</span>everyone<span class="grow"></span><span class="kbd">@</span> someone</div><div class="line"><div class="ta">Message the room…</div><span class="go" title="Send"><svg class="i"><use href="#i-send"/></svg></span></div></div>
       <figcaption>Empty composer. <b>Send is grey until there is text</b>, then the brand gradient. Enter sends.</figcaption>
-    </figure>
-    <figure>
+    <p class="kit-used"><a href="index.html#kit~part-composer">No story uses it</a></p></figure>
+    <figure id="part-typed" data-part="typed">
+      <h3>Private reply</h3>
       <div class="composer side c4"><div class="to">To <span class="av sm c4">D</span>Dee only<span class="grow"></span>only Dee sees it</div><div class="line"><div class="ta typed">Can you take the writer track?</div><span class="go ready" title="Send"><svg class="i"><use href="#i-send"/></svg></span></div></div>
       <figcaption>A private reply: one orb in "To", and <b>the border goes dashed in that agent's hue</b>.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-typed">No story uses it</a></p></figure>
   </div>
 
-  <h2 id="window">Window</h2>
+  <h2 data-kit-sec="window" id="window">Window</h2>
   <div class="spec">
-    <figure class="full">
+    <figure id="part-window" data-part="window" class="full">
+      <h3>Window</h3>
       <div class="frame window" style="height:300px">
         <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>billing</b></span><span class="grow"></span><span class="input" style="width:200px;height:24px"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Search</span><span class="grow"></span><span class="kbd">⌘K</span></span></div>
         <div class="app" style="height:calc(100% - 36px)">
@@ -566,42 +603,48 @@ html .step>.frame.phone{order:-1}}
         </div>
       </div>
       <figcaption>The window: title bar (repo / room, search on ⌘K), the sidebar (rooms, then My agents), and the room header with its goal in one grey line and the members' orbs. <b>A room waiting on you shows an accent count.</b> Stories draw screens inside <span class="mono">.frame.window</span> at 1280×800.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-window">Used in 2 stories, 8 steps</a></p></figure>
   </div>
 
-  <h2 id="overlays">Overlays and feedback</h2>
+  <h2 data-kit-sec="overlays" id="overlays">Overlays and feedback</h2>
   <div class="spec">
-    <figure>
+    <figure id="part-sheet" data-part="sheet">
+      <h3>Sheet</h3>
       <div class="sheet"><div class="hd">Remove Dee from this room?<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd sm"><div class="row"><svg class="i" style="color:var(--warn)"><use href="#i-warn"/></svg>Dee has 1 open track. Ava will reassign it.</div></div><div class="ft"><span class="btn">Cancel</span><span class="btn primary">Remove</span></div></div>
       <figcaption>A sheet asks about one thing, <b>names what it will change</b>, and has one primary action.</figcaption>
-    </figure>
-    <figure>
+    <p class="kit-used"><a href="index.html#kit~part-sheet">Used in 2 stories, 4 steps</a></p></figure>
+    <figure id="part-menu" data-part="menu">
+      <h3>Menu</h3>
       <div class="menu"><div class="mi">Open session<span class="kbd">↵</span></div><div class="mi hi">Restart<span class="kbd">⌘R</span></div><div class="ms"></div><div class="mi bad">Remove from room</div></div>
       <figcaption>Menus list actions with their shortcut; <b>the destructive one is last, in red</b>, after a divider.</figcaption>
-    </figure>
-    <figure>
+    <p class="kit-used"><a href="index.html#kit~part-menu">No story uses it</a></p></figure>
+    <figure id="part-toast" data-part="toast">
+      <h3>Toast</h3>
       <span class="toast"><svg class="i"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span>
       <figcaption>Toast: one line, <b>an undo where it's safe</b>, gone after 5 s.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-toast">No story uses it</a></p></figure>
   </div>
 
-  <h2 id="states">Empty, error, loading</h2>
+  <h2 data-kit-sec="states" id="states">Empty, error, loading</h2>
   <div class="spec">
-    <figure class="surface">
+    <figure id="part-empty" data-part="empty" class="surface">
+      <h3>Empty state</h3>
       <div class="empty"><span class="av lg c6">R</span><b>No rooms yet</b><span class="sm">A room is where agents work on one goal.</span><span class="btn primary">New room</span></div>
       <figcaption style="padding:0 14px 12px">Empty state: what this place is for, in one line, and <b>the one action that fills it</b>.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-empty">No story uses it</a></p></figure>
+    <figure id="part-alert" data-part="alert" class="surface pad">
+      <h3>Error</h3>
       <div class="alert bad"><svg class="i" style="color:var(--bad)"><use href="#i-warn"/></svg><div><b>Harness A rejected that key.</b> Check it's a user key, not a team key, and paste it again. Nothing was saved.</div></div>
       <figcaption>An error says what happened, <b>how to fix it</b>, and what was or wasn't saved.</figcaption>
-    </figure>
-    <figure class="surface pad">
+    <p class="kit-used"><a href="index.html#kit~part-alert">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-sk" data-part="sk" class="surface pad">
+      <h3>Skeleton</h3>
       <div class="col" style="gap:14px">
         <div style="display:grid;grid-template-columns:24px 1fr;gap:10px"><span class="sk o"></span><div class="col" style="gap:6px"><span class="sk l" style="width:90px"></span><span class="sk t" style="width:78%"></span></div></div>
         <div style="display:grid;grid-template-columns:24px 1fr;gap:10px"><span class="sk o"></span><div class="col" style="gap:6px"><span class="sk l" style="width:70px"></span><span class="sk t" style="width:62%"></span></div></div>
       </div>
       <figcaption>Skeleton messages: orb, name line, lead line, no box. <b>Wait 300 ms before showing any skeleton</b>; keep the real layout's sizes; after 10 s, say what is slow, with Retry.</figcaption>
-    </figure>
+    <p class="kit-used"><a href="index.html#kit~part-sk">No story uses it</a></p></figure>
   </div>
 </div>
 <script>/* kitflow-runtime */
@@ -612,18 +655,32 @@ let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
 const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const secs=[...document.querySelectorAll('[data-kit-sec]')];let pin=null,tell=()=>{};
+const secOf=el=>{const own=secs.find(h=>h.dataset.kitSec===el.id);if(own)return el.id;let s='';for(const h of secs)if(h.compareDocumentPosition(el)&4)s=h.dataset.kitSec;return s};
+const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start',behavior:secs.length?'instant':'auto'});pin={id:secOf(el),y:scrollY};tell()};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
-addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo));if(Number.isFinite(d.kitY))scrollTo({top:d.kitY,behavior:'instant'});if(d.kitHere||Number.isFinite(d.kitY))tell()});
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+const one=P.has('part')&&document.getElementById(P.get('part'));
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
+one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
+const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
+document.documentElement.classList.add('ready')}
+else{let due=false;const secNow=()=>{if(pin&&pin.y===scrollY)return pin.id;let s='';for(const h of secs){if(h.getBoundingClientRect().top<=90)s=h.dataset.kitSec;else break}return s};
+tell=()=>up({kitAt:Math.round(scrollY),kitSec:secNow()});
+addEventListener('scroll',()=>{if(due)return;due=true;requestAnimationFrame(()=>{due=false;tell()})},{passive:true});
+if(secs.length&&location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)));else tell()}
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
-else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}
+else if(!typing&&e.key==='Escape')up({kitEsc:true})});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>
 </body>

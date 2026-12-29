@@ -15,6 +15,10 @@ kit/
   screens.mjs         copied from the plugin, don't edit (puts full screens together)
   map.mjs             copied from the plugin, don't edit (links between stories, map/map.md)
   story-page.mjs      copied from the plugin, don't edit (the order of a story page, its strip, its status words)
+  pages.mjs           copied from the plugin, don't edit (reads the pages and briefs, for the build and ask.mjs)
+  parts.mjs           copied from the plugin, don't edit (the kit's parts by name)
+  search.mjs          copied from the plugin, don't edit (the storybook's search)
+  ask.mjs             copied from the plugin, don't edit (answers from a terminal: node kit/ask.mjs help)
   parts.md            the kit in short, for agents to read before drawing (generated)
   src/kit.html        the kit page source (you write this)
   src/flow-*.html     stories (story-build writes these)
@@ -56,6 +60,14 @@ kit/
       <figcaption>…a rule…</figcaption>
     </figure>
   </div>
+  <h2 id="controls">Controls</h2>
+  <div class="spec">
+    <figure class="surface pad" data-part="switch">
+      <h3>Switch</h3>
+      <!-- a live demo that draws class="switch" -->
+      <figcaption>…a rule…</figcaption>
+    </figure>
+  </div>
 </div>
 </body>
 </html>
@@ -83,6 +95,16 @@ Add sections in this order. Leave out a section when its condition is false.
 | `drift` | Drift | `include.drift_audit` | written by **kitflow:kit-drift-audit** |
 
 Use `<figure class="full">` for anything wide (tables, a whole window).
+
+## Name each part
+
+Outside Foundations, every figure is a part with a name:
+
+- `data-part="toast"` is the one class that is the part, on something the figure draws. Every step that draws that class uses the part, so pick the part's own class, never one it shares (`card`, `row`). One figure per class, and it never changes: stories and links count on it.
+- `<h3>Toast</h3>`, first in the figure, is the name people read and search.
+- `data-apart="menu: opens over the page, a menu under its button"`, only when the build finds the part looks like another and both should stay: the other part's class, then the reason.
+
+The kit page then says under each part how many stories use it, and lists at the top what needs attention: a part no story uses, a class stories draw that the kit doesn't explain, two parts that look alike, a part with no name. None of these fails the build.
 
 ## Frames by platform
 

@@ -12,6 +12,7 @@ sources:
 depends_on: []
 stores_data: yes
 epic: 9
+section: shell
 issues: [10, 15]
 status: shipped
 prs: [12, 19]

@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.6">
-<title>Kitflow design kit · v1.6</title>
+<meta name="kit:version" content="1.7">
+<title>Kitflow design kit · v1.7</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.6 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.7 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.6</h1>
+  <h1>Kitflow design kit · v1.7</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
   <h2 id="foundations">Foundations</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="chip" class="surface pad">
+      <h3>Mark and title</h3>
       <div class="row"><span class="ib" title="Storybook"><svg class="i"><use href="#i-list"/></svg></span><b style="font-size:15px">Sunup storybook</b><span class="chip line">kit v2.8</span></div>
       <figcaption>The storybook is <b>titled with the product's name</b> and takes the product's accent. Kitflow appears in the chrome only once: its 14px mark and the faint version tag at the end of the top bar. The same mark is the browser tab's icon.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="swatches" class="surface pad">
+      <h3>Color tokens</h3>
       <div class="swatches">
         <div class="sw"><i style="background:var(--bg)"></i><b>bg</b>page</div>
         <div class="sw"><i style="background:var(--sunk)"></i><b>sunk</b>sidebar, heads</div>
@@ -41,14 +43,16 @@
       </div>
       <figcaption>Each color has one job. <b>Amber means it waits on you</b> (for approval, changed, reopened). Red appears only for a check that failed its verification.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="mono" class="surface pad">
+      <h3>Type</h3>
       <div style="font-size:19px;font-weight:600">Page title 19</div>
       <div style="font-weight:600">Story name 13.5 semibold</div>
       <div class="mute">Body 13.5 · secondary 12.5 · meta 11.5</div>
       <div class="mono xs">H2.4 · D-14 · #60 · 2026-11-22</div>
       <figcaption>System font. <b>IDs, dates and issue numbers are mono and small</b>; they tag a name, they never replace it.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="ib" class="surface pad">
+      <h3>Icon buttons and shortcuts</h3>
       <div class="row wrap" style="gap:4px">
         <span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span>
         <span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span>
@@ -66,15 +70,18 @@
 
   <h2 id="controls">Controls</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="btn" class="surface pad">
+      <h3>Buttons</h3>
       <div class="row wrap"><span class="btn primary">Approve</span><span class="btn">Open alone</span><span class="btn ghost">Clear filters</span><span class="btn dis">Approve</span></div>
       <figcaption>The storybook is read-only, so <b>the only primary button is on a page that waits on you</b>. Everything else is plain or ghost.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="seg" class="surface pad">
+      <h3>Segmented control</h3>
       <div class="row wrap"><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span></div>
       <figcaption>Theme and width are segmented controls <b>in the storybook's top bar only</b>. A page shown inside the storybook never draws its own.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="input" class="surface pad">
+      <h3>Search field</h3>
       <div class="field"><label>Search</label><div class="input focus"><svg class="i sm"><use href="#i-search"/></svg>money mov<span class="grow"></span><span class="kbd">esc</span></div><span class="hint">Stories, checks and decisions. Type a check ID like H2.4 to jump to its step.</span></div>
       <figcaption>One search box for everything. <b>It matches names first</b>, then IDs, then text.</figcaption>
     </figure>
@@ -82,7 +89,8 @@
 
   <h2 id="shell">Shell</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="shell-top" class="surface pad full">
+      <h3>Top bar</h3>
       <div class="frame desktop" style="height:150px">
         <div class="shell">
           <nav class="shell-side"><div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div><a class="srow s-ok on"><span class="t">Follow every shekel in and out</span></a></nav>
@@ -94,7 +102,8 @@
       </div>
       <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>. Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="facts" class="surface pad full">
+      <h3>Facts line</h3>
       <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
       <figcaption>The <b>facts line</b> of a story ends with its connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
     </figure>
@@ -102,7 +111,8 @@
 
   <h2 id="sidebar">Sidebar</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="shell-side" class="surface pad">
+      <h3>Sidebar</h3>
       <div class="shell-side" style="height:330px;border:1px solid var(--line);border-radius:var(--r)">
         <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
         <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a>
@@ -116,7 +126,8 @@
       </div>
       <figcaption><b>One line per story</b>, name only, cut with an ellipsis; the full name is in the tooltip. Status is the strip on the leading edge, <b>never a badge</b>, and the legend sits at the bottom. Epics fold, and keep their count.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="rail-btn" class="surface pad">
+      <h3>Folded sidebar</h3>
       <div class="row" style="gap:16px;align-items:flex-start">
         <div class="shell-side" style="width:56px;height:330px;align-items:center;border:1px solid var(--line);border-radius:var(--r)">
           <span class="rail-btn" title="Search ⌘K"><svg class="i"><use href="#i-search"/></svg></span>
@@ -129,7 +140,8 @@
       </div>
       <figcaption>The folded sidebar is <b>a 56px rail, not gone</b>: search, home, kit and one dot per story stay one click away. The choice is remembered.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="srow" class="surface pad">
+      <h3>Story row</h3>
       <div class="col">
         <a class="srow s-ok"><span class="t">approved or shipped</span></a>
         <a class="srow s-warn"><span class="t">for approval, changed, reopened</span></a>
@@ -139,11 +151,35 @@
       </div>
       <figcaption>Five strip states, <b>one per lifecycle group</b>. The page you're on adds the selection background; the strip keeps its own color.</figcaption>
     </figure>
+    <figure data-part="mix" class="surface pad">
+      <h3>Sidebar section</h3>
+      <div class="shell-side" style="height:250px;border:1px solid var(--line);border-radius:var(--r)">
+        <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Spending<span class="mix" title="4 approved or shipped, 1 waits on you"><i class="ok" style="flex:4"></i><i class="warn" style="flex:1"></i></span><span class="n">5</span></div>
+        <a class="srow ic s-warn" title="See every spending category and compare months · for approval"><svg class="i sm"><use href="#i-chart"/></svg><span class="t">Spending categories</span><span class="n">2</span></a>
+        <a class="srow ic s-ok on" title="Follow every shekel in and out · approved"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Money movements</span><span class="n">11</span></a>
+        <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Cards &amp; accounts<span class="mix" title="2 approved or shipped, 2 being built"><i class="ok" style="flex:2"></i><i class="acc" style="flex:2"></i></span><span class="n">4</span></div>
+        <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Goal &amp; plan<span class="mix" title="3 approved or shipped, 2 being built"><i class="ok" style="flex:3"></i><i class="acc" style="flex:2"></i></span><span class="n">5</span></div>
+      </div>
+      <figcaption><span class="new">new</span>With <b>sections</b>, stories sit under the part of the product they belong to. A section's head has its count and a <b>thin bar</b>: approved or shipped, being built, waiting on you. Its stories show their <b>icon, short name and number</b>; the strip still says the status. Color never marks the section itself.</figcaption>
+    </figure>
+    <figure data-part="sub" class="surface pad">
+      <h3>Kit section row</h3>
+      <div class="shell-side" style="border:0;border-radius:var(--r)">
+        <a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a>
+      </div>
+      <figcaption><span class="new">new</span> The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
+    </figure>
+    <figure data-part="back" class="surface pad">
+      <h3>Way back</h3>
+      <div class="row"><a class="back"><svg class="i sm"><use href="#i-arrow-left"/></svg>Buy plans</a><b>Sunup design kit</b></div>
+      <figcaption><span class="new">new</span> <b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
+    </figure>
   </div>
 
   <h2 id="search">Search</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="palette" class="surface pad full">
+      <h3>Search box</h3>
       <div class="palette">
         <div class="q"><svg class="i"><use href="#i-search"/></svg>money<span class="grow"></span><span class="kbd">esc</span></div>
         <div class="grp"><div class="h">Stories</div>
@@ -160,11 +196,24 @@
       </div>
       <figcaption>Opened by <span class="kbd">/</span> or <span class="kbd">⌘K</span> from anywhere, including inside a page. <b>Results are grouped: stories, checks, decisions</b>, and each hit says which story it belongs to by name.</figcaption>
     </figure>
+    <figure data-part="snip" class="surface pad full">
+      <h3>Search result</h3>
+      <div class="palette wide">
+        <div class="q"><svg class="i"><use href="#i-search"/></svg>watchlist price<span class="grow"></span><span class="kbd">esc</span></div>
+        <div class="scope"><span class="fchip on">Everything</span><span class="fchip">Stories <span class="n">2</span></span><span class="fchip">Checks <span class="n">1</span></span><span class="fchip">Decisions <span class="n">0</span></span><span class="fchip">Rules <span class="n">0</span></span><span class="fchip">Kit parts <span class="n">0</span></span></div>
+        <div class="grp"><div class="h">Stories</div>
+          <div class="hit two hi"><span class="strip acc"></span><span class="t"><b><mark>Watchlist</mark></b> · Follow shares and funds we're watching</span><span class="xs mute">Holdings</span><span class="snip"><em>Step 1</em> · Follow what we watch, with where each <mark>price</mark> comes from</span></div>
+          <div class="hit two"><span class="strip ok"></span><span class="t"><b>Investment details</b> · Know what each investment really holds and costs</span><span class="xs mute">Holdings</span><span class="snip"><em>Step 1</em> · See everything you hold in one place… today's <mark>price</mark>, value… the <mark>Watchlist</mark> line</span></div>
+        </div>
+      </div>
+      <figcaption><span class="new">new</span>A result shows <b>the line that matched</b> under its name, with the step it is on, so you know why it is there. <b>Chips</b> under the box count each kind and keep to one.</figcaption>
+    </figure>
   </div>
 
   <h2 id="home">Home</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="kpis" class="surface pad full">
+      <h3>Home numbers</h3>
       <div class="kpis">
         <div class="kpi"><span class="k">Stories</span><span class="v">11 <small>2 epics</small></span></div>
         <div class="kpi"><span class="k">Checks verified</span><span class="v">0 <small>of 110 · 52 unproven</small></span></div>
@@ -173,14 +222,16 @@
       </div>
       <figcaption>Four numbers on top of home. <b>Only "Waiting on you" turns amber</b>, and only when it isn't zero. Each number filters the list below when clicked.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="filters" class="surface pad full">
+      <h3>Filters</h3>
       <div class="filters">
         <span class="fchip on">For approval <span class="n">1</span></span><span class="fchip">Approved <span class="n">10</span></span><span class="fchip">Everyday app <span class="n">9</span></span><span class="fchip">Investments <span class="n">2</span></span><span class="fchip">delta <span class="n">4</span></span><span class="fchip">blueprint <span class="n">3</span></span>
         <span class="grow"></span><span class="xs mute">Sort</span><span class="seg"><button aria-pressed="true">Changed</button><button>Created</button><button>Number</button></span>
       </div>
       <figcaption>Filters are chips with their counts; <b>an active filter uses the selection color</b>. Sorting is by last change unless you pick otherwise.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="fold" class="surface pad full">
+      <h3>Folding group</h3>
       <div class="fold">
         <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Everyday app<span class="mono xs faint">#58</span><span class="meta">9 stories · 41 of 74 checks done</span></div>
         <div class="sline"><span class="strip warn"></span><div><div class="nm">See every spending category and compare months</div><div class="fx"><span>delta · v2</span><span>0 of 8 checks</span><span>1 past version</span></div></div><div class="dt">changed Nov 22<br>created Nov 21</div></div>
@@ -192,54 +243,71 @@
       </div>
       <figcaption>An epic is <b>a group that folds</b>; folded, it still says how many stories it holds. Each story line leads with its name, then <b>created and last-changed dates on the right</b>, so a growing book stays scannable.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="need" class="surface pad full">
+      <h3>Needs you line</h3>
       <div class="fold">
         <div class="need"><span class="strip warn"></span><span class="nm">See every spending category and compare months</span><span class="why">waits for your approval · v2</span><span class="grow"></span><span class="btn">Open</span></div>
         <div class="need"><span class="strip warn"></span><span class="nm">Read the dashboard at a glance</span><span class="why">built in PR #84, 3 checks not verified</span><span class="grow"></span><span class="btn">Open</span></div>
       </div>
       <figcaption><b>Needs you comes first on home</b>, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.</figcaption>
     </figure>
+    <figure data-part="say" class="surface pad full">
+      <h3>Section on home</h3>
+      <div class="fold">
+        <div class="fh"><svg class="i sm"><use href="#i-down"/></svg><svg class="i sm"><use href="#i-cart"/></svg>Spending<span class="for">5 stories · Every shekel in and out, and where it belongs</span><span class="say"><span class="mix big"><i class="ok" style="flex:4"></i><i class="warn" style="flex:1"></i></span>1 shipped · 3 approved · 1 for you</span></div>
+        <div class="sline"><span class="strip ok"></span><div><div class="nm">See what you spent at the same place before</div><div class="fx"><span>shipped</span><span>3 of 3 proven</span></div></div><div class="dt">changed Dec 27</div></div>
+      </div>
+      <figcaption><span class="new">new</span>A <b>section</b> on home: its icon, one line on what it's for, and the same bar larger, with the counts in words beside it.</figcaption>
+    </figure>
   </div>
 
   <h2 id="story-page">Story page</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="story-top" class="surface pad full">
+      <h3>Story header</h3>
       <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
-      <figcaption><span class="new">new</span>The <b>top of a story</b>: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.</figcaption>
+      <figcaption>The <b>top of a story</b>: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="shots" class="surface pad full">
+      <h3>Screen strip</h3>
       <div class="shots"><a class="shot on"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">1 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="words">No screen: the call an agent makes, nothing on screen</div></div><div class="nm"><span class="n">4</span>The agent reads the list</div><div class="ck">1 check</div></a></div>
-      <figcaption><span class="new">new</span>The <b>screen strip</b>: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. <b>The last one is cut</b>, so it reads as a row that moves sideways. A step with no screen says why.</figcaption>
+      <figcaption>The <b>screen strip</b>: every screen small, in order, each the step's own screen drawn at a third of its size, never a picture file. Number and name under it, then its checks. <b>The last one is cut</b>, so it reads as a row that moves sideways. A step with no screen says why.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="stepbar" class="surface pad">
+      <h3>Step bar</h3>
       <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div>
-      <figcaption><span class="new">new</span>The <b>step bar</b> stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.</figcaption>
+      <figcaption>The <b>step bar</b> stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="crows" class="surface pad">
+      <h3>Closed rows</h3>
       <div class="crows"><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>8 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div>
-      <figcaption><span class="new">new</span>A <b>closed row</b> for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.</figcaption>
+      <figcaption>A <b>closed row</b> for each part only builders need, with what it holds in a few words, so it can be skipped without opening it. 44px tall everywhere.</figcaption>
     </figure>
   </div>
 
   <h2 id="map">Map</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="map" class="surface pad full">
+      <h3>Map</h3>
       <div class="map picked" style="height:220px"><div class="map-lane"><h4>Investments module<span class="n">11</span></h4><div class="map-cards"><a class="mcard s-ok on-to"><span class="t">Share the household with people and agents</span><span class="by">built on by 10</span></a><a class="mcard s-acc on"><span class="t">See whether our money matches the plan</span><span class="by">built on by 10</span></a><a class="mcard s-ok on-from"><span class="t">Know what each investment really holds and costs</span><span class="by">built on by 3</span></a><a class="mcard s-ok"><span class="t">Review our investments once a week</span><span class="by">built on by 4</span></a></div></div><svg class="map-lines" aria-hidden="true"><path class="to" d="M158 56 L166 56"/><path class="from" d="M324 56 L332 56"/></svg><div class="map-key"><span><i></i>builds on</span><span><i class="from"></i>built on by</span></div></div>
-      <figcaption><span class="new">new</span>The <b>map</b>: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the <b>picked</b> story: what it builds on in ink, what was built on it in the accent; every other card fades.</figcaption>
+      <figcaption>The <b>map</b>: one lane per epic, every story a small card in number order, its status on the left edge and "built on by N" when others lean on it. Cards have one size, so lines land where they should. Lines show only for the <b>picked</b> story: what it builds on in ink, what was built on it in the accent; every other card fades.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="map-panel" class="surface pad">
+      <h3>Map panel</h3>
       <div class="map-panel" style="position:static;width:auto"><b>See whether our money matches the plan</b><span class="xs mute"><i class="strip acc"></i>Building · builds on 2 · built on by 10</span><span class="btn">Open story</span></div>
-      <figcaption><span class="new">new</span>The <b>picked story's panel</b> floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.</figcaption>
+      <figcaption>The <b>picked story's panel</b> floats at the bottom right: name, status, both counts, Open story. Esc or a click on empty space closes it.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="tl" class="surface pad">
+      <h3>Map timeline</h3>
       <div class="col" style="gap:10px;max-width:390px"><div class="tl-epics"><span class="fchip">Everyday app <span class="n">20</span></span><span class="fchip on">Investments <span class="n">11</span></span></div><div class="tl"><a class="tl-item s-ok"><span class="t">Share the household with people and agents</span><span class="by">builds on 2 · built on by 10</span></a><div class="tl-item open s-acc"><span class="t">See whether our money matches the plan</span><span class="by">builds on 2 · built on by 10</span><span class="h">Builds on</span><a class="tl-row"><span class="t">Read the dashboard at a glance</span><span class="xs">Everyday app</span><svg class="i sm"><use href="#i-right"/></svg></a><span class="btn">Open story</span></div></div></div>
-      <figcaption><span class="new">new</span>On a phone the map is a <b>timeline</b>: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.</figcaption>
+      <figcaption>On a phone the map is a <b>timeline</b>: epic chips on top, the epic's stories down one line, the dot is the status. A tapped story opens in place with its links as 44px rows; a link into another epic names it.</figcaption>
     </figure>
   </div>
 
   <h2 id="registries">Checks and decisions</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="reg" class="surface pad full">
+      <h3>Checks table</h3>
       <div style="border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden">
       <table class="reg">
         <tr><th class="fit">ID</th><th>Check</th><th class="fit">Status</th><th class="fit">Story</th></tr>
@@ -249,7 +317,8 @@
       </div>
       <figcaption><b>ID, status and story never wrap</b> and shrink to their content; the check text takes the rest. The story is <b>named</b> ("Money movements · step 3"), never "Flow 11".</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="dec" class="surface pad full">
+      <h3>Decision</h3>
       <div class="fold">
         <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Category settings<span class="meta">8 decisions · Nov 22</span></div>
         <div class="dec"><span class="id">D-11</span><span class="hl">A curated 36-icon picker with a neutral fallback</span><span class="dt">Nov 22</span><span class="why">Searchable, scrollable grid inside Add and Edit: 6 columns on desktop, 5 on phone, about 3 rows visible.</span></div>
@@ -261,19 +330,23 @@
 
   <h2 id="proof">Proof</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="cst" class="surface pad">
+      <h3>Check state</h3>
       <div class="row wrap"><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span><span class="cst">unproven</span><span class="cst failed">failed</span><span class="cst">not started</span><span class="cst">partly</span></div>
-      <figcaption><span class="new">new</span><b>Only a proven check is green.</b> "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.</figcaption>
+      <figcaption><b>Only a proven check is green.</b> "Done" with no existing evidence is grey "unproven", never amber, so turning proof on doesn't make a kit look broken. Failed is the one red in the storybook.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="evid" class="surface pad">
+      <h3>Evidence</h3>
       <div class="col"><span class="evid"><svg class="i sm"><use href="#i-link"/></svg>tests/movements.test.ts › filters by person</span><span class="evid"><svg class="i sm"><use href="#i-link"/></svg>PR #84</span><span class="evid"><svg class="i sm"><use href="#i-camera"/></svg>shots/H11.3-phone.png</span><span class="evid none">no evidence</span></div>
       <figcaption>Evidence is <b>a test, a PR or a screenshot</b>, written as a path or number and linked. A check with no evidence says so in plain words.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="vbar" class="surface pad">
+      <h3>Proof bar</h3>
       <div class="col"><div class="row xs"><b>Follow every shekel in and out</b><span class="grow"></span><span class="mute">4 of 6 proven · 1 unproven · 1 failed</span></div><div class="vbar"><i class="v" style="width:66%"></i></div></div>
-      <figcaption><span class="new">new</span>A story's proof is <b>one bar and one sentence</b>: proven in green, the rest empty.</figcaption>
+      <figcaption>A story's proof is <b>one bar and one sentence</b>: proven in green, the rest empty.</figcaption>
     </figure>
-    <figure class="surface pad full">
+    <figure data-part="term" class="surface pad full">
+      <h3>Terminal output</h3>
       <pre class="term"><b>kitflow:verify money-movements</b>
 H11.1  <span class="ok">pass</span>  tests/movements.test.ts › month totals      @a1b2c3d
 H11.3  <span class="ok">pass</span>  playwright · 390x844 · shots/H11.3.png     @a1b2c3d
@@ -286,27 +359,38 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
 
   <h2 id="overlays">Overlays and feedback</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="menu" class="surface pad">
+      <h3>Menu</h3>
       <div class="menu"><div class="mi hi"><svg class="i sm"><use href="#i-external"/></svg>Open alone</div><div class="mi"><svg class="i sm"><use href="#i-copy"/></svg>Copy link to this step</div><div class="mi"><svg class="i sm"><use href="#i-download"/></svg>Markdown twin</div></div>
       <figcaption>The page menu holds <b>what you take away</b>: the page alone, a link, the markdown twin. Nothing in it edits.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="toast" class="surface pad">
+      <h3>Toast</h3>
       <span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link to H11.3 copied</span>
       <figcaption>A toast <b>confirms a copy and nothing else</b>, and leaves on its own.</figcaption>
+    </figure>
+    <figure data-part="part-panel" class="surface pad full">
+      <h3>Part panel</h3>
+      <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
+    </figure>
+    <figure data-part="att-h" class="surface pad full">
+      <h3>Attention list</h3>
+      <div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">2</span></div><div class="att-h">No story uses it</div><div class="need"><span class="nm">Monthly cash flow</span><span class="why">never drawn in a story</span><span class="grow"></span><span class="btn">Open</span></div><div class="att-h">Stories draw it, the kit doesn't explain it</div><div class="need"><span class="nm"><span class="cls">feed-day</span></span><span class="why">in 10 stories</span><span class="grow"></span><span class="btn">Show where</span></div></div>
+      <figcaption><span class="new">new</span> What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
     </figure>
   </div>
 
   <h2 id="states">Empty, error</h2>
   <div class="spec">
-    <figure class="surface pad">
+    <figure data-part="empty" class="surface pad">
+      <h3>Empty state</h3>
       <div class="empty"><b>Nothing waits on you</b>Every story is approved and every built check is verified.</div>
-      <figcaption>An empty Needs you <b>says what is true</b>, it doesn't hide.</figcaption>
-    </figure>
-    <figure class="surface pad">
       <div class="empty"><b>No stories match</b>For approval · Investments. <span style="color:var(--acc)">Clear filters</span></div>
-      <figcaption>No results <b>repeats the filters</b> and offers one way out.</figcaption>
+      <figcaption>An empty Needs you <b>says what is true</b>, it doesn't hide. No results <b>repeats the filters</b> and offers one way out.</figcaption>
     </figure>
-    <figure class="surface pad">
+    <figure data-part="alert" class="surface pad">
+      <h3>Broken row warning</h3>
       <div class="alert warn"><svg class="i"><use href="#i-warn"/></svg><div><b>decisions.md row D-14 has 6 cells, expected 4.</b><div class="xs">A "|" in the text splits the row. Write it as \| .</div></div></div>
       <figcaption>A broken source row is <b>a build warning that names the row and the fix</b>, never a silently shifted table.</figcaption>
     </figure>
@@ -314,7 +398,8 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
 
   <h2 id="frames">Frames</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="shell" class="surface pad full">
+      <h3>Storybook frame</h3>
       <div class="frame desktop">
         <div class="shell">
           <nav class="shell-side">
@@ -346,7 +431,8 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
 
   <h2 id="drift">Drift</h2>
   <div class="spec">
-    <figure class="surface pad full">
+    <figure data-part="tbl" class="surface pad full">
+      <h3>Drift table</h3>
       <table class="tbl">
         <tr><th>Where today's storybook (Kitflow 0.6.1) disagrees</th><th>Kit rule</th><th>Fix in</th></tr>
         <tr><td>Each sidebar story is two to three lines with a version and a status badge</td><td>One line per story, status as a strip</td><td>Find any story by name</td></tr>
