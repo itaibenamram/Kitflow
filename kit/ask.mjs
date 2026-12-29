@@ -12,8 +12,9 @@ import { readPages } from "./pages.mjs";
 import { storybookData, storyIndex } from "./storybook.mjs";
 import { verbs as parts } from "./parts.mjs";
 import { verbs as search } from "./search.mjs";
+import { verbs as model } from "./model.mjs";
 
-const VERBS = { ...search, ...parts };
+const VERBS = { ...search, ...parts, ...model };
 const LINES = 60;
 const kitDir = dirname(fileURLToPath(import.meta.url));
 

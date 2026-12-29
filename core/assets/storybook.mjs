@@ -9,6 +9,8 @@ import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusW
 import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
 import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
+import { loadModel, modelStories } from "./model.mjs";
+import { dataViews, MODEL_CSS, PAGE_MODEL, pageData } from "./model-page.mjs";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -143,8 +145,11 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   }
 
   const style = styleIndex(kitDir, stories, { commit: styleCommit });
+  // The data model (model.mjs): null for a kit with no schema and no planned table, which then looks as it always did.
+  const raws = new Map(built.map((p) => [p.name, p.raw]));
+  const model = loadModel(kitDir, modelStories(kitDir, stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })), (s) => raws.get(s.file) ?? ""), { said: (id) => checkRows.get(id)?.check ?? decisions.find((d) => d.id === id)?.headline ?? "" });
 
-  return { kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
 }
 
 // What search reads of a story that is only a brief: its story sentence and each screen it plans.
@@ -217,7 +222,7 @@ const sayMix = (list) => SAY.map(([st, word]) => [list.filter((s) => st.includes
 
 // What the storybook's page and ask.mjs both know: every story, check, decision, rule, section and kit part.
 export function storybookData(index) {
-  const { kit, stories, screens = [], checks, decisions, sections = [], style = null, proof = "off" } = index;
+  const { kit, stories, screens = [], checks, decisions, sections = [], style = null, proof = "off", model = null } = index;
   const say = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   return {
     proof,
@@ -228,8 +233,15 @@ export function storybookData(index) {
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
     sections: sections.map((x) => ({ ...x, say: sayMix(stories.filter((s) => s.section === x.id)) })),
     parts: kit?.parts ?? [],
+    // Not written into index.html: the page reads the same tables from data-model.js.
+    ...(model && !model.empty ? { model, tables: tableList(pageData(model)) } : model ? { model } : {}),
     style: style ? { file: style.file, rules: style.groups.flatMap((g) => g.rules).map(({ id, title, text }) => ({ id, title, text })) } : null,
   };
+}
+
+// The tables as search reads them. The storybook's page makes the same list from data-model.js.
+function tableList(data) {
+  return Object.values(data.tables).map((t) => ({ name: t.name, plain: t.plain, about: t.about, area: data.areas[t.area].name, icon: data.areas[t.area].icon, columns: t.columns.map((c) => ({ name: c.name, label: c.label })) }));
 }
 
 const SHELL_CSS = `
@@ -580,7 +592,8 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
 
 const CLIENT = `(()=>{
 ${"/*search*/"}
-const D=JSON.parse(document.getElementById('sb-data').textContent);
+const D=JSON.parse(document.getElementById('sb-data').textContent),KD=window.KIT_DATA||null;
+if(KD)D.tables=tableList(KD);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
@@ -616,7 +629,7 @@ document.querySelectorAll('.sb-top [data-scheme]').forEach(b=>b.addEventListener
 
 // Where the reader is, and the way back. here is the page shown now; each entry of the browser's history keeps its
 // number (n) and where it came from, and places keeps how far down each one was read.
-const PAGES=['kit','map','checks','decisions','style'];
+const PAGES=['kit','map','data','checks','decisions','style'];
 const places=new Map();
 let here={n:0,hash:'#home',r:'home',slug:'',from:null,framed:false},seq=Date.now(),goingBack=null,again=false,fromPart=null,live=null,lens=0;
 const trim=(f,d)=>f&&d?{...f,from:trim(f.from,d-1)}:null;
@@ -625,10 +638,31 @@ function wayBack(){const b=$('sb-back'),f=here.from;b.hidden=!f;if(f){b.href=f.h
 
 // A part of the kit beside the page: #<page>~<part>, or ~.<class> for one the kit doesn't explain.
 const panel=$('sb-part');
-const partOf=id=>D.parts.find(p=>p.id===id)||(id[0]==='.'&&D.kit?(l=>l&&{id,name:l.cls,key:'',cls:l.cls,uses:l.uses})(D.kit.loose.find(l=>'.'+l.cls===id)):null);
+const tableOf=id=>KD&&id.startsWith('t:')&&KD.tables[id.slice(2)]?KD.tables[id.slice(2)]:null;
+const partOf=id=>tableOf(id)?{id,name:tableOf(id).plain}:D.parts.find(p=>p.id===id)||(id[0]==='.'&&D.kit?(l=>l&&{id,name:l.cls,key:'',cls:l.cls,uses:l.uses})(D.kit.loose.find(l=>'.'+l.cls===id)):null);
+// A table of the data model in the same panel: #<page>~t:<table>. A name pressed inside it opens in its place, and one
+// press back, or the browser's, returns to the one before.
+let trail=[],tab='why';
+function drawTable(top){const b=panel.querySelector('.kd-pb'),y=b&&!top?b.scrollTop:0,n=trail[trail.length-1],f=panel.contains(document.activeElement)&&document.activeElement,k=f&&(f.dataset.kdTab?'[data-kd-tab="'+f.dataset.kdTab+'"]':f.dataset.kdMode?'[data-kd-mode="'+f.dataset.kdMode+'"]':'');
+  const same=panel.dataset.table===n;panel.dataset.table=n;
+  panel.innerHTML=kdPanel(KD,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:here.slug});
+  if(same&&y)panel.querySelector('.kd-pb').scrollTop=y;
+  const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})}
+const openTable=name=>{if(!KD||!KD.tables[name])return;if(panel.hidden){tab='why';trail=[]}location.hash=here.hash+'~t:'+encodeURIComponent(name)};
+const wire=kdWire({open:openTable,onMode:v=>{frames.forEach(f=>post(f.el,{kitMode:v}));if(here.part&&tableOf(here.part))drawTable()},onTab:t=>{tab=t;drawTable(true)},onBack:()=>history.back()});
 function showPart(id){
-  const p=id&&partOf(id);
-  if(!p){panel.hidden=true;panel.innerHTML='';live=null;return}
+  const p=id&&partOf(id),table=p&&tableOf(id);
+  here.part=p?id:'';
+  if(!p){panel.hidden=true;panel.innerHTML='';live=null;trail=[];return}
+  panel.className=table?'sb-part kd-panel kd-c'+KD.areas[table.area].color:'sb-part';
+  panel.setAttribute('aria-label',table?'Table':'Kit part');
+  if(table){
+    live=null;
+    if(trail[trail.length-2]===table.name)trail.pop();else if(trail[trail.length-1]!==table.name)trail.push(table.name);
+    drawTable();
+    if(panel.hidden){panel.hidden=false;panel.focus({preventScroll:true})}
+    return;
+  }
   const n=useCount(p.uses),steps=u=>u.steps.map(x=>'<a href="#flow-'+esc(u.story.slug)+'" data-step="'+esc(x)+'" data-from-part title="Open step '+esc(x)+'">'+esc(x)+'</a>').join('');
   const like=(p.like||[]).map(partOf).filter(Boolean).map(x=>'<a href="'+esc(here.hash+'~'+encodeURIComponent(x.id))+'">'+esc(x.name)+'</a>').join(', ');
   panel.innerHTML='<div class="sb-part-h"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(p.key?'<span class="mono xs faint">'+esc(p.key)+'</span>':'')+'<button class="ib" type="button" data-part-close aria-label="Close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button></div>'
@@ -810,7 +844,8 @@ function show(){
     return;
   }
   if(!here.framed)places.set(here.n,body.scrollTop);
-  let r=decodeURIComponent(hash.slice(1))||'home',mp='',at='',sec='';
+  let r=decodeURIComponent(hash.slice(1))||'home',mp='',at='',sec='',area='';
+  if((r==='data'||r.startsWith('data/'))&&D.dataMeta){area=r.slice(5);r='data';if(area&&!D.dataAreas.includes(area)){area='';history.replaceState(st,'','#data'+(part?'~'+part:''))}}
   if(r.startsWith('map/')){mp=r.slice(4);r='map'}
   if(r.startsWith('kit-')&&D.kit){at=r.slice(4);r='kit'}
   if(r.startsWith('section-')){sec=r.slice(8);r='home'}
@@ -820,11 +855,11 @@ function show(){
   const kit=r==='kit'&&D.kit;
   const screen=D.screens.find(x=>x.route===r);
   const page=s||kit||screen;
-  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
+  if(!page&&!['home','checks','decisions'].concat(map?['map']:[],D.dataMeta?['data']:[],D.style?['style']:[]).includes(r)){r='home';history.replaceState(st,'','#home')}
   // A place already read comes back as it was; a new one starts at its top, or where its address points.
   const was=here,n=back?back.n:st&&st.n?st.n:++seq,y=again||!(back||st&&st.n)?undefined:places.get(n);
   const named=x=>x.slug?nameOf(bySlug[x.slug]):'';
-  const from=back?back.from:st&&st.n?st.from:s&&fromPart?{hash:was.hash+'~'+encodeURIComponent(fromPart),name:partOf(fromPart).name,n:was.n,from:was.from}:was.n&&was.r===r?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
+  const from=back?back.from:st&&st.n?st.from:(s||r!==was.r)&&(fromPart||was.part&&tableOf(was.part))?{hash:was.hash+'~'+encodeURIComponent(fromPart||was.part),name:partOf(fromPart||was.part).name,n:was.n,from:was.from}:was.n&&was.r===r&&r!=='data'?was.from:r==='data'&&was.r==='data'?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
   here={n,hash:location.hash.split('~')[0]||'#home',r,slug:s?s.slug:'',from:trim(from,4),framed:!!page};
   history.replaceState({n,from:here.from},'');
   goingBack=fromPart=null;again=false;
@@ -834,6 +869,7 @@ function show(){
   views.forEach(v=>{v.hidden=v.dataset.view!==(page?'page':r)});
   body.classList.toggle('framed',!!page);
   if(r==='map'){fitNames();pickMap(mp)}
+  if(r==='data')document.querySelectorAll('[data-kd-view]').forEach(v=>{v.hidden=v.dataset.kdView!==area});
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
@@ -860,10 +896,10 @@ function show(){
   }else{
     $('sb-state').innerHTML='';$('sb-title').title=screen?screen.title:'';
     crumb(screen?'Screens':'','');
-    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
-    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
+    $('sb-title').textContent=screen?screen.title:kit?D.kit.title:r==='map'?'Map':r==='data'?'Data model':r==='checks'?'Checks':r==='decisions'?'Decisions':r==='style'?'Style':D.kitName+' storybook';
+    $('sb-meta').textContent=screen?(screen.version?'v'+screen.version:''):kit?'v'+D.kit.version+' · '+D.parts.length+(D.parts.length===1?' part':' parts'):r==='map'?D.mapMeta:r==='data'?D.dataMeta:r==='checks'?D.checks.length+(D.proof!=='off'?' · '+D.checks.filter(c=>c.state==='proven').length+' proven':' · from stories/checks.md'):r==='decisions'?D.decisions.length+' · from stories/decisions.md':r==='style'?D.style.meta:D.summary;
   }
-  if(!page&&(y!==undefined||was.r!==r))body.scrollTop=y||0;
+  if(!page&&(y!==undefined||was.r!==r||was.hash!==here.hash&&r==='data'))body.scrollTop=y||0;
   showPart(decodeURIComponent(part));
   if(sec){
     const el=document.querySelector('[data-section="'+CSS.escape(sec)+'"]');
@@ -892,16 +928,18 @@ function find(){
   const seen=load('kit-sb-recent',[]),open=here.slug;
   const last=seen.filter(x=>x!==open||route!=='page');
   const found=any?searchFind(entries,raw):entries.filter(e=>e.kind==='story'&&!(route==='page'&&e.id===open)).sort((a,b)=>(last.indexOf(a.id)+1||1e9)-(last.indexOf(b.id)+1||1e9)).map(entry=>({entry}));
-  const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind)}));
+  // The story being read has its own tables first.
+  const own=h=>KD&&here.slug&&(h.entry.kind==='table'||h.entry.kind==='field')&&KD.tables[h.entry.table||h.entry.id].stories.some(x=>x.slug===here.slug)?0:1;
+  const kinds=KINDS.map(k=>({...k,hits:found.filter(h=>h.entry.kind===k.kind).sort((a,b)=>own(a)-own(b))}));
   const chip=(k,l,n)=>'<button class="sb-fchip'+(scope===k?' on':'')+'" type="button" data-scope="'+k+'" aria-pressed="'+(scope===k)+'">'+l+(any&&n!=null?' <span class="n">'+n+'</span>':'')+'</button>';
   $('sb-scope').innerHTML=chip('','Everything')+kinds.filter(k=>entries.some(e=>e.kind===k.kind)).map(k=>chip(k.kind,k.many,k.hits.length)).join('');
-  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>[here.hash+'~'+encodeURIComponent(e.id),'']})[e.kind];
+  const link=e=>({section:()=>['#section-'+encodeURIComponent(e.id),''],story:l=>['#'+(route==='map'?'map/':'flow-')+e.id,l&&l[2]?'data-step="'+esc(l[2])+'"':''],check:()=>e.story?['#flow-'+e.story,'data-jump="'+esc(e.id)+'"']:['',''],decision:()=>['#decisions','data-dec="'+esc(e.id)+'"'],rule:()=>['#style','data-rule="'+esc(e.id)+'"'],part:()=>[here.hash+'~'+encodeURIComponent(e.id),''],table:()=>[here.hash+'~t:'+encodeURIComponent(e.id),'data-table="'+esc(e.id)+'"'],field:()=>[here.hash+'~t:'+encodeURIComponent(e.table),'data-table="'+esc(e.table)+'" data-field="1"']})[e.kind];
   const row=({entry:e,line})=>{
     const [href,attrs]=link(e)(line),story=e.kind==='story',byId=e.kind==='check'||e.kind==='decision';
     const lead=story?strip(e.tone):byId||e.kind==='rule'?'<span class="id">'+mk(e.id)+'</span>':'<svg class="i sm"><use href="#i-'+(e.icon&&$('i-'+e.icon)?esc(e.icon):'list')+'"/></svg>';
-    const text=line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
+    const data=e.kind==='table'||e.kind==='field',text=data?null:line||(any&&(byId||e.kind==='part')?e.lines[0]:null);
     const t=byId?'<b>'+mk(e.where.split(' · ')[0])+'</b>'+esc(e.where.includes(' · ')?' · '+e.where.split(' · ').slice(1).join(' · '):''):e.kind==='rule'?'<b>'+mk(e.second)+'</b>':'<b>'+mk(e.name)+'</b>'+(story&&e.second&&e.second!==e.name?' · '+mk(e.second):e.kind==='part'&&e.n?' · used in '+e.n+(e.n===1?' story':' stories'):'');
-    const where=byId?'':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
+    const where=byId?'':data?'<span class="mono">'+mk(e.second)+'</span>':e.kind==='section'?e.n+(e.n===1?' story':' stories'):mk(e.where);
     const inner=lead+'<span class="t">'+(byId&&!e.where?'<b>'+esc((e.flow||'')+' · not in this kit')+'</b>':t)+'</span><span class="w">'+where+'</span>'+(text?'<span class="snip">'+(text[0]?'<em>'+esc(text[0])+'</em> · ':'')+mk(searchExcerpt(text[1],W))+'</span>':'');
     return href?'<a class="sb-hit" href="'+esc(href)+'" '+attrs+'>'+inner+'</a>':'<div class="sb-hit">'+inner+'</div>';
   };
@@ -978,6 +1016,7 @@ document.addEventListener('click',e=>{
   if(a.closest('.sb-side'))closeNav();
   if(a.dataset.jump)jump=a.dataset.jump;
   if(a.dataset.step)stepJump=a.dataset.step;
+  if(a.dataset.table!==undefined)return;
   if(a.dataset.fromPart!==undefined)fromPart=decodeURIComponent((location.hash.split('~')[1]||''));
   if(a.id==='sb-back')goingBack=here.from;
   if(a.dataset.dec)decJump=a.dataset.dec;
@@ -995,6 +1034,9 @@ addEventListener('message',e=>{
     if(here.r==='kit')document.querySelectorAll('[data-ksec]').forEach(a=>{const on=a.dataset.ksec===d.kitSec;if(on&&!a.classList.contains('on'))a.scrollIntoView({block:'nearest'});a.classList.toggle('on',on)});
   }
   if(d.kitEsc)closePart();
+  if(d.kitTable)openTable(String(d.kitTable));
+  if(d.kitMode){wire.mode(d.kitMode==='tech'?'tech':'simple');frames.forEach(f=>post(f.el,{kitMode:d.kitMode}));if(here.part&&tableOf(here.part))drawTable()}
+  if(typeof d.kitMarks==='boolean')frames.forEach(f=>post(f.el,{kitMarks:d.kitMarks}));
   if(d.kitSearch)openPal();
   if(d.kitFold)fold(!document.body.classList.contains('sb-folded'));
   if(d.kitOpen){
@@ -1012,10 +1054,10 @@ show();
 })();`;
 
 // The client with the search functions and the list of kinds written in, the same ones ask.mjs imports.
-const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String), ...PAGE_PARTS.map(String)].join("\n"));
+const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String), ...PAGE_PARTS.map(String), ...PAGE_MODEL.map(String), String(tableList)].join("\n"));
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off" } = index;
+  const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off", model = null } = index;
   const proofOn = proof !== "off";
   const proven = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
@@ -1034,6 +1076,8 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     return `${MONTHS[m - 1]} ${d}${y === year ? "" : `, ${y}`}`;
   };
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const dataPage = model && !model.empty ? dataViews(model, { product: kitName, icons }) : null;
+  const dataIcon = icons.includes('id="i-copy"') ? "copy" : "list";
   const summary = [count(stories.length, "story", "stories"), count(checks.length, "check", "checks"), count(decisions.length, "decision", "decisions")].join(" · ");
   const byFile = new Map(stories.map((s) => [s.file, s]));
   const pick = (files) => files.map((f) => byFile.get(f)).filter(Boolean);
@@ -1072,11 +1116,12 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const sideGroup = (title, id, rows, { bar = "", shut = "" } = {}) => `<div class="sb-sgroup" data-fold="${id}"${shut}><button class="sb-side-head" type="button" data-fold-head aria-expanded="true">${icon("down")}<span class="t" title="${esc(title)}">${esc(title)}</span>${bar}<span class="n">${rows.length}</span></button><div class="sb-sgroup-body">${rows.join("") || `<div class="sb-none">None yet</div>`}</div></div>`;
   const railDot = (path, label, tip, tone) => `<a ${navRoute(path)} title="${esc(tip)}" aria-label="${esc(label)}"><span class="dot${tone ? ` ${tone}` : ""}"></span></a>`;
   const railDots = (dots) => dots.length ? `<div class="sb-rail-dots">${dots.join("")}</div>` : "";
-  const searches = ["stories", "checks", "decisions", style && "rules", kit?.parts?.length && "kit parts"].filter(Boolean).join(", ").replace(/, ([^,]+)$/, " and $1");
+  const searches = ["stories", "checks", "decisions", style && "rules", kit?.parts?.length && "kit parts", dataPage && "tables"].filter(Boolean).join(", ").replace(/, ([^,]+)$/, " and $1");
   const side = [
     `<button class="sb-find" type="button" data-find aria-label="Search ${esc(searches)}">${icon("search")}<span>Search</span><span class="kbd">⌘K</span></button>`,
     `<a class="sb-srow link" href="#home" data-route="home">${icon("home")}<span class="t">Home</span></a>`,
     stories.length ? `<a class="sb-srow link" href="#map" data-route="map">${icon("link")}<span class="t">Map</span><span class="n">${stories.length}</span></a>` : "",
+    dataPage ? `<a class="sb-srow link" href="#data" data-route="data">${icon(dataIcon)}<span class="t">Data model</span><span class="n">${model.tables.size}</span></a>` : "",
     kit ? `<a class="sb-srow link" href="#kit" data-route="kit">${icon("list")}<span class="t">${esc(kit.title)}</span><span class="n">v${esc(kit.version)}</span></a>${kit.sections?.length ? `<div class="sb-ksecs">${kit.sections.map((x) => `<a class="sb-srow" href="#kit-${esc(encodeURIComponent(x.id))}" data-ksec="${esc(x.id)}" title="${esc(x.title)}"><span class="t">${esc(x.title)}</span>${x.parts ? `<span class="n">${x.parts}</span>` : ""}</a>`).join("")}</div>` : ""}` : `<div class="sb-none">No kit page</div>`,
     `<a class="sb-srow link" href="#checks" data-route="checks">${icon("check")}<span class="t">Checks</span><span class="n">${checks.length}</span></a>`,
     `<a class="sb-srow link" href="#decisions" data-route="decisions">${icon("info")}<span class="t">Decisions</span><span class="n">${decisions.length}</span></a>`,
@@ -1091,6 +1136,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     `<button class="sb-rail-btn" type="button" data-find title="Search (/ or ⌘K)" aria-label="Search">${icon("search", "")}</button>`,
     `<a class="sb-rail-btn" href="#home" data-route="home" title="Home" aria-label="Home">${icon("home", "")}</a>`,
     stories.length ? `<a class="sb-rail-btn" href="#map" data-route="map" title="Map" aria-label="Map">${icon("link", "")}</a>` : "",
+    dataPage ? `<a class="sb-rail-btn" href="#data" data-route="data" title="Data model" aria-label="Data model">${icon(dataIcon, "")}</a>` : "",
     kit ? `<a class="sb-rail-btn" href="#kit" data-route="kit" title="${esc(kit.title)}" aria-label="${esc(kit.title)}">${icon("list", "")}</a>` : "",
     `<a class="sb-rail-btn" href="#checks" data-route="checks" title="Checks" aria-label="Checks">${icon("check", "")}</a>`,
     `<a class="sb-rail-btn" href="#decisions" data-route="decisions" title="Decisions" aria-label="Decisions">${icon("info", "")}</a>`,
@@ -1257,6 +1303,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     mapMeta: `${count(stories.length, "story", "stories")} · ${count(linkCount, "link", "links")}`,
     sort,
     ...base,
+    model: undefined,
+    tables: undefined,
+    ...(dataPage ? { dataMeta: dataPage.meta, dataAreas: dataPage.areas } : {}),
     style: base.style && { meta: styleMeta, ...base.style },
   }).replace(/</g, "\\u003c");
 
@@ -1268,7 +1317,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
 <meta name="color-scheme" content="light dark">
 <title>${esc(kitName)} · storybook</title>
 <link rel="icon" type="image/svg+xml" href="${KITFLOW_MARK}">
-<style>${css}${SHELL_CSS}</style>
+<style>${css}${SHELL_CSS}${dataPage ? MODEL_CSS : ""}</style>
 </head>
 <body class="sb">
 ${icons}
@@ -1292,7 +1341,7 @@ ${home}
 <section data-view="map" hidden>
 ${mapView}
 </section>
-<section data-view="checks" hidden>
+${dataPage ? `<section data-view="data" hidden>\n${dataPage.html}\n</section>\n` : ""}<section data-view="checks" hidden>
 ${checksView}
 </section>
 <section data-view="decisions" hidden>
@@ -1308,7 +1357,7 @@ ${style ? `<section data-view="style" hidden>\n${styleView}\n</section>\n` : ""}
 <div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog" aria-modal="true" aria-label="Search"><label class="sb-q">${icon("search", "")}<input id="sb-q" type="text" placeholder="Search ${esc(searches)}" autocomplete="off" aria-label="Search ${esc(searches)}"><span class="kbd">esc</span><button class="btn ghost" type="button" data-close>Cancel</button></label><div id="sb-scope" class="sb-scope" role="group" aria-label="Search in"></div><div id="sb-hits" class="sb-hits"></div><div class="sb-ft"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div></div>
 <script type="application/json" id="sb-data">${data}</script>
 ${runtime}
-${client ? `<script>${withSearch(client)}</script>` : ""}
+${dataPage ? `<script src="data-model.js"></script>\n` : ""}${client ? `<script>${withSearch(client)}</script>` : ""}
 </body>
 </html>
 `;

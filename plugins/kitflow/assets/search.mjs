@@ -4,7 +4,7 @@
 // data each time. A function in PAGE_SEARCH runs in the browser too, so it uses only what is in that list.
 // Owns the verbs find and section. Copied from the plugin, don't edit.
 
-// The kinds of result, in the order they show. A new kind (tables and fields) needs a line here and entries in
+// The kinds of result, in the order they show. A new kind needs a line here and entries in
 // searchEntries.
 export const KINDS = [
   { kind: "section", one: "section", many: "Sections" },
@@ -13,6 +13,8 @@ export const KINDS = [
   { kind: "decision", one: "decision", many: "Decisions" },
   { kind: "rule", one: "rule", many: "Rules" },
   { kind: "part", one: "kit part", many: "Kit parts" },
+  { kind: "table", one: "table", many: "Tables" },
+  { kind: "field", one: "field", many: "Fields" },
 ];
 
 // What can be found. name is the word people use, second another name for it, where the place it belongs to, lines
@@ -27,6 +29,9 @@ export function searchEntries(data) {
     ...data.decisions.map((d) => ({ kind: "decision", id: d.id, name: d.id, second: "", where: at(d.file) || d.from, lines: [["", d.decision]] })),
     ...(data.style?.rules ?? []).map((r) => ({ kind: "rule", id: r.id, name: r.id, second: r.title, where: "", lines: [["", r.text]] })),
     ...(data.parts ?? []).map((p) => ({ kind: "part", id: p.id, name: p.name, second: "", where: p.section, lines: [["", p.rule]], n: p.uses ? p.uses.length : 0 })),
+    // Tables and fields go by their plain and their real names; a field says which table it is in.
+    ...(data.tables ?? []).map((t) => ({ kind: "table", id: t.name, name: t.plain, second: t.name, where: t.area, lines: [["", t.about], ["", t.name.replace(/[_.]/g, " ")]], icon: t.icon })),
+    ...(data.tables ?? []).flatMap((t) => t.columns.map((c) => ({ kind: "field", id: `${t.name}.${c.name}`, table: t.name, name: `${t.plain}: ${c.label}`, second: `${t.name}.${c.name}`, where: t.area, lines: [["", c.name.replace(/_/g, " ")]], icon: t.icon }))),
   ];
 }
 
@@ -106,7 +111,7 @@ const quoted = (value) => `"${value}"`;
 // is the first line, a row is one or more lines that are kept or left out together. ask.mjs prints them.
 export const verbs = {
   find: {
-    use: "find <words> [--kind story|check|decision|rule|part|section]",
+    use: "find <words> [--kind story|check|decision|rule|part|table|field|section]",
     does: "every place that says the words, as the storybook's search box finds them",
     run(args, { data, flags }) {
       const query = args.join(" ");
@@ -116,7 +121,7 @@ export const verbs = {
       const found = searchFind(searchEntries(data), query);
       const groups = KINDS.filter((k) => !flags.kind || k.kind === flags.kind).map((k) => ({ ...k, hits: found.filter((h) => h.entry.kind === k.kind) })).filter((g) => g.hits.length);
       const words = searchWords(query);
-      const file = (e) => ({ section: "stories/sections.md", story: files.get(e.id), check: "stories/checks.md", decision: "stories/decisions.md", rule: data.style?.file ?? "STYLE.md", part: "parts.md" })[e.kind];
+      const file = (e) => ({ section: "stories/sections.md", story: files.get(e.id), check: "stories/checks.md", decision: "stories/decisions.md", rule: data.style?.file ?? "STYLE.md", part: "parts.md", table: `node kit/ask.mjs table ${e.id}`, field: `node kit/ask.mjs table ${e.table}` })[e.kind];
       const hits = groups.flatMap((g) => g.hits.map(({ entry: e, line }) => {
         const shown = line ?? (["check", "decision", "part"].includes(e.kind) ? e.lines[0] : null);
         return { kind: e.kind, id: e.id, name: e.name, title: e.second || null, where: e.where || null, status: e.status ?? null, step: line?.[2] ?? null, line: shown ? searchExcerpt(shown[1], words) : null, label: shown?.[0] || null, file: file(e) };
@@ -125,7 +130,7 @@ export const verbs = {
       return {
         ok: total > 0,
         answer: total ? `${s(total, "result")} for ${quoted(query)}: ${groups.map((g) => s(g.hits.length, g.one, g.one === "story" ? "stories" : undefined)).join(", ")}` : `Nothing${flags.kind ? ` of kind ${flags.kind}` : ""} says ${quoted(query)}. Every word must start a word somewhere in the same story, check, decision, rule or part; try fewer`,
-        rows: hits.map((h) => [`${h.kind.padEnd(8)}  ${[h.name, h.title && h.kind === "rule" ? h.title : null, h.where, h.status].filter(Boolean).join(" · ")}  ${h.file}`, ...(h.line ? [`          ${[h.label, h.line].filter(Boolean).join(" · ")}`] : [])]),
+        rows: hits.map((h) => [`${h.kind.padEnd(8)}  ${[h.name, h.title && ["rule", "table", "field"].includes(h.kind) ? h.title : null, h.where, h.status].filter(Boolean).join(" · ")}  ${h.file}`, ...(h.line ? [`          ${[h.label, h.line].filter(Boolean).join(" · ")}`] : [])]),
         json: { query, total, results: hits },
       };
     },

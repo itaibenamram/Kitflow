@@ -2,7 +2,7 @@
 // Kitflow build. Inlines kit.css and icons.svg into every src/*.html, writes the self-contained
 // pages next to this file (drawing each <pre class="model"> as a data model diagram), a markdown twin of each flow in stories/, and the storybook index.html; then validates.
 // Usage: node kit/build.mjs        (exit 1 when validation finds errors)
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,6 +13,8 @@ import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs
 import { readPage, srcPages } from "./pages.mjs";
 import { kitPage, partNameProblems, readKit, skeleton } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
+import { modelNotes } from "./model.mjs";
+import { pageData } from "./model-page.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -210,14 +212,18 @@ if (kitHtml) {
 // Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
 // because its rule and its numbers are what the owner reads.
 const layout = [];
+const model = index.model && !index.model.empty ? index.model : null;
 for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
-  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }] };
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons };
   const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);
 }
+// The whole data model once, for every page: the storybook reads it at once, a story page when a table is opened.
+if (model) writeFileSync(join(here, "data-model.js"), `window.KIT_DATA=${JSON.stringify(pageData(model))};\n`);
+else if (existsSync(join(here, "data-model.js"))) rmSync(join(here, "data-model.js"));
 writeFileSync(join(here, "index.html"), renderStorybook(index, { css, icons, runtime: RUNTIME }));
 console.log("built index.html");
 // kit/map/map.md: every story and every link, the one file an agent reads instead of every brief.
@@ -229,6 +235,8 @@ if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built pa
 const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
+if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...index.model.warnings); }
+for (const line of modelNotes(model)) console.log(line);
 if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);
 process.exit(result.errors.length ? 1 : 0);
