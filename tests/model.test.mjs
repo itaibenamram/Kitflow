@@ -308,7 +308,7 @@ test("ask fields prints a step's fields as kit markup, and pasted in they number
   assert.equal(markup.length, 6);
   // Take out what was there, paste what it printed, and the step has the same list with nothing marked by hand.
   const bare = read(dir, file).replace(/<div class="field" data-col=[\s\S]*?<\/div>/g, "").replace(/<span class="chip line" data-col=[^>]*>[^<]*<\/span>/g, "");
-  put(dir, file, bare.replace(/<h4>Linen shirt, blue, M<\/h4>/g, `$&${markup.join("")}`));
+  put(dir, file, bare.replace(/<span class="num">7<\/span>/g, `$&${markup.join("")}`));
   build(dir);
   const rows = [...read(dir, `kit/flow-${NEW}.html`).matchAll(/data-kd-row="(\d)"/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(rows)].sort(), ["1", "2", "3", "4", "5", "6"]);
