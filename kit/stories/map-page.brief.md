@@ -13,6 +13,7 @@ sources:
 depends_on: [flow-connected-stories]
 stores_data: no
 epic: 28
+section: map
 issues: [32]
 status: in development
 prs: [51]

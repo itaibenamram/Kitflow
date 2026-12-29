@@ -1,0 +1,319 @@
+// The parts of a design kit: every captioned figure of the kit page, with its name, its address and its rule; the
+// steps that use each one; and what in the kit needs attention. The build writes the answers onto the kit page and
+// into the storybook, and ask.mjs prints them, so they can't differ. Nothing is stored: it is worked out from the
+// kit page and the stories each time. Owns the verbs part and attention. Copied from the plugin, don't edit.
+//   <figure data-part="toast">              the class that is the part; where it is drawn, the part is used
+//   <figure data-apart="menu: opens up">    looks like the part "menu" and stays apart, with the reason
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cssClasses } from "./screens.mjs";
+import { closest } from "./search.mjs";
+import { text } from "./validate.mjs";
+
+const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const plain = (html) => text(String(html).replace(/<span\b[^>]*\bclass="[^"]*\bnew\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, ""));
+const attr = (attrs, name) => (attrs.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1] ?? "";
+const words = (key) => key.replaceAll("-", " ").trim().replace(/^./, (c) => c.toUpperCase());
+const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const ESTIMATE = "Counted from the class on each step's screens";
+
+// Comments, styles and scripts become spaces, so every position still fits the page they came from.
+const quiet = (html) => html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, (x) => " ".repeat(x.length));
+
+// The page's sections and figures in order. A figure may hold others (a game part has one per device); only the
+// outer one is a part, and a heading inside it is part of its demo.
+function outline(html) {
+  const out = [];
+  const page = quiet(html);
+  let depth = 0, fig = null, wrap = null;
+  for (const m of page.matchAll(/<(\/?)figure\b([^>]*)>|<(\/?)section\b([^>]*)>|<h([23])\b([^>]*)>([\s\S]*?)<\/h\5>/gi)) {
+    if (m[2] !== undefined && !m[1]) { if (!depth++) fig = { figure: m[2], at: m.index, from: m.index + m[0].length }; }
+    else if (m[1]) { if (depth && !--depth) out.push({ ...fig, to: m.index, inner: page.slice(fig.from, m.index) }); }
+    else if (depth) continue;
+    else if (m[4] !== undefined) wrap = m[3] ? null : attr(m[4], "id");
+    else if (m[5] === "2") out.push({ section: plain(m[7]), id: attr(m[6], "id") || wrap || "", own: Boolean(attr(m[6], "id")), at: m.index });
+    else out.push({ heading: plain(m[7]) });
+  }
+  return out;
+}
+
+const TITLE = /^\s*<h3\b[^>]*>([\s\S]*?)<\/h3>/i; // a figure that starts with its own name
+const idsIn = (html) => new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+const free = (taken, base) => { let id = base; for (let n = 2; taken.has(id); n++) id = `${base}-${n}`; taken.add(id); return id; };
+
+// { parts, sections }. A part's name: the heading its figure starts with, or the
+// one right above it, else its data-part or id in words, else the
+// bold words its caption starts with, else the caption's first words. id is its address: the figure's own, or
+// part-<name>. key is the class that is the part, "" when nobody has named it. shot: a game part, a picture of the
+// engine's own, which stories place by name, so its uses are exact.
+export function readKit(html) {
+  const parts = [], sections = [];
+  const taken = idsIn(html);
+  let section = null, heading = "";
+  for (const x of outline(html)) {
+    if (x.section !== undefined) {
+      section = { id: x.id || free(taken, slug(x.section) || "section"), title: x.section, parts: 0, at: x.at, own: x.own };
+      sections.push(section);
+      heading = "";
+    } else if (x.heading !== undefined) heading = x.heading;
+    else {
+      const own = attr(x.figure, "id");
+      const shot = !attr(x.figure, "data-part") && /\bpart\b/.test(attr(x.figure, "class")) && own.startsWith("part-");
+      const key = shot ? own.slice(5) : attr(x.figure, "data-part").trim();
+      const caption = [...x.inner.matchAll(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi)].at(-1)?.[1] ?? "";
+      const said = plain(caption);
+      const rule = shot && said.startsWith(`${key} `) ? said.slice(key.length + 1) : said;
+      const lead = plain(caption.replace(/^\s*<span\b[^>]*\bnew\b[\s\S]*?<\/span>/i, "").match(/^\s*<b>([\s\S]*?)<\/b>/i)?.[1] ?? "").replace(/[.:;,]$/, "");
+      const first = rule.split(/(?<=[.:;])\s|,\s/)[0].replace(/[.:;]$/, "");
+      const name = plain(x.inner.match(TITLE)?.[1] ?? "") || heading || (key && words(key)) || (own && words(own.replace(/^part-/, ""))) || lead || (first.length > 60 ? `${first.slice(0, first.lastIndexOf(" ", 60))}…` : first) || "Part";
+      const body = x.inner.replace(TITLE, "").replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "");
+      parts.push({ id: own || free(taken, `part-${slug(key || name)}`), name, key, shot, section: section?.title ?? "", rule, apart: attr(x.figure, "data-apart"), classes: [...new Set([...body.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean))], body, at: x.at, to: x.to, own: Boolean(own), foundation: /^foundations?$/i.test(section?.title ?? "") });
+      if (section) section.parts++;
+      heading = "";
+    }
+  }
+  return { parts, sections };
+}
+
+// What is wrong with the names themselves. Warnings: a wrong name counts nothing, and says so nowhere else.
+export function partNameProblems({ parts }) {
+  const out = [];
+  const seen = new Set();
+  for (const p of parts.filter((x) => x.key && !x.shot)) {
+    if (seen.has(p.key)) out.push(`src/kit.html: two figures say data-part="${p.key}"; a part has one figure and one name`);
+    else if (!p.classes.includes(p.key)) out.push(`src/kit.html: data-part="${p.key}" is no class in its own figure; it is the class that is the part, so its uses can be counted`);
+    seen.add(p.key);
+  }
+  return out;
+}
+
+// Where a class or a game part is drawn: [[story, [steps]]]. stories: { slug, steps: [{ num, drawn, parts }] } from
+// parseFlow, drawn being the class of each element on the step's screens.
+const usesOf = (stories, has) => stories.map((s) => [s.slug, s.steps.filter(has).map((st) => st.num)]).filter((u) => u[1].length);
+export function useCount(uses) {
+  return { stories: uses.length, steps: uses.reduce((n, u) => n + u[1].length, 0) };
+}
+export function useText(uses) {
+  const n = useCount(uses);
+  return `${n.stories} ${n.stories === 1 ? "story" : "stories"}, ${n.steps} ${n.steps === 1 ? "step" : "steps"}`;
+}
+
+const LOOKS = 0.75; // the share of their classes two parts have in common before the build suggests a look
+const FEW = 5; // fewer classes than this say nothing about a likeness
+const TOP = 4;
+
+// The kit page read together with the stories: each part with its uses, the classes no part explains, what needs
+// attention and which parts reach the most. css is kit.css; its own classes come after "Product components".
+export function kitUse(html, stories, css = "") {
+  const { parts, sections } = readKit(html);
+  const drawn = stories.filter((s) => s.steps.some((st) => st.drawn.length || st.parts.length));
+  const holds = (key) => (st) => st.drawn.some((c) => c.split(/\s+/).includes(key));
+  const list = parts.map((p) => ({ ...p, uses: p.key ? usesOf(drawn, p.shot ? (st) => st.parts.includes(p.key) : holds(p.key)) : [] }));
+
+  // A class that always sits on something the kit shows is a variant of it.
+  // The base's own classes, and the box around a step's frames, are the page's and not the product's. A game part is
+  // a picture, so there are no classes to compare.
+  const [base, product = ""] = css.split(/\/\* =+ *Product components/);
+  const mine = parts.some((p) => p.shot) ? new Set() : cssClasses(product);
+  for (const c of [...cssClasses(base), "step-frames"]) mine.delete(c);
+  const shown = new Set(parts.flatMap((p) => p.classes));
+  const known = new Set([...parts.map((p) => p.key).filter(Boolean), ...[...shown].filter((c) => mine.has(c))]);
+  const elements = [...new Set(drawn.flatMap((s) => s.steps.flatMap((st) => st.drawn)))].map((c) => c.split(/\s+/));
+  const loose = [...mine].filter((c) => !shown.has(c) && elements.some((e) => e.includes(c) && !e.some((x) => known.has(x))))
+    .map((c) => ({ cls: c, uses: usesOf(drawn, holds(c)) }))
+    .sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps || a.cls.localeCompare(b.cls));
+
+  // Two parts drawn with nearly the same classes. A script can't tell a copy from a part shown twice on purpose, so
+  // this only asks for a look; data-apart on either figure answers it. Page helpers (row, mute) don't count.
+  const helpers = cssClasses(css.split(/\/\* =+ *Controls/)[0]);
+  const core = (p) => p.classes.filter((c) => !helpers.has(c));
+  const says = (a, b) => a.apart.split(";").some((x) => [b.key, slug(b.name)].filter(Boolean).includes(x.split(":")[0].trim()) && x.includes(":"));
+  const alike = [];
+  const web = list.filter((p) => !p.shot && !p.foundation);
+  web.forEach((a, i) => web.slice(i + 1).forEach((b) => {
+    const A = core(a), B = core(b), same = A.filter((c) => B.includes(c)).length, all = new Set([...A, ...B]).size;
+    if (all >= FEW && same / all >= LOOKS && !says(a, b) && !says(b, a)) alike.push({ a, b, same, all });
+  }));
+
+  const first = (uses) => uses[0]?.[0];
+  // Foundations are tokens and rules, not something a story draws, so they need no name and no use.
+  const findings = [
+    ...(drawn.length ? list.filter((p) => p.key && !p.uses.length && !p.foundation).map((p) => ({ kind: "unused", name: p.name, part: p.id, fix: "draw it in a story, or take it out of the kit" })) : []),
+    ...loose.map((l) => ({ kind: "unexplained", name: l.cls, part: `.${l.cls}`, stories: l.uses.length, first: first(l.uses), uses: l.uses, fix: `in ${count(l.uses.length, "story", "stories")}: add a figure for it, or use a part that does the same` })),
+    ...alike.map(({ a, b, same, all }) => ({ kind: "alike", name: `${a.name}, ${b.name}`, part: a.id, other: b.id, same, all, fix: `${same} of ${all} classes are the same: merge them, or note why not with data-apart` })),
+    ...list.filter((p) => !p.key && !p.foundation).map((p) => ({ kind: "no name", name: p.name, part: p.id, section: p.section, fix: `add data-part="the class that is the part" to its figure` })),
+  ];
+  const reach = list.filter((p) => p.uses.length && !p.foundation).sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps).slice(0, TOP).map((p) => ({ name: p.name, part: p.id, ...useCount(p.uses) }));
+  return {
+    parts: list.map(({ id, name, key, shot, section, rule, uses, foundation }) => ({ id, name, key, section, rule, uses, exact: shot, ...(foundation ? { foundation } : {}), like: alike.flatMap((x) => (x.a.id === id ? [x.b.id] : x.b.id === id ? [x.a.id] : [])) })),
+    sections: sections.map(({ id, title, parts: n }) => ({ id, title, parts: n })),
+    loose, findings, reach, drawn: drawn.length,
+  };
+}
+
+// The stories of a list of uses under their section, else their epic, in the storybook's order. Runs in the browser
+// too, so it uses nothing but its arguments.
+export function usesBySection(uses, data) {
+  const groups = new Map((data.sections || []).map((x) => [x.title, []]));
+  for (const [slug, steps] of uses) {
+    const story = data.stories.find((s) => s.slug === slug);
+    if (!story) continue;
+    const title = story.sectionTitle || (groups.size && data.sections.length ? "Not yet placed" : story.epicTitle || "Stories");
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push({ story, steps });
+  }
+  return [...groups].filter((g) => g[1].length).map(([title, list]) => ({ title, list }));
+}
+
+// The functions above that the storybook's page runs too; each uses only its arguments and the others.
+export const PAGE_PARTS = [useCount, useText, usesBySection];
+
+// The kit page as the build writes it: every section and part gets its address, each part the number of steps that
+// use it, and the page starts with what needs attention. The links go through index.html, so they work in the
+// storybook and in a kit page opened by itself.
+export function kitPage(page, kit, nameOf = (s) => s) {
+  const { parts, sections } = readKit(page);
+  const edits = [];
+  const say = new Map(kit.parts.map((p) => [p.id, p]));
+  for (const x of sections) edits.push([x.at + 3, `${x.own || page.includes(`id="${x.id}"`) ? "" : ` id="${x.id}"`} data-kit-sec="${x.id}"`]);
+  for (const p of parts) {
+    if (!p.own) edits.push([p.at + 7, ` id="${p.id}"`]);
+    const used = say.get(p.id);
+    if (!used || (used.foundation && !used.key)) continue;
+    const label = !used.key ? "No name yet" : used.uses.length ? `Used in ${useText(used.uses)}` : kit.drawn ? "No story uses it" : "";
+    if (label) edits.push([p.to, `<p class="kit-used"><a href="index.html#kit~${encodeURIComponent(p.id)}">${label}</a></p>`]);
+  }
+  const top = attentionHtml(kit, nameOf);
+  // In front of the first section, with the element that wraps it when there is one.
+  const main = quiet(page).search(/<div class="page/i);
+  const start = main < 0 ? -1 : quiet(page).slice(main).search(/(?:<section\b[^>]*>\s*)?<h2\b/i);
+  if (start >= 0) edits.push([main + start, `${top}\n`]);
+  // From the end, so a position stays right; at the same place the later one goes in first.
+  let out = page;
+  edits.map((e, i) => [...e, i]).sort((a, b) => b[0] - a[0] || b[2] - a[2]).forEach(([at, add]) => { out = out.slice(0, at) + add + out.slice(at); });
+  return out.replace(/<\/head>/i, `${KIT_PAGE_CSS}\n</head>`);
+}
+
+const KIT_PAGE_CSS = `<style>/* kitflow-kit-page */
+.kit-att{margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overflow:hidden;font-size:var(--fs-sm)}
+.kit-att-t{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--sunk);font-weight:600}
+.kit-att-t span{padding:0 7px;border-radius:6px;background:var(--warnb);color:var(--warn);font-size:var(--fs-xs)}
+.kit-att-h{padding:10px 14px 2px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--mute)}
+.kit-att a{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 14px;border-top:1px solid var(--line);color:var(--ink2);text-decoration:none}
+.kit-att .kit-att-h+a{border-top:0}
+.kit-att a:hover{background:var(--sunk)}
+.kit-att b{flex:0 1 auto;min-width:0;color:var(--ink);font-weight:500}
+.kit-att b.cls{font-family:var(--mono);font-size:var(--fs-xs)}
+.kit-att i{flex:1;min-width:0;font-style:normal;font-size:var(--fs-xs);color:var(--mute)}
+.kit-att em{flex:none;font-style:normal;font-size:var(--fs-xs);color:var(--acc)}
+.kit-att p{margin:0;padding:10px 14px;border-top:1px solid var(--line);color:var(--mute)}
+.kit-att details{border-top:1px solid var(--line)}
+.kit-att summary{padding:8px 14px;font-size:var(--fs-xs);color:var(--acc);cursor:pointer}
+.page figure>h3:first-child{margin:0 0 10px}
+.kit-used{margin:8px 0 0}
+.kit-used a{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--ink2);font-size:var(--fs-xs);font-weight:500;text-decoration:none;position:relative}
+.kit-used a:hover{border-color:var(--line2);color:var(--ink)}
+@media (max-width:720px){.kit-att a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;min-height:44px;align-content:center}.kit-att b,.kit-att i{grid-column:1}.kit-att em{grid-area:1/2/3/3;align-self:center}.kit-att summary{min-height:44px;box-sizing:border-box;padding-top:14px}.kit-used a::after{content:"";position:absolute;inset:-12px 0}}
+</style>`;
+
+const KINDS = [
+  ["unused", "No story uses it", "Open"],
+  ["unexplained", "Stories draw it, the kit doesn't explain it", "Show where"],
+  ["alike", "These look alike. An agent can compare them, and you decide", "Compare"],
+  ["no name", "No name yet, so nobody can ask where it is used", "Open"],
+];
+const SHOW = 5; // of each kind; the rest opens in place
+
+function attentionHtml(kit, nameOf) {
+  const why = (f) => (f.kind === "unexplained" ? `in ${count(f.stories, "story", "stories")}, first in ${nameOf(f.first)}` : f.kind === "alike" ? `${f.same} of ${f.all} classes are the same` : f.kind === "unused" ? "never drawn in a story" : f.section);
+  const link = (f) => `index.html#${encodeURIComponent(f.kind === "unexplained" || f.kind === "alike" ? "kit" : `kit-${f.part}`)}${f.kind === "unexplained" || f.kind === "alike" ? `~${encodeURIComponent(f.part)}` : ""}`;
+  const row = (go) => (f) => `<a href="${link(f)}"><b${f.kind === "unexplained" ? ` class="cls"` : ""}>${esc(f.name)}</b><i>${esc(why(f))}</i><em>${go}</em></a>`;
+  const groups = KINDS.map(([kind, head, go]) => [head, kit.findings.filter((f) => f.kind === kind).map(row(go))]).filter((g) => g[1].length);
+  const list = groups.map(([head, rows]) => `<div class="kit-att-h">${head}</div>${rows.slice(0, SHOW).join("")}${rows.length > SHOW ? `<details><summary>${rows.length - SHOW} more</summary>${rows.slice(SHOW).join("")}</details>` : ""}`).join("");
+  const fine = kit.drawn ? "Nothing to fix: every part has a name and a story that uses it, and stories draw nothing the kit doesn't explain." : "Nothing to fix yet: every part has a name. Once a story is drawn, this says which parts it uses.";
+  const reach = kit.reach.length ? `<div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div>${kit.reach.map((r) => `<a href="index.html#kit~${encodeURIComponent(r.part)}"><b>${esc(r.name)}</b><i>${count(r.stories, "story", "stories")}, ${count(r.steps, "step")}</i><em>Show where</em></a>`).join("")}</div>` : "";
+  return `<div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention${kit.findings.length ? ` <span>${kit.findings.length}</span>` : ""}</div>${list || `<p>${fine}</p>`}</div>${reach}`;
+}
+
+// A part's markup in short, for parts.md and `ask part`: tags and classes, a.b(c + d ×3). Elements that carry no class
+// and hold none are left out; the same shape several times in a row is written once, "×n".
+export function skeleton(html) {
+  const VOID = /^(?:area|br|col|hr|img|input|link|meta|source|use|wbr|path|circle|rect|line)$/;
+  const root = { kids: [] };
+  const open = [root];
+  for (const [, close, tag, attrs, self] of html.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*?)(\/?)>/gi)) {
+    const name = tag.toLowerCase();
+    if (close) { const at = open.findLastIndex((n) => n.name === name); if (at > 0) open.length = at; continue; }
+    const node = { name, classes: attr(attrs, "class").split(/\s+/).filter(Boolean), kids: [] };
+    open.at(-1).kids.push(node);
+    if (!self && !VOID.test(name)) open.push(node);
+  }
+  const shape = (nodes) => {
+    const out = [];
+    for (const n of nodes) {
+      const inner = n.name === "svg" ? "" : shape(n.kids);
+      if (!n.classes.length && !inner) continue;
+      const line = `${n.name === "div" && n.classes.length ? "" : n.name}${n.classes.map((c) => `.${c}`).join("")}${inner ? `(${inner})` : ""}`;
+      if (out.at(-1)?.line === line) out.at(-1).n++;
+      else out.push({ line, n: 1 });
+    }
+    return out.map((o) => (o.n > 1 ? `${o.line} ×${o.n}` : o.line)).join(" + ");
+  };
+  return shape(root.kids);
+}
+
+const quoted = (v) => `"${v}"`;
+const TELL = { unused: ["part no story uses", "parts no story uses"], unexplained: ["class no part explains", "classes no part explains"], alike: ["pair that looks alike", "pairs that look alike"], "no name": ["part with no name", "parts with no name"] };
+
+export const verbs = {
+  part: {
+    use: "part <name>",
+    does: "a part of the kit: its rule, its markup and every story and step that uses it; ask before you draw one or change one",
+    run(args, { data, kitDir }) {
+      const name = args.join(" ").trim();
+      const all = data.parts ?? [];
+      if (!name) return { ok: false, answer: `part needs a name: node kit/ask.mjs part ${all.find((p) => p.key)?.key ?? "toast"}` };
+      const same = (v) => String(v).toLowerCase() === name.toLowerCase();
+      const p = all.find((x) => x.key && same(x.key)) ?? all.find((x) => same(x.name) || same(x.id) || same(x.id.replace(/^part-/, "")));
+      const called = (x) => `${x.key || x.id.replace(/^part-/, "")} (${x.name})`;
+      if (!p) return { ok: false, answer: `No part ${quoted(name)}. Closest: ${closest(name, all.map((x) => ({ ...x, names: [x.key || x.id, x.name] }))).map(called).join(", ")}`, json: { error: "unknown part", name } };
+      const src = join(kitDir, "src", "kit.html");
+      const web = !p.exact && existsSync(src);
+      const page = web ? readFileSync(src, "utf8") : "";
+      const at = web ? readKit(page).parts.find((x) => x.id === p.id) : null;
+      const line = at ? page.slice(0, at.at).split("\n").length : null;
+      const markup = p.exact ? `<img data-part="${p.key}">` : at ? skeleton(at.body) : "";
+      const groups = usesBySection(p.uses, data);
+      const width = Math.max(0, ...groups.map((g) => g.title.length));
+      const used = !p.key ? "has no name yet, so its uses can't be counted: add data-part to its figure" : p.uses.length ? `is used in ${useText(p.uses)}${p.exact ? "" : ", by its class (an estimate)"}` : "is used in no story";
+      return {
+        ok: true,
+        answer: `${p.name}${p.key ? ` (${p.key})` : ""} ${used}. ${p.section}`.trim(),
+        rows: [
+          [`Rule    ${p.rule || "no caption"}`, ...(markup ? [`Markup  ${markup}`] : []), ...(line ? [`        kit/src/kit.html, line ${line}`] : [])],
+          ...groups.map((g, i) => [...(i ? [] : [""]), `${g.title.padEnd(width)}  ${g.list.map((u) => `${u.story.short || u.story.title} ${u.steps.join(", ")}`).join(" · ")}`]),
+        ],
+        json: { name: p.name, part: p.key || null, section: p.section, rule: p.rule, markup, file: line ? "src/kit.html" : null, line, estimate: Boolean(p.key) && !p.exact, ...useCount(p.uses), uses: groups.flatMap((g) => g.list.map((u) => ({ section: g.title, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
+      };
+    },
+  },
+  attention: {
+    use: "attention",
+    does: "what in the kit needs attention, each with what to do, and the parts whose change reaches the most stories",
+    run(_args, { data }) {
+      if (!data.kit) return { ok: false, answer: "This project has no kit page yet" };
+      const { findings, reach } = data.kit;
+      const parts = Object.entries(TELL).map(([kind, [one, many]]) => [findings.filter((f) => f.kind === kind).length, one, many]).filter((x) => x[0]);
+      const width = Math.min(44, Math.max(0, ...findings.map((f) => f.name.length)));
+      return {
+        ok: true,
+        answer: findings.length ? `${count(findings.length, "thing")} in the kit ${findings.length === 1 ? "needs" : "need"} attention: ${parts.map(([n, one, many]) => count(n, one, many)).join(", ")}` : "Nothing in the kit needs attention",
+        rows: findings.map((f) => [`${f.kind.padEnd(11)} ${(f.name.length > width ? `${f.name.slice(0, width - 1)}…` : f.name).padEnd(width)}  ${f.fix}`]),
+        after: reach.length ? `A change here reaches the most: ${reach.map((r, i) => `${r.name} ${i ? r.stories : count(r.stories, "story", "stories")}`).join(" · ")}` : null,
+        json: { findings: findings.map(({ kind, name, part, other, uses, fix }) => ({ kind, name, part: part.replace(/^\./, ""), ...(other ? { other } : {}), ...(uses ? { uses: uses.map(([story, steps]) => ({ story, steps })) } : {}), fix })), reach },
+      };
+    },
+  },
+};
+export { ESTIMATE };

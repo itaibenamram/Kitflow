@@ -1,5 +1,6 @@
 // The storybook in a real browser: the Relay example at 1280×800 and on a 390×844 phone (story K1).
 // Needs Playwright; where it isn't installed, these are skipped rather than failed.
+import { build as buildKit, madeUpKit } from "./made-up-kit.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ const skip = !chromium && "playwright is not installed";
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -82,7 +83,7 @@ test("desktop: / and Ctrl+K open one search, and Enter on a check opens its stor
     await page.keyboard.press("/");
     assert.equal(await page.isVisible("#sb-pal"), true);
     await page.keyboard.type("L6.3");
-    assert.match(await page.textContent("#sb-hits"), /Checks[\s\S]*L6\.3[\s\S]*the secret is shown once[\s\S]*Read room status from scripts with a personal API key · step 3/);
+    assert.match(await page.textContent("#sb-hits"), /Checks[\s\S]*L6\.3[\s\S]*Read room status from scripts with a personal API key · step 3[\s\S]*the secret is shown once/);
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => location.hash === "#flow-local-api");
     assert.equal(await page.isVisible("#sb-pal"), false);
@@ -108,7 +109,7 @@ test("desktop: the kit and a story fill the height under one bar, with the story
     let f = await fill();
     assert.ok(Math.abs(f.frame.bottom - f.win) <= 1 && f.frame.height > 700, `kit frame fills the height: ${JSON.stringify(f)}`);
     assert.equal(await frame.isVisible(".kit-bar"), false, "the kit's own bar is hidden inside the storybook");
-    assert.ok((await frame.$$(".kit-chips a.chip")).length >= 3, "its section links became chips");
+    assert.equal(await page.locator(".sb-ksecs .sb-srow:visible").count(), 9, "its section links are in the sidebar");
     await page.click('.sb-top [data-scheme="dark"]');
     await frame.waitForFunction(() => document.documentElement.style.colorScheme === "dark");
     await page.goto(`${url}#flow-local-api`);
@@ -174,7 +175,7 @@ test("phone: the sidebar is a drawer with 44px rows, KPIs are two by two, and ta
     assert.equal(await page.$eval(".sb-kpis", (k) => getComputedStyle(k).gridTemplateColumns.split(" ").length), 2);
     await page.click("#sb-menu");
     assert.equal(await page.isVisible("nav.sb-side"), true);
-    const heights = await page.$$eval("nav.sb-side .sb-srow", (rows) => rows.map((r) => r.getBoundingClientRect().height));
+    const heights = await page.$$eval("nav.sb-side .sb-srow", (rows) => rows.filter((r) => r.offsetParent).map((r) => r.getBoundingClientRect().height));
     assert.ok(heights.length && heights.every((h) => h >= 44), `drawer rows are 44px: ${heights}`);
     await page.click(".sb-scrim", { position: { x: 370, y: 400 } });
     assert.equal(await page.isVisible("nav.sb-side"), false, "tapping outside closes the drawer");
@@ -341,4 +342,230 @@ test("desktop: search finds a rule by its number or its words, and Enter opens t
     await page.goto(page.url().replace(/#.*$/, "#style-S2"));
     await page.waitForSelector('[data-rule-id="S2"].sb-flash');
     assert.equal(await page.isVisible('[data-rule-id="S2"]'), true);
+  }));
+
+// Sections and search (K14) on 182 made-up stories, typed for real.
+async function bigStorybook(viewport, fn) {
+  const dir = madeUpKit();
+  const run = buildKit(dir);
+  assert.equal(run.status, 0, run.out);
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${pathToFileURL(join(dir, "index.html")).href}#home`);
+    await fn(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(dir, { recursive: true });
+  }
+}
+const typed = async (page, words) => {
+  await page.fill("#sb-q", "");
+  await page.locator("#sb-q").pressSequentially(words);
+  return page.$$eval("#sb-hits .sb-hit", (hs) => hs.map((h) => ({ name: h.querySelector(".t b").textContent, line: h.querySelector(".snip")?.textContent ?? "" })));
+};
+
+test("desktop: a story is found by any words in any order, each the start of a word in its name, section or steps (K14.6)", { skip }, () =>
+  bigStorybook({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    for (const words of ["heavy couriers", "couriers heavy", "cour hea parcel", "import couriers", "checkout weigh"]) assert.deepEqual((await typed(page, words)).map((h) => h.name), ["Checkout import"], words);
+    assert.deepEqual(await typed(page, "ouriers"), [], "the start of a word, not its middle");
+    assert.deepEqual((await typed(page, "import stock")).map((h) => h.name)[0], "Stock import");
+    await typed(page, "heavy couriers");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#flow-checkout-import-52");
+  }));
+
+test("desktop: a result found by its text shows the step and the line that matched, and names come before sections before text (K14.7)", { skip }, () =>
+  bigStorybook({ width: 1280, height: 800 }, async (page) => {
+    await page.keyboard.press("/");
+    const [hit] = await typed(page, "heavy couriers");
+    assert.match(hit.line, /^Screen 2, planned · Weigh the parcel\. .*heavy parcel needs two couriers/);
+    assert.deepEqual(await page.$$eval("#sb-hits .snip mark", (ms) => ms.map((m) => m.textContent)), ["heavy", "couriers"]);
+    const names = await typed(page, "catalog history");
+    assert.equal(names[0].name, "Catalog history");
+    assert.equal(names[0].line, "", "found by its name: no line");
+    await typed(page, "hand");
+    assert.match(await page.textContent("#sb-hits .sb-hit.hi"), /Hand off from planning/);
+  }));
+
+test("phone: the drawer has the sections, the search the same results in one column, rows are 44px and nothing scrolls sideways (K14.9)", { skip }, () =>
+  bigStorybook({ width: 390, height: 844 }, async (page) => {
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    const low = (selector) => page.$$eval(selector, (els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim().slice(0, 40)));
+    assert.equal(await sideways(), 0);
+    await page.click("#sb-menu");
+    assert.equal(await page.locator('.sb-side .sb-sgroup[data-fold^="side-section-"]').count(), 14);
+    assert.deepEqual(await low(".sb-side .sb-srow, .sb-side .sb-side-head"), []);
+    await page.locator(".sb-side .sb-find").click();
+    assert.deepEqual((await typed(page, "heavy couriers")).map((h) => h.name), ["Checkout import"]);
+    assert.equal((await typed(page, "delivery")).filter((h) => h.name.startsWith("Delivery ")).length, 7);
+    assert.deepEqual(await low("#sb-hits .sb-hit"), []);
+    const lefts = await page.$$eval("#sb-hits .sb-hit", (hs) => [...new Set(hs.map((h) => Math.round(h.getBoundingClientRect().left)))]);
+    assert.equal(lefts.length, 1, "one column");
+    assert.equal(await sideways(), 0);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash === "#section-delivery");
+    assert.ok(await page.locator('[data-section="delivery"]').isVisible());
+    assert.equal(await sideways(), 0);
+  }));
+
+// The kit inside the storybook (K15), on the Relay kit.
+const place = (page) => page.evaluate(() => ({
+  hash: location.hash,
+  back: document.getElementById("sb-back").hidden ? null : document.getElementById("sb-back").textContent,
+  part: document.getElementById("sb-part").hidden ? null : document.querySelector(".sb-part-h b").textContent,
+}));
+const inFrame = (page) => page.frameLocator("#sb-frame").locator("body");
+const scrolled = (page) => inFrame(page).evaluate(() => Math.round(scrollY));
+const scrollTo = async (page, y) => { await inFrame(page).evaluate((_, to) => scrollTo({ top: to, behavior: "instant" }), y); await page.waitForTimeout(80); };
+async function until(what, want) {
+  let got;
+  for (let i = 0; i < 60; i++) { got = await what(); try { assert.deepEqual(got, want); return; } catch { await new Promise((r) => setTimeout(r, 50)); } }
+  assert.deepEqual(got, want);
+}
+
+test("desktop: the kit's section in view is marked as the page scrolls, and picking one goes there (K15.1)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    assert.equal(await page.locator(".sb-ksecs .sb-srow:visible").count(), 0, "folded away until the kit is open");
+    await page.click(".sb-side [data-route=kit]");
+    const marked = () => page.$$eval(".sb-ksecs .on", (a) => a.map((x) => x.dataset.ksec));
+    await until(marked, []);
+    for (const id of ["messages", "states", "controls"]) {
+      await page.click(`[data-ksec=${id}]`);
+      await until(marked, [id]);
+      assert.equal(await page.evaluate(() => location.hash), `#kit-${id}`);
+    }
+    const top = await inFrame(page).evaluate(() => document.getElementById("agents").getBoundingClientRect().top + scrollY);
+    await scrollTo(page, top - 20);
+    await until(marked, ["agents"]);
+    assert.equal(await page.locator(".sb-side [data-route=kit].on").count(), 1, "and the kit's own row stays marked");
+    // The address alone opens it there.
+    await page.goto(`${url}?again#kit-work`);
+    await until(marked, ["work"]);
+    assert.ok((await scrolled(page)) > 500);
+  }));
+
+test("desktop: from a story, every page of the storybook starts with the way back to its place, and a story opened from a part goes back to the part (K15.2)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    await page.goto(`${url}#flow-local-api`);
+    await frameOf(page, "flow-local-api.html?sb");
+    for (const [i, to] of ["kit", "map", "checks", "decisions", "style"].entries()) {
+      const y = 700 + i * 150;
+      await scrollTo(page, y);
+      if (!(await page.locator(`.sb-side [data-route=${to}]`).count())) continue;
+      await page.click(`.sb-side [data-route=${to}]`);
+      await until(() => place(page), { hash: `#${to}`, back: "Local API", part: null });
+      if (to === "map") { await page.click(".sb-side [data-route=checks]"); assert.equal((await place(page)).back, "Local API", "still, from one such page to the next"); }
+      await page.click("#sb-back");
+      await until(() => place(page), { hash: "#flow-local-api", back: null, part: null });
+      await until(() => scrolled(page), y);
+    }
+    await page.click(".sb-side [data-route=home]");
+    assert.equal((await place(page)).back, null);
+    await page.click(".sb-side [data-route=kit]");
+    assert.equal((await place(page)).back, null, "nothing to go back to from home");
+    await page.goto(`${url}?part#kit~part-wi`);
+    await page.locator(".sb-use .s a").first().click();
+    await until(async () => (await place(page)).back, "Work card");
+    await page.click("#sb-back");
+    await until(() => place(page), { hash: "#kit~part-wi", back: null, part: "Work card" });
+  }, (dir) => { const f = join(dir, "stories/local-api.brief.md"); writeFileSync(f, readFileSync(f, "utf8").replace(/^short:.*\n/m, "").replace(/^title:/m, "short: Local API\ntitle:")); }));
+
+test("desktop: the browser's back returns from the kit to the story as it was, and the page is not loaded again (K15.3)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    await page.goto(`${url}#flow-local-api`);
+    await frameOf(page, "flow-local-api.html?sb");
+    await scrollTo(page, 1100);
+    await page.evaluate(() => { window.mark = 1; });
+    await inFrame(page).evaluate(() => { window.mark = 1; });
+    await page.click(".sb-side [data-route=kit]");
+    await page.click("[data-ksec=messages]");
+    await page.goBack();
+    await until(async () => (await place(page)).hash, "#kit");
+    await page.goBack();
+    await until(async () => (await place(page)).hash, "#flow-local-api");
+    await until(() => scrolled(page), 1100);
+    assert.deepEqual([await page.evaluate(() => window.mark), await inFrame(page).evaluate(() => window.mark)], [1, 1], "neither the storybook nor the story was loaded again");
+  }));
+
+test("desktop: a kit part from search opens beside the page, live, with its rule, and Esc closes it with nothing moved (K15.4)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page, url) => {
+    await page.goto(`${url}#flow-local-api`);
+    await frameOf(page, "flow-local-api.html?sb");
+    await scrollTo(page, 900);
+    await page.keyboard.press("/");
+    await typed(page, "toast undo safe");
+    await page.keyboard.press("Enter");
+    await until(() => place(page), { hash: "#flow-local-api~part-toast", back: null, part: "Toast" });
+    const live = await frameOf(page, "part=part-toast");
+    await live.waitForSelector("html.ready .toast");
+    assert.deepEqual(await live.$$eval("figure", (fs) => fs.filter((f) => f.offsetParent).map((f) => f.id)), ["part-toast"], "that part alone");
+    assert.match(await page.textContent("#sb-part"), /Toast: one line, an undo where it's safe/);
+    assert.equal(await page.getAttribute("#sb-part .sb-part-f .btn", "href"), "#kit-part-toast");
+    assert.equal(await scrolled(page), 900);
+    await page.keyboard.press("Escape");
+    await until(() => place(page), { hash: "#flow-local-api", back: null, part: null });
+    assert.equal(await scrolled(page), 900);
+    // Esc works from inside the page too, and Open in the kit goes to the part, with the way back.
+    await page.goForward();
+    await until(async () => (await place(page)).part, "Toast");
+    await inFrame(page).press("Escape");
+    await until(async () => (await place(page)).part, null);
+    await page.keyboard.press("/");
+    await typed(page, "toast undo safe");
+    await page.keyboard.press("Enter");
+    await page.click("#sb-part .sb-part-f .btn");
+    // The address changes a moment before the page does.
+    await until(async () => { const p = await place(page); return [p.hash, !!p.back, p.part]; }, ["#kit-part-toast", true, null]);
+    const kit = await frameOf(page, "kit.html?sb&scheme=light%20dark#");
+    assert.ok(await kit.$eval("#part-toast", (f) => { const r = f.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "in view");
+  }));
+
+test("desktop: a step in a part's list opens the story at that step; the kit page and search say how many use it (K15.8)", { skip }, () =>
+  open({ width: 1280, height: 800 }, async (page) => {
+    await page.click(".sb-side [data-route=kit]");
+    await frameOf(page, "kit.html?sb");
+    const chip = page.frameLocator("#sb-frame").locator("#part-wi .kit-used a");
+    const count = (await chip.innerText()).match(/^Used in (\d+) stor(?:y|ies), \d+ steps?$/)[1];
+    await chip.click();
+    await until(async () => (await place(page)).part, "Work card");
+    const step = page.locator(".sb-use .s a").last();
+    const [href, n] = [await step.getAttribute("href"), await step.getAttribute("data-step")];
+    await step.click();
+    await until(async () => (await place(page)).hash, href);
+    const top = () => page.frameLocator("#sb-frame").locator(`#step-${n}`).evaluate((s) => { const r = s.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > 0; });
+    await until(top, true);
+    await page.keyboard.press("/");
+    await typed(page, "work card");
+    assert.match(await page.locator('#sb-hits [href*="part-wi"]').first().innerText(), new RegExp(`used in ${count} stor`));
+  }));
+
+test("phone: the drawer has the kit's sections as 44px rows, a part fills the screen, the way back is in the bar, nothing sideways (K15.6)", { skip }, () =>
+  open({ width: 390, height: 844 }, async (page, url) => {
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    await page.goto(`${url}#flow-local-api`);
+    await page.click("#sb-menu");
+    await page.click(".sb-side [data-route=kit]");
+    await page.click("#sb-menu");
+    const rows = await page.$$eval(".sb-ksecs .sb-srow", (rs) => rs.map((r) => r.getBoundingClientRect().height));
+    assert.ok(rows.length === 9 && rows.every((h) => h >= 44), String(rows));
+    await page.click("[data-ksec=overlays]");
+    const bar = await page.evaluate(() => ["sb-menu", "sb-back"].map((id) => document.getElementById(id).getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right), r.height]));
+    assert.ok(bar[1][0] >= bar[0][1] && bar[1][0] - bar[0][1] < 20 && bar[1][2] >= 44, `right after the menu button: ${JSON.stringify(bar)}`);
+    assert.equal(await sideways(), 0);
+    await page.frameLocator("#sb-frame").locator("#part-toast .kit-used a").click();
+    await until(async () => (await place(page)).part, "Toast");
+    assert.deepEqual(await page.$eval("#sb-part", (p) => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }), [0, 0, 390, 844]);
+    assert.equal(await sideways(), 0);
+    await page.click("[data-part-close]");
+    await until(async () => (await place(page)).part, null);
+    for (const f of ["kit.html", "flow-local-api.html"]) {
+      await page.goto(url.replace("index.html", f));
+      assert.equal(await sideways(), 0, f);
+      assert.ok((await page.$eval(".kit-home", (a) => a.getBoundingClientRect().height)) >= 44);
+    }
   }));

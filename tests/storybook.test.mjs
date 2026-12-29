@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -360,7 +360,7 @@ test("one search index holds stories by name and short name, checks with their s
   assert.deepEqual(d.checks.find((c) => c.id === "L6.3"), { id: "L6.3", check: "the secret is shown once; only its hash is stored", status: "not started", state: "not started", flow: "flow-local-api", file: "flow-local-api.html", num: 6, step: "3", stepTitle: "See it once" });
   assert.deepEqual(d.decisions, [{ id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", from: "flow-first-launch", file: null }]);
   assert.match(html, /<div id="sb-pal" class="sb-pal-wrap" hidden><div class="sb-pal" role="dialog"/);
-  assert.match(html, /data-find aria-label="Search stories, checks, decisions and rules">[\s\S]*?<span class="kbd">⌘K<\/span>/);
+  assert.match(html, /data-find aria-label="Search stories, checks, decisions, rules and kit parts">[\s\S]*?<span class="kbd">⌘K<\/span>/);
   // In the checks view a story named by short: reads by that name.
   assert.match(rowOf(view(html, "checks").split('data-by="status"')[1], "L6.3"), />Room status API · step 3</);
   rmSync(dir, { recursive: true });
@@ -387,13 +387,39 @@ test("a page opened inside the storybook hides its own bar and takes the storybo
     const head = html.split("<body")[0];
     assert.match(head, /kitflow-embed[\s\S]*classList\.add\('in-storybook'\)[\s\S]*html\.in-storybook \.kit-bar\{display:none\}/);
     assert.match(head, /r\.style\.colorScheme=s/);
-    // A story page has its own bar of screens and closed rows instead of the section chips.
-    if (page === "kit.html") assert.match(html, /<div class="page">\s*<nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#/, `${page}: the section chips are built in, not added late`);
+    assert.doesNotMatch(html, /kit-chips/, "the kit's sections are in the storybook's sidebar");
     assert.match(runtime, /if\(SCHEMES\.includes\(d\.kitScheme\)\)set\(d\.kitScheme\)/);
     assert.doesNotMatch(runtime, /typeof/);
   }
   assert.match(readFileSync(join(root, "plugins/kitflow/assets/kit.base.css"), "utf8"), /html\.in-storybook \.kit-bar \{ display: none; \}/);
   assert.match(storybookHtml(dir), /u\.search='\?sb&scheme='/);
+  rmSync(dir, { recursive: true });
+});
+
+test("the kit's sections are under its row with their number of parts, each at its own address (K15.1)", () => {
+  const dir = relayCopy();
+  const html = storybookHtml(dir);
+  const side = html.split('<div class="sb-ksecs">')[1].split("</div>")[0];
+  assert.match(html, /data-route="kit">.*<\/a><div class="sb-ksecs">/, "right under the kit's row");
+  const rows = [...side.matchAll(/href="#kit-([^"]+)" data-ksec="([^"]+)" title="([^"]+)"><span class="t">[^<]+<\/span>(?:<span class="n">(\d+)<\/span>)?/g)].map((m) => [m[1], m[2], m[3], Number(m[4] ?? 0)]);
+  assert.deepEqual(rows.map((r) => r[2]), ["Foundations", "Controls", "Agents", "Messages", "Work and decisions", "Composer", "Window", "Overlays and feedback", "Empty, error, loading"]);
+  assert.equal(rows.reduce((n, r) => n + r[3], 0), 22);
+  const kit = readFileSync(join(dir, "kit.html"), "utf8");
+  for (const [address, id] of rows) {
+    assert.equal(address, id);
+    assert.match(kit, new RegExp(`<h2 data-kit-sec="${id}" id="${id}"`), "the address is there, and the page can say when it is in view");
+  }
+  rmSync(dir, { recursive: true });
+});
+
+test("a kit, story and screen page starts its own bar with a link to the storybook at that page (K15.5)", () => {
+  const dir = relayCopy();
+  storybookHtml(dir);
+  const pages = readdirSync(dir).filter((n) => /^(kit|flow-.*|screen-.*)\.html$/.test(n));
+  assert.ok(pages.includes("kit.html") && pages.some((n) => n.startsWith("flow-")) && pages.some((n) => n.startsWith("screen-")));
+  for (const n of pages) assert.match(readFileSync(join(dir, n), "utf8"), new RegExp(`<div class="kit-bar[^"]*"><a class="kit-home" href="index\\.html#${n.replace(".html", "")}"><svg[^>]*>.{0,60}</svg>Storybook</a>`), n);
+  // It is a link and nothing more: a page opened alone stays where it is (D-37).
+  assert.doesNotMatch(readFileSync(join(dir, "kit.html"), "utf8"), /location\s*=|location\.(?:href|replace|assign)/);
   rmSync(dir, { recursive: true });
 });
 
@@ -408,7 +434,7 @@ test("a link a page writes as Flow N reads as that story's name; the bar and pag
   assert.match(page, /<a href="flow-x\.html">Flow 99<\/a>/);
   assert.match(readFileSync(join(dir, "src/flow-hand-off.html"), "utf8"), />Flow 6<\/a>/, "the source is left alone");
   assert.match(html, /a\.title=dir\+': '\+s\.title/);
-  assert.match(html, /\$\('sb-crumb'\)\.textContent=s\.epicTitle\?s\.epicTitle\+' ›'/);
+  assert.match(html, /crumb\(s\.sectionTitle\|\|s\.epicTitle,/);
   assert.equal(dataOf(html).stories[0].epicTitle, "Rooms that work together");
   rmSync(dir, { recursive: true });
 });

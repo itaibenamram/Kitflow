@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
-<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(P.has('part'))r.classList.add('kit-one');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-home{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 9px 0 6px;border:1px solid var(--line2);border-radius:var(--r);color:var(--ink2);font-size:var(--fs-sm);font-weight:500;text-decoration:none;white-space:nowrap}.kit-home:hover{color:var(--ink)}@media (max-width:640px){.kit-home{height:44px}html .kit-bar nav{display:none}}html.kit-one body{visibility:hidden;margin:0;background:var(--bg)}html.kit-one.ready body{visibility:visible}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -76,8 +76,9 @@ a { color: var(--acc); text-decoration: none; }
 
 /* ===== Page chrome (kit and flow pages) ===== */
 .kit-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.kit-bar nav { display: flex; flex-wrap: wrap; gap: 2px; }
-.kit-bar nav a { color: var(--mute); padding: 4px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.kit-bar nav { display: flex; flex-wrap: wrap; }
+.kit-bar:has(> nav) > b { white-space: nowrap; }
+.kit-bar nav a { color: var(--mute); padding: 4px 6px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
 .kit-bar nav a:hover { background: var(--sunk); color: var(--ink); }
 .page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
 .page > h1, .flow-head h1 { font-size: var(--fs-h1); }
@@ -511,6 +512,69 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 
 /* A long check wraps inside its step instead of pushing the page sideways. */
 .cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+
+/* Sections and search (kit 1.7). A section has an icon and a bar of how far its stories are; never a color of its own. */
+.srow.ic { padding-left: 14px; } .srow.ic > .i { flex: none; color: var(--faint); } .srow.ic.on > .i { color: var(--sel); }
+.mix { display: inline-flex; flex: none; gap: 1px; width: 22px; height: 4px; }
+.mix i { min-width: 3px; border-radius: 2px; background: var(--line2); }
+.mix .ok { background: var(--ok); } .mix .acc { background: var(--acc); } .mix .warn { background: var(--warn); }
+.mix.big { width: 64px; height: 6px; }
+.side-head > .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .side-head > .mix { margin-left: auto; } .side-head > .mix + .n { margin-left: 0; min-width: 14px; text-align: right; }
+.fold > .fh > .for { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); }
+.fold > .fh > .say { display: inline-flex; align-items: center; gap: 10px; flex: none; font-weight: 400; font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; }
+.frame.phone .fold > .fh { flex-wrap: wrap; } .frame.phone .fold > .fh > .say { flex-basis: 100%; padding-left: 46px; }
+.palette.wide { width: min(680px, 100%); }
+.palette .scope { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.palette .hit.two { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 10px; }
+.palette .hit.two > .xs.mute { max-width: 190px; }
+.palette .hit.two > .snip { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .hit.two > .snip em { font-style: normal; color: var(--ink2); }
+.palette .hit .t b { font-weight: 500; color: var(--ink); }
+.frame.phone .palette .hit { min-height: 44px; } .frame.phone .palette .scope .fchip { height: 34px; padding: 0 12px; } .frame.phone .palette .hit.two > .snip { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.frame.phone .drawer .srow, .frame.phone .drawer .side-head { min-height: 44px; }
+.drawer { overflow: hidden; } .drawer > .side-search { flex: none; }
+/* Section bars start on one line down the page. On a phone: finger-sized filters, dates under the name, whole names. */
+.frame:not(.phone) .fold > .fh > .say { width: 276px; }
+.filters > .row + .row { margin-left: 8px; }
+.frame.phone .filters { gap: 10px 6px; }
+.frame.phone .filters .fchip { position: relative; height: 34px; padding: 0 12px; } .frame.phone .filters .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.frame.phone .filters > .row { flex: 1 0 100%; margin: 0; } .frame.phone .filters > .row > .xs { min-width: 56px; } .frame.phone .filters .seg > * { min-height: 40px; padding: 3px 12px; }
+.frame.phone .sline { position: relative; grid-template-columns: 3px minmax(0, 1fr); } .frame.phone .sline .nm { white-space: normal; } .frame.phone .sline .dt { position: absolute; right: 14px; bottom: 9px; }
+.frame.phone .palette .btn { height: 44px; } .frame.phone .palette .q { padding-block: 6px; min-height: 56px; }
+.frame.phone .palette .scope { gap: 10px 6px; } .frame.phone .palette .scope .fchip { position: relative; } .frame.phone .palette .scope .fchip::after { content: ""; position: absolute; inset: -5px 0; }
+.frame.phone a.up { position: relative; } .frame.phone a.up::after { content: ""; position: absolute; inset: -8px -12px -20px; }
+.drawer .side-head > .mix { width: 34px; }
+
+/* The kit inside the storybook: its sections under its row, the way back in the bar, and a part over the page. */
+.srow.sub { padding-left: 33px; min-height: 26px; }
+.srow.sub::before { content: none; }
+.back { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 26px; padding: 0 9px 0 6px; border: 1px solid var(--line2); border-radius: var(--r); color: var(--ink2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.frame.phone .back { height: 44px; border: 0; padding: 0 6px 0 0; color: var(--acc); }
+.frame.phone .drawer .srow.sub { min-height: 44px; }
+.part-panel { position: absolute; inset: 0 0 0 auto; width: 420px; z-index: 2; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line2); box-shadow: var(--sh); min-width: 0; }
+.part-panel > .hd { display: flex; align-items: center; gap: 8px; padding: 11px 12px 11px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.part-panel > .bd { display: grid; align-content: start; gap: 12px; padding: 14px 16px; flex: 1; overflow: hidden; }
+.part-panel > .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--sunk); }
+.part-live { display: grid; place-items: center; padding: 18px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.frame.phone .part-panel { inset: 34px 0 0; width: auto; border: 0; box-shadow: none; }
+.uses { display: grid; }
+.uses > .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
+.uses > .u { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; }
+.uses .u > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.uses .stepn { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.frame.phone .part-panel > .ft .btn { height: 44px; }
+/* Small on the screen, finger-sized to press. */
+.frame.phone :is(.shell-top, .part-panel) .ib, .frame.phone a.chip, .frame.phone .drawer > .side-search { position: relative; } .frame.phone .drawer > .side-search::after { content: ""; position: absolute; inset: -7px 0; } .frame.phone :is(.shell-top, .part-panel) .ib::after { content: ""; position: absolute; inset: -9px -7px; } .frame.phone a.chip::after { content: ""; position: absolute; inset: -12px 0; }
+.shell-top .ib { flex: none; }
+.surface.col { align-content: start; }
+.frame.phone .uses > .u { min-height: 44px; }
+.frame.phone .uses .stepn { min-width: 44px; height: 40px; }
+
+/* What needs attention in the kit: one line each, grouped by what is wrong, then the parts that reach the most. */
+.att-h { padding: 10px 14px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
+.att-h + .need { border-top: 0; }
+.frame.phone .need:has(> .i) { min-height: 44px; } .frame.phone .need:has(> .i) .nm { white-space: normal; } .need > .i { flex: none; color: var(--faint); }
+.need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -636,9 +700,15 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM5 3v4M3 5h4M19 17v4M17 19h4"/></symbol>
 </svg>
 
-<div class="kit-bar">
+<div class="kit-bar"><a class="kit-home" href="index.html#flow-kitflow-version"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
   <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.2 · flow 3</span>
   <span class="grow"></span>
   <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
@@ -735,18 +805,32 @@ let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
 set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
 document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
 const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const secs=[...document.querySelectorAll('[data-kit-sec]')];let pin=null,tell=()=>{};
+const secOf=el=>{const own=secs.find(h=>h.dataset.kitSec===el.id);if(own)return el.id;let s='';for(const h of secs)if(h.compareDocumentPosition(el)&4)s=h.dataset.kitSec;return s};
+const go=id=>{const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'start',behavior:secs.length?'instant':'auto'});pin={id:secOf(el),y:scrollY};tell()};
 const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
 const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
-addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth));if(d.kitGo)go(String(d.kitGo));if(Number.isFinite(d.kitY))scrollTo({top:d.kitY,behavior:'instant'});if(d.kitHere||Number.isFinite(d.kitY))tell()});
 addEventListener('hashchange',fromHash);fromHash();
 document.querySelectorAll('.step>.frame.desktop,.steps>.frame.desktop').forEach(f=>{const d=document.createElement('div');d.className='kit-pan';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label','Desktop screen');f.replaceWith(d);d.append(f)});
 document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+const one=P.has('part')&&document.getElementById(P.get('part'));
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
+one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
+const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
+document.documentElement.classList.add('ready')}
+else{let due=false;const secNow=()=>{if(pin&&pin.y===scrollY)return pin.id;let s='';for(const h of secs){if(h.getBoundingClientRect().top<=90)s=h.dataset.kitSec;else break}return s};
+tell=()=>up({kitAt:Math.round(scrollY),kitSec:secNow()});
+addEventListener('scroll',()=>{if(due)return;due=true;requestAnimationFrame(()=>{due=false;tell()})},{passive:true});
+if(secs.length&&location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)));else tell()}
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
 if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
 else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
-else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}
+else if(!typing&&e.key==='Escape')up({kitEsc:true})});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit|index)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
 </script>
 <script>/* kitflow-story */

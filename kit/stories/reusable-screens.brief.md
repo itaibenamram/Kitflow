@@ -14,6 +14,7 @@ sources:
 depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 35
+section: pages
 issues: [36]
 prs: [37]
 screens_after: { story: same }

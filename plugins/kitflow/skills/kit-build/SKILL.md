@@ -19,7 +19,7 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/kit.base.css" kit/kit.css && cp "$P/assets/icons.base.svg" kit/icons.svg
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" kit/
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" "$P/assets/pages.mjs" "$P/assets/parts.mjs" "$P/assets/search.mjs" "$P/assets/ask.mjs" kit/
    ```
    In update mode, keep `kit.css` and `icons.svg`, and copy only the `.mjs` files again: nobody edits them, and `build.mjs` needs all of them. The storybook's shell brings its own styles, so an older `kit.css` needs no change.
 2. **Set the tokens** in the `:root` block of `kit/kit.css` from the brief. Always set the brand tokens (`--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`); with no gradient in the brief, `--brand: var(--acc)`; change neutrals, status colors, type sizes, radii and heights when the design idea calls for it. Every token change stays inside `:root`.
@@ -32,16 +32,16 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    - A contrast fix after the brief is approved (a slightly darker or lighter shade of the same color) needs no new approval. Record it as a `D-n` in `stories/decisions.md` and name it in the hand-over. Any other change to an approved value goes back to the user.
 3. **Add the product's parts** under `/* ===== Product components ===== */`: one block per `building_blocks` noun, using tokens only. Add any icons you need as `<symbol id="i-…">` in `kit/icons.svg`.
 4. **Write `kit/src/kit.html`** using [kit-anatomy.md](kit-anatomy.md): the page skeleton, sections in its order, and only the sections the brief's `include` turns on.
-   - Each part is a `<figure>`: a live demo built from kit classes with real product content, then a `<figcaption>` that states the **rule**.
+   - Each part is a `<figure>`: a live demo built from kit classes with real product content, then a `<figcaption>` that states the **rule**. Name it with `data-part` and an `<h3>` (kit-anatomy.md, Name each part).
    - The `frames` section shows the frame once, with one real screen inside, so stories can copy it. That is the only full screen in the kit page.
    - Then draw that same screen as the first base screen, `kit/src/screens/<name>.v1.html` (story-build's story-anatomy.md, Full screens). With an existing app, add one for each main screen as it is today: every story starts from them. If the kit's app layout isn't `.side` and `.tabbar`, name its classes in the brief: `app_layout: { desktop: rail, phone: bottom-nav }`.
 5. **Start the rulebook** if the kit has none (the build notes `no STYLE.md yet`). Copy `../../references/style-template.md` to `kit/STYLE.md` and turn each house rule from the brief into one numbered rule under the group it fits (Words, Layout, Look, Phone and feedback), citing `*(kit interview, <date>)*`. Empty groups stay as headings. The brief keeps its house rules as the interview's record; from now on the owner's UI comments become rules in `STYLE.md`, not in the brief. `style: <path>` in the brief points elsewhere, relative to the kit folder (`style: ../STYLE.md` for a file at the repo root).
 6. **Build:** run `node kit/build.mjs`. Fix every error, and rerun until it prints `valid`. **Can't reach `valid`?** When Node is missing, or an error can't be fixed without changing what the user approved, stop: keep the files, tell the user the error and what it needs, and don't call the work finished.
 7. **If `include.drift_audit` is true**, use **kitflow:kit-drift-audit** now, so the review sees the finished kit.
 8. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder. Fix each `[must]`, then rebuild.
-9. **Hand over** only when `node kit/build.mjs` prints `valid` after the last fix; name any `[must]` that is still open. Tell the user where `kit/kit.html` is and that `kit/index.html` is the storybook (every page in one place, opens offline), list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
+9. **Hand over** only when `node kit/build.mjs` prints `valid` after the last fix; name any `[must]` that is still open. Give the user the kit inside the storybook, `kit/index.html#kit` (every page in one place, opens offline), never `kit/kit.html`, list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
 
-**Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Then do steps 1 (scripts only), 5 (only if there is no `STYLE.md` yet), 6, 8 and 9.
+**Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Before you change a part, `node kit/ask.mjs part <name>` lists every step the change reaches; after, `node kit/ask.mjs attention` says what is unused, unexplained, alike or unnamed. Then do steps 1 (scripts only), 5 (only if there is no `STYLE.md` yet), 6, 8 and 9.
 
 ## Quick reference
 

@@ -38,6 +38,8 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
+  pages.mjs  parts.mjs  search.mjs
+  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (find, section, part, attention)
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
@@ -47,13 +49,20 @@ kit/
   stories/checks.md         every check: ID | Check | Status | Flow
   stories/decisions.md      D-numbers for answered questions
   stories/epics.md          the storybook's chapters: each epic's number (or a short name), title and what it's for
+  stories/sections.md       optional: the parts of your product, in order: | Section | Title | What it's for | Icon |
   history/flow-*.vN.html    past versions, each marked as past, linked from the brief's ## History
   parts.md             the kit's parts in short: rules, markup, classes, for agents (generated)
   map/map.md           every story and every link between them, for agents (generated)
   index.html           storybook: every story, the approval queue, checks and decisions
 ```
 
-Open `kit/index.html` for the story of the app: one calm shell with one bar and one theme switch. Home opens with four numbers (stories, checks done, open questions, what waits on you), then what needs you and what is being built, then filters (status, epic, preset) and one folding chapter per epic from `stories/epics.md`, with stories that have no epic under "Not yet placed". Each story is one line with its status as a colored strip, its facts, and its created and changed dates from git. A story that is only a brief so far (`stories/<slug>.brief.md`, no screens drawn yet) is there from the start: in its epic's chapter, under what needs you while it waits for approval, marked "brief, no screens yet", and it opens to the brief itself. Once its flow page is drawn, it opens to that. The sidebar folds to a rail with `[`; `/` or ⌘K searches story names, check IDs and decisions from anywhere, and Enter on a check opens its story at the step that cites it. The kit and every story open inside the shell at full height, without their own bar, and follow the storybook's theme; opened alone they keep it. Checks and decisions are grouped by the story they belong to, and a decision marked "superseded by D-n" is struck through. Stories are called by name everywhere, and a link a page writes as "Flow 7" is drawn with that story's name. On a phone the sidebar is a drawer and tables become stacked rows. The top bar ends with the Kitflow mark and the version the storybook was built with ("Kitflow 0.12.0", at the foot of the drawer on a phone), and the mark is the browser tab's icon; the title stays your product's, so a repo that hasn't taken newer assets is easy to spot; it is plain text and never checks for updates. No server needed.
+Open `kit/index.html` for the story of the app: one calm shell with one bar and one theme switch. Home opens with four numbers (stories, checks done, open questions, what waits on you), then what needs you and what is being built, then filters (status, epic, preset) and one folding chapter per epic from `stories/epics.md`, with stories that have no epic under "Not yet placed". Each story is one line with its status as a colored strip, its facts, and its created and changed dates from git. A story that is only a brief so far (`stories/<slug>.brief.md`, no screens drawn yet) is there from the start: in its epic's chapter, under what needs you while it waits for approval, marked "brief, no screens yet", and it opens to the brief itself. Once its flow page is drawn, it opens to that. The sidebar folds to a rail with `[`; `/` or ⌘K searches stories, checks, decisions, rules and kit parts from anywhere, and Enter on a check opens its story at the step that cites it. The kit and every story open inside the shell at full height, without their own bar, and follow the storybook's theme; opened alone they keep it. Checks and decisions are grouped by the story they belong to, and a decision marked "superseded by D-n" is struck through. Stories are called by name everywhere, and a link a page writes as "Flow 7" is drawn with that story's name. On a phone the sidebar is a drawer and tables become stacked rows. The top bar ends with the Kitflow mark and the version the storybook was built with ("Kitflow 0.12.0", at the foot of the drawer on a phone), and the mark is the browser tab's icon; the title stays your product's, so a repo that hasn't taken newer assets is easy to spot; it is plain text and never checks for updates. No server needed.
+
+**Sections and search.** Past a dozen stories, group them by the part of the product they belong to: one row each in `stories/sections.md` (`| Section | Title | What it's for | Icon |`), and `section: <id>` in a brief. The sidebar, home and the map then follow your sections, in your order, each with a bar of how far its stories are; "Group by" goes back to epics. Past 30 stories sections start folded, except the open story's and any that waits on you. A story with no section shows under "Not yet placed" with a warning, never an error, and a kit with no `sections.md` groups by epic. Search takes any words in any order, matches the start of a word in a story's name, section, text or steps, and shows the line it found.
+
+**The same answers in a terminal.** `node kit/ask.mjs find <words>` prints what the search box finds, in the same order, and `node kit/ask.mjs section <name>` a section's stories with their status, proof and file. It reads the kit's own files when asked, never your code, and writes nothing. The first line is the answer; long answers stop at about 60 lines (`--all` prints the rest), `--json` is for tools, and a name it doesn't know lists the closest ones and exits 1.
+
+**The kit answers questions.** Name each part of `kit/src/kit.html` once, `<figure data-part="toast"><h3>Toast</h3>`, and the build works out which steps draw it. The kit page then shows "Used in 14 stories" under each part and starts with what needs attention: parts no story uses, classes stories draw that the kit doesn't explain, parts that look alike, parts with no name. It never fails a build. A part opens beside the page you are reading, so you keep your place, and the kit, map and rules pages have a way back to the story you came from. Agents ask the same with `node kit/ask.mjs part <name>` and `node kit/ask.mjs attention`. A web kit's count goes by the part's class, so it is an estimate; a game kit's is exact.
 
 **STYLE.md, the rulebook.** Kit-build starts `kit/STYLE.md` from the brief's house rules; after that, each UI comment the owner makes that holds beyond one story becomes a numbered rule there (S1, S2, …), grouped as Words, Layout, Look, and Phone and feedback, and ending with its source: *(who, when, where: "their words")*. A choice about one story stays a `D-` decision. Rules are sharpened before new ones are added, an overturned rule moves to `## Retired` with what replaced it, numbers are never reused, and the file stays under 150 lines; the build warns when it doesn't. `style: ../STYLE.md` in the kit brief keeps it somewhere else, relative to the kit folder.
 
@@ -87,7 +96,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `parts.mjs` (where a kit part is used and what needs attention), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, and the `STYLE.md` template |
@@ -180,7 +189,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs` and `story-page.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 
