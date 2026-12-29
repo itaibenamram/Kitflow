@@ -31,8 +31,10 @@
     As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.
 16  Point Kitflow at your SQL files or Drizzle, and the data model stays true (ready-made-readers) · shipped · Story to product
     As a coding agent, I write one line in the kit's settings that says where the schema is, and the build reads it from then on.
-17  Ask what is left, and get it in one answer (agent-commands) · in development · Story to product
+17  Ask what is left, and get it in one answer (agent-commands) · shipped · Story to product
     As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
+18  Draw screens from the kit's own parts, by name (named-parts) · for approval · Real screens, visual stories
+    As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 
 # Links: from → type → to (cites): why
 agent-commands → builds on → verified-checks (K2.14)
@@ -51,6 +53,9 @@ kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
+named-parts → builds on → reusable-screens (D-24, D-25)
+named-parts → builds on → kit-in-storybook (K15.7, K15.11)
+named-parts → changes → kit-in-storybook: the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)
 ready-made-readers → builds on → data-model-page (K13.8, K13.12)
 reusable-screens → builds on → storybook-shell
 sections-and-search → builds on → storybook-shell
