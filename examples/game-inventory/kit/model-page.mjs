@@ -307,7 +307,7 @@ export function pageData(m) {
   for (const t of m.tables.values()) {
     const link = (l, n) => ({ t: n, how: l.how, columns: l.columns, proof: l.proof });
     tables[t.name] = {
-      name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, madeAt: t.madeAt, sql: t.sql || "", rules: t.rules,
+      name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, madeAt: t.madeAt, sql: t.sql || "", rules: t.rules, told: t.told,
       origin: t.origin, paths: pathsTo(m, t.name), up: upOf(m, t.name).map((l) => link(l, l.from)), down: downOf(m, t.name).map((l) => link(l, l.to)),
       stories: t.stories, screens: t.screens.map(({ slug, num, title, id }) => ({ slug, num, title, id })),
       columns: t.columns.map(({ name, label, type, null: nil, key, ref, default: def, rule, plannedRule, note, planned, differs, built }) => ({ name, label, type, null: nil, key, ref, default: def, rule: rule || (plannedRule ? `planned rule: ${plannedRule}` : ""), note, built: !!built, ...(planned ? { planned } : {}), ...(differs ? { differs } : {}) })),
@@ -348,15 +348,16 @@ function kdPanel(D, name, at) {
     body = '<pre class="kd-sql">' + esc(t.sql) + "</pre>";
   } else if (!tech) {
     const kind = (c) => { const ref = c.ref && D.tables[c.ref] || c.ref && D.tables[c.ref.replace(/\.[^.]+$/, "")], y = c.type.toLowerCase(); return ref ? "one of " + ref.plain : /^bool/.test(y) ? "yes or no" : /^(timestamp|datetime)/.test(y) ? "date and time" : /^date/.test(y) ? "date" : /^time/.test(y) ? "time" : /^interval/.test(y) ? "a length of time" : /uuid|objectid/.test(y) || c.key === "primary" ? "its own number" : /^(tiny|small|medium|big)?(int|serial)|^(num|real|double|float|dec|money)/.test(y) ? "number" : /json|\{|object/.test(y) ? "a few values together" : /\[\]|array/.test(y) ? "a list" : /bytea|blob/.test(y) ? "a file" : "text"; };
-    const diff = t.columns.filter((c) => c.differs).length;
-    body = (diff ? '<div class="kd-diff"><b>' + n(diff, "field") + " came out different</b><br>from what you approved. The technical view shows how.</div>" : "") + '<div class="kd-cols">' + t.columns.map((c) => '<div class="kd-col"><span class="n plain">' + esc(c.label) + '</span><span class="ty plain">' + esc(kind(c)) + "</span>" + (c.note || !c.built ? '<span class="x">' + esc([c.note, c.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span>" : "") + "</div>").join("") + "</div>";
+    const diff = t.columns.filter((c) => c.differs).length, kept = t.told.filter((r) => !r.planned);
+    body = (diff ? '<div class="kd-diff"><b>' + n(diff, "field") + " came out different</b><br>from what you approved. The technical view shows how.</div>" : "") + '<div class="kd-cols">' + t.columns.map((c) => '<div class="kd-col"><span class="n plain">' + esc(c.label) + '</span><span class="ty plain">' + esc(kind(c)) + "</span>" + (c.note || !c.built ? '<span class="x">' + esc([c.note, c.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span>" : "") + "</div>").join("") + "</div>"
+      + (kept.length ? q("Rules it keeps", kept.map((r) => "<p>" + esc(r.text) + "</p>").join("")) : "");
   } else {
     const diff = t.columns.filter((c) => c.differs), two = t.built && t.columns.some((c) => c.planned);
     const facts = (c) => [c.key === "primary" ? "primary key" : c.key === "unique" ? "unique" : "", c.ref ? "points to " + c.ref : "", c.null === true ? "can be null" : c.null === false && c.key !== "primary" ? "not null" : "", c.default ? "default " + c.default : "", c.rule, c.note].filter(Boolean).join(" · ");
     body = (diff.length ? '<div class="kd-diff"><b>' + n(diff.length, "column") + " came out different</b><br>from what you approved. " + (diff.length === 1 ? "It is" : "They are") + " marked below.</div>" : "")
       + '<div class="kd-cols' + (two ? " two" : "") + '">' + (two ? '<div class="kd-col kd-colh"><span>column</span><span class="pl">planned</span><span class="ty">built</span></div>' : "")
       + t.columns.map((c) => '<div class="kd-col' + (c.differs ? " diff" : "") + '"><span class="n">' + esc(c.name) + "</span>" + (two ? '<span class="pl">' + esc(c.planned || (c.differs ? "not planned" : "")) + "</span>" : "") + '<span class="ty">' + esc(c.built || !t.built ? c.type : "not built") + '</span><span class="x">' + (c.differs ? "<b>" + esc(c.differs) + "</b>" + (facts(c) ? " · " : "") : "") + esc(facts(c)) + "</span></div>").join("") + "</div>"
-      + (t.rules.length ? q("Rules", t.rules.map((r) => '<p class="mono">' + esc(r) + "</p>").join("")) : "")
+      + (t.rules.length + t.told.length ? q("Rules", t.rules.map((r) => '<p class="mono">' + esc(r) + "</p>").join("") + t.told.map((r) => "<p" + (r.planned ? ' class="mono"' : "") + ">" + esc(r.text) + (r.differs ? " <b>" + esc(r.differs) + "</b>" : r.planned ? " · planned" : "") + "</p>").join("")) : "")
       + (t.at ? q(t.built ? "In the code" : "In the plan", '<p class="mono">' + esc(t.at) + "</p>") : "");
     const by = {};
     t.up.concat(t.down).forEach((l) => l.proof.forEach((p) => { (by[p] = by[p] || []).push(l.t); }));

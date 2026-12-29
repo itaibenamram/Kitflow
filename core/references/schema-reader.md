@@ -16,6 +16,7 @@ schema: { drizzle: drizzle.config.ts }    # the project's Drizzle config
 - The path is from the project's root, the folder the kit is in.
 - **It stays true by itself.** `node kit/build.mjs` reads again whenever the files changed: the `.sql` files, or for Drizzle the config, the schema's files and what they import. When a read fails, the build says why and keeps the last good one. `validate.mjs`, for CI, writes nothing: it warns that the committed copy is behind.
 - **Nothing is guessed.** A statement that changes a table and can't be read is printed as `not read` by every build, with its file and line.
+- **A table's rules come with it:** keys and links of several columns, uniqueness (also among some rows only), checks, row-level security and its policies, triggers, and rights taken from a role. A trigger's body isn't read, only when it fires and what it runs. A plain index is no rule. Not read, and not listed either: rights given by `ALTER DEFAULT PRIVILEGES`, what `ON DELETE` does on a link of one column, and triggers inside a `mysqldump` file's `/*! … */` comments.
 - **A comment right above a table names its story:** `-- story: check-out-on-one-page (J4.3)`, or `// story: …` in a Drizzle file. At the top of a SQL file, with an empty line under it, it counts for the whole file. A comment at the end of a column's line becomes its note.
 
 Next, write the names the owner reads (Plain names and areas, below).
@@ -153,5 +154,6 @@ New in: send-something-back (J12.2)
 
 - `## real_name · Plain name`, then one line about it. `- column "Plain name"` renames a column where its own name made readable isn't enough.
 - `New in: <story> (<check>)` or `Changed in: <story> (<check>)` starts what a story plans: one column a line, `name type`, then any of `pk`, `unique`, `null`, `not null`, `> table`, `default x`, `"Plain name"` and `: rule`. When the code has the table, the build puts built beside planned.
+- `Rule: unique (shop_id, slug) where deleted_at is null` says a rule about the whole table. Under `New in:` or `Changed in:` it is planned, and once the table is built the build lists a `unique`, `primary key`, `foreign key (a, b) > table (a, b)` or `check` the code lacks. Any other words are kept as written, for a rule no key holds: `Rule: Never changes once it is signed`, `Rule: Only the billing module writes here`. The build can't check those.
 - `Driven by: orders (hold), products (sell)` declares a link no key shows.
 - `icon` is a name from `kit/icons.svg`. Color is given in turn; `color: 3` keeps one (1 to 8).

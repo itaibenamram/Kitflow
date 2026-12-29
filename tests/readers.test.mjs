@@ -114,7 +114,8 @@ CREATE TABLE parts_1 PARTITION OF parts FOR VALUES FROM ('2026-01-01') TO ('2027
   assert.deepEqual(Object.keys(pg.t).sort(), ["auth.people", "notes", "orders", "parts"]);
   assert.deepEqual(cols(pg.t["auth.people"]), ["id uuid not null key primary default gen_random_uuid()", "n numeric(10,2)[] null default '{}'::numeric[]", "i int not null default counts up", "m mood not null default 'ok' : one of sad, ok, happy", "boss uuid null > auth.people.id"]);
   assert.deepEqual(cols(pg.t.orders), ["id uuid not null key primary", "u uuid not null key primary", "a bigint not null : a > 0", "b int null key unique", "key text null", "c varchar(20) not null default 'x;y'"]);
-  assert.deepEqual(pg.t.orders.rules, ["check (a < b)", "primary key (id, u)"]);
+  assert.deepEqual(pg.t.orders.rules, ["check (a < b)", "primary key (id, u)", "row-level security is on"]);
+  assert.deepEqual(pg.t.notes.rules, ["foreign key (order_id, order_u) > orders (id, u)"]);
   assert.equal(pg.t.orders.columns[2].note, "how many");
   assert.deepEqual(cols(pg.t.notes), ["id bigserial not null key primary", "order_id uuid null > orders.id", "order_u uuid null > orders.u", "other int null key unique"]);
   assert.deepEqual([pg.t.parts.by[0].story, pg.t.parts.by[0].check, pg.t.parts.at], ["whole", "J1.1", "db/1.sql:19"]);
@@ -176,6 +177,51 @@ create table four (id int references 'users'(id));`);
   assert.deepEqual(Object.keys(undo.t), ["a", "b", "c"]);
   const more = sql({ file: "db/1.sql", text: "-- Up Migration\ncreate table a (id int);\n-- Down Migration\ndrop table a;" }, { file: "db/2.sql", text: "create table b (id int);\n---- create above / drop below ----\ndrop table b;" }, { file: "db/3_lock_down.sql", text: "create table c (id int);" }, { file: "db/u2_users.sql", text: "create table d (id int);" }, { file: "db/4_x_up.sql", text: "create table e (id int);" }, { file: "db/4_x_down.sql", text: "drop table e;" }, { file: "db/V5__f.sql", text: "create table f (id int);" }, { file: "db/U5__f.sql", text: "drop table f;" });
   assert.deepEqual(Object.keys(more.t).sort(), ["a", "b", "c", "d", "e", "f"], "a name that only sounds like an undo is read");
+});
+
+test("a rule in a statement of its own is one of its table's rules, or is listed as not read", () => {
+  const r = sql(`create table tenants (id uuid primary key);
+create table projects (tenant_id uuid not null references tenants(id), id uuid not null, slug text, gone timestamptz, primary key (tenant_id, id));
+create table members (tenant_id uuid, project_id uuid, who uuid, foreign key (tenant_id, project_id) references projects on delete cascade deferrable initially deferred);
+CREATE UNIQUE INDEX live ON projects USING btree (tenant_id, slug) WHERE projects.gone IS NULL;
+CREATE UNIQUE INDEX one_slug ON projects (slug) WHERE (gone IS NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS plain ON projects (tenant_id, gone);
+CREATE UNIQUE INDEX IF NOT EXISTS plain ON projects (tenant_id, gone);
+CREATE INDEX fast ON projects (slug);
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
+DO $$ BEGIN CREATE POLICY mine ON projects FOR SELECT TO app USING (tenant_id = current_setting('app.t')::uuid); EXCEPTION WHEN duplicate_object THEN null; END $$;
+create table audit (id uuid primary key, at timestamptz);
+CREATE FUNCTION forbid() RETURNS trigger AS $x$ BEGIN RAISE EXCEPTION 'no'; END $x$ LANGUAGE plpgsql;
+CREATE TRIGGER keep BEFORE UPDATE OR DELETE ON audit FOR EACH ROW WHEN (old.at IS NOT NULL) EXECUTE FUNCTION forbid();
+CREATE RULE stay AS ON DELETE TO audit DO INSTEAD NOTHING;
+REVOKE ALL ON audit FROM app, PUBLIC;
+GRANT SELECT, INSERT ON TABLE audit TO app;
+REVOKE UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM guest;
+GRANT USAGE ON SCHEMA public TO app; GRANT ALL ON FUNCTION forbid() TO app;
+CREATE VIEW v AS SELECT * FROM projects; GRANT SELECT ON v TO app; CREATE TEMP TABLE x (a int); CREATE UNIQUE INDEX xa ON x (a);`);
+  assert.deepEqual(r.missed, []);
+  assert.deepEqual(r.t.projects.rules, ["primary key (tenant_id, id)", "unique (tenant_id, slug) where gone is null", "unique (slug) where (gone is null)", "unique (tenant_id, gone)", "row-level security is on", "row-level security holds for the table's owner too", "policy mine: for select to app using (tenant_id = current_setting('app.t')::uuid)", "revoked from guest: update, delete"]);
+  assert.equal(r.t.projects.columns[2].key, "", "unique only among some rows is not unique");
+  assert.deepEqual(r.t.members.rules.slice(0, 1), ["foreign key (tenant_id, project_id) > projects (tenant_id, id) on delete cascade deferrable initially deferred"]);
+  assert.deepEqual(r.t.audit.rules, ["trigger keep: before update or delete when (old.at is not null), runs forbid()", "rule stay: on delete do instead nothing", "revoked from app: all; granted: select, insert", "revoked from guest: update, delete"]);
+
+  // As they are at the end: renamed, dropped, taken back.
+  const later = sql(`create table a (id int, t int, s text, d date, primary key (t, id)); create table t (id int primary key);
+create table b (t int references t(id), a_id int, foreign key (t, a_id) references a (t, id));
+create unique index i1 on a (t, s) where d is null; create unique index i2 on a (lower(s)); create unique index i3 on a (t, d);
+alter table a rename to z; alter table z rename column t to tenant; alter table z rename column s to slug; alter index i1 rename to live;
+create policy p on z using (true); drop policy p on z; create trigger g before update on z execute function f(); drop trigger if exists g on z;
+alter table z enable row level security; alter table z disable row level security; drop index i2; alter table z drop column d;
+revoke update on z from app; grant update on z to app;`);
+  assert.deepEqual(later.missed, []);
+  assert.deepEqual(later.t.z.rules, ["primary key (tenant, id)"], "a dropped column takes its indexes with it");
+  assert.deepEqual(cols(later.t.b), ["t int null > t.id", "a_id int null > z.id"], "a link of its own stays beside the shared one");
+  assert.deepEqual(later.t.b.rules, ["foreign key (t, a_id) > z (tenant, id)"]);
+
+  const off = sql("create table a (id int);\ncreate unique index i on nowhere (x, y);\nalter policy p on a using (false);\ncreate trigger t before delete on nowhere execute function f();");
+  assert.deepEqual(off.missed.map((m) => m.at), ["db/1.sql:2", "db/1.sql:3", "db/1.sql:4"]);
+  const my = sql("CREATE TABLE a (id int auto_increment primary key);\nDELIMITER //\nCREATE DEFINER=`x`@`%` TRIGGER keep BEFORE DELETE ON a FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000'; DELETE FROM a; END //\nDELIMITER ;\nCREATE TABLE b (id int);");
+  assert.deepEqual([my.missed, my.t.a.rules, my.t.b.at], [[], ["trigger keep: before delete"], "db/1.sql:5"]);
 });
 
 test("a statement that changes a table and can't be read is listed with its file and line, and nothing is guessed (K16.4)", () => {
