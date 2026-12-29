@@ -27,9 +27,9 @@ As a product owner, I approve screens in the colors, font and corners the app re
 
 Starts from: Storybook › Design kit › Foundations
 
-1. **See where the kit and the app differ.** Every kit types its own copy of the app's colors, fonts, sizes and corners, and nobody notices when one side moves. Now one line in the kit's settings names the app's style file. The Design kit page then says at the top how many values differ, and shows both sides next to each other. Neither side is marked wrong. You say which one is right, and the build keeps passing until you do. (K19.1)
+1. **See where the kit and the app differ.** Every kit types its own copy of the app's colors, fonts, sizes and corners, and nobody notices when one side changes. Now one line in the kit's settings names the app's style file. The Design kit page then says at the top how many values differ, and shows both sides next to each other. Neither side is marked wrong. You say which one is right, and the build keeps passing until you do. (K19.1)
 2. **Ask what can be shared.** The agent asks one question and gets the lines to paste. The same value can have another name in the app, and the same name can mean another thing. So a value under another name is only suggested, and nothing is linked until the agent writes the line. (K19.2)
-3. **Draw every screen in the app's own look.** You said the app is right about the font and the amounts, and the kit is right about the corners. The agent changes the corners in the app's own style file, then links all three. From then on the kit holds no copy of these values. Every page is drawn with the app's, in light and in dark. When the font's files are in the project, the pages use the app's real font too. (K19.3, K19.4, K19.5)
+3. **Draw every screen in the app's own look.** You said the app is right about the font and the amounts, and the kit is right about the corners. The agent changes the corners in the app's own style file, then links all three. From then on the kit holds no copy of these values. Every page is drawn with the app's values, in light and in dark. When the font's files are in the project, the pages use the app's real font too. (K19.3, K19.4, K19.5)
 4. **The app changes, and the kit follows.** Someone changes the main color in the app. The next build draws every story with it and says what moved. Nobody edits the kit. Approved stories take the new color too, as they already do when the kit's own colors change. (K19.6)
 5. **A link breaks, and the build stops.** The kit never falls back to an old value without saying so. The build stops when the style file moved, when the app has no such name, and when a value is only known while the app runs. Next.js does that with its fonts, so there the agent writes the font's name in the kit. (K19.7)
 6. **No app yet: the kit starts it.** In a new project the kit comes first. When the agent writes the app's first code, one command writes the kit's values into the app's first style file and links the kit to it. The pages look exactly the same. From then on the app owns its look. (K19.8)
@@ -87,3 +87,9 @@ Starts from: Storybook › Design kit › Foundations
 ## Open
 
 - Should a difference between the kit and the app stop the build? Proposed: no. It stays on the Design kit page, and in what agents ask about, until you say which one is right.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | 3bc5ea2 | 36e27213 371f:b00a c32b:b5f5 1d05:cd43 655d:ec1e d0d4:e3dd 711d:2710 8497:b21a storybook@6=6aa1 | Step 1: the corner samples were so small that 12px looked like a pill, now they are larger, in the kit part too. Step 1: the card now says plainly "Tell your agent which side is right." Step 3: the check mark lines up with its text. Steps 1 and 3: the example of a value only the kit uses is now the height of the phone frame, and two captions are plainer. Steps 2, 6 and 7: the terminal text fits a phone without breaking a font name or a comment, and the style file is indented | none | none |
