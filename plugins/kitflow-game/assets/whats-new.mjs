@@ -39,4 +39,6 @@ export const NEWS = [
   { version: "0.41.0", say: "The data model shows the rules a table keeps in the database (uniqueness among some rows, row-level security, triggers, revoked rights, keys of several columns), and a story can plan them." },
   { version: "0.42.0", say: "Each new story is written against the decisions already made: it lists the ones it follows, asks before it changes one, and Needs you names the stories that still follow a replaced one.",
     care: { when: () => true, text: "A story that isn't approved yet stops the build when it uses a decision's number for something else, or cites a number that isn't in stories/decisions.md. Give a new decision its own number and row, or write only the number." } },
+  { version: "0.43.0", say: "A kit part can name the component that draws it in your app. The build says when that component is gone.",
+    offer: { name: "Parts linked to the code", why: "a story names the components it can reuse, so an agent doesn't write a second one", missing: (kit) => web(kit) && /\bdata-part=/.test(kit.page) && !/\bdata-code=/.test(kit.page), how: "only when the project has UI code: kit-anatomy.md, Link a part to its component. Start with the parts node kit/ask.mjs attention says reach the most stories; the rest are linked as stories use them" } },
 ];

@@ -24,4 +24,5 @@ const run = (script) => {
 writeFileSync(join(root, "core/assets/releases.json"), `${JSON.stringify(releasedContent(), null, 0).replaceAll(",", ",\n")}\n`);
 run("scripts/sync-core.mjs");
 for (const k of ["kit/build.mjs", "examples/relay/build.mjs", "examples/game-inventory/kit/build.mjs", "examples/three-inventory/kit/build.mjs"]) run(k);
+run("scripts/sync-core.mjs"); // the examples' markdown, as their builds just wrote it
 console.log(`Kitflow ${v}`);

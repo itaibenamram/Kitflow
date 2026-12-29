@@ -11,7 +11,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 ## Steps
 
-1. **Scan.** `node kit/ask.mjs look` compares the tokens: each value it says differs is a row, and you look for no others by hand (no `look:` line yet? It names the file to write there; an app whose look isn't in CSS variables is read by hand). Then open every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code.
+1. **Scan.** `node kit/ask.mjs look` compares the tokens: each value it says differs is a row, and you look for no others by hand (no `look:` line yet? It names the file to write there; an app whose look isn't in CSS variables is read by hand). Then open every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code. Link the component you found, and leave a part you aren't sure about unlinked: `data-code` on its figure (kit-build's kit-anatomy.md, Link a part to its component).
 2. **Sort each finding into one kind:**
    - **Drift:** the code contradicts its own tokens or anything in the approved `kit.brief.md`, e.g. a blue button when the brand color is green.
    - **Proposal:** the kit picked something the code and the user never settled, e.g. dropping card shadows. A value you proposed in the brief that differs from the code is a proposal too, unless the playback named the difference and the user approved it.
@@ -38,7 +38,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
    - Add one side-by-side figure for each high-impact drift: today on the left, the kit on the right.
    - A raw color is allowed **only** between `<!-- drift:start -->` and `<!-- drift:end -->`, to show what the code does today.
    - Proposals show the user's answer and its `D-` number in the Kit column.
-5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, or the same error is still there after three tries, report the error instead of the counts. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
+5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, or the same error is still there after three tries, report the error instead of the counts. Return the counts per kind, how many parts are linked to code, and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
 
 ## Quick reference
 
@@ -54,4 +54,4 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 - **Deciding proposals silently.** A choice the user never made is a question, not a fix.
 - **Calling missing work "drift".** Keep the kinds apart, because they are planned differently.
-- **Rewriting the components during the audit.** The audit only reports. Change code only when the user asks.
+- **Rewriting the components during the audit.** The audit only reports, and changes no app code; the one thing it adds to the kit's parts is `data-code`. Change code only when the user asks.
