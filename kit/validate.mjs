@@ -496,18 +496,32 @@ export function parseEvidence(cell = "") {
 // What git knows, read once per kit: merged pull requests (from merge and squash commit subjects), when a file last
 // changed, and since when proof: require has been on. In a shallow clone (CI's usual fetch-depth: 1) older merges are
 // missing, and without git there are none to see: see isMerged.
+// The pull request a commit merged, as each host writes it: GitHub (merge and squash), GitLab, Bitbucket, Azure DevOps.
+export function mergedNumber(message) {
+  const [subject = ""] = message.split("\n");
+  return (
+    subject.match(/^Merge pull request #(\d+)\b/) ||
+    subject.match(/\((?:#|!)(\d+)\)\s*$/) ||
+    subject.match(/^Merged in .+ \(pull request #(\d+)\)/) ||
+    subject.match(/^Merged PR (\d+):/) ||
+    message.match(/^See merge request \S*!(\d+)\s*$/m) ||
+    []
+  )[1];
+}
+
 export function gitFacts(kitDir) {
   const git = (args, input) => {
-    const r = spawnSync("git", args, { cwd: kitDir, encoding: "utf8", input });
+    // A long history's messages are more than spawnSync's 1 MB, and cut short every merge would read as open.
+    const r = spawnSync("git", args, { cwd: kitDir, encoding: "utf8", input, maxBuffer: 1 << 28 });
     return r.status === 0 ? r.stdout : null;
   };
   const top = git(["rev-parse", "--show-toplevel"])?.trim() || null;
   if (!top) return { top: null, shallow: false, merged: new Map(), changedAt: () => null, requireSince: null };
   const shallow = git(["rev-parse", "--is-shallow-repository"])?.trim() === "true";
   const merged = new Map();
-  for (const line of (git(["log", "--format=%cI%x09%s", "HEAD"]) ?? "").split("\n")) {
-    const [when, subject = ""] = line.split("\t");
-    const n = (subject.match(/^Merge pull request #(\d+)\b/) || subject.match(/\(#(\d+)\)\s*$/) || [])[1];
+  for (const entry of (git(["log", "--format=%cI%x09%B%x00", "HEAD"]) ?? "").split("\0")) {
+    const [when, message = ""] = entry.trim().split(/\t([\s\S]*)/);
+    const n = mergedNumber(message);
     if (n && !merged.has(n)) merged.set(n, when);
   }
   const changedAt = (...files) => git(["log", "-1", "--format=%cI", "--", ...files])?.trim() || null;
@@ -629,7 +643,7 @@ export function prWords({ merged, openPrs }, facts) {
 }
 
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
-export const issueList = (v) => (v === undefined || v === "" ? [] : (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().replace(/^#/, "")).filter(Boolean));
+export const issueList = (v) => (v === undefined || v === "" ? [] : (Array.isArray(v) ? v : String(v).split(",")).map((x) => String(x).trim().replace(/^[#!]/, "")).filter(Boolean));
 
 // A story's pull requests. "prs: none" says the project doesn't use them: an empty list, but a stated one.
 export const noPrs = (v) => String(v ?? "").trim().toLowerCase() === "none";
@@ -853,7 +867,7 @@ export function knownEngines() {
 }
 
 // The verify skill's name in the plugin that built this kit: only Kitflow-game's kits carry engine adapters.
-const verifySkill = () => (knownEngines().length ? "kitflow-game:verify" : "kitflow:verify");
+export const verifySkill = () => (knownEngines().length ? "kitflow-game:verify" : "kitflow:verify");
 
 // An engine's own brief rules (engines/<engine>/brief.json next to this file), or none.
 export function engineBrief(engine) {

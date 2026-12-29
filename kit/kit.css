@@ -194,6 +194,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .check { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); border: 1px solid var(--line2); color: var(--mute); white-space: nowrap; }
 .needs { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+html .page .needs .chip { white-space: nowrap; }
 .needs th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .needs td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
 .needs tr:last-child td { border-bottom: 0; }
@@ -396,6 +397,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 
 /* Terminal sample: what an agent run prints. */
 .term { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--sunk); border: 1px solid var(--line); font: var(--fs-xs)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-x: auto; }
+.term .row-in { display: inline-block; width: 100%; box-sizing: border-box; padding-left: var(--in); text-indent: calc(-1 * var(--in)); overflow-wrap: anywhere; vertical-align: top; }
 .term b { color: var(--ink); font-weight: 600; }
 .term .ok { color: var(--ok); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
 

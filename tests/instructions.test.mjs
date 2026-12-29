@@ -125,3 +125,17 @@ test("nothing the plugins, the README or CI install is unpinned", () => {
   const bad = files.flatMap((f) => unpinned(read(f)).map((m) => `${at(f)}: ${m}`));
   assert.deepEqual(bad, []);
 });
+
+test("verify, story-build and /story ask what is left or read the story's page, and the reading they replace is gone (K17.10)", () => {
+  for (const p of PLUGINS) {
+    const text = (f) => read(join(home(p), f));
+    const step = text("skills/verify/SKILL.md").match(/^1\. .*$/m)[0];
+    assert.match(step, /`node kit\/ask\.mjs next <slug>`/);
+    assert.doesNotMatch(step, /brief\.md|flow-<slug>\.html|checks\.md/);
+    const code = text("skills/story-build/SKILL.md").split(/^## When the (?:code|game) is built from a story$/m)[1].split(/^## /m)[0];
+    assert.match(code, /Start from the story's page,\*\* `kit\/stories\/<slug>\.md`.*`node kit\/ask\.mjs next <slug>`/);
+    const story = text("commands/story.md");
+    assert.match(story, /name the stories `node kit\/ask\.mjs next` marks `owner`/);
+    assert.doesNotMatch(story, /stories that are waiting/);
+  }
+});
