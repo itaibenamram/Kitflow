@@ -218,7 +218,7 @@ test("K21.6 a number that means two things fails the build with both texts; appr
     "note  decisions: 1 approved story uses a number for something else: share-room (D-12). Its next version must not.",
     "note  decisions: 1 approved story cites a number that isn't in the list: name-room (D-77). Its next version must not.",
   ]);
-  assert.match(decisionProblems(kit({ stories: { "share-room": { ...share, decided: [], follows: ["D-77"] } } })).errors[0], /D-77 isn't in stories\/decisions\.md[\s\S]*D-14 is free/);
+  assert.match(decisionProblems(kit({ stories: { "share-room": { ...share, decided: [], follows: ["D-77"] } } })).errors[0], /D-77 isn't in stories\/decisions\.md[\s\S]*D-77 is free/);
 });
 
 test("K21.6 rewording passes, in any script, and a note, an example or a drawn screen is never compared", () => {
@@ -259,7 +259,7 @@ test("K21.6 each new decision is offered a number of its own, and only the same 
   assert.equal(errors.length, 4);
   assert.equal(offered["a-share D-12"], offered["b-export D-12"]);
   assert.deepEqual([...new Set(Object.values(offered))].sort(), ["D-14", "D-15", "D-16"]);
-  assert.doesNotMatch(errors.join("\n"), /Reads like/);
+  assert.doesNotMatch(errors.join("\n"), /May be/);
 });
 
 test("K21.6 two new decisions that read alike are offered two numbers, and a reader is asked whether they are one", () => {
@@ -270,14 +270,39 @@ test("K21.6 two new decisions that read alike are offered two numbers, and a rea
     "c-link": story(["D-12: A merge into main cannot skip approval, also when only a link changed"]),
   } }));
   assert.match(errors[0], /its own number, D-14,/);
-  assert.doesNotMatch(errors[0], /Reads like/);
-  assert.match(errors[1], /its own number, D-15, and a row in stories\/decisions\.md\.\n +Reads like D-14, offered to a-merge: “Merging a branch into main needs approval of the exact result”\n +One decision\? Use one number for both\.\n +The same one\?/);
+  assert.doesNotMatch(errors[0], /May be/);
+  assert.match(errors[1], /its own number, D-15, and a row in stories\/decisions\.md\.\n +May be D-14, offered to a-merge: “Merging a branch into main needs approval of the exact result”\n +One decision\? Use one number for both\.\n +The same one\?/);
   assert.match(errors[2], /D-16[\s\S]*D-14, offered to a-merge[\s\S]*D-15, offered to b-archive/, "every one that reads alike is shown, not only the closest");
   const bare = decisionProblems(kit({ stories: { "a-one": { ...story([]), follows: ["D-77"] }, "b-two": { ...story([]), follows: ["D-77"] } } })).errors;
   assert.match(bare[1], /D-14 is free\.\n +a-one cites D-77 too\. Two decisions\? Give each its own number\./);
   const apart = decisionProblems(kit({ stories: { "a-one": story(["D-77: Merging a branch into main needs approval"]), "b-two": story(["D-77: Archived files stay visible with a badge"]) } })).errors;
   assert.match(apart[0], /D-14 is free/);
   assert.match(apart[1], /D-15 is free\.$/);
+});
+
+test("K21.6 words in backticks and signs tell two new decisions apart", () => {
+  const two = (a, b) => decisionProblems(kit({ stories: { "a-one": { title: "S", status: "for approval", ...a }, "b-two": { title: "S", status: "for approval", ...b } } })).errors;
+  for (const [x, y] of [["Only the owner may call `delete_room` in a room", "Only the owner may call `rename_room` in a room"], ["Rooms with spend > $5 are paused overnight", "Rooms with spend < $5 are paused overnight"]]) {
+    const errors = two({ decided: [`D-77: ${x}`] }, { decided: [`D-77: ${y}`] });
+    assert.match(errors[0], /D-14 is free/);
+    assert.match(errors[1], /D-15 is free[\s\S]*One decision\?/);
+    assert.ok(errors[1].includes(x.replaceAll("`", "")), errors[1]);
+  }
+  assert.match(two({ decided: ["D-77: Rooms close at night"] }, { decided: ["D-77: rooms close  at night."] })[1], /D-14 is free\.$/);
+  // One story follows it and the other makes it: probably one decision whose row was forgotten.
+  assert.match(two({ follows: ["D-77"] }, { decided: ["D-77: Archived files stay visible with a badge"] })[1], /D-15 is free\.\n +May be D-14, offered to a-one, which gives only the number\n +One decision\?/);
+});
+
+test("K21.6 a number another story uses isn't offered, and a story keeps the new number only it uses", () => {
+  const share = { title: "S", status: "for approval" };
+  for (const status of ["for approval", "approved"]) {
+    const { errors } = decisionProblems(kit({ stories: {
+      "a-one": { ...share, decided: ["D-12: Side messages between agents are left out of a shared room"] },
+      "b-two": { ...share, status, decided: ["D-14: Archived files stay visible with a badge"] },
+    } }));
+    assert.match(errors[0], /its own number, D-15,/, status);
+    if (status === "for approval") assert.match(errors[1], /D-14 is free/);
+  }
 });
 
 test("K21.3 a Follows line is read however it is written, and one that can't be is a warning", () => {

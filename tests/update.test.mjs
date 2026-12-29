@@ -208,6 +208,15 @@ test("an update that crashes the project's own build still says what the decisio
   assert.equal(look.status, 0, look.out);
   assert.match(look.out, /Tried on a copy[^\n]*1 new error/);
   assert.match(look.out, /The build stopped before it checked the decisions\. Checked on their own, from the briefs and pages as they are in the kit: 1 error, 0 warnings more once it runs:\n +- ERROR stories\/share\.brief\.md: D-1 means two things/);
+  // It already crashes today, in the same way: nothing is new, and the decisions are still told.
+  const today = read(dir, "kit/build.mjs");
+  put(dir, "kit/build.mjs", 'import { never } from "./vendor/kitflow/validate.mjs";\nconsole.log(never);\n');
+  assert.match(update(dir).out, /no new errors or warnings; the build has 1 error today\.[\s\S]*The build stopped before[\s\S]*D-1 means two things/);
+  // A build of its own that prints the finding and then fails: told once.
+  put(dir, "kit/build.mjs", `const d = await import("./vendor/kitflow/decisions.mjs").catch(() => null);\nfor (const e of d?.decisionProblems?.(new URL(".", import.meta.url).pathname).errors ?? []) console.log("ERROR " + e);\nconsole.log("Build failed");\nprocess.exit(1);\n`);
+  const once = update(dir).out;
+  assert.equal(once.match(/D-1 means two things/g)?.length, 1, once);
+  put(dir, "kit/build.mjs", today);
   put(dir, "kit/project.mjs", "export const page = (s) => s;\n");
   assert.match(update(dir).out, /they can't be checked on their own: project\.mjs may change the pages first\./);
 });
