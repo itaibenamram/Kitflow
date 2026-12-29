@@ -19,7 +19,7 @@ stores_data: yes
 epic: 9
 section: shell
 issues: [65]
-status: in development
+status: shipped
 prs: [67]
 screens_after: { storybook: 4 }
 version: 1
