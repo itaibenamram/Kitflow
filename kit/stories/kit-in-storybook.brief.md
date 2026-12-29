@@ -91,3 +91,9 @@ Starts from: Storybook › sidebar › the kit
 ## Open
 
 - Approve this flow, or mark changes on it.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | fbdb371 | ed6c149c a1d0:8359 540b:944b bbbe:fe5d eef7:7cde e5c4:64e8 5a0a:7940 c24b:2645 d27c:5ae3 storybook@4=2033 | step 3: the part panel hid its list behind "Show where" while step 4 and the phone show it; now the same panel in all, and the caption says so · step 4: on the kit page the panel offered "Open in the kit", where you already are; removed there · steps 1, 2, 4 and 6: parts side by side spread their content differently, so the samples didn't line up; now they do · steps 2 and 3: the bar's arrows were squeezed together; they keep their size · step 6: the kit's name and its section links broke onto two lines; now one · step 6: the story's card was narrower than the same card in the storybook; now the same · step 7: lines under Needs attention didn't look pressable and three had no detail; each now has an arrow, its section and 44px · step 7: the part panel covered the phone's status line; it starts under it · step 7: "Open in the kit", the count under a part, Close, menu and search were 20 to 30px targets; now 40 to 44px | none | Steps 2 to 4: with the arrows at full size, the bar over a story cuts a long title to "Plan each buy, …". S1 says to use the short name where space is tight, but the storybook shows the full title there today. Use the short name ("Buy plans") when the title doesn't fit? |

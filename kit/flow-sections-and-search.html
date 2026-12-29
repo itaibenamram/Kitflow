@@ -76,8 +76,9 @@ a { color: var(--acc); text-decoration: none; }
 
 /* ===== Page chrome (kit and flow pages) ===== */
 .kit-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.kit-bar nav { display: flex; flex-wrap: wrap; gap: 2px; }
-.kit-bar nav a { color: var(--mute); padding: 4px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.kit-bar nav { display: flex; flex-wrap: wrap; }
+.kit-bar:has(> nav) > b { white-space: nowrap; }
+.kit-bar nav a { color: var(--mute); padding: 4px 6px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
 .kit-bar nav a:hover { background: var(--sunk); color: var(--ink); }
 .page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
 .page > h1, .flow-head h1 { font-size: var(--fs-h1); }
@@ -555,18 +556,24 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .part-panel > .bd { display: grid; align-content: start; gap: 12px; padding: 14px 16px; flex: 1; overflow: hidden; }
 .part-panel > .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--sunk); }
 .part-live { display: grid; place-items: center; padding: 18px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
-.frame.phone .part-panel { inset: 0; width: auto; border: 0; padding-top: 34px; }
+.frame.phone .part-panel { inset: 34px 0 0; width: auto; border: 0; box-shadow: none; }
 .uses { display: grid; }
 .uses > .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
 .uses > .u { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; }
 .uses .u > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .uses .stepn { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.frame.phone .part-panel > .ft .btn { height: 44px; }
+/* Small on the screen, finger-sized to press. */
+.frame.phone :is(.shell-top, .part-panel) .ib, .frame.phone a.chip, .frame.phone .drawer > .side-search { position: relative; } .frame.phone .drawer > .side-search::after { content: ""; position: absolute; inset: -7px 0; } .frame.phone :is(.shell-top, .part-panel) .ib::after { content: ""; position: absolute; inset: -9px -7px; } .frame.phone a.chip::after { content: ""; position: absolute; inset: -12px 0; }
+.shell-top .ib { flex: none; }
+.surface.col { align-content: start; }
 .frame.phone .uses > .u { min-height: 44px; }
 .frame.phone .uses .stepn { min-width: 44px; height: 40px; }
 
 /* What needs attention in the kit: one line each, grouped by what is wrong, then the parts that reach the most. */
 .att-h { padding: 10px 14px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
 .att-h + .need { border-top: 0; }
+.frame.phone .need:has(> .i) { min-height: 44px; } .frame.phone .need:has(> .i) .nm { white-space: normal; } .need > .i { flex: none; color: var(--faint); }
 .need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
@@ -710,7 +717,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Find any story by the part of the product it belongs to, or by any word in it</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>11 of 11 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/65" target="_blank" rel="noopener">#65</a></span><span class="sp-x">Built in PR #67</span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 3 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>11 of 11 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/65" target="_blank" rel="noopener">#65</a></span><span class="sp-x">Built in PR #67</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">1 fixed</span><span class="chip">0 deviations</span><span class="chip line mono">STYLE @fbdb371</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Step 5 only: nothing to fix; both &quot;last opened&quot; lists now start with the story opened before this one, so Enter goes somewhere new</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 3 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-storybook-shell.html">Find any story by name in one calm storybook that scales</a></span><span class="sb-cn"><a href="flow-map-page.html">Map page</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I see my stories under the parts of the product I think in, such as Spending or Cards &amp; accounts, with how far each part has come. When I don't remember where a story is, I type any words from it and get the story, the step that says them, and everything else that matches. As a coding agent, I ask one command instead of opening pages: the stories of a section, or every place that says a word, in a few lines.</p>
