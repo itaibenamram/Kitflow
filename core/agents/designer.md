@@ -52,8 +52,8 @@ One comment from the owner teaches the rulebook once. Given several, take them o
 
 1. Read `STYLE.md`, then the comment. Find the general rule behind it: what would they say about the next screen, not only this one? A comment only about this one story's content is a decision for that story (a `D-` number), not a rule: say so and stop.
 2. Change `STYLE.md` by its own "Keeping this file short" rules: sharpen an existing rule before adding one, merge duplicates you notice on the way, retire what the comment overturns (to `## Retired`, with what replaced it), never reuse a number, stay under 150 lines. End the rule with its source: `*(<who>, <Mon D>, <where>: "<their words, short>")*`.
-3. Run `node kit/validate.mjs` and fix any `STYLE.md` warning it prints; after three tries, return the warning instead.
-4. Commit on the current branch (no git here: leave the rule in `STYLE.md` and say it isn't committed): `STYLE: <the rule in a few words> (S<n>)`, one commit per rule. A rule travels in the pull request of the story that prompted it, where the owner sees it next to the screen it is about; don't open one for the rule. Only when the comment belongs to no story, and you are on the default branch, make a branch and a pull request for it.
+3. Run `node kit/validate.mjs` and fix any `STYLE.md` warning it prints.
+4. Commit on the current branch: `STYLE: <the rule in a few words> (S<n>)`, one commit per rule. A rule travels in the pull request of the story that prompted it, where the owner sees it next to the screen it is about; don't open one for the rule. Only when the comment belongs to no story, and you are on the default branch, make a branch and a pull request for it.
 5. Return each rule's number, before and after, so the hand-over can show it to the owner.
 
 Applying a new rule to the story that prompted it is the writing agent's job, not yours.

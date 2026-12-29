@@ -14,8 +14,8 @@ stores_data: no
 epic: 62
 section: style
 issues: [79]
-status: for approval
-prs: []
+status: approved
+prs: [80]
 version: 1
 ---
 
@@ -84,9 +84,13 @@ Starts from: Storybook › Design kit › Foundations
 - The fonts add their files to the project: four files, 270 KB in Sunup. A single page sent on its own, without the kit's folder, shows the next font in the list.
 - Before this ships, the new instructions are tried on two models, on a project whose app uses other names than the kit.
 
+## Decided
+
+- D-51 A difference between the kit and the app doesn't stop the build. It stays listed on the Design kit page, and in what agents ask about, until the owner says which one is right.
+
 ## Open
 
-- Should a difference between the kit and the app stop the build? Proposed: no. It stays on the Design kit page, and in what agents ask about, until you say which one is right.
+- Approved.
 
 ## Design review
 

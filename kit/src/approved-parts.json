@@ -1,0 +1,14 @@
+{
+  "stories": {
+    "shared-look": {
+      "version": 1,
+      "parts": {
+        "lk": "116578b563c1"
+      }
+    }
+  },
+  "screens": {},
+  "markup": {
+    "116578b563c1": "<kit-part name=\"lk\"><div class=\"lk\"><div class=\"w\"><b><kit-slot name=\"what\">Card corners</kit-slot></b><span class=\"mono xs mute\"><kit-slot name=\"value\">--r</kit-slot></span></div><div class=\"s\"><span class=\"k\">Kit</span><kit-slot name=\"kit\"><i style=\"border-radius:12px\"></i>12px</kit-slot></div><div class=\"s\"><span class=\"k\">App</span><kit-slot name=\"app\"><i style=\"border-radius:7px\"></i>7px</kit-slot></div></div></kit-part>"
+  }
+}

@@ -31,4 +31,4 @@ FINDINGS:
 - [should] ...
 ```
 
-At most 10 findings, the most important first.
+At most 10 findings, the most important first; never leave out a `[must]`, and say how many others you left out.
