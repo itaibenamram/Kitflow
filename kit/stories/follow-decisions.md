@@ -14,7 +14,7 @@ As a product owner, I answer a question once and every later story follows my an
 ## Roles
 
 - Product owner answers a question once, and sees which stories a new answer reaches.
-- Story writer asks which decisions touch a story before writing its brief.
+- Story writer holds a request against the decisions already made before writing its brief.
 - Story reviewer holds the story against them, and quotes both sides when two disagree.
 
 ## Screens
@@ -39,8 +39,8 @@ Starts from: Storybook › Decisions
 
 | Rule | How it works |
 | --- | --- |
-| What counts as following | A number in a brief's Follows, Decided or Connects to, or in depends_on. A number in a sentence, a sample or a drawn screen doesn't count, so an example never does. A story's own decisions aren't "earlier" ones, so its page leaves them out |
-| What is compared | Only an entry that starts with a number in a Decided list, in the brief or on the page. Text under Follows is a note, and a number alone gets the list's words |
+| What counts as following | A number in a brief's Follows, Decided or Connects to, in depends_on, or at the start of an entry in the page's Decided list. A Follows line that can't be read gets a warning. A number in a sentence, a sample or a drawn screen doesn't count, so an example never does. A story's own decisions aren't "earlier" ones, so its page leaves them out |
+| What is compared | Only an entry that starts with a number in a Decided list, in a story's brief or on its page (a page without a brief isn't checked). Text under Follows is a note, and a number alone gets the list's words |
 | How | Words are compared without their endings, leaving out short ones. It fails when the shorter text shares fewer than one word in five with the row. In a language written without spaces, pairs of letters stand in for words |
 | What a change needs | An item under Open that names the number. After a yes, the new decision, with the old row marked as superseded. After a no, the line loses "changes" |
 | What the question finds | What a decision is about, and the story's tables, count most, then its own words. From ten decisions up, a word that over a third of them use doesn't count, unless it is what a decision is about. A replaced decision isn't listed; its replacement is. Best match first, eight at most, then "N more" with --all |
@@ -85,13 +85,13 @@ A story that is not affected, once D-16 is there:
 ## The trial
 
 - Twelve runs on two made-up products, a clinic app with 41 decisions and a co-op game with 35: a writer and a reviewer for each, without this, with the question in their instructions, and with the question and the whole list. 16 contradictions were planted, and one story in three had none.
-- There was no clear difference, so the question left the instructions (D-53). Asked by a story's words, it also left out most of the decisions that mattered, because they were written in other words; the runs found them by reading the list. Not tried: a list of hundreds of decisions, or a smaller model.
+- The stopped one is a pet's typed name, read as a way around the chat rule for children. There was no clear difference, so the question left the instructions (D-53). Asked by a story's words, it also left out most of the decisions that mattered, because they were written in other words; the runs found them by reading the list. Not tried: a list of hundreds of decisions, or a smaller model.
 
-| Instructions | Contradictions found | Tokens, four runs |
-| --- | --- | --- |
-| Before this story | 16 of 16 | 422,000 |
-| With the question | 16 of 16 | 393,000 |
-| With the question and the whole list | 16 of 16 | 411,000 |
+| Instructions | Contradictions found | Sound stories stopped by a reviewer | Tokens, four runs |
+| --- | --- | --- | --- |
+| Before this story | 16 of 16 | 1 of 2 | 422,000 |
+| With the question | 16 of 16 | 0 of 2 | 393,000 |
+| With the question and the whole list | 16 of 16 | 1 of 2 | 411,000 |
 
 ## Code hygiene
 
@@ -106,8 +106,9 @@ core/assets/storybook.mjs      (changed) the Decisions page and Needs you
 core/assets/story-page.mjs     (changed) Earlier decisions on a story's page
 core/assets/build.mjs          (changed) hands the page and its markdown twin the list's words
 core/assets/whats-new.mjs      (changed) one row for the release
-scripts/sync-core.mjs          (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
-story-interview, story-reviewer, both plugins; core/skills/story-revise  (changed) when to ask, and what to hold against what
+core/assets/update.mjs         (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
+core/assets/pages.mjs, core/assets/search.mjs  (changed) a number alone gets its words; search reads About
+story-interview, story-reviewer, both plugins; core/skills/story-revise  (changed) what to hold against what, and what to write down
 story-anatomy.md, kit-anatomy.md, README.md  (changed) the About cell, Follows and the command
 kit/kit.css, kit/src/kit.html  (changed) kit 1.11: a decision with what it is about and who follows it
 tests/decisions.test.mjs       (NEW) K21.1 to K21.6, on made-up kits
@@ -121,7 +122,7 @@ tests/instructions.test.mjs    (changed) K21.7
 | K21.1 | Decisions with what they touch | proven |
 | K21.2, K21.3 | What a new story follows or changes | proven |
 | K21.4 | Who still follows a replaced decision | proven |
-| K21.5, K21.7 | The question, and the instructions that ask it | proven |
+| K21.5, K21.7 | The question, and what the writer and reviewer hold a story against | proven |
 | K21.6 | A number that means two things | proven |
 
 ## What changed

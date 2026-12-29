@@ -64,7 +64,8 @@ const scripts = (t) => new Set(["Latin", "Cyrillic", "Greek", "Han", "Hebrew", "
 export function meansSomethingElse(here, list) {
   const [a, b] = [without(here), without(list)];
   const [x, y] = [wordsOf(a), wordsOf(b)].sort((p, q) => p.size - q.size);
-  if (x.size < 3) return false;
+  // A note about the decision, not its words.
+  if (x.size < 3 || /^(?:as proposed|approved|agreed|confirmed|replace[sd]|superseded)\b/i.test(a)) return false;
   const [sa, sb] = [scripts(a), scripts(b)];
   if (![...sa].some((k) => sb.has(k))) return false;
   return [...x].filter((w) => has(y, w)).length / x.size < 0.2;
@@ -100,18 +101,24 @@ function readStory(kitDir, slug, links) {
   const flow = existsSync(page) ? parseFlow(readFileSync(page, "utf8")) : null;
   const cites = new Map(); // id → { note, changes }
   const add = (id, note = "", changes = false) => { const c = cites.get(id) ?? { note: "", changes: false }; cites.set(id, { note: c.note || note, changes: c.changes || changes }); };
+  const unread = []; // items under Follows that name a decision in a way nobody can read
   const listed = []; // the numbers a list item stands for, so an unknown one can be named
   for (const item of itemsUnder(brief, "Follows")) {
-    const m = plain(item).trim().match(/^(changes\s+)?((?:D-\d+)(?:\s*(?:,|and)\s*D-\d+)*)\s*[:.,;–—-]?\s*([\s\S]*)$/i);
-    if (m) for (const id of m[2].match(ID)) { add(id, m[3].trim(), Boolean(m[1])); listed.push(id); }
+    const said = item.replace(/[`*[\]]/g, "").trim();
+    const m = said.match(/^((?:would\s+)?changes?\s*:?\s+)?((?:D-\d+)(?:\s*(?:,|and)\s*D-\d+)*)\s*[:.,;–—-]?\s*([\s\S]*)$/i);
+    if (!m) { if (/\bD-\d+/.test(said)) unread.push(said); continue; }
+    const late = m[1] ? null : m[3].match(/^changes\s*:\s*/i);
+    for (const id of m[2].match(ID)) { add(id, m[3].slice(late?.[0].length ?? 0).trim(), Boolean(m[1] || late)); listed.push(id); }
   }
   const decided = itemsUnder(brief, "Decided");
   for (const item of decided) for (const id of plain(item).replace(new RegExp(SUPERSEDED.source, "gi"), " ").match(ID) ?? []) add(id);
   for (const l of links) for (const id of l.cites) if (/^D-/.test(id)) add(id, l.why);
   const entries = [...decided.map((x) => ({ ...entry(x), file: `stories/${slug}.brief.md` })), ...(flow?.decided ?? []).map((x) => ({ ...entry(x), file: `src/flow-${slug}.html` }))].filter((e) => e.id);
+  // What the page says was decided counts too: older stories were decided there and not in the brief.
+  for (const e of entries) add(e.id);
   const open = flow ? flow.open : itemsUnder(brief, "Open");
   const head = frontmatter(file) ?? {};
-  return { slug, title: String(head.title ?? "").trim() || flow?.title || slug, status: String(head.status ?? flow?.status ?? "draft").trim(), cites, listed: uniq([...listed, ...entries.map((e) => e.id)]), entries, asked: new Set(open.flatMap((q) => plain(q).match(ID) ?? [])), page: Boolean(flow) };
+  return { slug, title: String(head.title ?? "").trim() || flow?.title || slug, status: String(head.status ?? flow?.status ?? "draft").trim(), cites, listed: uniq([...listed, ...entries.map((e) => e.id)]), entries, unread, asked: new Set(open.flatMap((q) => plain(q).match(ID) ?? [])), page: Boolean(flow) };
 }
 
 // Every decision and every story that cites one.
@@ -202,6 +209,7 @@ export function decisionProblems(kitDir) {
       if (settled) put(unknown, st, id);
       else errors.push(`${brief}: ${id} isn't in stories/decisions.md\n      New decision? Give it a row there; the next free number is ${free}.`);
     }
+    for (const u of st.unread) warnings.push(`${brief}: ## Follows can't read "${cut(u, 80)}". Write "- D-12", or "- changes D-9: what changes"`);
     const said = new Set();
     for (const e of st.entries) {
       const d = list.get(e.id);
@@ -285,7 +293,7 @@ export const verbs = {
       const facts = (d, slug = "") => [
         d.about.length && `about ${d.about.join(", ")}`,
         d.from && `from ${d.from}`,
-        ...(d.by ? [`replaced by ${d.now ?? d.by}`] : [
+        ...(d.by ? [`replaced by ${d.now ?? d.by}`, ((f) => f.length && `still followed by ${f.join(", ")}`)(d.followers.filter((x) => x !== slug && d.now && !knows(list, stories.get(x), d.id)))] : [
           ((f) => f.length && `followed by ${f.join(", ")}`)(d.followers.filter((x) => x !== slug)),
           ((c) => c.length && `${c.join(", ")} would change it`)(d.changers.filter((x) => x !== slug)),
         ]),

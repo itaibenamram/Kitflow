@@ -932,7 +932,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 3 decisions touch this story: it follows 2 and would change 1
 
 <span class="row-in" style="--in:15ch">changes  D-9   Only a person changes a room's limit. An agent sees the limit and never sets it.</span>
-<span class="row-in" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off</span>
+<span class="row-in" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · here: agents may lower a limit</span>
 <span class="row-in" style="--in:15ch">follows  D-8   A limit counts one room and starts again each month</span>
 <span class="row-in" style="--in:15ch">               about limits, spend · from watch-the-spend · followed by watch-the-spend</span>
 <span class="row-in" style="--in:15ch">follows  D-4   The agent that takes over gets a summary, not the whole room</span>
@@ -954,7 +954,9 @@ $ <b>node kit/ask.mjs decisions "agent spending limit"</b>          # before the
 <span class="row-in" style="--in:6ch">D-4   The agent that takes over gets a summary, not the whole room</span>
 <span class="row-in" style="--in:6ch">      about messages, agents · from hand-off · followed by hand-off, export-a-room, pause-before-overspending</span>
 <span class="row-in" style="--in:6ch">D-13  An agent says in the room what it stopped doing, and why</span>
-<span class="row-in" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span></pre>
+<span class="row-in" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span>
+
+Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all</pre>
 <pre class="term"><b>kitflow:story-interview, before the brief</b>
 <span class="row-in" style="--in:7ch">  new  Hold the request against every row of kit/stories/decisions.md that isn't superseded. List what the story follows or changes under ## Follows. A change is also a question under Open.</span>
 
@@ -995,12 +997,12 @@ valid · 0 warning(s)</pre>
 </section>
 <section id="left-out">
 <h2 class="sec-hd">Left out</h2>
-<ul><li>A separate file of rules. It would repeat the decisions.</li><li>A build that judges whether two decisions disagree. It can check numbers and links; meaning takes a reader.</li><li>An extra agent. Story 7 proposed one that looks for contradictions, and it was dropped on December 28. This gives the lookup to the writer and reviewer who already run.</li><li>Shared example people and numbers. They come later.</li></ul>
+<ul><li>A separate file of rules. It would repeat the decisions.</li><li>A build that judges whether two decisions disagree. It can check numbers and links; meaning takes a reader.</li><li>An extra agent. Story 7 proposed one that looks for contradictions, and it was dropped on December 28. The writer and reviewer who already run do it.</li><li>Shared example people and numbers. They come later.</li></ul>
 </section>
 <section class="sp-builders" id="builders">
 <h2 class="sec-hd">For builders</h2>
 <details class="sp-row"><summary><b>Roles</b><span>3 roles</span></summary>
-<div class="sp-in"><ul class="roles"><li><b>Product owner</b> answers a question once, and sees which stories a new answer reaches.</li><li><b>Story writer</b> asks which decisions touch a story before writing its brief.</li><li><b>Story reviewer</b> holds the story against them, and quotes both sides when two disagree.</li></ul></div>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> answers a question once, and sees which stories a new answer reaches.</li><li><b>Story writer</b> holds a request against the decisions already made before writing its brief.</li><li><b>Story reviewer</b> holds the story against them, and quotes both sides when two disagree.</li></ul></div>
 </details>
 <details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
 <div class="sp-in"><div class="ops" id="decisions">
@@ -1029,8 +1031,8 @@ A story that is not affected, once D-16 is there:
 - D-16: nothing changes here, the hand-off
   never sets a limit</pre></div>
 <table class="tbl" style="margin-top:12px"><tr><th>Rule</th><th>How it works</th></tr>
-<tr><td>What counts as following</td><td>A number in a brief's Follows, Decided or Connects to, or in depends_on. A number in a sentence, a sample or a drawn screen doesn't count, so an example never does. A story's own decisions aren't "earlier" ones, so its page leaves them out</td></tr>
-<tr><td>What is compared</td><td>Only an entry that starts with a number in a Decided list, in the brief or on the page. Text under Follows is a note, and a number alone gets the list's words</td></tr>
+<tr><td>What counts as following</td><td>A number in a brief's Follows, Decided or Connects to, in depends_on, or at the start of an entry in the page's Decided list. A Follows line that can't be read gets a warning. A number in a sentence, a sample or a drawn screen doesn't count, so an example never does. A story's own decisions aren't "earlier" ones, so its page leaves them out</td></tr>
+<tr><td>What is compared</td><td>Only an entry that starts with a number in a Decided list, in a story's brief or on its page (a page without a brief isn't checked). Text under Follows is a note, and a number alone gets the list's words</td></tr>
 <tr><td>How</td><td>Words are compared without their endings, leaving out short ones. It fails when the shorter text shares fewer than one word in five with the row. In a language written without spaces, pairs of letters stand in for words</td></tr>
 <tr><td>What a change needs</td><td>An item under Open that names the number. After a yes, the new decision, with the old row marked as superseded. After a no, the line loses "changes"</td></tr>
 <tr><td>What the question finds</td><td>What a decision is about, and the story's tables, count most, then its own words. From ten decisions up, a word that over a third of them use doesn't count, unless it is what a decision is about. A replaced decision isn't listed; its replacement is. Best match first, eight at most, then "N more" with --all</td></tr>
@@ -1052,14 +1054,14 @@ A story that is not affected, once D-16 is there:
 <details class="sp-row"><summary><b>The trial</b></summary>
 <div class="sp-in"><section class="module" id="trial">
 <p>Twelve runs on two made-up products, a clinic app with 41 decisions and a co-op game with 35: a writer and a reviewer for each, without this, with the question in their instructions, and with the question and the whole list. 16 contradictions were planted, and one story in three had none.</p>
-<table class="tbl"><tr><th>Instructions</th><th>Contradictions found</th><th>Tokens, four runs</th></tr>
-<tr><td>Before this story</td><td>16 of 16</td><td>422,000</td></tr>
-<tr><td>With the question</td><td>16 of 16</td><td>393,000</td></tr>
-<tr><td>With the question and the whole list</td><td>16 of 16</td><td>411,000</td></tr></table>
-<p>There was no clear difference, so the question left the instructions (D-53). Asked by a story's words, it also left out most of the decisions that mattered, because they were written in other words; the runs found them by reading the list. Not tried: a list of hundreds of decisions, or a smaller model.</p>
+<table class="tbl"><tr><th>Instructions</th><th>Contradictions found</th><th>Sound stories stopped by a reviewer</th><th>Tokens, four runs</th></tr>
+<tr><td>Before this story</td><td>16 of 16</td><td>1 of 2</td><td>422,000</td></tr>
+<tr><td>With the question</td><td>16 of 16</td><td>0 of 2</td><td>393,000</td></tr>
+<tr><td>With the question and the whole list</td><td>16 of 16</td><td>1 of 2</td><td>411,000</td></tr></table>
+<p>The stopped one is a pet's typed name, read as a way around the chat rule for children. There was no clear difference, so the question left the instructions (D-53). Asked by a story's words, it also left out most of the decisions that mattered, because they were written in other words; the runs found them by reading the list. Not tried: a list of hundreds of decisions, or a smaller model.</p>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Code hygiene</b><span>15 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>17 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
 <p>Plain Node ES modules, no dependencies. One file reads the decisions for the build, the pages and the command, so they can't give different answers. No schema change, no migration and no index file. Older kits build as before, and a game's kit gets the page, the command and the check with the shared scripts.</p>
 <pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/decisions.mjs      (NEW) reads the list, who follows what, what was replaced and what a number means; the verb decisions
@@ -1069,8 +1071,9 @@ core/assets/storybook.mjs      (changed) the Decisions page and Needs you
 core/assets/story-page.mjs     (changed) Earlier decisions on a story's page
 core/assets/build.mjs          (changed) hands the page and its markdown twin the list's words
 core/assets/whats-new.mjs      (changed) one row for the release
-scripts/sync-core.mjs          (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
-story-interview, story-reviewer, both plugins; core/skills/story-revise  (changed) when to ask, and what to hold against what
+core/assets/update.mjs         (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
+core/assets/pages.mjs, core/assets/search.mjs  (changed) a number alone gets its words; search reads About
+story-interview, story-reviewer, both plugins; core/skills/story-revise  (changed) what to hold against what, and what to write down
 story-anatomy.md, kit-anatomy.md, README.md  (changed) the About cell, Follows and the command
 kit/kit.css, kit/src/kit.html  (changed) kit 1.11: a decision with what it is about and who follows it
 tests/decisions.test.mjs       (NEW) K21.1 to K21.6, on made-up kits
@@ -1084,7 +1087,7 @@ tests/instructions.test.mjs    (changed) K21.7</pre>
 <tr><td class="mono" style="white-space:nowrap">K21.1</td><td>Decisions with what they touch</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.2, K21.3</td><td>What a new story follows or changes</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.4</td><td>Who still follows a replaced decision</td><td><span class="chip ok">proven</span></td></tr>
-<tr><td class="mono" style="white-space:nowrap">K21.5, K21.7</td><td>The question, and the instructions that ask it</td><td><span class="chip ok">proven</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K21.5, K21.7</td><td>The question, and what the writer and reviewer hold a story against</td><td><span class="chip ok">proven</span></td></tr>
 <tr><td class="mono" style="white-space:nowrap">K21.6</td><td>A number that means two things</td><td><span class="chip ok">proven</span></td></tr>
 </table></div>
 </details>

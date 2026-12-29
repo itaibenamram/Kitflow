@@ -19,7 +19,7 @@ import { drawLook, startLook } from "./look.mjs";
 import { briefLook, pageBox, standIns } from "./kit-tokens.mjs";
 import { pageData } from "./model-page.mjs";
 import { decisionWords, earlierDecisions } from "./decisions.mjs";
-import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
+import { arrange, arrangeBrief, mechanicWithEarlier, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 refuseUnknownOptions(process.argv.slice(2), ["--adopt-history", "--start-look"]);
@@ -235,7 +235,7 @@ for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
   const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons, earlier: earlierDecisions(index.following, story.slug).map((d) => ({ ...d, ...splitDecision(d.says), story: nameOf.get(d.from) })) };
-  const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
+  const done = meta(raw, "preset") === "mechanic" ? { page: mechanicWithEarlier(page, opts) } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);
 }

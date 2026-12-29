@@ -233,6 +233,12 @@ function earlierFold(earlier, status) {
   return `<details class="sp-earlier" id="earlier"${NEEDS_OWNER.includes(status) ? " open" : ""}><summary><b>Earlier decisions</b><span>${sum}</span></summary>\n${earlier.map(row).join("\n")}\n</details>`;
 }
 
+// The same list on a game mechanic, whose page keeps its own order: above its open questions.
+export function mechanicWithEarlier(page, { story, earlier = [] }) {
+  const fold = earlierFold(earlier, story.status);
+  return fold ? page.replace(/(?=<section\b[^>]*id="(?:open|decided)")/i, () => `<style>${EARLIER_CSS}</style>\n${fold}\n`) : page;
+}
+
 // The files a line of a file list starts with: "NEW core/a.mjs  why", "README.md", "kit/kit.css, kit/src/kit.html".
 const PART = "[\\w@.*()[\\]{}-]+";
 const FILE = `(?:${PART}(?:\\/${PART})+|[\\w@-][\\w@.-]*\\.[a-z]{1,8})(?![\\w/])`;
@@ -347,6 +353,21 @@ export function arrangeBrief(page, { story, rows = [], model = null, icons = "",
 
 const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
 
+const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-earlier>summary::-webkit-details-marker{display:none}
+.sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.sp-earlier[open]>summary::before{transform:rotate(45deg)}
+.sp-earlier>summary b{font-weight:600}.sp-earlier>summary span{margin-left:auto;color:var(--mute);font-size:var(--fs-sm)}
+.sp-dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.sp-dec .id{min-width:4ch;padding-top:2px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+.sp-dec .hl{font-weight:600;color:var(--ink)}.sp-dec.old .hl{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.sp-dec .dt{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.sp-dec .why,.sp-dec .of{grid-column:2/-1;font-size:var(--fs-sm);color:var(--ink2)}
+.sp-dec .of{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--mute)}.sp-dec .of a{color:var(--acc)}
+.sp-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--line2)}.sp-dot.warn{background:var(--warn)}
+`;
+
 // Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
 const CSS = `<style>/* kitflow-story */
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
@@ -384,20 +405,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
-.sp-earlier{max-width:860px;margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
-.sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
-.sp-earlier>summary::-webkit-details-marker{display:none}
-.sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-.sp-earlier[open]>summary::before{transform:rotate(45deg)}
-.sp-earlier>summary b{font-weight:600}.sp-earlier>summary span{margin-left:auto;color:var(--mute);font-size:var(--fs-sm)}
-.sp-dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-top:1px solid var(--line)}
-.sp-dec .id{min-width:4ch;padding-top:2px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
-.sp-dec .hl{font-weight:600;color:var(--ink)}.sp-dec.old .hl{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
-.sp-dec .dt{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
-.sp-dec .why,.sp-dec .of{grid-column:2/-1;font-size:var(--fs-sm);color:var(--ink2)}
-.sp-dec .of{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--mute)}.sp-dec .of a{color:var(--acc)}
-.sp-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--line2)}.sp-dot.warn{background:var(--warn)}
-.sp-steps{margin-top:26px}
+${EARLIER_CSS}.sp-steps{margin-top:26px}
 .sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
 .sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}

@@ -215,9 +215,14 @@ function registryTable(kitDir, name) {
   return { width, lines };
 }
 
+// In decisions.md with an About column, a row without that cell and with a bar in its text has five cells too. Its date
+// is one cell late.
+const barInText = (name, width, inner) => name === "decisions.md" && width === DECISIONS_WIDTH && inner.length === width && !/^\d{4}-\d\d/.test(inner[2]) && /^\d{4}-\d\d-\d\d$/.test(inner[3]);
+
 function registryRows(kitDir, name) {
   const { width, lines } = registryTable(kitDir, name);
   return lines.map((inner) => {
+    if (barInText(name, width, inner)) return ["", inner[0], `${inner[1]} | ${inner[2]}`, inner[3], inner[4], "", ""];
     const tail = width - 2;
     const fixed = inner.length > width ? [inner[0], inner.slice(1, inner.length - tail).join(" | "), ...inner.slice(inner.length - tail)] : [...inner, ...Array(width - inner.length).fill("")];
     return ["", ...fixed, ""];
@@ -228,7 +233,7 @@ function registryRows(kitDir, name) {
 export function registryProblems(kitDir) {
   return ["checks.md", "decisions.md"].flatMap((name) => {
     const { width, lines } = registryTable(kitDir, name);
-    return lines.filter((inner) => inner.length > width).map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: width }));
+    return lines.filter((inner) => inner.length > width || barInText(name, width, inner)).map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: inner.length > width ? width : REGISTRY_WIDTH }));
   });
 }
 
@@ -237,7 +242,7 @@ export function readChecks(kitDir) {
 }
 
 export function readDecisions(kitDir) {
-  return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1], decision: c[2], date: c[3], from: c[4], about: (c[5] ?? "").split(",").map((a) => a.replace(/`/g, "").trim()).filter((a) => a && !/^[-–—]$/.test(a)) }));
+  return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1].replace(/[`*[\]]/g, "").trim(), decision: c[2], date: c[3], from: c[4], about: (c[5] ?? "").split(",").map((a) => a.replace(/`/g, "").trim()).filter((a) => a && !/^[-–—]$/.test(a)) }));
 }
 
 export const problemText =(p) => `row ${p.id} has ${p.cells} cells, expected ${p.expected}. A "|" in the text splits the row; write it as \\|. The storybook still shows the row, with the extra text joined back in.`;

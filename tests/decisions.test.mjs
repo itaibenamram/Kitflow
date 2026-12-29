@@ -7,6 +7,7 @@ import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decisionProblems, meansSomethingElse, readFollowing } from "../core/assets/decisions.mjs";
+import { mechanicWithEarlier } from "../core/assets/story-page.mjs";
 import { ask, build, relayKit } from "./made-up-kit.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -193,6 +194,11 @@ test("K21.5 ask decisions with words, a number or nothing", () => {
   assert.deepEqual(JSON.parse(ask(small, "decisions", "limit", "--json").stdout).decisions.map((d) => d.id).sort(), ["D-8", "D-9"]);
 });
 
+test("K21.5 asked by its number, a replaced decision still names who follows it", () => {
+  const dir = kit({ rows: replaced, stories: { "watch-spend": { ...STORIES["watch-spend"], follows: ["D-16"] } } });
+  assert.match(ask(dir, "decisions", "D-9").stdout, /replaced by D-16 · still followed by hand-over$/m);
+});
+
 test("K21.5 a long answer stops at eight and says how many are left", () => {
   const many = Array.from({ length: 12 }, (_, i) => `| D-${30 + i} | Rule ${"abcdefghijkl"[i]} for the invoice of a ${["shop", "room", "team", "user"][i % 4]} | 2026-11-01 | flow-api-keys | invoices |`);
   const dir = kit({ rows: [...ROWS, ...many] });
@@ -217,7 +223,7 @@ test("K21.6 a number that means two things fails the build with both texts; appr
 
 test("K21.6 rewording passes, in any script, and a note, an example or a drawn screen is never compared", () => {
   const list = "Only a person changes a room's limit. An agent sees the limit and never sets it.";
-  for (const same of ["People alone may change the limit of a room", "Limits are changed by a person, never by agents", "A person sets it", "Yes", list]) assert.equal(meansSomethingElse(same, list), false, same);
+  for (const same of ["People alone may change the limit of a room", "Limits are changed by a person, never by agents", "A person sets it", "Yes", "as proposed, approved by Dana on December 23", list]) assert.equal(meansSomethingElse(same, list), false, same);
   assert.equal(meansSomethingElse("Exports leave out private messages between workers", list), true);
   assert.equal(meansSomethingElse("רק בעל סביבת העבודה מבטל מפתח", "בעל סביבת עבודה הוא היחיד שיכול לבטל את המפתח"), false);
   assert.equal(meansSomethingElse("הודעות פרטיות אינן נכללות בייצוא החדר", "בעל סביבת עבודה הוא היחיד שיכול לבטל את המפתח"), true);
@@ -226,6 +232,27 @@ test("K21.6 rewording passes, in any script, and a note, an example or a drawn s
   assert.equal(meansSomethingElse("Только владелец отзывает ключ", list), false, "two alphabets can't be compared");
   const dir = kit({ stories: { "share-room": { title: "Share", status: "for approval", follows: ["D-12: exports never hold private messages between workers"], decided: ["`D-99` is how a number is written", "D-4, D-8 hold"], story: "As a developer, I share a room. Another product's D-53 is only an example." } } });
   assert.deepEqual(decisionProblems(dir).errors, []);
+});
+
+test("K21.3 a Follows line is read however it is written, and one that can't be is a warning", () => {
+  const reads = (line) => { const c = readFollowing(kit({ stories: { "share-room": { title: "Share", status: "for approval", follows: [line] } } })).stories.get("share-room").cites.get("D-9"); return c && [c.changes, c.note]; };
+  for (const line of ["changes D-9: lower it", "would change `D-9`: lower it", "changes: **D-9** lower it", "D-9 changes: lower it"]) assert.deepEqual(reads(line), [true, "lower it"], line);
+  assert.deepEqual(reads("[D-9]"), [false, ""]);
+  assert.match(decisionProblems(kit({ stories: { "share-room": { title: "Share", follows: ["lowers what D-9 set"] } } })).warnings[0], /## Follows can't read "lowers what D-9 set"/);
+});
+
+test("K21.4 a decision cited only on a story's page counts, and a bar in a row with an About column is still caught", () => {
+  const dir = kit({ rows: [...replaced, "| **D-21** | Rooms are open | or closed | 2026-11-04 | flow-api-keys |"] });
+  edit(dir, "src/flow-hand-off.html", (t) => t.replace('<section id="open">', '<section id="decided"><h2 class="sec-hd">Decided</h2><ol class="decided"><li><b>D-9</b></li></ol></section>\n<section id="open">'));
+  const { list } = readFollowing(dir);
+  assert.ok(list.get("D-9").followers.includes("hand-off"));
+  assert.deepEqual([list.get("D-21").says, list.get("D-21").date, list.get("D-21").from], ["Rooms are open | or closed", "2026-11-04", "api-keys"]);
+  assert.match(build(dir).out, /row \S*D-21\S* has 5 cells, expected 4/);
+});
+
+test("K21.2 a game mechanic, whose page keeps its own order, lists its earlier decisions too", () => {
+  const page = mechanicWithEarlier('<div class="page"><section id="open"></section></div>', { story: { status: "for approval" }, earlier: [{ id: "D-9", headline: "Only a person changes a limit", how: "follows", from: "watch-spend", story: "Watch", note: "" }] });
+  assert.match(page, /<style>\.sp-earlier[\s\S]*<details class="sp-earlier"[\s\S]*Only a person changes a limit[\s\S]*<section id="open">/);
 });
 
 test("K21.6 Kitflow's own stories and list raise nothing", () => {

@@ -18,6 +18,7 @@ issues: [87]
 status: approved
 prs: [88]
 version: 2
+screens_after: { storybook: same }
 ---
 
 ## Story
@@ -39,7 +40,7 @@ Starts from: Storybook › Decisions
 - A decision's row in `stories/decisions.md` gets one optional cell, **About**: tables or plain words, `limits, agents`. A list without the column works as before, and a decision without it is found by its own words and its story.
 - A replaced decision says `(superseded by D-16)` in its own row, as today. Nothing else is written by hand: what it replaced and who follows it are worked out.
 - A brief lists what it follows under `## Follows`, by number: `- D-12`, `- changes D-9: agents may lower a limit`. The words come from the main list; text after the number is a note.
-- Numbers under Follows, Decided and Connects to, and in depends_on, count as followed. Numbers in sentences, samples and screens don't.
+- Numbers under Follows, Decided and Connects to, in depends_on, and at the start of an entry in the page's Decided list, count as followed. Numbers in sentences, samples and screens don't.
 - Only an entry that starts with a number in a Decided list is compared with the main list. It fails when they share fewer than one word in five.
 - A change is settled once a decision the story cites has replaced the old one. After a no, the story follows the old one.
 - A story that cites both the old decision and the new one has dealt with it. `story-revise` adds that line to the story the old decision came from.
@@ -53,8 +54,9 @@ Starts from: Storybook › Decisions
 - `core/assets/story-page.mjs` (changed) the earlier decisions on a story's page
 - `core/assets/build.mjs` (changed) hands the page and its markdown twin the list's words
 - `core/assets/whats-new.mjs` (changed) one row for the release
-- `scripts/sync-core.mjs` (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
-- `story-interview, story-reviewer, both plugins; core/skills/story-revise` (changed) when to ask, and what to hold against what
+- `core/assets/pages.mjs`, `core/assets/search.mjs` (changed) a number alone gets its words; search reads About
+- `core/assets/update.mjs` (changed) decisions.mjs joins the kit's scripts, in both plugins and the examples
+- `story-interview, story-reviewer, both plugins; core/skills/story-revise` (changed) what to hold against what, and what to write down
 - `story-anatomy.md, kit-anatomy.md, README.md` (changed) the About cell, Follows and the command
 - `kit/` (changed) kit 1.11: a decision with what it is about and who follows it
 - `tests/decisions.test.mjs` (NEW) K21.1 to K21.6; `tests/instructions.test.mjs` (changed) K21.7
@@ -74,7 +76,7 @@ Starts from: Storybook › Decisions
 
 - A separate file of rules. It would repeat the decisions.
 - A build that judges whether two decisions disagree. It can check numbers and links; meaning takes a reader.
-- An extra agent. Story 7 proposed one that looks for contradictions, and it was dropped on December 28. This gives the lookup to the writer and reviewer who already run.
+- An extra agent. Story 7 proposed one that looks for contradictions, and it was dropped on December 28. The writer and reviewer who already run do it.
 - Shared example people and numbers. They come later.
 
 ## Assumed
