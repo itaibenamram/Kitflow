@@ -60,8 +60,8 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d �
   `.filters(span.fchip.on(span.n) + span.fchip(span.n) ×5 + span.grow + span.xs.mute + span.seg)`
 - **Folding group** (`fold`): An epic is a group that folds; folded, it still says how many stories it holds. Each story line leads with its name, then created and last-changed dates on the right, so a growing book stays scannable.
   `.fold(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.warn + div(.nm + .fx) + .dt) + .sline(span.strip.ok + div(.nm + .fx) + .dt)) + .fold.shut(.fh(svg.i.sm + span.mono.xs.faint + span.meta) + .sline(span.strip.ok + .nm + .dt))`
-- **Needs you line** (`need`): Needs you comes first on home, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.
-  `.fold(.need(span.strip.warn + span.nm + span.why + span.grow + span.btn) ×2)`
+- **Needs you line** (`need`): Needs you comes first on home, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits. On a phone the reason sits under the name, and the whole row opens the story.
+  `.fold(.need(span.strip.warn + span.nm + span.why + span.grow + span.btn) ×2) + .fold(.need.two(span.strip.acc + span.nm + span.why))`
 - **Section on home** (`say`): A section on home: its icon, one line on what it's for, and the same bar larger, with the counts in words beside it.
   `.fold(.fh(svg.i.sm ×2 + span.for + span.say(span.mix.big(i.ok + i.warn))) + .sline(span.strip.ok + div(.nm + .fx) + .dt))`
 

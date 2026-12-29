@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.7">
-<title>Kitflow design kit · v1.7</title>
+<meta name="kit:version" content="1.8">
+<title>Kitflow design kit · v1.8</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.7 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.8 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.7</h1>
+  <h1>Kitflow design kit · v1.8</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -249,7 +249,8 @@
         <div class="need"><span class="strip warn"></span><span class="nm">See every spending category and compare months</span><span class="why">waits for your approval · v2</span><span class="grow"></span><span class="btn">Open</span></div>
         <div class="need"><span class="strip warn"></span><span class="nm">Read the dashboard at a glance</span><span class="why">built in PR #84, 3 checks not verified</span><span class="grow"></span><span class="btn">Open</span></div>
       </div>
-      <figcaption><b>Needs you comes first on home</b>, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits.</figcaption>
+      <div class="fold" style="max-width:358px;margin-top:10px"><div class="need two"><span class="strip acc"></span><span class="nm">Follow shares and funds we're watching</span><span class="why">1 of 5 proven · PR #232 merged · 4 to build</span></div></div>
+      <figcaption><b>Needs you comes first on home</b>, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits. On a phone the reason sits under the name, and the whole row opens the story.</figcaption>
     </figure>
     <figure data-part="say" class="surface pad full">
       <h3>Section on home</h3>
