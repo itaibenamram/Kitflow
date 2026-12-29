@@ -178,7 +178,7 @@ test("verify runs one Node test per check and records it; a name that matches no
     const bad = spawnSync(process.execPath, [join(dir, "kit/validate.mjs"), "--verify", "inventory-rules"], { encoding: "utf8", timeout: 120000 });
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /T1\.2 {2}tests\/inventory\.test\.js › stacks merge up to 21: no test with that name passed/);
-    assert.match(readFileSync(checks, "utf8"), /\| T1\.2 \|.*\| fail \d{4}-\d\d-\d\d @\w+ by agent \|/);
+    assert.match(readFileSync(checks, "utf8"), /\| T1\.2 \|.*\| fail \d{4}-\d\d-\d\d by agent \|/);
 
     // A check whose evidence isn't an engine test: the rest pass, so the run is incomplete, not proven and not failed.
     writeFileSync(checks, readFileSync(checks, "utf8").replace("tests/inventory.test.js › stacks merge up to 21", "shots/1920x1080/bag-grid.png"));

@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { expandScreens, readScreens } from "../core/assets/screens.mjs";
-import { coversPhone, liveStatus, readDesignReviews, reviewedAs, screensOf, sinceReview } from "../core/assets/validate.mjs";
+import { coversPhone, readDesignReviews, reviewedAs, screensOf, sinceReview } from "../core/assets/validate.mjs";
 import { frameName, shoot } from "../core/assets/shots.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
 
@@ -253,18 +253,6 @@ test("shots.mjs --changed finds the changed steps without a browser, and takes n
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("a story ships itself once every pull request merged and every check is done", () => {
-  const facts = { shallow: false, merged: new Map([["5", "2026-12-01"], ["6", "2026-12-02"]]) };
-  const checks = (...s) => new Map(s.map((status, i) => [`A1.${i + 1}`, { status, evidence: "" }]));
-  const of = (over) => liveStatus({ status: "in development", prs: ["5"], ids: ["A1.1", "A1.2"], checks: checks("done", "done"), facts, ...over });
-  assert.equal(of({}), "shipped");
-  assert.equal(of({ prs: ["5", "6"] }), "shipped");
-  assert.equal(of({ prs: ["5", "9"] }), "in development", "a part hasn't merged");
-  assert.equal(of({ checks: checks("done", "partly") }), "in development", "a check is still to build");
-  assert.equal(of({ status: "approved" }), "approved");
-  assert.equal(of({ facts: { ...facts, shallow: true } }), "in development", "a shallow clone can't tell");
-});
-
 test("the story skills keep the light flow: one version until approval, fresh reviewers only when needed, one pull request", () => {
   for (const p of ["kitflow", "kitflow-game"]) {
     const read = (f) => readFileSync(join(root, "plugins", p, f), "utf8");
@@ -274,7 +262,7 @@ test("the story skills keep the light flow: one version until approval, fresh re
     const build = read("skills/story-build/SKILL.md");
     assert.match(build, /## One pull request per story/);
     assert.match(build, /One last fresh look, before any code/);
-    assert.match(build, /Shipped marks itself/);
+    assert.match(build, /The brief keeps saying `approved`: the build works out/);
     assert.match(read("agents/designer.md"), /don't open one for the rule/);
     assert.match(read("agents/story-reviewer.md"), /Steps 3, 5 only/);
     for (const a of ["designer", "story-reviewer"]) assert.doesNotMatch(read(`agents/${a}.md`).split("---")[1], /^(tools|model):/m, "any harness can run it");

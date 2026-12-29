@@ -56,7 +56,7 @@ section: rooms                # when the kit has stories/sections.md: the part o
 icon: download               # optional: a symbol in kit/icons.svg, beside its name in the sidebar
 issues: [35, 36]             # tracker on: the issues this flow covers (required); off: leave out
 status: for approval         # approved at the gate, for approval again once drawn; only here, the build writes it on the page
-prs: []                      # in development / shipped: the pull requests that build it, or none
+prs: []                      # once the code starts: the pull requests that build it, or none
 version: 1                   # only here; the build writes it on the page
 created: 2026-11-28          # optional: YYYY-MM-DD; the storybook takes it from git, set it only when git can't tell (a shallow clone)
 ---

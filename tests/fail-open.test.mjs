@@ -36,25 +36,15 @@ test("--record pass writes nothing without evidence that is there", (t) => {
   assert.equal(node(dir, "validate.mjs", "--record", "L4.1", "fail").status, 0, "a failure needs no evidence");
 });
 
-test("recording with uncommitted code says the commit isn't what was tested", (t) => {
-  const dir = copy(t, "game-inventory");
-  const ev = "tests/inventory_test.gd › stacks merge up to 20";
-  assert.doesNotMatch(node(dir, "kit/validate.mjs", "--record", "G1.2", "pass", ev).out, /not committed/);
-  edit(join(dir, "game/scripts/rules/inventory.gd"), /$/, "\n# changed\n");
-  assert.match(node(dir, "kit/validate.mjs", "--record", "G1.2", "pass", ev).out, /warn .*not committed.*inventory\.gd/);
-});
-
-test("a failed check is held by the gate even when marked partly, and keeps its story from shipping", () => {
-  const facts = { merged: new Map([["5", "2026-12-01T00:00:00Z"]]), shallow: false, requireSince: null };
+test("a failed check is held even when marked partly, and keeps its story from shipping", () => {
+  const facts = { top: "/", merged: new Map([["5", "2026-12-01T00:00:00Z"]]), shallow: false, requireSince: null };
   const ids = ["A1.1", "A1.2"];
-  const checks = new Map([["A1.1", { status: "done", evidence: "x", verified: "pass 2026-12-01 @abcd123 by agent" }], ["A1.2", { status: "partly", evidence: "x", verified: "fail 2026-12-01 @abcd123 by agent" }]]);
-  const proofs = new Map([["A1.1", { state: "proven" }], ["A1.2", { state: "failed" }]]);
-  const gate = V.storyGate({ slug: "a", status: "in development", prs: ["5"], ids, checks, proofs, facts });
-  assert.deepEqual([gate.notProven, gate.open], [true, ["A1.2"]]);
+  const checks = new Map([["A1.1", { status: "done" }], ["A1.2", { status: "partly" }]]);
+  const of = (state) => V.storyState({ status: "approved", prs: "5", ids, checks, facts, proofs: new Map([["A1.1", { state: "proven" }], ["A1.2", { state }]]) });
+  assert.deepEqual([of("failed").status, of("failed").held], ["in development", ["A1.2"]]);
   checks.get("A1.2").status = "done";
-  assert.equal(V.liveStatus({ status: "in development", prs: ["5"], ids, checks, facts }), "in development");
-  checks.get("A1.2").verified = "";
-  assert.equal(V.liveStatus({ status: "in development", prs: ["5"], ids, checks, facts }), "shipped");
+  assert.deepEqual([of("failed").status, of("failed").held], ["built, not proven", ["A1.2"]]);
+  assert.deepEqual([of("proven").status, of("proven").held], ["shipped", []]);
 });
 
 test("editing the proof: require line doesn't restart it, so older stories aren't excused again", (t) => {

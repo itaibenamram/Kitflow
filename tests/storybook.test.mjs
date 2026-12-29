@@ -624,10 +624,10 @@ test("the README opens with the Kitflow lockup, light and dark, from brand/ (K4.
   assert.match(head, /<picture>[\s\S]*prefers-color-scheme: dark[\s\S]*alt="Kitflow"[\s\S]*<\/picture>/);
 });
 
-test("a Needs you row keeps its name whole and lets the reason truncate instead (#24)", () => {
+test("a Needs you row keeps its name whole: the reason gives way on a wide screen, and sits under the name on a phone (#24)", () => {
   const css = readFileSync(join(root, "plugins/kitflow/assets", "storybook.mjs"), "utf8");
   assert.match(css, /\.sb-need > \.sb-nm \{ flex-shrink: 0; max-width: 60%; \}/, "on a wide screen the name never shrinks below its text, up to 60% of the row");
-  assert.match(css, /@media[^{]*\{[\s\S]*\.sb-need \.sb-why, \.sb-purpose \{ display: none; \}\n  \.sb-need > \.sb-nm \{ flex-shrink: 1; max-width: none; \}/, "on a phone, where the reason is hidden, the name may truncate");
+  assert.match(css, /\n  \.sb-need > \.sb-nm, \.sb-need > \.sb-why \{ white-space: normal; \}/, "on a phone both wrap, the reason under the name");
 });
 
 test("a story edited, built and then committed builds the same page again; dates are author dates (#16)", () => {
