@@ -3,8 +3,8 @@
 
 1   Find any story by name in one calm storybook that scales (storybook-shell) · shipped · Storybook v2
     As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name.
-2   Trust that every check was really verified (verified-checks) · shipped · Storybook v2
-    As a product owner, I look at a story and see which checks were proven, with the screenshot or test that proves them, and which are unproven.
+2   Trust that every check was really verified (verified-checks) · in development · Storybook v2
+    As a product owner, I see which checks are proven, with the test or screenshot that proves them, and whether a story is really finished, without anyone keeping its status up to date.
 3   See which Kitflow version a storybook was built with (kitflow-version) · shipped · Storybook v2
     As a product owner with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version.
 4   Recognise Kitflow by its logo in the storybook and on GitHub (kitflow-logo) · shipped · Storybook v2
@@ -25,7 +25,7 @@
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
 12  Design a whole character on one page, with its stories underneath (design-pages) · for approval · Context map
     As a game designer, I design a whole character on one page before any story is written: who it is, its path from the first level to the last, its skills, and what is still open.
-13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · in development · Story to product
+13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · shipped · Story to product
     As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema.
 14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · shipped · Storybook v2
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.

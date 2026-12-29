@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # proof reads which commits merged and which checks were verified at which commit
+          fetch-depth: 0 # the build reads which pull requests merged
 
       - uses: actions/setup-node@v4
         with:

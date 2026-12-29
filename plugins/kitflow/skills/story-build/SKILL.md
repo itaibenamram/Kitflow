@@ -49,7 +49,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`, screen by screen, *
 
 Everything about a story shares one branch and one pull request: the brief, the drawing, each round of feedback, the `STYLE.md` rules it taught, and the code. The owner approves the brief and the drawing **by saying so**, in chat or in a comment, and merges once, when the code is done. Open the pull request with the first thing the owner should look at, as a draft until the code is ready, and keep its description to what is next for them. Never ask for a merge to record an approval, and never open a second pull request for a rule or a status.
 
-**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is. With no merge to read, the story can't mark itself shipped: once every check is done and the owner says it is released, set `status: shipped` in the brief.
+**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is.
 
 Split only for a reason: the owner asks, the code is too big to review in one go, or another story needs this one's screens now. Then the first pull request carries the story and its first part.
 
@@ -57,14 +57,12 @@ Split only for a reason: the owner asks, the code is too big to review in one go
 
 **Start only when the user asks for the code.** Approving a story approves the story: if nobody asked for the code yet, say it is approved and stop.
 
-The agent that implements an approved story moves it along, in the brief only (the build updates the page):
+The brief keeps saying `approved`: the build works out in development, built or shipped from the checks and the merged pull requests.
 
 - **One last fresh look, before any code.** Screens changed since the reviewers saw them (the writer checked those alone), so run `node <plugin root>/assets/shots.mjs kit <slug> --changed`. If it names steps, send the story reviewer and then the Designer, as in step 5, with "Steps <n> only". Fix what they find; a fix that changes what the owner approved goes back to them first. Nothing changed? Go on.
-- Starting the code: `in development`, with `prs: [<number>]` in the brief.
-- **Name the evidence as you build each check** (unless the kit has `proof: off`). In `checks.md`, the Evidence cell says what proves it: a test (`tests/x.test.mjs › the test's name`), a screenshot (`shots/H11.3-phone.png`), the preferred proof for anything on screen, or `PR #84`. Several are joined by ` · `. Then run **kitflow:verify** for the story, which runs them and writes the Verified cell. "done" with no evidence reads as unproven, and under `proof: require` the build fails once the PR merges.
-- **A story built across several PRs.** Keep it `in development` and add each PR to `prs` as it opens. While it is in development the gate holds only checks marked done (a check whose Evidence names a `PR #N` that hasn't merged waits for it); checks left `not started` or `partly` are still to build. Never move a story back to `approved` to get past the gate: that hides what already shipped.
+- **Starting the code:** add the pull request to the brief, `prs: [<number>]`, and each further one as it opens.
+- **Prove each check as you build it** (unless the kit has `proof: off`), in the same pull request as the code. **kitflow:verify** runs a check's test or takes its screenshot, the preferred proof for anything on screen, records it and marks the check done. Built, but with nothing to prove it (or `proof: off`)? Set its status to `done` in `checks.md` yourself.
 - **Bring the app's screens up to date in the same pull request,** once every check is done (the build asks). For each base screen the story changed, write the screen as it is now in the next version (`room.v2.html`), and say so in the brief: `screens_after: { room: 2 }`, or `{ room: same }` when only the story's example content differed. The next story starts from it.
-- **Shipped marks itself.** Before the merge, bring each check's status in `checks.md` up to date and prove it. Once every PR in `prs` has merged and every check is done, the next build shows the story as `shipped`; the brief can stay `in development`. Never open a pull request to say so.
 - **When the schema changes,** run the build. It reads the schema again by itself, puts what was built beside what the story planned and prints each column that `differs`: change the code, or reopen the story.
 - If the code has to differ from the story, stop and reopen the story (**kitflow:story-revise**, step 3a) before shipping something the story doesn't say.
 

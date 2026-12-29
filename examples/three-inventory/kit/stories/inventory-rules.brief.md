@@ -7,6 +7,7 @@ rules_source: src/rules/inventory.js
 epic: bag
 stores_data: no
 status: approved
+prs: none
 version: 1
 ---
 
