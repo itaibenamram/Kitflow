@@ -228,7 +228,7 @@ test("checks link to the first step that cites them, or say they are not in this
 test("decisions link to their story, and a missing registry is an empty list", async () => {
   const dir = relayCopy();
   let ix = await index(dir);
-  assert.deepEqual(ix.decisions[0], { id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", why: "", by: null, date: "2026-10-02", from: "flow-first-launch", file: null });
+  assert.deepEqual(ix.decisions[0], { id: "D-7", decision: "A check is built only when a test whose title names it passes", headline: "A check is built only when a test whose title names it passes", why: "", by: null, now: null, replaces: [], followers: [], changers: [], date: "2026-10-02", from: "flow-first-launch", about: [], file: null });
   rmSync(join(dir, "stories/decisions.md"));
   rmSync(join(dir, "stories/checks.md"));
   ix = await index(dir);

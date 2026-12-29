@@ -25,6 +25,7 @@ kit/
   look.mjs            copied from the plugin, don't edit (takes colors, fonts and sizes from the app's style file)
   kit-tokens.mjs      copied from the plugin, don't edit (stand-ins for base names kit.css lacks)
   fonts/              the app's font files, copied by the build when a font is linked
+  decisions.mjs       copied from the plugin, don't edit (decisions: who follows each, what replaced it, a number used for two)
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan

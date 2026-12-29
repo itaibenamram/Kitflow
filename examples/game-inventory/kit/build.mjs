@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
-import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
+import { briefOnly, briefSource, renderStorybook, splitDecision, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, noteApproved, noteParts, readParts, readScreens, screenPage } from "./screens.mjs";
 import { readPage, srcPages } from "./pages.mjs";
@@ -18,6 +18,7 @@ import { modelNotes, refreshSchema } from "./model.mjs";
 import { drawLook, startLook } from "./look.mjs";
 import { briefLook, pageBox, standIns } from "./kit-tokens.mjs";
 import { pageData } from "./model-page.mjs";
+import { decisionWords, earlierDecisions } from "./decisions.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -134,6 +135,7 @@ fail.push(...reading.errors);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
 const names = storyNames();
+const sayings = decisionWords(here);
 const kitParts = readParts(here);
 const screens = readScreens(here, kitParts);
 const screenUsers = new Map(); // base screen name → the stories drawn with it
@@ -142,7 +144,7 @@ const approvedParts = [];
 
 for (const name of srcPages(here)) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
-  const { raw, uses, parts: placed } = readPage(here, name, { screens, kit: kitParts, record, word: checkWord });
+  const { raw, uses, parts: placed } = readPage(here, name, { screens, kit: kitParts, record, word: checkWord, decisions: sayings });
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => (name === "kit.html" ? css + look.note : css)).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
@@ -227,11 +229,12 @@ if (kitHtml) {
 // Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
 // because its rule and its numbers are what the owner reads.
 const layout = [];
+const nameOf = new Map(index.stories.map((s) => [s.slug, s.short || s.title]));
 const model = index.model && !index.model.empty ? index.model : null;
 for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
-  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons };
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons, earlier: earlierDecisions(index.following, story.slug).map((d) => ({ ...d, ...splitDecision(d.says), story: nameOf.get(d.from) })) };
   const done = meta(raw, "preset") === "mechanic" ? { page } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);

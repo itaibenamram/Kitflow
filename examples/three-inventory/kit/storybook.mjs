@@ -5,6 +5,7 @@
 // Imported by build.mjs; copied from the plugin, don't edit.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readFollowing, stillFollowing } from "./decisions.mjs";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
 import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProofs, readSections, readStyle, readTracker, registryProblems, SETTLED, sinceReview, storyState, text, unseen } from "./validate.mjs";
 import { compareLook } from "./look.mjs";
@@ -132,7 +133,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
     return { id, check: row.check, status: row.status, state: proofOn ? p.state : row.status, proof, flow: row.flow, file: story?.file ?? null, num: story?.num ?? null, step: step?.num ?? null, stepTitle: step?.title ?? null };
   });
 
-  const decisions = readDecisions(kitDir).map((d) => ({ ...d, ...splitDecision(d.decision), by: supersededBy(d), file: byFile.has(`${d.from}.html`) ? `${d.from}.html` : null }));
+  // Who follows each decision, who would change it and what replaced it (decisions.mjs).
+  const following = readFollowing(kitDir);
+  const decisions = readDecisions(kitDir).map((d) => ({ ...(({ by, now, replaces, followers, changers }) => ({ by, now, replaces, followers, changers }))(following.list.get(d.id)), ...d, ...splitDecision(d.decision), file: byFile.has(`${d.from}.html`) ? `${d.from}.html` : null }));
 
   // Chapters follow stories/epics.md; a story whose epic isn't there, or that has none, is "Not yet placed".
   const chapters = [...epics].map(([id, e]) => ({ id, title: e.title, purpose: e.purpose, url: issueUrl && /^\d+$/.test(id) ? issueUrl(id) : null, stories: stories.filter((s) => s.epic === id).map((s) => s.file) }));
@@ -159,7 +162,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   const raws = new Map(built.map((p) => [p.name, p.raw]));
   const model = loadModel(kitDir, modelStories(kitDir, stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })), (s) => raws.get(s.file) ?? ""), { said: (id) => checkRows.get(id)?.check ?? decisions.find((d) => d.id === id)?.headline ?? "" });
 
-  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: level, mergesUnseen: unseen(record.facts) };
+  return { model, kit, stories, screens, checks, decisions, following, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: level, mergesUnseen: unseen(record.facts) };
 }
 
 // What search reads of a story that is only a brief: its story sentence and each screen it plans.
@@ -207,9 +210,6 @@ export function splitDecision(decision) {
   return { headline: m[1].replace(/[.;]$/, ""), why: m[2] };
 }
 
-// "superseded by D-n" anywhere in the row marks a decision as replaced.
-const supersededBy = (d) => (`${d.decision} ${d.date} ${d.from}`.match(/\bsuperseded by (D-\d+)\b/i) || [])[1] ?? null;
-
 const TONE = { approved: "ok", "in development": "acc", [BUILT]: "acc", shipped: "ok", "for approval": "warn", changed: "warn", reopened: "warn", partly: "warn", done: "ok" };
 const STRIP = { approved: "ok", shipped: "ok", "in development": "acc", [BUILT]: "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
 const NEEDS_YOU = ["for approval", "changed", "reopened"];
@@ -233,7 +233,7 @@ export function storybookData(index) {
     screens,
     stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, prWords: _prWords, noPr: _noPr, leftToBuild: _toBuild, left: _left, openPrs: _open, asksPr: _asks, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
-    decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
+    decisions: decisions.map(({ id, decision, headline, from, file, about }) => ({ id, decision, headline, from, file, ...(about.length ? { about } : {}) })),
     sections: sections.map((x) => ({ ...x, say: sayMix(stories.filter((s) => s.section === x.id)) })),
     parts: kit?.parts ?? [],
     // Not written into index.html: the page reads the same tables from data-model.js.
@@ -414,10 +414,12 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-warnbox b { color: var(--ink); }
 .sb-warnbox p { margin: 2px 0 0; font-size: var(--fs-xs); }
 .sb-dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.sb-dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.sb-dec .id { min-width: 4ch; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .sb-dec .hl { font-weight: 600; color: var(--ink); }
 .sb-dec .why, .sb-dec .by { grid-column: 2; font-size: var(--fs-sm); color: var(--ink2); }
 .sb-dec .by { font-size: var(--fs-xs); color: var(--mute); }
+.sb-dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.sb-dec .of a { color: var(--acc); }
 .sb-dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sb-dec.old .hl { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line2); }
 .sb-flash { outline: 2px solid var(--sel); outline-offset: -2px; }
@@ -586,6 +588,8 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
   .sb-reg td.txt { grid-area: 2 / 1 / 3 / 4; }
   .sb-dec { grid-template-columns: auto minmax(0, 1fr); }
   .sb-dec .dt { grid-column: 2; }
+  .sb-dec .of { row-gap: 0; }
+  .sb-dec .of a { line-height: 32px; padding: 6px 0; }
   .sb-name { display: grid; flex: 1 1 190px; min-width: 0; }
   .sb-name h3 { min-width: 0; }
   a.sb-crumb[href] { display: block; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; position: relative; }
@@ -1104,7 +1108,7 @@ show();
 const withSearch = (client) => client.replace("/*search*/", () => [`const KINDS=${JSON.stringify(KINDS)};`, ...PAGE_SEARCH.map(String), ...PAGE_PARTS.map(String), ...PAGE_MODEL.map(String), String(tableList)].join("\n"));
 
 export function renderStorybook(index, { css, icons, runtime = "", client = CLIENT, builtAt = new Date() }) {
-  const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off", model = null } = index;
+  const { kit, stories, screens = [], checks, decisions, sections = [], chapters = [], unplaced = stories.map((x) => x.file), style = null, problems = [], proof = "off", model = null, following = null } = index;
   const proofOn = proof !== "off";
   const proven = (s) => (s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks done`);
   const kitName = kit?.title.replace(/\s+design kit$/i, "") || "Kit";
@@ -1223,7 +1227,17 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const kitNeed = (why) => `<a class="sb-need" href="#kit"><span class="sb-strip bad"></span><span class="sb-nm">${esc(kit.title)}</span><span class="sb-why">${esc(why)}</span><span class="btn">Open</span></a>`;
   // An open conflict between two stories is one line on the story it starts from, until a decision is cited on it.
   const conflicts = stories.flatMap((s) => (s.conflicts ?? []).map((c) => need(s, `conflicts with ${c.name}${c.why ? `: ${c.why}` : ""}`)));
-  const needCount = waiting.length + (roll ? 1 : 0) + kitNeeds.length + conflicts.length;
+  // Approved stories that still follow a replaced decision: one line, or one that opens when several follow the same.
+  const behind = following ? stillFollowing(following) : { groups: [], waiting: new Map() };
+  const bySlug = new Map(stories.map((s) => [s.slug, s]));
+  const said = (b) => `follows ${b.id}, which ${b.now} replaced`;
+  const old = behind.groups.map((g) => ({ ...g, stories: g.stories.map((x) => bySlug.get(x)).filter(Boolean) })).filter((g) => g.stories.length).map((g) => {
+    const why = `${said(g)}: ${splitDecision(g.says).headline}`;
+    return g.stories.length === 1
+      ? need(g.stories[0], why)
+      : `<details class="sb-roll"><summary class="sb-need"><span class="sb-strip warn"></span><span class="sb-nm">${count(g.stories.length, "story", "stories")} still follow ${esc(g.id)}</span><span class="sb-why">${esc(`${g.now} replaced it: ${splitDecision(g.says).headline}`)}</span>${icon("down", "sm sb-rollchev")}</summary>${g.stories.map((s) => need(s, said(g), "")).join("")}</details>`;
+  });
+  const needCount = waiting.length + (roll ? 1 : 0) + kitNeeds.length + conflicts.length + old.length;
   const openQs = stories.reduce((n, s) => n + s.open, 0);
   const kpi = (k, v, small = "", cls = "") => `<div class="sb-kpi${cls ? ` ${cls}` : ""}"><span class="k">${k}</span><span class="v">${v}${small ? ` <small>${small}</small>` : ""}</span></div>`;
   const values = (k, label) => {
@@ -1243,7 +1257,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const home = stories.length
     ? [
         `<div class="sb-kpis">${kpi("Stories", stories.length, sectioned ? count(sections.length, "section", "sections") : chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
-        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${conflicts.join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : "", ...asks(s)].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened, no two stories conflict${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
+        `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${conflicts.join("")}${old.join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : "", ...(behind.waiting.get(s.slug) ?? []).map(said), ...asks(s)].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened, no two stories conflict${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
         building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, standing(s))).join("")}</div>` : "",
         dims.length || sorts.length > 1 || both ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${both ? `<span class="sb-pick"><span class="lbl">Group by</span><span class="seg"><button type="button" data-hg="section" aria-pressed="true">Section</button><button type="button" data-hg="epic" aria-pressed="false">Epic</button></span></span>` : ""}${sorts.length > 1 ? `<span class="sb-pick"><span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span></span>` : ""}</div>` : "",
         ...(both ? [`<div class="sb-by sb-secs" data-hby="section">${groups.map(chapter).join("\n")}</div>`, `<div class="sb-by" data-hby="epic" hidden>${epicGroups.map(chapter).join("\n")}</div>`] : sectioned ? [`<div class="sb-by sb-secs">${groups.map(chapter).join("\n")}</div>`] : groups.map(chapter)),
@@ -1308,8 +1322,20 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     const items = decisions.filter((d) => d.from === from).sort(newest);
     return { from, s: byFile.get(`${from}.html`) ?? null, items, latest: items[0]?.date ?? "" };
   }).sort((a, b) => String(b.latest).localeCompare(String(a.latest)) || (a.s?.num ?? Infinity) - (b.s?.num ?? Infinity));
+  // Under a decision: what it is about, what it replaced, and the stories that follow it or would change it.
+  const slugLink = (slug) => { const s = stories.find((x) => x.slug === slug); return s ? `<a href="#${route(s)}">${esc(nameOf(s))}</a>` : esc(slug); };
+  const decOf = (d) => {
+    if (d.by) return "";
+    const line = [
+      d.about.length ? `About ${esc(d.about.join(", "))}` : "",
+      d.replaces?.length ? `Replaces ${d.replaces.map((id) => `<a href="#decisions-${esc(id)}">${esc(id)}</a>`).join(", ")}` : "",
+      d.followers?.length ? `Followed by ${d.followers.map(slugLink).join(", ")}` : "",
+      d.changers?.length ? `${d.changers.map(slugLink).join(", ")} would change it` : "",
+    ].filter(Boolean);
+    return line.length ? `<span class="of">${line.map((x) => `<span>${x}</span>`).join("")}</span>` : "";
+  };
   const decRow = (d, s) =>
-    `<div class="sb-dec${d.by ? " old" : ""}" data-dec-id="${esc(d.id)}" data-epic="${esc(s?.epic ?? "")}" data-text="${esc(`${d.id} ${d.decision}`.toLowerCase())}"><span class="id">${esc(d.id)}</span><span class="hl">${esc(d.headline)}</span><span class="dt">${esc(day(d.date) || d.date)}</span>${d.why ? `<span class="why">${esc(d.why)}</span>` : ""}${d.by ? `<span class="by">superseded by ${esc(d.by)}</span>` : ""}</div>`;
+    `<div class="sb-dec${d.by ? " old" : ""}" data-dec-id="${esc(d.id)}" data-epic="${esc(s?.epic ?? "")}" data-text="${esc(`${d.id} ${d.decision} ${d.about.join(" ")}`.trim().toLowerCase())}"><span class="id">${esc(d.id)}</span><span class="hl">${esc(d.headline)}</span><span class="dt">${esc(day(d.date) || d.date)}</span>${d.why ? `<span class="why">${esc(d.why)}</span>` : ""}${d.by ? `<span class="by">superseded by ${esc(d.by)}</span>` : ""}${decOf(d)}</div>`;
   const decEpics = epicGroups.filter((g) => g.id && decGroups.some((x) => x.s?.epic === g.id));
   const decisionsView = decisions.length
     ? [
