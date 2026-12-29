@@ -929,11 +929,12 @@ Next: node kit/ask.mjs next</pre>
 </section>
 <section id="step-4" class="step" data-no-screen="the next question for every story, in a terminal">
 <pre class="term">$ <b>node kit/ask.mjs next</b>
-6 of 7 stories have something left: 1 check to fix, 2 to prove, 12 to build, and 2 stories wait for their owner
+7 of 8 stories have something left: 1 check to fix, 2 to prove, 13 to build, and 2 stories wait for their owner
 
 <span class="bad">fix</span>    review-a-change   in development, PR #27 open   L3.4 failed on 2026-12-20
 prove  open-room         built, not proven             L1.13
 build  local-api         in development, PR #31 open   L6.5, L6.6; to prove: L6.3; builds on open-room
+build  name-your-rooms   in development, PR #9 merged  L7.2; its pull request merged, so look in the code first
 build  hand-off          approved, no code yet         L4.1 to L4.10; builds on open-room
 owner  watch-the-spend   for approval                  2 open questions
 owner  search-the-rooms  for approval                  a brief, no screens yet
@@ -941,8 +942,8 @@ owner  search-the-rooms  for approval                  a brief, no screens yet
 Next: node kit/ask.mjs next review-a-change
 
 $ <b>node kit/ask.mjs next</b>          # once everything is done
-Nothing is left: all 7 stories are shipped, and all 49 checks are proven</pre>
-<div class="cap"><span class="num">4</span><div><h3>Ask what is left in the whole product</h3><p>One line for each story with something left, by what has to happen: fix, prove, build, or wait for the owner. Nearly finished work comes first, then work already started. A story with several kinds of work is listed once: under fix if a check failed, else under build if one isn't built yet. The list doesn't guess what matters most to you, but it names an unfinished story another one builds on. The storybook's home reads the same status and counts.</p><div class="checks"><span class="check" data-check="K17.5">K17.5 ask.mjs next lists each story with something left once, in the order fix, prove, build started, build not started, owner, with its checks and any unfinished story it builds on; a failed check puts it under fix, else one to build under build, else prove · not started</span><span class="check" data-check="K17.6">K17.6 owner is every story that waits for approval, is a draft, or was changed or reopened, a brief with no screens included; with nothing left, next says so in one line · not started</span><span class="check" data-check="K17.7">K17.7 a story's status and its number of checks left are the same in both answers, on its page and on the storybook's home · not started</span></div></div></div>
+Nothing is left: all 8 stories are shipped, and all 52 checks are proven</pre>
+<div class="cap"><span class="num">4</span><div><h3>Ask what is left in the whole product</h3><p>One line for each story with something left, by what has to happen: fix, prove, build, or wait for the owner. Nearly finished work comes first, then work already started. A story with several kinds of work is listed once: under fix if a check failed, else under build if one isn't built yet. The list doesn't guess what matters most to you, but it names an unfinished story another one builds on. When a story's pull requests all merged and some checks were never marked, the line says to look in the code first, so nobody builds it twice. The storybook's home reads the same status and counts.</p><div class="checks"><span class="check" data-check="K17.5">K17.5 ask.mjs next lists each story with something left once, in the order fix, prove, build started, build not started, owner, with its checks and any unfinished story it builds on; a failed check puts it under fix, else one to build under build, else prove; when its pull requests all merged and checks were never marked, it says to look in the code first · not started</span><span class="check" data-check="K17.6">K17.6 owner is every story that waits for approval, is a draft, or was changed or reopened, a brief with no screens included; with nothing left, next says so in one line · not started</span><span class="check" data-check="K17.7">K17.7 a story's status and its number of checks left are the same in both answers, on its page and on the storybook's home · not started</span></div></div></div>
 </section>
 <section id="step-5" class="step" data-no-screen="the next question for one story, in a terminal">
 <pre class="term">$ <b>node kit/ask.mjs next local-api</b>
