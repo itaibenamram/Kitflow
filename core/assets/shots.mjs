@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { adapterErrors, loadAdapters } from "./adapters.mjs";
 import { expandScreens, readParts, readScreens } from "./screens.mjs";
 import { coversPhone, drawPage, frontmatter, partlyReviewedAs, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
 
@@ -69,9 +70,11 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
+  await loadAdapters(kitDir);
   const kit = readParts(kitDir);
   const bases = readScreens(kitDir, kit);
   const { html, uses } = existsSync(src) ? drawPage(kitDir, `flow-${slug}.html`, { screens: bases, kit }) : expandScreens(readFileSync(page, "utf8"), bases);
+  if (adapterErrors(kitDir).length) throw new Error(adapterErrors(kitDir).join("\n"));
   const review = readDesignReviews(kitDir, slug).at(-1), last = review?.screens;
   const drawn = (html.match(/<section\b[^>]*\bclass="[^"]*\bstep\b/gi) ?? []).length;
   const beyond = (only ?? []).filter((n) => n > drawn);

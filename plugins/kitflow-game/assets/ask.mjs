@@ -8,6 +8,7 @@
 // Copied from the plugin, don't edit.
 import { dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { adapterErrors, loadAdapters } from "./adapters.mjs";
 import { readPages } from "./pages.mjs";
 import { storybookData, storyIndex } from "./storybook.mjs";
 import { verbs as parts } from "./parts.mjs";
@@ -41,7 +42,9 @@ const [name, ...args] = words;
 if (!name || name === "help" || name === "--help") { console.log(here(help())); process.exit(name ? 0 : 1); }
 if (!Object.hasOwn(VERBS, name)) stop(`No verb "${name}".\n\n${help()}`);
 
+await loadAdapters(kitDir);
 const index = storyIndex(kitDir, readPages(kitDir));
+if (adapterErrors(kitDir).length) stop(adapterErrors(kitDir).join("\n"));
 const out = VERBS[name].run(args, { data: storybookData(index), index, kitDir, at, flags });
 for (const k of ["answer", "after", "next"]) out[k] = here(out[k]);
 if (flags.json) console.log(JSON.stringify(Array.isArray(out.json) ? out.json : { answer: out.answer, ...(out.json ?? { error: out.answer }), ...(out.next ? { next: out.next } : {}) }, null, 2));
