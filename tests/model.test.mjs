@@ -140,6 +140,26 @@ test("a planned table shows its plan, and once it is built every column that cam
   assert.doesNotMatch(build(dir), /return_items\.quantity: planned/);
 });
 
+test("a story plans rules for a whole table, and one the code lacks is listed", () => {
+  const plan = (dir) => put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md")
+    .replace("- id uuid pk\n- return_id", "Rule: unique (return_id, order_item_id) where received_at is null\nRule: unique (id)\nRule: Never changes once the money is back\n- received_at timestamptz\n- id uuid pk\n- return_id")
+    .replace("## import_errors · Import errors\n", "## import_errors · Import errors\nRule: Only the import writes here\n"));
+  const early = keep(shop());
+  plan(early);
+  assert.doesNotMatch(build(early), /differs|has no column/);
+  assert.deepEqual(model(early).tables.return_items.told.map((r) => [r.text, !!r.planned]), [["unique (return_id, order_item_id) where received_at is null", true], ["unique (id)", true], ["Never changes once the money is back", false]]);
+  assert.match(ask(early, "data", NEW).stdout, /rules: unique \(return_id, order_item_id\) where received_at is null \(planned\)/);
+  assert.match(ask(early, "table", "import_errors").stdout, /rules +Only the import writes here/);
+
+  const dir = keep(shop({ built: true }));
+  plan(dir);
+  assert.match(build(dir), /differs {2}return_items: unique \(return_id, order_item_id\) where received_at is null is planned, not built/, "a difference is listed and nothing fails");
+  put(dir, "db/migrations/0004_once.sql", "CREATE UNIQUE INDEX once ON return_items (return_id, order_item_id) WHERE (received_at IS NULL);\nCREATE UNIQUE INDEX own ON return_items (id);\n");
+  assert.doesNotMatch(build(dir), /differs {2}return_items: /);
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md").replace("Rule: unique (id)", "Rule: unique (idd)"));
+  assert.match(build(dir), /return_items has no column idd, which its rule names/);
+});
+
 test("the SQL reader ends with today's schema, keeps who made a rebuilt table, and says what it can't read", () => {
   const dir = keep(shop());
   put(dir, "db/migrations/0004_more.sql", `-- story: size-guide
