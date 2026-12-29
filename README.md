@@ -15,6 +15,7 @@ Works in Cursor, Claude Code and Codex.
 |---|---|
 | `/kit` | No kit yet: a short interview in rounds, with a recommended answer for each question. Then a one-page brief to approve, then the kit. |
 | `/kit` (kit exists) | Add parts, or show where the code drifts from the kit |
+| `/kit update` | Brings the project to the newest Kitflow, says what reads differently, then offers what the project doesn't use yet, one feature at a time |
 | `/story <what the user does>` | A short story brief to approve, then a page of screens drawn only with kit parts, plus `stories/<slug>.md` |
 | `/story` + feedback | Version 2: a "what changed" table, and answered questions moved to "decided" |
 | `/story` + a new issue on an approved or shipped story | The story is reopened: the old version is kept in `kit/history/` with a row in the brief's History, and the next version goes back for approval |
@@ -115,6 +116,8 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 | `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `look.mjs` (the app's look), `kit-tokens.mjs` (stand-ins for values a kit names its own way), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
+| `core/skills/kit-update` | `/kit update`: the plugin, the project's scripts, what the new version finds, then new features one at a time |
+| `core/assets/update.mjs` | Runs from the plugin: what an update would change, and doing it. `whats-new.mjs` holds one row per version (what's new, what may need a hand, what to offer), `releases.json` the ids of every released script. **A release that a project would notice adds its row to `whats-new.mjs`** |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
 | `core/hooks/rebuild.mjs` | Rebuilds the kit after an edit in `kit/src/` |
 | `plugins/kitflow/skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
@@ -148,7 +151,9 @@ Kitflow is a plugin, and this repo is its marketplace. Install it once instead o
 /plugin install kitflow@kitflow
 ```
 
-Updates: Claude Code doesn't auto-update third-party marketplaces unless you turn it on (`/plugin` → Marketplaces → kitflow). To update by hand, run `claude plugin update kitflow@kitflow`. A new version reaches you only when `version` in `plugins/kitflow/.claude-plugin/plugin.json` changes, so every release bumps it.
+**Updating.** Kitflow is in two places: the plugin, and the copy of its scripts in each project's `kit/` folder. `/kit update` does both, in Claude Code, Cursor and Codex: it updates the plugin where it can, copies the scripts, rebuilds, settles what the new version finds, and then offers the features the project doesn't use yet, one at a time. Your brief, stories and `kit.css` stay as they are. The script behind it runs from the plugin: `node <plugin>/assets/update.mjs kit` only says what would change, and `--apply` does it, compares the build before and after (new errors, new warnings, stories whose status changed) and prints how to undo it. It stops when a script was edited in the project, which it knows from a list of every released copy.
+
+The plugin alone: Claude Code doesn't auto-update third-party marketplaces unless you turn it on (`/plugin` → Marketplaces → kitflow). To update by hand, run `claude plugin update kitflow@kitflow`. A new version reaches you only when `version` in `plugins/kitflow/.claude-plugin/plugin.json` changes, so every release bumps it.
 
 **For everyone working in a project.** Commit this to the project's `.claude/settings.json`:
 

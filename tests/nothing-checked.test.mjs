@@ -37,13 +37,14 @@ const COMMANDS = {
   "scan.mjs": { file: join(gameAssets, "scan.mjs"), args: (dir) => [join(dir, "game")] },
   "kit-gen.mjs": { file: join(gameAssets, "kit-gen.mjs"), args: (dir) => [join(dir, "kit")] },
   "shots.mjs": { file: join(gameAssets, "shots.mjs"), args: (dir) => [join(dir, "kit"), "equip-sword"] },
+  "update.mjs": { file: join(gameAssets, "update.mjs"), args: (dir) => [join(dir, "kit"), "--apply"] },
   "scripts/sync-core.mjs": { file: join(root, "scripts/sync-core.mjs"), args: () => [] },
   "scripts/release.mjs": { file: join(root, "scripts/release.mjs"), args: () => [] },
 };
 
 test("every script with a command line is in this file's list", () => {
   const cli = [webAssets, gameAssets].flatMap(walk).filter((f) => f.endsWith(".mjs") && /process\.argv/.test(readFileSync(f, "utf8"))).map((f) => f.split("/").pop());
-  const repo = walk(join(root, "scripts")).map((f) => relative(root, f)).filter((f) => f !== "scripts/shots-match.mjs"); // takes a folder and no option; tested below
+  const repo = walk(join(root, "scripts")).map((f) => relative(root, f)).filter((f) => !["scripts/shots-match.mjs", "scripts/releases.mjs"].includes(f)); // the first takes a folder and no option, tested below; the second has no command line
   assert.deepEqual([...new Set([...cli, ...repo])].sort(), Object.keys(COMMANDS).sort());
 });
 

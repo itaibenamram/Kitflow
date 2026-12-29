@@ -19,9 +19,9 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
    cp "$P/assets/kit.base.css" kit/kit.css && cp "$P/assets/icons.base.svg" kit/icons.svg
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" "$P/assets/pages.mjs" "$P/assets/parts.mjs" "$P/assets/search.mjs" "$P/assets/model.mjs" "$P/assets/model-page.mjs" "$P/assets/look.mjs" "$P/assets/kit-tokens.mjs" "$P/assets/read-sql.mjs" "$P/assets/read-drizzle.mjs" "$P/assets/work.mjs" "$P/assets/ask.mjs" kit/
+   node "$P/assets/update.mjs" kit --apply   # every script the kit needs
    ```
-   In update mode, keep `kit.css` and `icons.svg`, and copy only the `.mjs` files again: nobody edits them, and `build.mjs` needs all of them. The storybook's shell brings its own styles, so an older `kit.css` needs no change.
+   Nobody edits the scripts here. In update mode, copy nothing: when `node "$P/assets/update.mjs" kit` says the kit is on an older Kitflow, use **kitflow:kit-update** first. `kit.css` and `icons.svg` are the project's own from now on.
 2. **Set the tokens** in the `:root` block of `kit/kit.css` from the brief. Always set the brand tokens (`--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`); with no gradient in the brief, `--brand: var(--acc)`; change neutrals, status colors, type sizes, radii and heights when the design idea calls for it. Every token change stays inside `:root`.
    - `--sel` colors selection and focus (switches, selected tabs, the tab bar, focus rings). It defaults to the accent. When `accent_means` is narrower than "your selection", set `--sel: var(--ink)` and `--selb: var(--sunk)`, keep `.btn.primary` for the action the accent means, and use `.btn.strong` (ink) for other main buttons.
    - One main button per screen. An action repeated on every row of a list (water, retry, open) is an `.ib` or a plain `.btn`, never `.btn.primary` or `.btn.strong`.
@@ -43,7 +43,7 @@ The kit is **the parts and their rules**, not a set of screens. Stories draw scr
 8. **Review:** send a fresh reviewer the prompt in `../../agents/kit-reviewer.md` with the kit folder, once (how to start one, and what to do when you can't: `../../references/`). Fix each `[must]`, then rebuild.
 9. **Hand over** only when `node kit/build.mjs` prints `valid` after the last fix; name any `[must]` that is still open, and say so when nobody saw the kit drawn. Give the user the kit inside the storybook, `kit/index.html#kit` (every page in one place, opens offline), never `kit/kit.html`, list the sections in one line, add the drift counts and top three fixes if the audit ran, and say what comes next: `/story <what a user does>`.
 
-**Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. A value that says `app(…)` is changed in the app's style file, never in `kit.css`. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Before you change a part, `node kit/ask.mjs part <name>` says which stories take the change and which keep the part they have; after, `node kit/ask.mjs attention` says what is unused, unexplained, alike or unnamed. Then do steps 1 (scripts only), 5 (only if there is no `STYLE.md` yet), 6, 8 and 9.
+**Update mode** (the kit already exists): change `kit.css` and `src/kit.html` in place. A value that says `app(…)` is changed in the app's style file, never in `kit.css`. Raise `kit:version` (1.0 → 1.1 for added parts; 2.0 when an existing rule changes) and start each new figure's caption with `<span class="new">new</span>`. Before you change a part, `node kit/ask.mjs part <name>` says which stories take the change and which keep the part they have; after, `node kit/ask.mjs attention` says what is unused, unexplained, alike or unnamed. Then do steps 5 (only if there is no `STYLE.md` yet), 6, 8 and 9.
 
 ## Quick reference
 
