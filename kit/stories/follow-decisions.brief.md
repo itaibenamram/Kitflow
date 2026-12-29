@@ -16,7 +16,7 @@ section: map
 icon: info
 issues: [87]
 status: approved
-prs: []
+prs: [88]
 version: 1
 ---
 
