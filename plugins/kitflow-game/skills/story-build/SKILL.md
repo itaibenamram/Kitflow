@@ -28,7 +28,7 @@ Draw the approved story brief as `kit/src/flow-<slug>.html`. The build checks th
 
 Everything about a story shares one branch and one pull request: the brief, the drawing, each round of feedback, the `STYLE.md` rules it taught, and the code. The owner approves the brief and the drawing **by saying so**, in chat or in a comment, and merges once, when the code is done. Open the pull request with the first thing the owner should look at, as a draft until the code is ready, and keep its description to what is next for them. Never ask for a merge to record an approval, and never open a second pull request for a rule or a status.
 
-**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is. With no merge to read, the story can't mark itself shipped: once every check is done and the owner says it is released, set `status: shipped` in the brief.
+**No pull requests here?** (No remote, no permission to open one, or a project that doesn't use them.) Keep the work on one branch and write `prs: none` in the brief when the code starts. Tell the user where the work is.
 
 Split only for a reason: the owner asks, the code is too big to review in one go, or another story needs this one's screens now. Then the first pull request carries the story and its first part.
 
@@ -37,8 +37,7 @@ Split only for a reason: the owner asks, the code is too big to review in one go
 **Start only when the user asks for the code.** Approving a story approves the story: if nobody asked for the code yet, say it is approved and stop.
 
 - **One last fresh look, before any code.** Screens changed since the reviewers saw them (the writer checked those alone), so run `node <plugin root>/assets/shots.mjs kit <slug> --changed`. If it names steps, send the story reviewer and then the Designer, as in step 5, with "Steps <n> only". Fix what they find; a fix that changes what the owner approved goes back to them first. Nothing changed? Go on.
-- Starting the code: `in development` with `prs: [<n>]` in the brief.
-- **Mechanic checks are proven by the engine's tests:** headless GDScript tests in Godot, Node tests (`node --test`, or Vitest when the game uses it) in three.js. Name each test in the Evidence cell as `tests/inventory_test.gd › stacks merge up to 20` (Godot) or `tests/inventory.test.js › stacks merge up to 20` (three.js) and run **kitflow-game:verify**, which runs it and records the result.
-- **Screen-flow checks** are proven by a screenshot of the built game screen (not the kit) or a scripted UI test (`.gd` evidence).
-- **Shipped marks itself.** Before the merge, bring each check's status in `checks.md` up to date and prove it. Once every PR in `prs` has merged and every check is done, the next build shows the story as `shipped`. Never open a pull request to say so.
+- **Starting the code:** add the pull request to the brief, `prs: [<n>]`, and each further one as it opens. The brief keeps saying `approved`: the build works out in development, built or shipped from the checks and the merged pull requests.
+- **Mechanic checks are proven by the engine's tests:** headless GDScript tests in Godot, Node tests (`node --test`, or Vitest when the game uses it) in three.js. Name each test in the Evidence cell as `tests/inventory_test.gd › stacks merge up to 20` (Godot) or `tests/inventory.test.js › stacks merge up to 20` (three.js) and run **kitflow-game:verify**, which runs it, records the result and marks the check done, in the same pull request as the code.
+- **Screen-flow checks** are proven by a screenshot of the built game screen (not the kit) or a scripted UI test (`.gd` evidence). A check that is built with nothing to prove it (or `proof: off`): set its status to `done` in `checks.md` yourself.
 - If the game has to differ from the story, reopen the story (**kitflow-game:story-revise**) before shipping something the story doesn't say.

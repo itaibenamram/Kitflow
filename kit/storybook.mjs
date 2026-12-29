@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
-import { frontmatter, issueList, prList, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProof, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyGate, text } from "./validate.mjs";
+import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyState, text, unseen } from "./validate.mjs";
 import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
 import { loadModel, modelStories } from "./model.mjs";
@@ -16,7 +16,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.33.0";
+export const KITFLOW_VERSION = "0.34.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -49,11 +49,9 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
       return { file: name, route: `screen-${slug}`, title: title || slug, ...(version ? { version } : {}) };
     });
 
-  const level = readProof(kitDir);
-  const proofOn = level === "show" || level === "require";
-  const proofOpts = { level: proofOn ? level : "off" };
-  if (facts) proofOpts.facts = facts;
-  const { checks: checkRows, proofs, facts: gitInfo } = readProofs(kitDir, proofOpts);
+  const record = readProofs(kitDir, facts ? { facts } : {});
+  const { level, checks: checkRows, proofs } = record;
+  const proofOn = level !== "off";
   const tracker = readTracker(kitDir);
   const issueUrl = tracker?.url ?? null;
   const epics = readEpics(kitDir);
@@ -106,7 +104,12 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
         story.planned = { screens: Number(meta(raw, "screens")) || 0, checks: Number(meta(raw, "checks")) || 0 };
         story.open = Number(meta(raw, "open")) || 0;
       }
-      if (proofOn && !isBrief) Object.assign(story, storyProof({ slug, status: f.status, prs: prList(brief.prs), ids, checks: checkRows, proofs, facts: gitInfo }));
+      if (proofOn && !isBrief) story.proof = proofCounts(ids, proofs);
+      const now = storyState({ status: f.status, prs: brief.prs, ids, ...record });
+      story.prWords = prWords(now, record.facts);
+      story.noPr = !story.prs.length && !noPrs(brief.prs);
+      // Every named pull request merged, with checks still to build: more is coming, or somebody forgot to say so.
+      story.leftToBuild = now.merged.length && !now.openPrs.length && !unseen(record.facts) ? now.toBuild.length : 0;
       return story;
     })
     .sort((a, b) => (a.num ?? Infinity) - (b.num ?? Infinity) || a.file.localeCompare(b.file));
@@ -118,7 +121,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
     const story = owner && cites(owner) ? owner : stories.find(cites) ?? owner;
     const step = story ? cites(story) : null;
     const p = proofs.get(id);
-    const proof = proofOn ? { state: p.state, why: p.why, note: p.note, evidence: p.evidence.map((e) => ({ label: e.label, kind: e.kind, ok: e.ok, why: e.why ?? "" })), verified: p.verified } : null;
+    const proof = proofOn ? { state: p.state, why: p.why, evidence: p.evidence.map((e) => ({ label: e.label, kind: e.kind, ok: e.ok, why: e.why ?? "" })), verified: p.verified } : null;
     return { id, check: row.check, status: row.status, state: proofOn ? p.state : row.status, proof, flow: row.flow, file: story?.file ?? null, num: story?.num ?? null, step: step?.num ?? null, stepTitle: step?.title ?? null };
   });
 
@@ -149,7 +152,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   const raws = new Map(built.map((p) => [p.name, p.raw]));
   const model = loadModel(kitDir, modelStories(kitDir, stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })), (s) => raws.get(s.file) ?? ""), { said: (id) => checkRows.get(id)?.check ?? decisions.find((d) => d.id === id)?.headline ?? "" });
 
-  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: proofOn ? level : "off" };
+  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: level };
 }
 
 // What search reads of a story that is only a brief: its story sentence and each screen it plans.
@@ -188,13 +191,6 @@ function styleIndex(kitDir, stories, { commit }) {
   return { file: relative(kitDir, style.file).replaceAll("\\", "/"), commit, count: style.rules.length, groups, retired: style.retired.map(rule) };
 }
 
-// A story's proof: its counts and one sentence, and whether it is built but not proven.
-function storyProof({ slug, status, prs, ids, checks, proofs, facts }) {
-  const counts = proofCounts(ids, proofs);
-  const gate = storyGate({ slug, status, prs, ids, checks, proofs, facts });
-  return { proof: counts, builtNotProven: gate.notProven, mergedPrs: gate.merged };
-}
-
 // A decision leads with its headline, its first sentence (or the part before ";"); the rest is the reasoning.
 export function splitDecision(decision) {
   const clean = String(decision).replace(/\s*[,;]?\s*[([]?\s*\bsuperseded by D-\d+\b\s*[)\]]?/gi, "").trim();
@@ -207,8 +203,8 @@ export function splitDecision(decision) {
 // "superseded by D-n" anywhere in the row marks a decision as replaced.
 const supersededBy = (d) => (`${d.decision} ${d.date} ${d.from}`.match(/\bsuperseded by (D-\d+)\b/i) || [])[1] ?? null;
 
-const TONE = { approved: "ok", "in development": "acc", shipped: "ok", "for approval": "warn", changed: "warn", reopened: "warn", partly: "warn", done: "ok" };
-const STRIP = { approved: "ok", shipped: "ok", "in development": "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
+const TONE = { approved: "ok", "in development": "acc", [BUILT]: "acc", shipped: "ok", "for approval": "warn", changed: "warn", reopened: "warn", partly: "warn", done: "ok" };
+const STRIP = { approved: "ok", shipped: "ok", "in development": "acc", [BUILT]: "acc", "for approval": "warn", changed: "warn", reopened: "warn" };
 const NEEDS_YOU = ["for approval", "changed", "reopened"];
 const WHY = { "for approval": "waits for your approval", changed: "changed, waits for your approval", reopened: "reopened, waits for your approval" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -216,8 +212,8 @@ const CHECK_ORDER = ["not started", "partly", "done"];
 const PROOF_ORDER = ["proven", "unproven", "failed", "partly", "not started"];
 
 // How far a group of stories is: its share of each status, in the order the bar draws them, and the same in words.
-const MIX = [["ok", "approved or shipped"], ["acc", "being built"], ["warn", "waits on you"], ["", "draft"]];
-const SAY = [[["shipped"], "shipped"], [["approved"], "approved"], [["in development"], "being built"], [NEEDS_YOU, "for you"], [["draft", ""], "draft"]];
+const MIX = [["ok", "approved or shipped"], ["acc", "being built or to prove"], ["warn", "waits on you"], ["", "draft"]];
+const SAY = [[["shipped"], "shipped"], [["approved"], "approved"], [["in development"], "being built"], [[BUILT], "to prove"], [NEEDS_YOU, "for you"], [["draft", ""], "draft"]];
 const sayMix = (list) => SAY.map(([st, word]) => [list.filter((s) => st.includes(s.status)).length, word]).filter(([n]) => n).map((x) => x.join(" ")).join(", ");
 
 // What the storybook's page and ask.mjs both know: every story, check, decision, rule, section and kit part.
@@ -228,7 +224,7 @@ export function storybookData(index) {
     proof,
     kit: kit && { title: kit.title, version: kit.version, sections: kit.sections, loose: kit.loose, findings: kit.findings, reach: kit.reach, ...(kit.needs ? { needs: kit.needs } : {}) },
     screens,
-    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
+    stories: stories.map(({ steps: _steps, conn: _conn, issueLinks: _issueLinks, review: _review, prWords: _prWords, noPr: _noPr, leftToBuild: _left, ...s }) => ({ ...s, say: say(s), tone: STRIP[s.status] ?? "", word: statusWord(s.status) })),
     checks: checks.map(({ proof: _proof, ...c }) => c),
     decisions: decisions.map(({ id, decision, headline, from, file }) => ({ id, decision, headline, from, file })),
     sections: sections.map((x) => ({ ...x, say: sayMix(stories.filter((s) => s.section === x.id)) })),
@@ -429,7 +425,7 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-roll > summary::-webkit-details-marker { display: none; }
 .sb-rollchev { flex: none; margin-left: auto; color: var(--mute); transition: transform .15s ease; }
 .sb-roll[open] > summary .sb-rollchev { transform: rotate(180deg); }
-.sb-roll > .sb-need { padding-left: 28px; }
+.sb-roll > a.sb-need { padding-left: 28px; }
 
 /* Sections (story 14): an icon and a bar of how far the stories are, never a color of their own. */
 .sb-srow.ic { padding-left: 14px; }
@@ -544,8 +540,15 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
   .sb-top h3 { flex: 1; }
   .sb-body { padding: 14px 12px 32px; }
   .sb-kpis { grid-template-columns: 1fr 1fr; }
-  .sb-need .sb-why, .sb-purpose { display: none; }
-  .sb-need > .sb-nm { flex-shrink: 1; max-width: none; }
+  .sb-purpose { display: none; }
+  .sb-need { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 10px; min-height: 44px; }
+  .sb-need > * { grid-column: 2; }
+  .sb-need > .sb-strip { grid-column: 1; grid-row: 1 / 3; }
+  .sb-need > .sb-why:only-child { grid-column: 1 / -1; }
+  .sb-need > .sb-rollchev { grid-column: 3; grid-row: 1 / 3; }
+  .sb-need > .sb-nm { max-width: none; }
+  .sb-need > .sb-nm, .sb-need > .sb-why { white-space: normal; }
+  .sb-need > .chip, .sb-need > .btn { display: none; }
   .sb-bar .sb-sq { flex: 1 1 100%; max-width: none; height: 36px; }
   [data-view="style"] .sb-fh { min-height: 44px; }
   .sb-sline { grid-template-columns: 3px minmax(0, 1fr); }
@@ -1162,21 +1165,23 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
       s.brief ? `no screens yet${planned(s) ? `, ${planned(s)} planned` : ""}` : s.proof ? `${s.proof.proven} of ${s.proof.total} proven` : `${s.checksDone} of ${s.checkCount} checks`,
       s.open ? count(s.open, "open question", "open questions") : "",
       s.issues.length ? s.issues.map((n) => `#${n}`).join(" ") : "",
-      s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "",
+      s.prWords,
       s.history.length ? count(s.history.length, "past version", "past versions") : "",
     ].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
   const dates = (s) => `<span class="sb-dt">${s.changed ? `<span>changed ${day(s.changed)}</span>` : ""}${s.created ? `<span>created ${day(s.created)}</span>` : ""}</span>`;
   const sline = (s) =>
     `<a class="sb-sline" href="#${route(s)}" data-status="${esc(s.status)}" data-epic="${esc(s.epic ?? "")}" data-preset="${esc(s.preset)}" data-platform="${esc(s.platform)}" data-num="${esc(s.num ?? "")}" data-changed="${esc(s.changed ?? "")}" data-created="${esc(s.created ?? "")}">${strip(s)}<span class="sb-sl"><span class="sb-nm">${esc(s.title)}</span><span class="sb-fx">${facts(s)}</span></span>${dates(s)}</a>`;
-  const need = (s, why) => `<a class="sb-need" href="#${route(s)}">${strip(s)}<span class="sb-nm">${esc(s.title)}</span><span class="sb-why">${esc(why)}</span>${chip(s.status)}<span class="btn">Open</span></a>`;
+  const need = (s, why, status = chip(s.status)) => `<a class="sb-need" href="#${route(s)}">${strip(s)}<span class="sb-nm">${esc(s.title)}</span><span class="sb-why">${esc(why)}</span>${status}<span class="btn">Open</span></a>`;
   // The Designer's open questions ride on the story's own line, so a story still waits once (D-27).
   const asks = (s) => (s.review?.forOwner ?? []).map((q) => `Designer asks: ${q.text}`);
   const done = checks.filter((c) => (proofOn ? c.state === "proven" : c.status === "done")).length;
   // Built, not proven: one rolled-up line that opens to the stories, never one line per story or per check.
-  const unproven = proofOn ? stories.filter((s) => s.builtNotProven) : [];
-  const rollWhy = (s) => [s.mergedPrs?.length ? `PR ${s.mergedPrs.map((n) => `#${n}`).join(", ")}` : "", s.proof.failed ? `${s.proof.failed} failed` : ""].filter(Boolean).join(", ");
+  const unproven = proofOn ? stories.filter((s) => s.status === BUILT) : [];
+  const toProve = unproven.reduce((n, s) => n + s.proof.total - s.proof.proven, 0);
+  // How far a story is and what became of its pull requests: "1 of 5 proven · PR #232 merged · 4 to build".
+  const standing = (s) => [proven(s), s.proof?.failed ? `${s.proof.failed} failed` : "", s.leftToBuild && s.prs.length > 1 ? "its PRs merged" : s.prWords || (s.noPr ? "no PR named" : ""), s.leftToBuild ? `${s.leftToBuild} to build` : ""].filter(Boolean).join(" · ");
   const roll = unproven.length
-    ? `<details class="sb-roll"><summary class="sb-need"><span class="sb-strip bad"></span><span class="sb-nm">${count(unproven.length, "story", "stories")} built, not proven</span><span class="sb-why">${esc(unproven.map((s) => `${nameOf(s)}${rollWhy(s) ? ` (${rollWhy(s)})` : ""}`).join(" · "))}</span>${icon("down", "sm sb-rollchev")}</summary>${unproven.map((s) => need(s, [rollWhy(s), s.proof.sentence].filter(Boolean).join(" · "))).join("")}</details>`
+    ? `<details class="sb-roll"><summary class="sb-need"><span class="sb-strip acc"></span><span class="sb-nm">${count(unproven.length, "story", "stories")} built, not proven</span><span class="sb-why">${count(toProve, "check has", "checks have")} no test or screenshot that passed</span>${icon("down", "sm sb-rollchev")}</summary>${unproven.map((s) => need(s, standing(s), "")).join("")}</details>`
     : "";
   const kitNeeds = kit?.needs ?? [];
   const kitNeed = (why) => `<a class="sb-need" href="#kit"><span class="sb-strip bad"></span><span class="sb-nm">${esc(kit.title)}</span><span class="sb-why">${esc(why)}</span><span class="btn">Open</span></a>`;
@@ -1203,7 +1208,7 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     ? [
         `<div class="sb-kpis">${kpi("Stories", stories.length, sectioned ? count(sections.length, "section", "sections") : chapters.length ? count(chapters.length, "epic", "epics") : "")}${kpi(proofOn ? "Checks proven" : "Checks done", done, `of ${checks.length}`)}${kpi("Open questions", openQs)}${kpi("Waiting on you", needCount, "", needCount ? "warn" : "")}</div>`,
         `<div class="sb-box" id="sb-needs"><div class="sb-box-h"><b>Needs you</b><span class="chip warn">${needCount}</span></div>${kitNeeds.map(kitNeed).join("")}${conflicts.join("")}${waiting.map((s) => need(s, [WHY[s.status], s.brief ? "brief, no screens yet" : "", `v${s.version}`, s.history.length ? count(s.history.length, "past version", "past versions") : "", ...asks(s)].filter(Boolean).join(" · "))).join("")}${roll}${needCount ? "" : `<div class="sb-need"><span class="sb-why">Nothing needs you: no story waits for approval, none is changed or reopened, no two stories conflict${proofOn ? ", and every built story is proven" : ""}.</span></div>`}</div>`,
-        building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, [s.prs.length ? `PR ${s.prs.map((n) => `#${n}`).join(", ")}` : "", proven(s)].filter(Boolean).join(" · "))).join("")}</div>` : "",
+        building.length ? `<div class="sb-box" id="sb-flight"><div class="sb-box-h"><b>Being built</b><span class="chip acc">${building.length}</span></div>${building.map((s) => need(s, standing(s))).join("")}</div>` : "",
         dims.length || sorts.length > 1 || both ? `<div class="sb-bar" id="sb-filters">${dims.flat().join("")}${both ? `<span class="sb-pick"><span class="lbl">Group by</span><span class="seg"><button type="button" data-hg="section" aria-pressed="true">Section</button><button type="button" data-hg="epic" aria-pressed="false">Epic</button></span></span>` : ""}${sorts.length > 1 ? `<span class="sb-pick"><span class="lbl">Sort</span><span class="seg">${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join("")}</span></span>` : ""}</div>` : "",
         ...(both ? [`<div class="sb-by sb-secs" data-hby="section">${groups.map(chapter).join("\n")}</div>`, `<div class="sb-by" data-hby="epic" hidden>${epicGroups.map(chapter).join("\n")}</div>`] : sectioned ? [`<div class="sb-by sb-secs">${groups.map(chapter).join("\n")}</div>`] : groups.map(chapter)),
       ].join("\n")
@@ -1225,13 +1230,13 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     return `<a href="#${route(s)}" data-jump="${esc(c.id)}" title="${esc(`${s.title}${c.step ? `, step ${c.step}${c.stepTitle ? `: ${c.stepTitle}` : ""}` : ""}`)}">${esc(label)}</a>`;
   };
   // Under proof, the Status column is a proof chip: proven, unproven, failed (the only red), else the plain status.
-  // A proof chip opens to its evidence, the result, the date, the commit and who ran it.
+  // A proof chip opens to its evidence, the result, the date and who ran it.
   const evLine = (c) => {
     const p = c.proof;
     const ev = p.evidence.length
       ? p.evidence.map((e) => `<span class="sb-evid${e.ok ? "" : " no"}" title="${esc(e.ok ? e.kind : e.why)}">${icon(e.kind === "shot" ? "camera" : e.kind === "pr" ? "external" : "check")}${esc(e.label)}</span>`).join("")
       : "";
-    const v = p.verified?.result ? `<span>${esc(p.verified.result)} · ${esc(day(p.verified.date) || p.verified.date)} @${esc(p.verified.sha)}${p.note ? ` (${esc(p.note)})` : ""} · by ${esc(p.verified.by)}</span>` : "";
+    const v = p.verified?.result ? `<span>${esc(p.verified.result)} · ${esc(day(p.verified.date) || p.verified.date)} · by ${esc(p.verified.by)}</span>` : "";
     return `<div class="sb-ev" id="ev-${esc(c.id)}" hidden>${ev}${v}${p.why ? `<span class="sb-evwhy">${esc(p.why)}</span>` : ""}</div>`;
   };
   const stateLabel = (st) => st.charAt(0).toUpperCase() + st.slice(1);

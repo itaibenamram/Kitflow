@@ -268,8 +268,11 @@ test("an approved screen may gain a slot, never look different or move one (K9.7
 
 test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
   const dir = relayCopy(t);
-  setStatus(dir, "hand-off", "shipped");
-  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nprs: [9]");
+  setStatus(dir, "hand-off", "approved");
+  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nprs: none");
+  edit(dir, "kit.brief.md", /^tracker: .*$/m, (m) => `${m}\nproof: off`);
+  assert.doesNotMatch(build(dir).out, /shipped with changes/, "nothing is built yet");
+  edit(dir, "stories/checks.md", /\| (?:not started|partly) \| flow-hand-off \|/g, "| done | flow-hand-off |");
   assert.match(build(dir).out, /stories\/hand-off\.brief\.md: shipped with changes to room@1; update the base \(room\.v2\.html\).*screens_after: \{ room: 2 \}/);
   edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nscreens_after: { room: 2 }");
   assert.match(build(dir).out, /screens_after says room: 2, but src\/screens\/room\.v2\.html doesn't exist/);

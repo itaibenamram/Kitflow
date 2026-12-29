@@ -10,7 +10,7 @@ it came from. Agents read this file in full before drawing a story, and a page t
 - **S1. Names, not numbers.** A story is always called by its name, or its `short:` name where space is tight; a
   number is never the only label, only a small mono tag beside the name. *(kit interview, Dec 1. D-3)*
 - **S2. Say "unproven", never "claimed".** A check marked done without evidence that exists (a test, a
-  screenshot, a commit) reads as grey "unproven", never as a warning. *(kit interview, Dec 1. D-13, D-15)*
+  screenshot) reads as grey "unproven", never as a warning. *(kit interview, Dec 1. D-13, D-42)*
 
 ## Layout
 

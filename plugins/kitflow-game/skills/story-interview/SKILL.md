@@ -46,7 +46,7 @@ pairs_with: equip-sword      # optional: the other half (screen flow ↔ mechani
 depends_on: [flow-inventory-rules (G1.3)]   # the stories this one builds on; a check or decision it leans on in brackets
 epic: bag                    # tracker on: the epic's issue number; off: a short name from stories/epics.md
 issues: [31, 34]             # tracker on: the issues this story covers (required)
-prs: []                      # in development / shipped: the pull requests that build it, or none
+prs: []                      # once the code starts: the pull requests that build it, or none
 stores_data: no
 status: for approval         # only here; the build writes it on the page
 version: 1

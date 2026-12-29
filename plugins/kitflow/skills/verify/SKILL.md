@@ -7,18 +7,17 @@ description: Use only when the user or the story's build asks to verify a Kitflo
 
 ## Overview
 
-Prove each check of one story with evidence that exists, and record the result in `kit/stories/checks.md`. A check is **proven** when its Evidence exists, the run passed, and the Verified commit resolves. A check marked done without that is **unproven** (grey); a run that fails is **failed** (the only red). Verify runs **only when asked**: there is no hook.
+Prove each check of one story with evidence that exists, and record the result in `kit/stories/checks.md`. A check is **proven** when its Evidence exists and its last run passed. A check marked done without that is **unproven** (grey); one whose last run failed is **failed** (the only red). Verify runs **only when asked**: there is no hook.
 
-The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails when a story's PR has merged or its checks are all done while any check is unproven or failed). A story still `in development` (or `changed`, `reopened`) is built across several PRs: only its delivered checks must be proven, those marked done whose `PR #N` evidence, if any, has merged. `shipped` holds every check.
+The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails while a check marked done is unproven or any check failed; checks still to build never fail it).
 
 ## Steps
 
-1. **Read.** The story's brief `kit/stories/<slug>.brief.md`, its page `kit/src/flow-<slug>.html`, and its rows in `kit/stories/checks.md` (the Flow column is `flow-<slug>`). Note the commit: `git rev-parse --short HEAD`. Commit your work first; a Verified commit that doesn't resolve on the merged code doesn't count under `require`.
+1. **Read.** The story's brief `kit/stories/<slug>.brief.md`, its page `kit/src/flow-<slug>.html`, and its rows in `kit/stories/checks.md` (the Flow column is `flow-<slug>`).
 2. **Find the evidence for each check.** In this order:
    - The Evidence cell, if it names one.
    - A test whose title names the check ID (for example `test("… (H11.3)")`). Write it as `tests/x.test.ts › the test's full title`.
    - For anything on screen, a **screenshot** is preferred: drive the app with Playwright to the state the check describes, at the kit's frame sizes, and save `shots/<ID>-<size>.png` (for example `shots/H11.3-phone.png`). If Playwright isn't installed, ask the user for the screenshot path and use that. Playwright can't open a Godot game: there, write a scripted UI test (`.gd` evidence, see below) or ask the user for a screenshot of the running game at each frame size.
-   - A merged pull request (`PR #84`) only when nothing on screen or in a test can show it.
    - Nothing fits: leave the check unproven and say what test or screenshot would prove it. Never invent evidence.
 3. **Run it.** Run each named test with the project's own test runner and only that test. **Game engine tests** (Kitflow-game, Godot: evidence like `tests/inventory_test.gd › stacks merge up to 20`) run with one command that also records each result: `node kit/validate.mjs --verify <slug>` (see Game engine tests below); so do three.js games' Node tests (`tests/inventory.test.js › stacks merge up to 20`). Look at each screenshot against the check's words. A check passes only when every piece of its evidence passes. **Read what the runner printed:** the named test must be listed as run and passed. No test matched, skipped, todo or pending is not a pass, even with exit code 0: record nothing. **A test that can't run is not a failed test:** when the runner or a dependency is missing or the app won't start, record nothing, so the check stays unproven, and report what stopped it. `fail` is for a test that ran and failed, or a screenshot that contradicts the check.
 4. **Record it**, one call per check:
@@ -27,21 +26,21 @@ The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off
    node kit/validate.mjs --record <ID> pass|fail "<evidence>" --by agent
    ```
 
-   A `pass` needs evidence that is there: with none, or a file or test that doesn't exist, it records nothing and says why. It writes the Evidence cell and the Verified cell, `pass 2026-12-01 @a1b2c3d by agent`, with today's date and HEAD. **After a squash merge**, the commit that counts is the squash commit on main, not the branch commit you ran on (that one can disappear with the branch): add `--sha <commit>` to record against it, without checking out main. The commit must resolve here; fetch main first. Use `--sha` only when that commit holds the same code you tested; otherwise run the evidence again on it. A four-column `checks.md` gets the two new columns in its header; other rows are left as they are. Join several pieces of evidence with ` · `. Use `--by <name>` when a person verified it by hand.
-5. **Don't change the status to make it pass.** Status (`not started`, `partly`, `done`) is what was built; proof is whether it was shown. Fix a failed check in the code, then verify it again.
+   It writes the Evidence and Verified cells, and a pass also marks the check done. A `pass` needs evidence that is there: a test or a screenshot, not only a pull request number. Join several pieces of evidence with ` · `. Use `--by <name>` when a person verified it by hand. Record on the branch with the code, before the merge; nothing is recorded again afterwards.
+5. **Don't change the status to make it pass.** Fix a failed check in the code, then verify it again.
 6. **Build and report.** Run `node kit/build.mjs`. Tell the user the story's sentence ("4 of 6 proven · 1 unproven · 1 failed"), each check that is not proven with the reason the build gives, and what would prove it.
 
 ## The contract
 
 ```
 | ID | Check | Status | Flow | Evidence | Verified |
-| H11.3 | … | done | flow-money-movements | shots/H11.3-phone.png | pass 2026-12-01 @a1b2c3d by agent |
+| H11.3 | … | done | flow-money-movements | shots/H11.3-phone.png | pass 2026-12-01 by agent |
 
-Evidence := item (" · " item)*      item := path/to/test › test name | path/to/shot.png | path/to/file | PR #<n>
-Verified := (pass | fail) " " YYYY-MM-DD " @" short-sha " by " who
+Evidence := item (" · " item)*      item := path/to/test › test name | path/to/shot.png | path/to/file
+Verified := (pass | fail) " " YYYY-MM-DD " by " who
 ```
 
-Paths are read from `kit/`, then the repo root. The commit must resolve here, or the check is unproven. A test counts only if its file exists and holds the test's name.
+Paths are read from `kit/`, then the repo root. A test counts only if its file exists and holds the test's name.
 
 ## Game engine tests
 
@@ -60,5 +59,4 @@ The exit code says how much was shown: `0` every check of the story ran and pass
 - **Running verify unasked**, or after every commit. It runs when the user or the build hand-over asks.
 - **Typing `pass` by hand without running anything.** The build checks the evidence exists, but only running it proves the check.
 - **A screenshot of the wrong state.** It must show what the check says, with the story's real content.
-- **Verifying before committing.** The Verified commit must resolve; record on a commit that will survive the merge, or pass `--sha` with the merged commit.
-- **A shallow CI clone.** Proof reads git: a CI job that builds the kit under `proof:` needs `actions/checkout` with `fetch-depth: 0`. In a shallow clone the build prints one line saying proof can't be checked, and doesn't judge proof by git.
+- **A shallow CI clone.** Merges are read from git, so a CI job that builds the kit needs `actions/checkout` with `fetch-depth: 0`. Without it the build takes named pull requests as merged, and unproven checks only warn.
