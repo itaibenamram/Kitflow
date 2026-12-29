@@ -10,7 +10,7 @@ description: Make or update a web or app project's UI kit, not a game's (one sel
 Find the kit: `kit/kit.brief.md`. Not there? Search the repo for a `kit.brief.md`: its folder is the kit folder, wherever these skills write `kit/`.
 
 1. **No brief:** use the **kitflow:kit-interview** skill.
-2. **Brief that says `status: for approval`:** the user hasn't approved it. Use **kitflow:kit-interview** from its step 3: play the brief back and ask. (A brief with no `status` is from before this rule and counts as approved.)
+2. **Brief that says `status: for approval`:** the user hasn't approved it. Use **kitflow:kit-interview** from its step 3: play the brief back and ask. (A brief with no `status` counts as approved only when the kit is already built: it is from before this rule.)
 3. **Approved brief, but no `kit/src/kit.html`:** use **kitflow:kit-build**.
 4. **Both exist:** ask one question with these options, recommended first:
    - Add or change parts of the kit (**kitflow:kit-build**, update mode)

@@ -10,7 +10,7 @@
 // Nothing here connects to a database or reads the app's code. Copied from the plugin, don't edit.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseModel } from "./erd.mjs";
@@ -31,11 +31,17 @@ export const readable = (name) => String(name).replace(/\[\]$/, "").replace(/([a
 // ---- the reader's side ----
 
 // The files a reader reads: every file in dir, and below it, whose name ends with one of the endings, in name order.
-// dir is relative to the folder the kit is in.
+// dir is relative to the folder the kit is in. A file over 20 MB is data, not a schema, and stops the read.
+const TOO_BIG = 20e6;
 export function sources(kitDir, dir, ...endings) {
   const root = join(kitDir, "..");
-  const walk = (at) => (!existsSync(at) || at === join(kitDir) ? [] : statSync(at).isFile() ? [at] : readdirSync(at).sort().filter((n) => n !== "node_modules" && !n.startsWith(".")).flatMap((n) => walk(join(at, n))));
+  const been = new Set(); // a link to a folder above it would otherwise be walked round and round
+  const walk = (at) => (!existsSync(at) || at === join(kitDir) ? [] : statSync(at).isFile() ? [at] : been.has(realpathSync(at)) || !been.add(realpathSync(at)) ? [] : readdirSync(at).sort().filter((n) => n !== "node_modules" && !n.startsWith(".")).flatMap((n) => walk(join(at, n))));
   return walk(join(root, dir)).filter((f) => !endings.length || endings.some((e) => f.toLowerCase().endsWith(e)))
+    .map((f) => {
+      if (statSync(f).size > TOO_BIG) throw new Error(`${relative(root, f)} is over 20 MB; read the folder that holds only the schema, not a copy of the data`);
+      return f;
+    })
     .map((f) => ({ file: relative(root, f).replaceAll("\\", "/"), text: textOf(readFileSync(f)) }));
 }
 // PowerShell writes UTF-16 when it saves what a command prints.
@@ -104,7 +110,8 @@ export function refreshSchema(kitDir) {
   const r = spawnSync(process.execPath, [join(kitDir, READER)], { cwd: join(kitDir, ".."), encoding: "utf8", timeout: 60000 });
   for (const n of existsSync(join(kitDir, "map")) ? readdirSync(join(kitDir, "map")) : []) if (n === `schema.json.${r.pid}`) rmSync(join(kitDir, "map", n));
   const said = (s) => (s ?? "").split("\n").map((l) => l.trimEnd()).filter(Boolean);
-  if (r.status === 0) out.lines.push(...again, ...said(r.stdout), ...said(r.stderr));
+  if (r.status === 0 && !existsSync(join(kitDir, SCHEMA))) out.errors.push(`kit/${READER} ran and wrote no kit/${SCHEMA}; it has to end with writeSchema()`);
+  else if (r.status === 0) out.lines.push(...again, ...said(r.stdout), ...said(r.stderr));
   else {
     const all = said(r.stderr), why = r.error?.code === "ETIMEDOUT" ? "it ran for more than a minute" : all.find((l) => /^\S*Error\b/.test(l)) ?? all.at(-1) ?? `it ended with ${r.status ?? r.signal}`;
     out.errors.push(`kit/${READER} failed, so the data model ${kept()}: ${why.replace(/^Error: /, "")}. Run node kit/${READER} to see where`);
@@ -125,7 +132,7 @@ function suggest(kitDir) {
       const at = join(dir, n.name);
       if (n.isDirectory()) { if (depth < 5 && !/^(\.|node_modules$|dist$|build$|vendor$|tests?$|fixtures$|examples$)/.test(n.name) && at !== kitDir) walk(at, depth + 1); }
       else if (/^drizzle\.config\.[cm]?[jt]s$/.test(n.name)) configs.push(at);
-      else if (n.name.endsWith(".sql") && /\bcreate\s+table\b/i.test(readFileSync(at, "utf8"))) sql.push(at);
+      else if (n.name.endsWith(".sql") && statSync(at).size < 5e6 && /\bcreate\s+table\b/i.test(readFileSync(at, "utf8"))) sql.push(at);
     }
   };
   walk(root, 0);
