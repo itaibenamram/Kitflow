@@ -38,8 +38,8 @@ const step = (html, n, change) => {
 };
 
 test("the example screen flow builds valid, with a PC and a phone frame on every step", () => {
-  const r = spawnSync(process.execPath, [join(kit, "build.mjs")], { encoding: "utf8" });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const r = withPage((html) => html); // built in a copy: other test files read the example's own pages at the same time
+  assert.equal(r.status, 0, r.out);
   const flow = V.parseFlow(readFileSync(src, "utf8"));
   assert.equal(flow.preset, "screen-flow");
   for (const s of flow.steps) {

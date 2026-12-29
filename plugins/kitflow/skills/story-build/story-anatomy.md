@@ -119,6 +119,22 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 
 A story approved before this rule is counted in one line and its next version must pass.
 
+## Kit parts by name
+
+A part the kit has marked is placed by one line, and the build draws the kit's own markup with your words. `node kit/ask.mjs part <name>` prints that line.
+
+| In a step, a base screen, a piece or another part | Does |
+|---|---|
+| `<kit-part use="toast">Link copied</kit-part>` | the toast; what is inside the tag goes in its first place |
+| `<kit-part use="toast" action="Undo">…</kit-part>` | fills the place `action` with short words |
+| `<kit-part use="row">Eli<kit-fill slot="end">…</kit-fill></kit-part>` | fills a place with markup, or with another part |
+| `<kit-part use="btn" is="primary">Save</kit-part>` | one of the part's looks |
+
+- **Every needed place gets your words.** An empty one fails the build, so the kit's samples never show up in a story. An optional one you leave out isn't drawn.
+- **Position belongs to what is around it.** A part takes no `style` or `class`: put it in a `.row` or `.col`, or a box of your own.
+- **By hand only with a reason.** A marked part copied by hand in a story for approval fails the build. When the copy is right (the old one next to the new one), say why on the step: `data-by-hand="toast: the old one, to compare"`. The caption prints it.
+- An approved story keeps each part as it was approved, in `kit/src/approved-parts.json`, until its next version. Commit that file, don't edit it.
+
 ## Modules (blueprint and delta)
 
 ```html

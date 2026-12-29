@@ -6,25 +6,34 @@
 //   <kit-screen use="room@1"><kit-fill slot="chat">…</kit-fill></kit-screen>     that screen in a step
 //   <kit-fill slot="chat" add="after">…</kit-fill>     keeps what the slot shows and adds to it (or add="before")
 //   <kit-piece name="row">…</kit-piece>, then <kit-piece use="row"></kit-piece>   markup written once, placed again
+//   <kit-part use="toast" action="Undo">Link copied</kit-part>   a part of the kit, with this step's words. Its markup
+//                                      is written once, on the kit page: <kit-part name="toast"> with a <kit-slot> per place
 // kit- tags never reach the built page. Imported by build.mjs and validate.mjs; copied from the plugin, don't edit.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { closest } from "./search.mjs";
 
 export const DEVICES = ["desktop", "phone"];
 const FRAME_HEIGHT = { desktop: 640, phone: 860 }; // kit.base.css
 const LAYOUT = { desktop: "side", phone: "tabbar" }; // kit-anatomy.md, Frames by platform
 const ADD = ["before", "after"];
 const REASON = 8; // letters; "n/a" and "none" are not reasons
+const IN_PART = "part of "; // in front of the scope a part was placed in, while its own markup is drawn
 const PAGE = ""; // the scope of what a story page writes itself; a base screen's is its id
 const REGION = /\sdata-region="([^"]*)"/gi; // names a part of a base screen; for the checks only, never in a built page
 const screensDir = (kitDir) => join(kitDir, "src", "screens");
 const lockFile = (kitDir) => join(screensDir(kitDir), "approved.json");
+const partsFile = (kitDir) => join(kitDir, "src", "approved-parts.json");
 
-const KIT_TAG = /<!--[\s\S]*?-->|<(\/?)kit-(screen|fill|slot|piece)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+const KIT_TAG = /<!--[\s\S]*?-->|<(\/?)kit-(screen|fill|slot|piece|part)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 const attrsOf = (s = "") => Object.fromEntries([...s.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1].toLowerCase(), m[2] ?? m[3]]));
 const classesOf = (tag) => (tag.match(/\bclass="([^"]*)"/i)?.[1] ?? "").split(/\s+/).filter(Boolean);
-const same = (a, b) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
+const MARK = / data-kit-(?:part|from)="[^"]*"/g; // what the build leaves on a placed part: which one, and the screen it came with
+export const unmarked = (html) => html.replace(MARK, "");
+const same = (a, b) => unmarked(a).replace(/\s+/g, " ").trim() === unmarked(b).replace(/\s+/g, " ").trim();
 
 // Text and kit- tags as a tree. Every other tag stays text, so markup passes through untouched.
 function parseTags(html, errors) {
@@ -37,11 +46,11 @@ function parseTags(html, errors) {
     at = m.index + m[0].length;
     const tag = m[2].toLowerCase();
     if (m[1]) {
-      if (open.at(-1).tag === tag) open.pop();
+      if (open.at(-1).tag === tag) open.pop().end = at;
       else errors.push(`</kit-${tag}> closes nothing; every <kit-${tag}> needs its own closing tag, inside the tag that holds it`);
       continue;
     }
-    const node = { tag, attrs: attrsOf(m[3]), kids: [] };
+    const node = { tag, attrs: attrsOf(m[3]), kids: [], flags: m[3], at: m.index, end: at };
     open.at(-1).kids.push(node);
     if (!m[3].trimEnd().endsWith("/")) open.push(node);
   }
@@ -52,8 +61,121 @@ function parseTags(html, errors) {
 
 const walk = (node, visit) => node.kids?.forEach((k) => { if (k.tag) { visit(k); walk(k, visit); } });
 
-// Every base screen in the kit, by "name@version". One file is one version.
-export function readScreens(kitDir) {
+// The kit's marked parts, read from the kit page, where each one's own markup is the original:
+//   <kit-part name="btn" looks="primary ghost"><span class="btn"><kit-slot name="words">Save</kit-slot></span></kit-part>
+// name is the class that is the part. Each look adds its class. A place marked optional sits alone in an element of its
+// own, which goes when a story leaves the place out.
+const NAME = /^[a-z][a-z0-9-]*$/;
+const RESERVED = ["use", "is", "name", "looks", "slot"];
+const FIRST_TAG = /^\s*<([a-z][\w-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/i;
+const VOID = /^(?:area|br|col|embed|hr|img|input|link|meta|source|track|wbr|use|path|circle|rect|line)$/i;
+
+// One root element and nothing after it: a marker and a look's class need one place to go.
+function oneRoot(html) {
+  let depth = 0, roots = 0, loose = "", at = 0;
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([a-z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?(\/?)>/gi)) {
+    if (!depth) loose += m.input.slice(at, m.index);
+    at = m.index + m[0].length;
+    if (m[1]) depth--;
+    else { if (!depth) roots++; if (!m[3] && !VOID.test(m[2])) depth++; }
+  }
+  return roots === 1 && !depth && !loose.trim() && !html.replace(/<!--[\s\S]*?-->/g, "").slice(at).trim();
+}
+
+function readPart(source, known) {
+  const problems = [];
+  const node = parseTags(source, problems).kids.find((k) => k.tag === "part");
+  const name = node.attrs.name ?? "";
+  const say = (m) => problems.push(`<kit-part name="${name}">: ${m}`);
+  const looks = (node.attrs.looks ?? "").split(/\s+/).filter(Boolean);
+  const slots = [];
+  if (!NAME.test(name)) say("name it after the class that is the part, in small letters, for example toast");
+  if (known) for (const l of looks) if (!known.has(l)) say(`look "${l}" is no class in kit.css`);
+  const visit = (n) => n.kids.forEach((k, i) => {
+    if (!k.tag) return;
+    if (k.tag === "screen" || k.tag === "piece" || (k.tag === "part" && !k.attrs.use)) say(`<kit-${k.tag}${k.attrs.name ? ` name="${k.attrs.name}"` : ""}> doesn't belong inside a part`);
+    if (k.tag === "slot") {
+      const slot = { name: k.attrs.name ?? "", optional: /(?:^|\s)optional(?=[\s=/]|$)/i.test(k.flags.replace(/"[^"]*"|'[^']*'/g, "")), shows: textOf(draftOf(k)), plain: !/</.test(draftOf(k)) };
+      if (!NAME.test(slot.name) || RESERVED.includes(slot.name)) say(`a place needs a name of its own in small letters, not "${slot.name}"`);
+      if (slots.some((s) => s.name === slot.name)) say(`has two places named "${slot.name}"`);
+      if (slot.optional) {
+        // The element around it becomes part of the place, so leaving the place out leaves the element out.
+        const open = typeof n.kids[i - 1] === "string" && n.kids[i - 1].match(/<([a-z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*>\s*$/i);
+        const close = open && typeof n.kids[i + 1] === "string" && n.kids[i + 1].match(new RegExp(`^\\s*</${open[1]}\\s*>`, "i"));
+        const root = close && !slots.length && !n.kids.slice(0, i - 1).some((x) => x.tag || x.trim()) && !n.kids[i - 1].slice(0, open.index).trim();
+        if (!close || root) say(`"${slot.name}" is optional, so it goes alone in an element of its own, which goes when a story leaves it out: <span class="act"><kit-slot name="${slot.name}" optional>…</kit-slot></span>`);
+        else {
+          n.kids[i - 1] = n.kids[i - 1].slice(0, open.index);
+          n.kids[i + 1] = n.kids[i + 1].slice(close[0].length);
+          k.around = [open[0], close[0]];
+        }
+      }
+      slots.push(slot);
+    }
+    visit(k);
+  });
+  const drawn = draftOf(node);
+  visit(node);
+  if (!oneRoot(drawn)) say("holds one element, with everything the part has inside it");
+  else if (!classesOf(drawn.match(FIRST_TAG)?.[0] ?? "").includes(name)) say(`its element needs the class "${name}", so the part can be told from a copy`);
+  return { name, looks, slots, source, kids: node.kids, problems };
+}
+// A tree as markup, with what each place shows by default and nothing filled in.
+const draftOf = (node) => node.kids.map((k) => (k.tag ? draftOf(k) : k)).join("");
+
+// { parts, names, kept, problems }. parts: the marked ones by name. names: every part the kit page names, marked or not.
+// kept: what approved stories and locked screens were drawn with (approvedParts below).
+export function readParts(kitDir) {
+  const file = join(kitDir, "src", "kit.html");
+  const out = { parts: new Map(), names: [], problems: [], kept: existsSync(partsFile(kitDir)) ? JSON.parse(readFileSync(partsFile(kitDir), "utf8")) : { stories: {}, screens: {}, markup: {} } };
+  if (!existsSync(file) || existsSync(join(kitDir, "kit-render.mjs"))) return out;
+  const page = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  const css = existsSync(join(kitDir, "kit.css")) ? cssClasses(readFileSync(join(kitDir, "kit.css"), "utf8")) : null;
+  out.names = [...new Set([...page.matchAll(/<figure\b[^>]*\bdata-part="([^"]+)"/gi)].map((m) => m[1].trim()))];
+  if (!/<kit-part\b/i.test(page)) return out;
+  const tops = [];
+  walk(parseTags(page, []), (n) => { if (n.tag === "part" && n.attrs.use === undefined && !tops.some((t) => n.at > t.at && n.at < t.end)) tops.push(n); });
+  for (const n of tops) {
+    const part = readPart(page.slice(n.at, n.end), css);
+    const figure = page.slice(0, n.at).match(/<figure\b[^>]*>(?![\s\S]*<\/?figure\b)/i)?.[0].match(/\bdata-part="([^"]*)"/)?.[1];
+    out.problems.push(...part.problems);
+    if (figure !== part.name) out.problems.push(`<kit-part name="${part.name}">: goes in the figure that says data-part="${part.name}"${figure ? `, not "${figure}"` : ""}`);
+    if (out.parts.has(part.name)) out.problems.push(`<kit-part name="${part.name}"> is written twice; a part has one markup`);
+    else out.parts.set(part.name, part);
+  }
+  return out;
+}
+
+// The parts one page or screen draws from: the kit's, with those it keeps in their place.
+const keptAs = (kit, held = {}) => new Map([...kit.parts, ...Object.entries(held).filter(([, h]) => kit.kept.markup[h]).map(([n, h]) => [n, readPart(kit.kept.markup[h])])]);
+export const partsOfStory = (kit, slug, version) => (slug in kit.kept.stories && String(kit.kept.stories[slug].version) === String(version) ? keptAs(kit, kit.kept.stories[slug].parts) : kit.parts);
+
+// What an approved story was drawn with stays as it was: the first build after the approval saves the markup of each
+// part it placed, and so does a screen version once it is locked. drawn: [[slug, version, parts]], each part's markup by
+// name as expandScreens returned it. A story keeps its set until it gets a new version.
+export function noteParts(kitDir, kit, drawn, screens) {
+  const { stories, screens: held, markup } = structuredClone(kit.kept);
+  const hash = (source) => { const h = digest(source); markup[h] = source; return h; };
+  const add = (was, parts) => ({ ...Object.fromEntries([...parts].map(([n, source]) => [n, hash(source)])), ...was });
+  for (const [slug, version, parts] of drawn) {
+    const was = String(stories[slug]?.version) === String(version) ? stories[slug].parts : {};
+    if (parts.size || Object.keys(was).length) stories[slug] = { version: Number(version), parts: add(was, parts) };
+    else delete stories[slug];
+  }
+  for (const id of Object.keys(readApproved(kitDir))) {
+    const parts = screens.has(id) ? expandScreens(`<kit-screen use="${id}"></kit-screen>`, screens).parts.get(id) : null;
+    if (parts?.size) held[id] = add(held[id] ?? {}, parts);
+  }
+  const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const inUse = new Set([...Object.values(stories).flatMap((s) => Object.values(s.parts)), ...Object.values(held).flatMap((p) => Object.values(p))]);
+  if (!inUse.size && !existsSync(partsFile(kitDir))) return;
+  for (const s of Object.values(stories)) s.parts = sorted(s.parts);
+  const next = `${JSON.stringify({ stories: sorted(stories), screens: sorted(Object.fromEntries(Object.entries(held).map(([id, p]) => [id, sorted(p)]))), markup: sorted(Object.fromEntries(Object.entries(markup).filter(([h]) => inUse.has(h)))) }, null, 2)}\n`;
+  if (!existsSync(partsFile(kitDir)) || readFileSync(partsFile(kitDir), "utf8") !== next) writeFileSync(partsFile(kitDir), next);
+}
+
+// Every base screen in the kit, by "name@version". One file is one version. kit: readParts(), for the parts it places.
+export function readScreens(kitDir, kit = readParts(kitDir)) {
   const out = new Map();
   if (!existsSync(screensDir(kitDir))) return out;
   for (const file of readdirSync(screensDir(kitDir)).filter((n) => n.endsWith(".html")).sort()) {
@@ -62,7 +184,7 @@ export function readScreens(kitDir) {
     const frames = Object.fromEntries([...source.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/gi)].map((m) => [attrsOf(m[1])["data-frame"] ?? "", { html: m[2].trim(), bare: attrsOf(m[1])["data-bare"], without: attrsOf(m[1])["data-without"] }]));
     const title = source.match(/<title>([\s\S]*?)<\/title>/i)?.[1].trim() || (name ?? file).replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     const id = name ? `${name}@${version}` : file;
-    out.set(id, { id, name, version: Number(version), file, title, source, frames, sha: createHash("sha256").update(source).digest("hex").slice(0, 12) });
+    out.set(id, { id, name, version: Number(version), file, title, source, frames, sha: digest(source), parts: keptAs(kit, kit.kept.screens[id]), names: kit.names });
   }
   return out;
 }
@@ -71,13 +193,20 @@ export const latest = (screens, name) => [...screens.values()].filter((s) => s.n
 
 const namesIn = (list) => (list.length ? `there is ${[...new Set(list)].join(", ")}` : "it has none");
 
-// Puts a page's screens and pieces together. uses says which screens it draws, and whether it changed them.
-export function expandScreens(raw, screens) {
+// Puts a page's screens, pieces and parts together. uses says which screens it draws, and whether it changed them.
+// lib is the parts the page draws from, and names all the kit has. parts says which it placed, by where they were
+// written (PAGE or a screen's id), each with its markup. copies: the marked parts the page's own markup draws by hand,
+// for each step that gives no reason.
+export function expandScreens(raw, screens, lib = new Map(), names = []) {
   const errors = [];
   const warnings = [];
   const uses = new Map();
-  if (!/<kit-(?:screen|fill|slot|piece)\b/i.test(raw)) return { html: raw, errors, warnings, uses };
+  const placed = new Map();
+  const tags = /<kit-(?:screen|fill|slot|piece|part)\b/i.test(raw);
   const page = parseTags(raw, errors);
+  if (!tags && !/\bdata-by-hand=/.test(raw) && !lib.size) return { html: raw, errors, warnings, uses, parts: placed, copies: [] };
+  const isKit = /<meta\b[^>]*\bname="kit:type"[^>]*\bcontent="kit"/i.test(raw);
+  let step = 0;
   const parsed = new Map();
   const base = (screen, device) => {
     const key = `${screen.id} ${device}`;
@@ -114,15 +243,21 @@ export function expandScreens(raw, screens) {
   // fills: what the slots of the screen or piece being drawn hold: { html } in place of the default, { before, after }
   // around it. Null outside one: a slot shows its default.
   // scope: where the markup being drawn was written, PAGE or a base screen's id.
+  // Inside a part's own markup the scope is IN_PART plus the scope it was placed in, so its parts come from there too.
   const draw = (nodes, fills, stack, scope) => nodes.map((n) => {
-    if (!n.tag) return n;
+    if (!n.tag) {
+      if (scope === PAGE && nodes === page.kids) step += (n.match(STEP_TAG) ?? []).length;
+      return scope === PAGE && !isKit ? markCopies(n) : n;
+    }
     if (n.tag === "slot") {
       const fill = fills?.get(n.attrs.name);
-      return `${fill?.before ?? ""}${fill?.html ?? draw(n.kids, fills, stack, scope)}${fill?.after ?? ""}`;
+      if (n.around && fill && fill.html === undefined) return "";
+      return `${n.around?.[0] ?? ""}${fill?.before ?? ""}${fill?.html ?? draw(n.kids, fills, stack, scope)}${fill?.after ?? ""}${n.around?.[1] ?? ""}`;
     }
+    if (n.tag === "part") return drawPart(n, fills, stack, scope);
     if (n.tag === "piece") return drawPiece(n, fills, stack, scope);
     if (n.tag === "screen") return drawScreen(n, fills, stack);
-    errors.push(`<kit-fill slot="${n.attrs.slot ?? ""}"> sits outside a <kit-screen> or <kit-piece use="…">`);
+    errors.push(`<kit-fill slot="${n.attrs.slot ?? ""}"> sits outside a <kit-screen>, <kit-piece use="…"> or <kit-part use="…">`);
     return "";
   }).join("");
 
@@ -194,6 +329,54 @@ export function expandScreens(raw, screens) {
     }).join("\n");
   };
 
+  const where = (scope) => (scope === PAGE ? (step ? `step ${step}: ` : "") : `${scope}: `);
+  // An element the page writes itself with a marked part's class, noted on it until the steps are read below.
+  const markCopies = (html) => (lib.size ? html.replace(/<[a-z][\w-]*\b(?:"[^"]*"|'[^']*'|[^'">])*?(?=\/?>)/gi, (tag) => { const hit = classesOf(tag).filter((c) => lib.has(c)); return hit.length ? `${tag} data-kit-copy="${hit.join(" ")}"` : tag; }) : html);
+
+  const drawPart = (n, fills, stack, scope) => {
+    const from = scope.startsWith(IN_PART) ? scope.slice(IN_PART.length) : scope;
+    const say = (m) => { errors.push(`${where(from)}${m}`); return ""; };
+    if (n.attrs.use === undefined) return isKit ? draw(n.kids, null, stack, scope) : say(`<kit-part name="${n.attrs.name ?? ""}"> marks a part, which is done on the kit page, src/kit.html; to place one, <kit-part use="${n.attrs.name || "toast"}">`);
+    const mine = from === PAGE ? lib : screens.get(from).parts ?? lib;
+    const all = from === PAGE ? names : screens.get(from).names ?? names;
+    const name = n.attrs.use;
+    const part = mine.get(name);
+    if (!part) {
+      if (all.includes(name)) return say(`${name} isn't marked yet; mark its words on the kit page first (src/kit.html, <kit-part name="${name}">)`);
+      return say(`no part "${name}"; ${mine.size ? `closest: ${closest(name, [...new Set([...mine.keys(), ...all])].map((x) => ({ names: [x] })), 2).map((x) => x.names[0]).join(", ")}` : "the kit has no part that can be placed by name yet"}`);
+    }
+    if (stack.includes(`${IN_PART}${name}`)) return say(`${name} contains itself`);
+    if (!placed.has(from)) placed.set(from, new Map());
+    placed.get(from).set(name, part.source);
+
+    const has = part.slots.map((s) => s.name);
+    const given = new Map();
+    const give = (slot, html) => {
+      if (!has.includes(slot)) say(`${name} has no place "${slot}"; ${has.length ? `it has ${has.join(", ")}` : "it has none"}`);
+      else if (given.has(slot)) say(`${name}: ${slot} is given twice`);
+      else given.set(slot, html);
+    };
+    for (const [k, v] of Object.entries(n.attrs)) if (k !== "use" && k !== "is") give(k, v.replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+    for (const k of n.kids.filter((x) => x.tag === "fill")) {
+      if (k.attrs.add !== undefined || k.attrs.frame !== undefined) say(`${name}: add and frame are for screens; a part's fill is all its place shows`);
+      give(k.attrs.slot ?? "", draw(k.kids, fills, stack, scope));
+    }
+    const inside = draw(n.kids.filter((x) => x.tag !== "fill"), fills, stack, scope);
+    if (inside.replace(/<!--[\s\S]*?-->/g, "").trim()) { if (has.length) give(has[0], inside.trim()); else say(`${name} has no place for words`); }
+    const looks = (n.attrs.is ?? "").split(/\s+/).filter(Boolean);
+    for (const l of looks) if (!part.looks.includes(l)) say(`${name} has no look "${l}"; ${part.looks.length ? `it has ${part.looks.join(", ")}` : "it has none"}`);
+    const filled = new Map(part.slots.map((s) => {
+      const html = given.get(s.name)?.trim() ? given.get(s.name) : undefined;
+      if (html === undefined && !s.optional) say(`${name} needs its ${s.name}; ${s.name === has[0] ? "write them inside the tag".replace("them", /s$/.test(s.name) ? "them" : "it") : `write ${s.name}="…", or a <kit-fill slot="${s.name}">`}`);
+      return [s.name, { html: html ?? (s.optional ? undefined : "") }];
+    }));
+    const html = draw(part.kids, filled, [...stack, `${IN_PART}${name}`], `${IN_PART}${from}`).trim();
+    return html.replace(FIRST_TAG, (tag) => {
+      const looked = looks.length ? tag.replace(/\bclass="([^"]*)"/i, (_, c) => `class="${c} ${looks.join(" ")}"`) : tag;
+      return looked.replace(/\s*\/?>$/, (end) => ` data-kit-part="${name}"${from === PAGE ? "" : ` data-kit-from="${from}"`}${end}`);
+    });
+  };
+
   // The frame says which screen it is. It may be taller than the base (a long dialog), never shorter: that is a crop.
   const stamp = (tag, id, device, height, bare) => {
     let out = tag;
@@ -205,9 +388,19 @@ export function expandScreens(raw, screens) {
     return out.replace(/>$/, () => ` data-screen="${id}"${bare ? ` data-bare="${bare}"` : ""}>`);
   };
 
-  return { html: showReasons(draw(page.kids, null, [], PAGE)), errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses };
+  const drawn = draw(page.kids, null, [], PAGE);
+  const copies = [...drawn.matchAll(STEP)].flatMap(([, open, body], i) => {
+    const why = byHand(open);
+    const here = new Set(framesIn(body).flatMap((f) => [...f.html.matchAll(/ data-kit-copy="([^"]*)"/g)].flatMap((m) => m[1].split(" "))));
+    return [...here].filter((name) => !reasoned(why.get(name))).map((name) => `step ${i + 1}: ${name} is drawn by hand; place it with <kit-part use="${name}">, or give the reason on the step: data-by-hand="${name}: …"`);
+  });
+  const html = drawn.replace(/ data-kit-copy="[^"]*"/g, "");
+  return { html: tags || /\bdata-by-hand=/.test(raw) ? showReasons(html) : html, errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses, parts: placed, copies };
 }
 
+// The reasons a step gives for drawing parts by hand: data-by-hand="toast: the old one, to compare; btn: …".
+const byHand = (open) => new Map((attrsOf(open)["data-by-hand"] ?? "").split(/;\s*(?=[\w-]+:)/).map((x) => x.match(/^\s*([\w-]+)\s*:\s*([\s\S]*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+const STEP_TAG = /<section\b[^>]*\bclass="[^"]*\bstep\b[^"]*"[^>]*>/gi;
 const STEP = /(<section\b[^>]*\bclass="[^"]*\bstep\b[^"]*"[^>]*>)([\s\S]*?)(<\/section>)/gi;
 
 // Each frame in a piece of markup: its opening tag and everything inside it.
@@ -249,6 +442,7 @@ export function showReasons(html) {
       s.noScreen && `No screen here: ${s.noScreen}`,
       s.why && `Only on ${s.device}: ${s.why}`,
       ...new Set(s.frames.filter((f) => f.bare).map((f) => `Not a full app screen: ${f.bare}`)),
+      ...[...byHand(open)].map(([name, why]) => `Drawn by hand: ${name}, ${why}`),
     ].filter(Boolean);
     if (!lines.length || body.includes("kit-reason")) return step;
     const cap = captionAt(body);
@@ -309,6 +503,7 @@ export function baseProblems(screens, { known, brief = {} }) {
         if (n.tag === "screen" || (n.tag === "fill" && !n.attrs.slot)) say(`<kit-${n.tag}> doesn't belong in a base screen`);
         if (n.tag === "slot" && !n.attrs.name) say(`${device}: a <kit-slot> needs a name`);
       });
+      if (/<kit-part\b/i.test(html)) expandScreens(`<kit-screen use="${s.id}" frame="${device}"></kit-screen>`, screens).errors.forEach((e) => say(`${device}: ${e.replace(`${s.id}: `, "")}`));
       const drawn = framesIn(html);
       if (drawn.length !== 1 || drawn[0].device !== device) { say(`${device}: holds one <div class="frame ${device}">`); continue; }
       const unknown = unknownIn(html, known);
@@ -356,7 +551,7 @@ export function thinBases(screens, { brief = {}, lock = {} } = {}) {
       const rest = without(f.html, [layout[d]]);
       const wraps = layout[d] !== LAYOUT[d] && /<kit-slot\b/i.test(f.html) && !/<kit-slot\b/i.test(rest);
       const own = without(wraps ? f.html : rest, ["status", "titlebar"]);
-      if (letters(textOf(own)) < 20 && [...own.matchAll(/<(?!\/|kit-|!)/g)].length < 12) say(`${d}: shows almost nothing besides its navigation; draw what the app's screen holds, as each slot's default`);
+      if (!/<kit-part\b/i.test(own) && letters(textOf(own)) < 20 && [...own.matchAll(/<(?!\/|kit-|!)/g)].length < 12) say(`${d}: shows almost nothing besides its navigation; draw what the app's screen holds, as each slot's default`);
       else if (!regions.get(d).size) say(`${d}: names no regions; put data-region="…" on each part the app's screen has (header, list, footer, …), read from its code, so a missing one shows`);
       const [, gone = "", why = ""] = (f.without ?? "").match(/^([^:]*):([\s\S]*)$/) ?? [];
       const leftOut = reasoned(why) ? gone.split(",").map((r) => r.trim().toLowerCase()) : [];
@@ -395,10 +590,9 @@ export function thinSteps(html, screens) {
 
 // What a screen version looks like, for the lock below: how it draws as it is, and with a mark in each of its slots in
 // turn, which pins what every slot holds and where it sits. Two sources that draw the same have the same look.
-const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 function lookOf(screen) {
   const alone = new Map([[screen.id, screen]]);
-  const drawn = (fill = "") => digest(expandScreens(`<kit-screen use="${screen.id}">${fill}</kit-screen>`, alone).html.replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, " "));
+  const drawn = (fill = "") => digest(expandScreens(`<kit-screen use="${screen.id}">${fill}</kit-screen>`, alone).html.replace(/<!--[\s\S]*?-->/g, "").replace(MARK, "").replace(/\s+/g, " "));
   const names = new Set([...screen.source.matchAll(/<kit-slot\b[^>]*\bname="([^"]+)"/gi)].map((m) => m[1]));
   return { look: drawn(), slots: Object.fromEntries([...names].sort().map((n) => [n, drawn(`<kit-fill slot="${n}">\u0001</kit-fill>`)])) };
 }
@@ -485,3 +679,51 @@ ${drawn}
 </html>
 `;
 }
+
+const GIST = 48; // letters of what a place shows now
+const gist = (html) => { const t = textOf(html).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&"); return t ? `"${t.length > GIST ? `${t.slice(0, GIST - 1).trimEnd()} …` : t}"` : /<(?!!)/.test(html) ? "drawn, with no words" : "empty"; };
+
+export const verbs = {
+  screen: {
+    use: "screen <name>",
+    does: "one of the app's full screens: the line that draws it, each place a step can fill with what it shows now, and the stories drawn with it",
+    run(args, { index, kitDir }) {
+      const screens = readScreens(kitDir);
+      const all = [...new Set([...screens.values()].map((s) => s.name).filter(Boolean))];
+      const name = args.join(" ").trim();
+      if (!all.length) return { ok: false, answer: "This kit has no app screens yet: draw one in kit/src/screens/<name>.v1.html" };
+      if (!name) return { ok: false, answer: `screen needs a name: node kit/ask.mjs screen ${all[0]}` };
+      const like = (v) => v.toLowerCase() === name.toLowerCase();
+      const s = [...screens.values()].find((x) => like(x.id)) ?? latest(screens, all.find((n) => like(n) || like(latest(screens, n).title)));
+      if (!s) return { ok: false, answer: `No screen "${name}". Closest: ${closest(name, all.map((n) => ({ names: [n, latest(screens, n).title], n }))).map((x) => x.n).join(", ")}`, json: { error: "unknown screen", name } };
+      const devices = DEVICES.filter((d) => s.frames[d]);
+      const places = new Map();
+      for (const d of devices) walk(parseTags(s.frames[d].html, []), (n) => {
+        if (n.tag !== "slot") return;
+        const seen = places.get(n.attrs.name);
+        if (seen) seen.on.add(d);
+        else places.set(n.attrs.name, { on: new Set([d]), html: draftOf(n) });
+      });
+      const say = ([slot, p]) => { const shows = gist(p.html); return `${p.on.size < devices.length ? `${[...p.on][0]} only, ` : ""}${shows === "empty" && slot === "over" ? "empty, for a dialog, a drawer or a toast" : shows}`; };
+      const used = index.stories.map((x) => ({ story: x, steps: (x.steps ?? []).filter((st) => st.screens?.includes(s.id)).map((st) => st.num) })).filter((u) => u.steps.length);
+      const steps = used.reduce((n, u) => n + u.steps.length, 0);
+      const most = [...places].sort((a, b) => textOf(b[1].html).length - textOf(a[1].html).length)[0]?.[0];
+      const width = Math.max(0, ...[...places.keys()].map((n) => n.length)) + 3;
+      const newest = latest(screens, s.name).version;
+      const locked = s.id in readApproved(kitDir);
+      const place = `<kit-screen use="${s.id}"></kit-screen>`;
+      return {
+        ok: true,
+        answer: `${s.title}, version ${s.version} (${s.id}), ${devices.join(" and ")}, is drawn in ${used.length ? `${count(used.length, "story", "stories")}, ${count(steps, "step")}` : "no story yet"}`,
+        rows: [[
+          `Place    ${place}`,
+          ...(most ? [`Change   <kit-fill slot="${most}" add="after">…</kit-fill>, or without add to replace what it shows`] : ["Change   nothing: it has no places to fill"]),
+          ...[...places].map((p) => `         ${p[0].padEnd(width)}${say(p)}`),
+          ...(used.length ? [`Used     ${used.map((u) => `${u.story.short || u.story.title} ${u.steps.join(", ")}`).join(" · ")}`] : []),
+          `         kit/src/screens/${s.file}${s.version < newest ? `; ${s.name}@${newest} is newer` : locked ? `; approved stories use it, so a new look is version ${newest + 1}` : ""}`,
+        ]],
+        json: { screen: s.id, title: s.title, version: s.version, newest, devices, place, places: [...places].map(([n, p]) => ({ name: n, devices: [...p.on], shows: textOf(p.html) })), locked, file: `src/screens/${s.file}`, stories: used.length, steps, uses: used.map((u) => ({ story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps })) },
+      };
+    },
+  },
+};

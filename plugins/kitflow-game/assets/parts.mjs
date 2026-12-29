@@ -6,7 +6,7 @@
 //   <figure data-apart="menu: opens up">    looks like the part "menu" and stays apart, with the reason
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cssClasses } from "./screens.mjs";
+import { cssClasses, expandScreens, readParts } from "./screens.mjs";
 import { closest } from "./search.mjs";
 import { text } from "./validate.mjs";
 
@@ -103,13 +103,36 @@ const LOOKS = 0.75; // the share of their classes two parts have in common befor
 const FEW = 5; // fewer classes than this say nothing about a likeness
 const TOP = 4;
 
+// What a change to a part placed by name does to each story: a story that isn't approved yet takes it; an approved one,
+// or a step that gets the part with an approved app screen, keeps the part it has; a copy is not reached. The first two
+// are read from the mark the build leaves on a placed part, so they are exact.
+function reachOf(stories, key, locked) {
+  const mine = (st) => (st.placed ?? []).filter(([name]) => name === key);
+  const takes = (s) => (st) => mine(st).some(([, screen]) => (screen ? !(screen in locked) : !s.settled));
+  const of = (test) => stories.flatMap((s) => usesOf([s], test(s)));
+  const all = (uses) => uses.every(([slug]) => stories.find((s) => s.slug === slug).settled);
+  const n = (uses, one, many) => count(uses.length, one, many);
+  const changes = of(takes);
+  const keeps = of((s) => (st) => mine(st).length && !takes(s)(st));
+  const hand = of(() => (st) => !mine(st).length && (st.own ?? []).some((c) => c.split(/\s+/).includes(key)));
+  return [
+    { kind: "changes", title: n(changes, "story changes with it", "stories change with it"), uses: changes },
+    { kind: "keeps", title: `${n(keeps, all(keeps) ? "approved story keeps" : "story keeps", all(keeps) ? "approved stories keep" : "stories keep")} today's ${key}`, uses: keeps },
+    { kind: "by hand", title: n(hand, `${all(hand) ? "older " : ""}story was drawn by hand`, `${all(hand) ? "older " : ""}stories were drawn by hand`), note: `No change to the kit's ${key} reaches ${hand.length === 1 ? "it" : "them"}.`, estimate: true, uses: hand },
+  ].filter((g) => g.uses.length);
+}
+
 // The kit page read together with the stories: each part with its uses, the classes no part explains, what needs
 // attention and which parts reach the most. css is kit.css; its own classes come after "Product components".
-export function kitUse(html, stories, css = "") {
+// marked: the parts a story can place by name, and locked the screen versions whose look is approved (screens.mjs).
+export function kitUse(html, stories, css = "", { marked = new Map(), locked = {} } = {}) {
   const { parts, sections } = readKit(html);
   const drawn = stories.filter((s) => s.steps.some((st) => st.drawn.length || st.parts.length));
   const holds = (key) => (st) => st.drawn.some((c) => c.split(/\s+/).includes(key));
-  const list = parts.map((p) => ({ ...p, uses: p.key ? usesOf(drawn, p.shot ? (st) => st.parts.includes(p.key) : holds(p.key)) : [] }));
+  const list = parts.map((p) => {
+    const groups = !p.shot && marked.has(p.key) ? reachOf(drawn, p.key, locked) : null;
+    return { ...p, uses: p.key ? usesOf(drawn, p.shot ? (st) => st.parts.includes(p.key) : holds(p.key)) : [], ...(groups ? { groups } : {}) };
+  });
 
   // A class that always sits on something the kit shows is a variant of it.
   // The base's own classes, and the box around a step's frames, are the page's and not the product's. A game part is
@@ -146,9 +169,12 @@ export function kitUse(html, stories, css = "") {
   ];
   const reach = list.filter((p) => p.uses.length && !p.foundation).sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps).slice(0, TOP).map((p) => ({ name: p.name, part: p.id, ...useCount(p.uses) }));
   return {
-    parts: list.map(({ id, name, key, shot, section, rule, uses, foundation }) => ({ id, name, key, section, rule, uses, exact: shot, ...(foundation ? { foundation } : {}), like: alike.flatMap((x) => (x.a.id === id ? [x.b.id] : x.b.id === id ? [x.a.id] : [])) })),
+    parts: list.map(({ id, name, key, shot, section, rule, uses, groups, foundation }) => ({ id, name, key, section, rule, uses, exact: shot, ...(groups ? { groups } : {}), ...(foundation ? { foundation } : {}), like: alike.flatMap((x) => (x.a.id === id ? [x.b.id] : x.b.id === id ? [x.a.id] : [])) })),
     sections: sections.map(({ id, title, parts: n }) => ({ id, title, parts: n })),
     loose, findings, reach, drawn: drawn.length,
+    // Only a part drawn as HTML can be marked, so a game's pictures are not counted.
+    unplaced: list.filter((p) => p.key && !p.shot && !p.foundation && !marked.has(p.key)).sort((a, b) => b.uses.length - a.uses.length || useCount(b.uses).steps - useCount(a.uses).steps).map((p) => ({ name: p.name, part: p.key, stories: p.uses.length })),
+    marked: marked.size,
   };
 }
 
@@ -263,14 +289,34 @@ export function skeleton(html) {
   return shape(root.kids);
 }
 
+// The kit page's source with the parts it places itself drawn in, which is what its figures really hold.
+export function kitSource(kitDir, page) {
+  const { parts, names } = readParts(kitDir);
+  return expandScreens(page, new Map(), parts, names).html;
+}
+
+const TYPED = 40; // letters of a sample worth typing on one line
+const short = (v) => (v.length > TYPED ? `${v.slice(0, TYPED - 1).trimEnd()}…` : v);
+const goesIn = (s, i) => (i ? (s.plain ? `${s.name}="…"` : `<kit-fill slot="${s.name}">…</kit-fill>`) : "goes inside the tag");
+// The line that places a part, with the kit page's own words where the story's go. Markup a story may leave out isn't in
+// it, nor a part's only look, which is a state (hover) more often than a choice.
+export function placeLine(part) {
+  const [first, ...rest] = part.slots;
+  const attrs = rest.filter((s) => s.plain).map((s) => ` ${s.name}="${esc(short(s.shows))}"`).join("");
+  const fills = rest.filter((s) => !s.plain && !s.optional).map((s) => `<kit-fill slot="${s.name}">…</kit-fill>`).join("");
+  return `<kit-part use="${part.name}"${part.looks.length > 1 ? ` is="${part.looks[0]}"` : ""}${attrs}>${first ? esc(first.plain ? short(first.shows) : "…") : ""}${fills}</kit-part>`;
+}
+
 const quoted = (v) => `"${v}"`;
+const LABEL = 9; // the first column of an answer
+const FEW_STORIES = 3; // of each group, before --all
 const TELL = { unused: ["part no story uses", "parts no story uses"], unexplained: ["class no part explains", "classes no part explains"], alike: ["pair that looks alike", "pairs that look alike"], "no name": ["part with no name", "parts with no name"] };
 
 export const verbs = {
   part: {
     use: "part <name>",
-    does: "a part of the kit: its rule, its markup and every story and step that uses it; ask before you draw one or change one",
-    run(args, { data, kitDir }) {
+    does: "a part of the kit: the line that places it in a story, its places and looks, its rule, and what a change to it reaches; ask before you draw one or change one",
+    run(args, { data, index, kitDir, flags }) {
       const name = args.join(" ").trim();
       const all = data.parts ?? [];
       if (!name) return { ok: false, answer: `part needs a name: node kit/ask.mjs part ${all.find((p) => p.key)?.key ?? "toast"}` };
@@ -283,16 +329,49 @@ export const verbs = {
       const page = web ? readFileSync(src, "utf8") : "";
       const at = web ? readKit(page).parts.find((x) => x.id === p.id) : null;
       const line = at ? page.slice(0, at.at).split("\n").length : null;
-      const markup = p.exact ? `<img data-part="${p.key}">` : at ? skeleton(at.body) : "";
+      const marked = web ? readParts(kitDir).parts.get(p.key) : null;
+      const markup = p.exact ? `<img data-part="${p.key}">` : at && !marked ? skeleton(readKit(kitSource(kitDir, page)).parts.find((x) => x.id === p.id)?.body ?? at.body) : "";
       const groups = usesBySection(p.uses, data);
       const width = Math.max(0, ...groups.map((g) => g.title.length));
+      const file = line ? [`kit/src/kit.html, line ${line}`] : [];
+      const label = (k, v) => `${k.padEnd(LABEL)}${v}`;
+      const listed = (uses) => uses.map(([slug, steps]) => ({ story: data.stories.find((s) => s.slug === slug), steps })).filter((u) => u.story);
+      const named = (u) => `${u.story.short || u.story.title} ${u.steps.join(", ")}`;
+      if (marked) {
+        const groups = p.groups ?? [];
+        const of = (kind) => groups.find((g) => g.kind === kind)?.uses ?? [];
+        const placed = usesOf(index.stories.filter((s) => !s.brief), (st) => st.placed.some(([n]) => n === p.key));
+        const hand = of("by hand");
+        const how = [placed.length ? `placed by name in ${useText(placed)}` : hand.length ? "placed by name in no story yet" : "", hand.length ? `drawn by hand in ${useText(hand)} (an estimate)` : ""].filter(Boolean).join(", and ");
+        const width = Math.max(0, ...marked.slots.map((s) => s.name.length)) + 3;
+        return {
+          ok: true,
+          answer: `${p.name} (${p.key}) ${how ? `is ${how}` : "can be placed by name, and no story uses it yet"}. ${p.section}`.trim(),
+          rows: [
+            [
+              label("Place", placeLine(marked)),
+              ...marked.slots.map((s, i) => label("", `${s.name.padEnd(width)}${s.optional ? `optional: ${i ? `${goesIn(s, i)}, ` : ""}left out, nothing is drawn` : `needed: ${goesIn(s, i)}`}`)),
+              ...(marked.looks.length ? [label("Looks", `${marked.looks.join(", ")}; is="…" picks one, and without it the part is drawn plain`)] : []),
+              label("Rule", p.rule || "no caption"),
+              ...file.map((f) => label("", f)),
+            ],
+            ...(groups.length ? [["", "If it changes", ...groups.map((g) => { const all = listed(g.uses), show = flags?.all || all.length <= FEW_STORIES + 1 ? all : all.slice(0, FEW_STORIES); return label(g.kind, `${show.map(named).join(" · ")}${show.length < all.length ? ` · ${all.length - show.length} more stories: --all` : ""}`); })]] : []),
+          ],
+          json: { name: p.name, part: p.key, section: p.section, rule: p.rule, place: placeLine(marked), places: marked.slots.map((s) => ({ name: s.name, needed: !s.optional, shows: s.shows })), looks: marked.looks, file: "src/kit.html", line, estimate: hand.length > 0, ...useCount(p.uses), uses: groups.flatMap((g) => listed(g.uses).map((u) => ({ change: g.kind, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
+        };
+      }
       const used = !p.key ? "has no name yet, so its uses can't be counted: add data-part to its figure" : p.uses.length ? `is used in ${useText(p.uses)}${p.exact ? "" : ", by its class (an estimate)"}` : "is used in no story";
       return {
         ok: true,
         answer: `${p.name}${p.key ? ` (${p.key})` : ""} ${used}. ${p.section}`.trim(),
         rows: [
-          [`Rule    ${p.rule || "no caption"}`, ...(markup ? [`Markup  ${markup}`] : []), ...(line ? [`        kit/src/kit.html, line ${line}`] : [])],
-          ...groups.map((g, i) => [...(i ? [] : [""]), `${g.title.padEnd(width)}  ${g.list.map((u) => `${u.story.short || u.story.title} ${u.steps.join(", ")}`).join(" · ")}`]),
+          [
+            ...(p.key && line ? [label("Place", `not yet: mark its words in kit/src/kit.html, line ${line}, and it can be placed by name`)] : []),
+            ...(markup ? [label("Markup", markup)] : []),
+            label("Rule", p.rule || "no caption"),
+            ...(p.key ? [] : file.map((f) => label("", f))),
+          ],
+          ...groups.map((g, i) => [...(i ? [] : [""]), `${g.title.padEnd(width)}  ${g.list.map(named).join(" · ")}`]),
         ],
         json: { name: p.name, part: p.key || null, section: p.section, rule: p.rule, markup, file: line ? "src/kit.html" : null, line, estimate: Boolean(p.key) && !p.exact, ...useCount(p.uses), uses: groups.flatMap((g) => g.list.map((u) => ({ section: g.title, story: u.story.slug, name: u.story.short || u.story.title, steps: u.steps }))) },
       };
@@ -301,17 +380,20 @@ export const verbs = {
   attention: {
     use: "attention",
     does: "what in the kit needs attention, each with what to do, and the parts whose change reaches the most stories",
-    run(_args, { data }) {
+    run(_args, { data, index }) {
       if (!data.kit) return { ok: false, answer: "This project has no kit page yet" };
       const { findings, reach } = data.kit;
+      const { unplaced = [], marked = 0 } = index.kit;
+      const top = unplaced.filter((p) => p.stories).slice(0, 3).map((p, i) => `${p.name} ${i ? p.stories : count(p.stories, "story", "stories")}`).join(" · ");
+      const more = unplaced.length ? `${marked ? `${unplaced.length} of the ${unplaced.length + marked} parts can't be placed by name yet.` : `None of the ${count(unplaced.length, "part")} can be placed by name yet.`}${top ? ` Most used first: ${top}.` : ""} Mark one in kit/src/kit.html when a new story uses it.` : null;
       const parts = Object.entries(TELL).map(([kind, [one, many]]) => [findings.filter((f) => f.kind === kind).length, one, many]).filter((x) => x[0]);
       const width = Math.min(44, Math.max(0, ...findings.map((f) => f.name.length)));
       return {
         ok: true,
         answer: findings.length ? `${count(findings.length, "thing")} in the kit ${findings.length === 1 ? "needs" : "need"} attention: ${parts.map(([n, one, many]) => count(n, one, many)).join(", ")}` : "Nothing in the kit needs attention",
         rows: findings.map((f) => [`${f.kind.padEnd(11)} ${(f.name.length > width ? `${f.name.slice(0, width - 1)}…` : f.name).padEnd(width)}  ${f.fix}`]),
-        after: reach.length ? `A change here reaches the most: ${reach.map((r, i) => `${r.name} ${i ? r.stories : count(r.stories, "story", "stories")}`).join(" · ")}` : null,
-        json: { findings: findings.map(({ kind, name, part, other, uses, fix }) => ({ kind, name, part: part.replace(/^\./, ""), ...(other ? { other } : {}), ...(uses ? { uses: uses.map(([story, steps]) => ({ story, steps })) } : {}), fix })), reach },
+        after: [reach.length ? `A change here reaches the most: ${reach.map((r, i) => `${r.name} ${i ? r.stories : count(r.stories, "story", "stories")}`).join(" · ")}` : null, more].filter(Boolean).join("\n\n") || null,
+        json: { findings: findings.map(({ kind, name, part, other, uses, fix }) => ({ kind, name, part: part.replace(/^\./, ""), ...(other ? { other } : {}), ...(uses ? { uses: uses.map(([story, steps]) => ({ story, steps })) } : {}), fix })), reach, notPlaceable: unplaced },
       };
     },
   },
