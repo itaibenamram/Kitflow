@@ -25,6 +25,8 @@
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
 12  Design a whole character on one page, with its stories underneath (design-pages) · for approval · Context map
     As a game designer, I design a whole character on one page before any story is written: who it is, its path from the first level to the last, its skills, and what is still open.
+13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · in development · Story to product
+    As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema.
 14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · shipped · Storybook v2
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
 15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · shipped · Storybook v2
@@ -35,6 +37,10 @@ cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
+data-model-page → builds on → map-page
+data-model-page → builds on → connected-stories
+data-model-page → builds on → visual-story-page
+data-model-page → builds on → verified-checks
 design-pages → builds on → connected-stories
 design-pages → changes → cards-and-ideas: the character card becomes this page; that story keeps places, factions, items and the ideas inbox
 kit-in-storybook → builds on → storybook-shell

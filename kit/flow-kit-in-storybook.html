@@ -513,6 +513,82 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 /* A long check wraps inside its step instead of pushing the page sideways. */
 .cap .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 
+/* Data model (kit 1.8). Color means the area a table belongs to and nothing else; the area's icon and name always stand
+   next to it. Columns and gaps are in %, heights are fixed, so a line lands on its table at any width. */
+[class*="dm-"] { --wash: light-dark(color-mix(in oklab, var(--h) 13%, var(--panel)), color-mix(in oklab, var(--h) 24%, var(--panel))); }
+.dm-1 { --h: light-dark(#257de0, #338ced); } .dm-2 { --h: light-dark(#f47230, #e76624); } .dm-3 { --h: light-dark(#00b894, #00a888); }
+.dm-4 { --h: light-dark(#6a4ce2, #9887ef); } .dm-5 { --h: light-dark(#ee7fac, #e24d8b); } .dm-6 { --h: light-dark(#008a17, #0aac23); }
+.dm-sq { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: light-dark(color-mix(in oklab, var(--h) 26%, var(--panel)), color-mix(in oklab, var(--h) 50%, var(--panel))); color: var(--ink); }
+.dm-sq .i { width: 11px; height: 11px; }
+.dm-sq.big { width: 30px; height: 30px; border-radius: 9px; } .dm-sq.big .i { width: 16px; height: 16px; }
+.dm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.dm-head h3 { font-size: 16px; }
+.dm-count { color: var(--mute); font-size: var(--fs-sm); } .dm-count b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.dm-chain, .dm-map { isolation: isolate; }
+.dm-chain { position: relative; display: grid; gap: 24px 3%; min-width: 0; }
+.dm-c5 { grid-template-columns: repeat(5, minmax(0, 17.6%)); } .dm-c6 { grid-template-columns: repeat(6, minmax(0, 14.1667%)); }
+.dm-node { position: relative; z-index: 1; display: grid; align-content: center; gap: 1px; height: 50px; min-width: 0; padding: 0 5px 0 7px; border: 1px solid color-mix(in oklab, var(--h) 42%, var(--line)); border-radius: var(--r); background: var(--wash); color: var(--ink); }
+.dm-node > .t { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.dm-node > .t > .nm { overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by { padding-left: 23px; color: var(--ink2); font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-node > .by b { color: var(--ink); font-weight: 700; }
+.dm-node .new, .dm-fields .new { flex: none; padding: 0; background: none; color: var(--ink); font-size: 11px; font-weight: 700; } .dm-node .as { color: var(--ink2); font-size: 11px; font-weight: 400; }
+.dm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: var(--fs-xs); } .dm-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.dm-node.to::before, .dm-area.to::before { content: ""; position: absolute; border: 5px solid transparent; }
+.dm-node.to::before { left: -7px; top: 50%; margin-top: -5px; border-left: 7px solid var(--line-to, var(--mute)); border-right: 0; }
+.dm-node.on { border-color: var(--h); box-shadow: 0 0 0 1px var(--h); }
+.dm-chain.lit .dm-node:not(.on, .hit) { opacity: .4; }
+.dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dm-lines path { fill: none; stroke: var(--h); stroke-width: 1.6; opacity: .75; vector-effect: non-scaling-stroke; }
+.dm-chain.lit .dm-lines path { opacity: .16; } .dm-chain.lit .dm-lines path.hot { opacity: 1; stroke-width: 2.4; }
+.dm-map { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 23%)); gap: 40px 2.6667%; max-width: 860px; margin: 0 auto; width: 100%; }
+.dm-area { position: relative; z-index: 1; grid-column: span 2; display: grid; align-content: start; gap: 3px; height: 76px; padding: 9px 13px; border: 1px solid color-mix(in oklab, var(--h) 34%, var(--line)); border-radius: var(--r-lg); background: var(--wash); color: var(--ink); }
+.dm-area.mid { grid-column: 2 / span 2; }
+.dm-area.to::before { top: -7px; left: 50%; margin-left: -5px; border-top: 7px solid var(--mute); border-bottom: 0; }
+.dm-area > .h { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; } .dm-area > .h .n { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.dm-area > .w { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.4; }
+.frame.phone .dm-area { height: auto; } .frame.phone .dm-area > .by { color: var(--mute); font-size: var(--fs-xs); }
+/* On a phone the chain is a list in the same order; each table says what drives it. */
+.dm-list { display: grid; gap: 7px; isolation: isolate; }
+.dm-list > .dm-node { margin-left: calc(var(--d, 0) * 13px); height: auto; min-height: 50px; padding: 7px 12px; }
+.dm-list > .dm-node > .t { font-size: var(--fs); }
+/* The panel: over the page, never instead of it. */
+.dm-panel { position: absolute; z-index: 5; top: 12px; right: 12px; bottom: 12px; width: 500px; display: flex; flex-direction: column; border: 1px solid color-mix(in oklab, var(--h) 45%, var(--line)); border-radius: var(--r-lg); background: var(--panel); box-shadow: 0 24px 60px -18px rgb(0 0 0 / .45); overflow: hidden; }
+.dm-ph { display: grid; gap: 7px; padding: 12px 16px 0; border-bottom: 1px solid var(--line); background: var(--wash); }
+.dm-ph .mute, .dm-ph .dm-tabs, .dm-fields > .h .mute, .dm-ph .seg > :not([aria-pressed="true"]) { color: var(--ink2); }
+.dm-ph h3 { font-size: 17px; line-height: 1.25; }
+.dm-tabs { display: flex; gap: 16px; font-size: var(--fs-sm); color: var(--mute); }
+.dm-tabs > * { padding: 6px 0 8px; border-bottom: 2px solid transparent; white-space: nowrap; } .dm-tabs > .on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.dm-pb { display: grid; align-content: start; gap: 15px; padding: 14px 16px 18px; min-height: 0; overflow: hidden; }
+.dm-q { display: grid; gap: 6px; } .dm-q > h4 { font-size: var(--fs); }
+.dm-path { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; color: var(--mute); }
+.dm-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 4px; border: 1px solid color-mix(in oklab, var(--h) 38%, transparent); border-radius: 7px; background: var(--wash); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; }
+.dm-dep { display: grid; border: 1px solid var(--line); border-radius: var(--r); } .dm-dep > * { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 11px; min-width: 0; color: var(--ink); } .dm-dep > * + * { border-top: 1px solid var(--line); }
+.dm-dep .say { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); text-align: right; } .dm-dep .no { flex: none; width: 14px; color: var(--mute); font-size: var(--fs-xs); }
+.frame.phone .dm-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 90%; border-radius: 18px 18px 0 0; }
+.frame.phone .dm-dep > *, .frame.phone .dm-tabs > * { min-height: 44px; } .frame.phone .dm-tabs > * { display: grid; align-items: center; } .frame.phone .dm-tag { min-height: 44px; }
+/* Fields: the number on the row is the number on the screen. */
+.dm-fields { border: 1px solid color-mix(in oklab, var(--h) 40%, var(--line)); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
+.dm-fields > .h { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 12px; background: var(--wash); font-weight: 600; } .dm-fields > .h .r { margin-left: auto; }
+.dm-f { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 3px 12px; border-top: 1px solid var(--line); min-width: 0; } .dm-f .mono { margin-left: auto; color: var(--mute); font-size: 11.5px; }
+.dm-f.on { background: color-mix(in oklab, var(--h) 22%, var(--panel)); } .frame.phone .dm-f { min-height: 44px; }
+.dm-num { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: color-mix(in oklab, var(--h) 62%, #000); color: #fff; font-size: 11px; font-weight: 700; }
+.dm-pin { position: relative; border-radius: var(--r); outline: 2px solid color-mix(in oklab, var(--h) 75%, transparent); outline-offset: 3px; } .dm-pin > .dm-num { position: absolute; z-index: 1; top: -12px; right: -11px; } .dm-pin.on { background: color-mix(in oklab, var(--h) 18%, var(--bg)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--h) 18%, var(--bg)); }
+.dm-shot { position: relative; border: 1px solid var(--line2); border-radius: var(--r-lg); background: var(--bg); overflow: hidden; } .dm-shot > .app { height: 470px; }
+.dm-shot.ph { width: 330px; border-radius: 26px; border-width: 6px; border-color: var(--line2); } .dm-two { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
+/* Columns, in Technical: name, type, then key, rule and where it came from. Planned and built differ in place. */
+.dm-col { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 7px 0; border-top: 1px solid var(--line); } .dm-col:first-of-type { border-top: 0; }
+.dm-col > .n { font-family: var(--mono); font-size: 12.5px; font-weight: 600; } .dm-col > .ty { font-family: var(--mono); font-size: 12px; color: var(--ink2); text-align: right; } .dm-col > .x { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
+.dm-col.diff { margin: 0 -8px; padding-inline: 8px; background: var(--warnb); border-radius: var(--r-sm); } .dm-col.diff > .x { color: var(--warn); }
+.frame.phone .dm-area, .frame.phone .dm-node { min-width: 0; }
+.dm-bk { justify-self: start; display: inline-flex; align-items: center; font-size: var(--fs-sm); font-weight: 500; } .frame.phone .dm-bk { min-height: 44px; }
+.dm-col.two { grid-template-columns: minmax(0, 1fr) 92px 96px; } .dm-col.hd > * { color: var(--mute); font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; }
+.frame.phone :is(.dm-head, .dm-ph, .dm-mode) .seg > *, .frame.phone .dm-find .hit, .frame.phone .dm-path > .btn { min-height: 44px; } .frame.phone .dm-ph .ib { width: 44px; height: 44px; }
+.shell-top .xs.mute { white-space: nowrap; }
+.frame.phone .dm-head { gap: 2px 12px; } .frame.phone .dm-head > .grow { display: none; } .frame.phone .dm-head > .seg { margin-left: auto; } .frame.phone .dm-head > .dm-count { order: 1; }
+.frame.phone .dm-head .seg > * { padding-inline: 8px; }
+.stepbar > .dm-tog { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 0; color: var(--ink); }
+
 /* Sections and search (kit 1.7). A section has an icon and a bar of how far its stories are; never a color of its own. */
 .srow.ic { padding-left: 14px; } .srow.ic > .i { flex: none; color: var(--faint); } .srow.ic.on > .i { color: var(--sel); }
 .mix { display: inline-flex; flex: none; gap: 1px; width: 22px; height: 4px; }
@@ -1173,7 +1249,7 @@ const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
 const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
-[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
 copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
 hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
 root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});

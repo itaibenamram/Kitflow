@@ -38,10 +38,12 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
-  pages.mjs  parts.mjs  search.mjs
-  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (find, section, part, attention)
+  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs
+  ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (find, section, part, attention, data, table, fields)
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
+  schema.mjs           optional, yours: reads the code's schema → map/schema.json
+  src/model/<area>.md  optional: plain names for tables, and the tables stories plan
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
   src/screen-*.html    standalone screens → kit/screen-*.html
   stories/<slug>.brief.md   story brief (in the storybook from the start)
@@ -64,6 +66,12 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 
 **The kit answers questions.** Name each part of `kit/src/kit.html` once, `<figure data-part="toast"><h3>Toast</h3>`, and the build works out which steps draw it. The kit page then shows "Used in 14 stories" under each part and starts with what needs attention: parts no story uses, classes stories draw that the kit doesn't explain, parts that look alike, parts with no name. It never fails a build. A part opens beside the page you are reading, so you keep your place, and the kit, map and rules pages have a way back to the story you came from. Agents ask the same with `node kit/ask.mjs part <name>` and `node kit/ask.mjs attention`. A web kit's count goes by the part's class, so it is an estimate; a game kit's is exact.
 
+**The data model, in every story.** Right under a story's screens stands what data drives it: its tables from left to right by what drives what, each new, changed or used as is, in its area's color. Each step lists the fields its screen shows or fills in, numbered as on the screen; the Data switch, or N, takes the marks off. A table opens in a panel over the story and says where it started (the story and the check that asked for it), what drives it, and which tables, stories and screens depend on it, so you know what a change would touch before you ask for it. "Simple" reads in plain words; "Technical" is the columns, types, keys, rules and SQL. **Data model** in the sidebar shows the whole product as at most twelve areas and what feeds what, and lists the tables no story explains. Search finds any table or field by its plain or real name.
+
+It works for any storage. Kitflow knows no database: the agent writes one small reader for your project, `kit/schema.mjs` (three worked ones in `core/references/schema-reader.md`: SQL migrations, a document store with no foreign keys, a game's save file), which reads files and never connects to anything. Tables a story plans are lines in `kit/src/model/<area>.md`; once the code has them, built stands beside planned and the build prints what came out different, without failing. Before any code, the plans alone make the page. An old story gets its picture with no edit when the build finds its tables, and stays as it was when it names none.
+
+Agents ask the same model: `node kit/ask.mjs data <story>` prints a story's tables and columns, `table <name>` everything that depends on a table, and `fields <story> <step>` a step's fields as kit markup already tied to their columns.
+
 **STYLE.md, the rulebook.** Kit-build starts `kit/STYLE.md` from the brief's house rules; after that, each UI comment the owner makes that holds beyond one story becomes a numbered rule there (S1, S2, …), grouped as Words, Layout, Look, and Phone and feedback, and ending with its source: *(who, when, where: "their words")*. A choice about one story stays a `D-` decision. Rules are sharpened before new ones are added, an overturned rule moves to `## Retired` with what replaced it, numbers are never reused, and the file stays under 150 lines; the build warns when it doesn't. `style: ../STYLE.md` in the kit brief keeps it somewhere else, relative to the kit folder.
 
 **The Designer.** Kitflow ships a Designer agent (`agents/designer.md`) that keeps the rulebook and holds stories to it, always started fresh so `STYLE.md` is its only memory. In *review mode*, after the story reviewer and before the owner sees a first drawing, it screenshots every frame (`node <plugin>/assets/shots.mjs kit <slug>`, Playwright, into a git-ignored `kit/.shots/`), judges them against `STYLE.md` (whether each screen is real and whole is the story reviewer's job, settled before it starts), fixes looks and words itself, and records the review in the brief's `## Design review` table: version, date, the STYLE.md commit it judged against, a fingerprint of each step and base screen it saw, what it fixed, each `deviation: S<n>, because …`, and the questions only the owner can answer (with the tracker on, also as one PR comment). In *learn mode*, story-revise hands it each UI comment that holds beyond one story, and it turns that comment into a new or sharper rule, committed in that story's pull request. The writing agent reads `STYLE.md` before drawing and lists the rules it leans on in the hand-over. The build warns when a story goes for approval with no design review of its version, or when a step is new, or drawn on a base screen that is new, since the review; `designer: off` in the kit brief turns the Designer off and keeps the rulebook.
@@ -76,7 +84,7 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 
 Two optional brief fields feed it: `short:` (a short name for tight columns) and `created:` (YYYY-MM-DD, when git can't tell, as in a shallow clone). In `checks.md` and `decisions.md`, write a bar inside a cell as `\|`; a row with too many cells is a build warning that names its ID.
 
-Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. URLs in prose and code samples are allowed. Standalone mockups with `<meta name="kit:type" content="screen">` appear under **Screens** in the storybook. The build also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, a Data model diagram when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
+Run `node kit/build.mjs` to rebuild and check everything. It fails on outside links, raw colors, captionless parts, stories without checks, and similar mistakes. URLs in prose and code samples are allowed. Standalone mockups with `<meta name="kit:type" content="screen">` appear under **Screens** in the storybook. The build also holds every story to the parts agents tend to skip: a brief that matches its page (version and status), a Code hygiene section on blueprint and delta stories, the tables behind its screens (or a Data model diagram) when the brief says `stores_data: yes`, and where the person starts (`data-from` on step 1). An approved story written before a rule only warns; its next version must pass.
 
 **A story opens on its screens.** Every story page has the same order, whoever wrote it: its name with one line of facts (status, proof, epic, issues, PRs, past versions), the story in a sentence, then a strip with every screen, small and in order. Under it, "For you" holds the approval and the open questions, and isn't there when nothing waits. The full screens follow, with a bar to go from one to another; then what changed, what was decided and what was left out; and a closed row for each part only builders need ("Edge cases, 8 cases"). On a phone the strip swipes and the first screens are still on the first view. The build arranges the page, so stories written before this get it with the next build, with no change to their source. It also writes every status word, the story's from its brief and each check's from `checks.md`, so a page never says "approved" about something that shipped.
 
@@ -96,10 +104,10 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `parts.mjs` (where a kit part is used and what needs attention), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `parts.mjs` (where a kit part is used and what needs attention), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
-| `core/references/` | Tool names per harness, the approval gate every interview ends with, and the `STYLE.md` template |
+| `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
 | `core/hooks/rebuild.mjs` | Rebuilds the kit after an edit in `kit/src/` |
 | `plugins/kitflow/skills/kit-interview` | Repo scan, rounds of questions, `kit.brief.md`, approval |
 | `plugins/kitflow/skills/kit-build` | Copies `assets/`, sets tokens, writes the kit page, builds, review |
@@ -189,7 +197,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 
