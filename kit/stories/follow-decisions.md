@@ -21,24 +21,30 @@ As a product owner, I answer a question once and every later story follows my an
 
 Starts from: Storybook › Decisions
 
-1. **Read a decision with what it touches.** Under each decision, one line says what it is about, which decision it replaced and which stories follow it, each a link. A decision nobody described still shows who follows it. A replaced one stays struck through, under the story it was made in.
+1. **Read a decision with what it touches.** Under each decision, one line says what it is about, which decision it replaced, which stories follow it and which want to change it. A decision nobody described still shows who follows it. A replaced one stays struck through and only names the one that replaced it.
    - [ ] `K21.1` the Decisions page shows for each decision what it is about, what it replaced and which stories follow it, each a link; a list without the About column reads as before
-2. **See what a new story follows or changes.** Before you approve a story, Earlier decisions lists what it follows and what it would change, in the main list's own words. The story writes only the number, so there is no second copy to drift. A change is also asked as a question under For you, with the other stories it reaches.
+2. **See what a new story follows or changes.** Before you approve a story, Earlier decisions lists what it follows and what it would change, in the main list's own words. The story writes only the number, so there is no second copy to drift. A change is also asked as a question under For you, with the other stories it reaches. Once you say yes, a new decision replaces the old one and the row reads “changed, now D-16”. If you say no, the story follows D-9 as it is.
    - [ ] `K21.2` a story's page lists the earlier decisions it follows or would change, in the main list's words, and a decision cited by number alone gets them too
    - [ ] `K21.3` a story waiting for approval that changes an earlier decision without asking about it under Open fails the build
-3. **See who still follows the old decision.** You said yes, so D-16 replaced D-9. Hand off still follows D-9, and waits for you until it follows D-16 or says in one line why nothing changes. Its approved screens stay as they are. The new story and the one the decision came from already cite both.
+3. **See who still follows the old decision.** You said yes, so D-16 replaced D-9. Hand off still follows D-9, and waits for you until it follows D-16 or says in one line why nothing changes. Its approved screens stay as they are. Watch the spend, where D-9 was made, got its line when your answer was written down. When several stories follow the same old decision, they share one row that opens.
    - [ ] `K21.4` a story that follows a replaced decision and not the one that replaced it is listed under Needs you, with both numbers, until its brief cites the new one
-4. **Ask which decisions touch a story.** One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The writer asks before the brief. The reviewer holds the story against the answer and quotes both sides of a disagreement. No screen here: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions
+4. **Ask which decisions touch a story.** One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. The writer asks before the brief. The reviewer holds the story against the answer and quotes both sides of a disagreement. No screen here: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions
    - [ ] `K21.5` ask.mjs decisions with a story, a table or words lists the decisions that touch it, each with what it is about, where it is from and who follows it, and never writes a file
    - [ ] `K21.7` story-interview asks for decisions before the brief, and the story reviewer holds the story against them and its checks against each other and its screens, quoting both sides
-5. **Stop a number that means two things.** A story waiting for approval can't use a decision's number for something else: the build stops, prints both and says what to do. Shorter or reworded text for the same decision is fine. An approved story isn't touched. It gets one line, and its next version must be right. The build compares words, so it can't tell whether two decisions disagree. A reader does that. No screen here: what the build prints in a terminal
+5. **Stop a number that means two things.** A story waiting for approval can't use a decision's number for something else: the build stops, prints both and says what to do. Shorter or reworded text for the same decision is fine. An approved story isn't touched. It gets one line, and its next version must be right. The build only compares the words after a number in a Decided list, so it can't tell whether two decisions disagree. A reader does that. No screen here: what the build prints in a terminal
    - [ ] `K21.6` a brief or page not yet approved that uses a decision's number for something else fails the build with both texts, a reworded one passes, and approved stories get one summary line
 
 ## What is written, and where
 
-- A replaced decision says so in its own row, as today. What it replaced and who follows it are worked out, never written.
-- A decision cited anywhere else in a brief counts as followed too, except in its sources, history and design reviews.
-- Follows is optional. A brief without it still shows the decisions it cites.
+
+| Rule | How it works |
+| --- | --- |
+| What counts as following | A number in a brief's Follows, Decided or Connects to, or in depends_on. A number in a sentence, a sample or a drawn screen doesn't count, so an example never does |
+| What is compared | Only an entry that starts with a number in a Decided list, in the brief or on the page. Text under Follows is a note, and a number alone gets the list's words |
+| How | Words are compared without their endings, leaving out short ones. It fails when the shorter text shares fewer than one word in five with the row. In a language written without spaces, pairs of letters stand in for words |
+| What a change needs | An item under Open that names the number. After a yes, the new decision, with the old row marked as superseded. After a no, the line loses "changes" |
+| What the question finds | What a decision is about, and the story's tables, count most, then its own words. A word that over a third of the decisions use doesn't count. Best match first, eight at most, then "N more" with --all |
+| What is written by hand | About, once, by whoever adds the row, and only if they want it. What was replaced and who follows is worked out |
 
 ```
 stories/decisions.md, one optional cell
@@ -68,10 +74,10 @@ A story that is not affected, once D-16 is there:
 
 | When | Then |
 | --- | --- |
-| A decision replaced twice, D-5 by D-9 by D-16 | The story must follow the last one. Needs you names D-5 and D-16 |
-| Two decisions replace each other | The build fails and names both rows |
-| A decision says it was superseded by a number that isn't in the list | The build fails and names the row |
-| A brief follows a number that isn't in the list | The build fails for a story not yet approved, with the next free number |
+| A decision replaced twice, D-1 by D-6 by D-14 | The story must follow the last one. Needs you names D-1 and D-14 |
+| Two decisions replace each other | A warning names both rows, and neither counts as replaced |
+| A decision says it was superseded by a number that isn't in the list | A warning names the row. The decision still counts as replaced, with nothing to follow instead |
+| A brief follows a number that isn't in the list | The build fails for a story not yet approved, with the next free number. An approved one gets the summary line |
 | A story uses very different words for the same decision | The build stops once. Writing only the number settles it |
 | Words in a language without Latin letters | Compared the same way |
 | Nothing touches the story | The answer says so, and names the command that lists every decision |

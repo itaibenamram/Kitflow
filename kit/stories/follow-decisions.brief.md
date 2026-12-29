@@ -38,8 +38,11 @@ Starts from: Storybook › Decisions
 
 - A decision's row in `stories/decisions.md` gets one optional cell, **About**: tables or plain words, `limits, agents`. A list without the column works as before, and a decision without it is found by its own words and its story.
 - A replaced decision says `(superseded by D-16)` in its own row, as today. Nothing else is written: what it replaced and who follows it are worked out.
-- A brief lists what it follows under `## Follows`, by number: `- D-12`, `- changes D-9: agents may lower a limit`. The words come from the main list. A decision cited anywhere else in the brief counts as followed too.
-- A story that cites both the old decision and the new one has dealt with the change: `- D-16: nothing changes here, the hand-off never sets a limit`.
+- A brief lists what it follows under `## Follows`, by number: `- D-12`, `- changes D-9: agents may lower a limit`. The words come from the main list; text after the number is a note.
+- Numbers under Follows, Decided and Connects to, and in depends_on, count as followed. Numbers in sentences, samples and screens don't.
+- Only an entry that starts with a number in a Decided list is compared with the main list. It fails when they share fewer than one word in five.
+- A change is settled once a decision the story cites has replaced the old one. After a no, the story follows the old one.
+- A story that cites both the old decision and the new one has dealt with it. `story-revise` adds that line to the story the old decision came from.
 
 ## Code hygiene
 
@@ -56,6 +59,11 @@ Starts from: Storybook › Decisions
 - `kit/` (changed) kit 1.11: a decision with what it is about and who follows it
 - `tests/decisions.test.mjs` (NEW) K21.1 to K21.6; `tests/instructions.test.mjs` (changed) K21.7
 - No schema change, no migration and no index file.
+
+## Follows
+
+- D-1
+- D-25: the same rule for approved stories, one summary line
 
 ## Connects to
 
