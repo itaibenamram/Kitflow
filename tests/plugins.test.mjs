@@ -122,3 +122,11 @@ test("work that stops halfway is picked up where it stopped: approvals are in th
     assert.match(story, new RegExp(`no page yet[^\\n]*\`status: approved\`: use \\*\\*${name}:story-build`));
   }
 });
+
+test("where the web plugin says how to add kitflow-game, it first adds this repo as a source: other marketplaces list only kitflow", () => {
+  const dir = join(root, "plugins/kitflow");
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".md"));
+  const said = files.flatMap((f) => readFileSync(join(dir, f), "utf8").split("\n").filter((l) => l.includes("/plugin install kitflow-game@kitflow")).map((l) => [f, l]));
+  assert.ok(said.length >= 3, "the commands and the kit interview say how");
+  for (const [f, l] of said) assert.match(l, /`\/plugin marketplace add itaibenamram\/kitflow`, then `\/plugin install kitflow-game@kitflow`/, f);
+});
