@@ -33,9 +33,9 @@ As a product owner, I come back to the kit because it answers what I keep asking
 Starts from: Storybook › sidebar › the kit
 
 1. **The kit in the sidebar.** Opening the kit unfolds its sections under its row, each with its number of parts. Picking one scrolls there, and the marked section follows as I scroll. Each section has its own address. (K15.1)
-2. **Back to the story.** Coming from a story to the kit, the map, checks, decisions or style, the bar starts with "← Buy plans". It returns to the same story at the same scroll; the browser's back does the same. (K15.2, K15.3)
+2. **Back to the story.** Coming from a story to the kit, the map, checks, decisions or style, the bar starts with "← Buy plans". It returns to the same story at the same scroll; the browser's back does the same. A story opened from a part starts with "← Toast" the same way. (K15.2, K15.3)
 3. **A part over the story.** A kit part found in search opens in a panel over the story: the live part and its rule, with "Open in the kit". Esc closes it and nothing under it has moved. (K15.4)
-4. **Where a part is used.** The same panel lists every story and step with the part, by section, "Used in 14 stories, 17 steps". A step number opens that story at that step, and back returns. On the kit page each part shows its count and opens this panel; search shows the count too. (K15.7, K15.8)
+4. **Where a part is used.** The same panel lists every story and step with the part, by section, "Used in 14 stories, 17 steps". A step number opens that story at that step, and "← Toast" returns. On the kit page each part shows its count and opens this panel; search shows the count too. (K15.7, K15.8)
 5. **What needs attention.** The kit page starts with a short list: parts no story uses; classes that stories draw and no part explains, most used first; parts that look alike; and parts with no name yet. Under it, the parts whose change reaches the most stories. A kit with nothing to fix says so in one line. (K15.9, K15.10)
 6. **A page opened on its own.** The kit, a story or a screen opened as its own file starts its bar with "← Storybook", which opens the storybook on that same page. (K15.5)
 7. **Phone.** The kit's sections in the drawer, the part panel over the full screen, the same way back in the bar. (K15.6)
@@ -66,7 +66,8 @@ Starts from: Storybook › sidebar › the kit
 - Changed: `core/assets/build.mjs` (reads `data-part`, works out uses and findings, an address for each part, the link back on a page of its own, the page tells the storybook its scroll and section), `core/assets/storybook.mjs` (the kit's rows, the back button, the part panel, scroll kept per page), kit-build and story-build (hand over the storybook's address, `kit/index.html#kit`, never `kit/kit.html`), `README.md`.
 - A part's name is its heading, else its part id, else the bold words of its caption, else the caption's first words. A kit's section with no address gets one from its title. No kit has to be rewritten.
 - The panel is one component, shared with the data model's table panel (story 13).
-- Added: `core/assets/parts.mjs` (parts, uses and findings, read by the build and by `ask.mjs`), `tests/parts.test.mjs` (K15.7, K15.9 to K15.12).
+- Changed too: `core/assets/parts.mjs` (from story 14; uses, findings and the two commands), `core/assets/ask.mjs`, `core/assets/search.mjs` (a part's number of stories), kit-anatomy.md, and every figure of Kitflow's own kit gets its name.
+- Added: `tests/parts.test.mjs` (K15.7, K15.9 to K15.12).
 - Tests: `tests/storybook.test.mjs` (K15.1, K15.5), `tests/smoke.test.mjs` (K15.2 to K15.4, K15.6 and K15.8, at 1280 and 390 wide).
 - Tests run on the Relay kit (22 parts) and the game example (48 parts), not on Sunup.
 - Migration: an existing kit builds as it is. Its parts read "no name yet" until the agent names them, once, in one change. A game kit's page gets the same from the shared storybook, with no work inside kitflow-game.
