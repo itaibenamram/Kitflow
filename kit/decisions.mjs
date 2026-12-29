@@ -59,17 +59,24 @@ const same = (a, b) => {
 const has = (words, w) => words.has(w) || [...words].some((x) => same(x, w));
 const scripts = (t) => new Set(["Latin", "Cyrillic", "Greek", "Han", "Hebrew", "Arabic", "Hangul", "Thai", "Devanagari", "Hiragana", "Katakana"].filter((x) => new RegExp(`\\p{Script=${x}}{2}`, "u").test(t)));
 
-// Two texts under one number that can't be the same decision: the shorter shares fewer than one word in five with the
-// other. Too little to go on (under three words, or two alphabets) is never a finding.
-export function meansSomethingElse(here, list) {
+// How much two texts under one number share: the part of the shorter one's words that the other has too, 0 to 1. null
+// is too little to go on: under three words, two alphabets, or a note about the decision instead of its words.
+function shared(here, list) {
   const [a, b] = [without(here), without(list)];
   const [x, y] = [wordsOf(a), wordsOf(b)].sort((p, q) => p.size - q.size);
   // A note about the decision, not its words.
-  if (x.size < 3 || /^(?:as proposed|approved|agreed|confirmed|replaced|superseded)(?:$|[,.;:)]| (?:by|on|in|with|as)\b)/i.test(a)) return false;
+  if (x.size < 3 || /^(?:as proposed|approved|agreed|confirmed|replaced|superseded)(?:$|[,.;:)]| (?:by|on|in|with|as)\b)/i.test(a)) return null;
   const [sa, sb] = [scripts(a), scripts(b)];
-  if (![...sa].some((k) => sb.has(k))) return false;
-  return [...x].filter((w) => has(y, w)).length / x.size < 0.2;
+  if (![...sa].some((k) => sb.has(k))) return null;
+  return [...x].filter((w) => has(y, w)).length / x.size;
 }
+
+// Under one word in five, the two can't be the same decision.
+export const meansSomethingElse = (here, list) => (shared(here, list) ?? 1) < 0.2;
+// Under half, a reader has to say. Asked only of a number another story gave out: that is where two stories that were
+// written at the same time collide, and everyday words such as "field" or "target" hide it. A story's own decision
+// may read quite differently in its brief.
+const mayMeanSomethingElse = (here, list) => (shared(here, list) ?? 1) < 0.5;
 
 // ---- the list and the briefs ----
 
@@ -200,7 +207,15 @@ export function decisionProblems(kitDir) {
       : `stories/decisions.md: ${p.ids[0]} is superseded by ${p.by}, which isn't in the list`);
   }
   const other = new Map(), unknown = new Map();
-  const free = next(list);
+  // Each new decision gets a number of its own, and two stories that say the same thing under one number share it.
+  let last = Number(next(list).slice(2)) - 1;
+  const given = [];
+  const free = (id, says = "") => {
+    const had = given.find((g) => g.id === id && (!says || !g.says || (shared(says, g.says) ?? 0) >= 0.5));
+    if (had) return had.number;
+    given.push({ id, says, number: `D-${++last}` });
+    return `D-${last}`;
+  };
   const put = (map, st, id) => map.set(st.slug, uniq([...(map.get(st.slug) ?? []), id]));
   for (const st of stories.values()) {
     const settled = SETTLED.includes(st.status);
@@ -208,16 +223,22 @@ export function decisionProblems(kitDir) {
     for (const id of st.listed) {
       if (list.has(id)) continue;
       if (settled) put(unknown, st, id);
-      else errors.push(`${brief}: ${id} isn't in stories/decisions.md\n      New decision? Give it a row there; the next free number is ${free}.`);
+      else errors.push(`${brief}: ${id} isn't in stories/decisions.md\n      New decision? Give it a row there; ${free(id)} is free.`);
     }
     for (const u of st.unread) warnings.push(`${brief}: ## Follows can't read "${cut(u, 80)}". Write "- D-12", or "- changes D-9: what changes"`);
     const said = new Set();
     for (const e of st.entries) {
       const d = list.get(e.id);
-      if (!d || said.has(e.id) || !meansSomethingElse(e.says, d.decision)) continue;
+      if (!d || said.has(e.id)) continue;
+      const sure = meansSomethingElse(e.says, d.decision);
+      if (!sure && (settled || d.from === st.slug || !stories.has(d.from) || !mayMeanSomethingElse(e.says, d.decision))) continue;
       said.add(e.id);
+      if (!sure) {
+        warnings.push(`${e.file}: ${e.id} may mean two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}” (from ${d.from})\n      The same decision? Write only the number. A new one? Give it its own number and a row in stories/decisions.md; ${free(e.id, e.says)} is free.`);
+        continue;
+      }
       if (settled) put(other, st, e.id);
-      else errors.push(`${e.file}: ${e.id} means two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}”${d.from ? ` (from ${d.from})` : ""}\n      New decision? Give it the next free number, ${free}, and a row in stories/decisions.md.\n      The same one? Write only the number: the page takes the words from the list.`);
+      else errors.push(`${e.file}: ${e.id} means two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}”${d.from ? ` (from ${d.from})` : ""}\n      New decision? Give it its own number, ${free(e.id, e.says)}, and a row in stories/decisions.md.\n      The same one? Write only the number: the page takes the words from the list.`);
     }
     if (!WAITING.includes(st.status)) continue;
     for (const [id, c] of st.cites) {
