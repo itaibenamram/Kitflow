@@ -42,6 +42,7 @@ include: { skeletons: <bool>, motion: none | state | brand, data_viz: <bool>, fo
 stories: { check_prefix: <letter>, decision_prefix: D-, status: [not started, partly, done], approver: <role> }
 kit_dir: kit
 tracker: off                 # or { kind: github | gitlab, repo: owner/name, host: <gitlab host> }
+# schema: { sql: db/migrations }   # uncomment when the project has a schema, with its own path: SQL files, or { drizzle: drizzle.config.ts }
 proof: show                  # off | show (default) | require: how hard the build holds checks to their evidence
 ---
 ## Product        (3–4 sentences: who, what, what makes it different)
