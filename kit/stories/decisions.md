@@ -34,3 +34,8 @@
 | D-30 | The full-size screens stay on the story page under the strip: one scroll reads the whole story, and the strip is the shortcut | 2026-12-22 | flow-visual-story-page |
 | D-31 | The map is one click away in the sidebar, under Home; home stays the storybook's first page | 2026-12-23 | flow-map-page |
 | D-32 | A story name too long for its map card's two lines is cut in the middle at word breaks, so its start and end both show; the full name shows on hover and in the panel | 2026-12-24 | flow-map-page |
+| D-33 | The agent proposes the sections once, from the stories, and the owner corrects the list; after that a new story picks one of them at its interview | 2026-12-29 | flow-sections-and-search |
+| D-34 | A story without a section never fails the build: it shows under "Not yet placed" and the build warns | 2026-12-29 | flow-sections-and-search |
+| D-35 | "Being built" on home lists only stories in development; shipped ones stay in their section | 2026-12-29 | flow-sections-and-search |
+| D-36 | A part no story uses never fails the build; it is a line under Needs attention, since a new kit has many before its first stories | 2026-12-29 | flow-kit-in-storybook |
+| D-37 | A kit page opened by itself shows a link to the storybook and never jumps there; agents and tests open the page alone | 2026-12-29 | flow-kit-in-storybook |

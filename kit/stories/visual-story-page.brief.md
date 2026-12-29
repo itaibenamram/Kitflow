@@ -15,6 +15,7 @@ sources:
 depends_on: [flow-storybook-shell, flow-verified-checks, flow-reusable-screens]
 stores_data: no
 epic: 35
+section: pages
 issues: [43]
 status: shipped
 prs: [44]

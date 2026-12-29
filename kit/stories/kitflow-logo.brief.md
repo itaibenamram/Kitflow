@@ -12,6 +12,7 @@ sources:
 depends_on: [flow-kitflow-version]
 stores_data: no
 epic: 9
+section: shell
 issues: [25]
 status: in development
 prs: [27]

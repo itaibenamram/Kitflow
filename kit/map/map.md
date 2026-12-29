@@ -25,6 +25,10 @@
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
 13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · for approval · Story to product
     As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema.
+14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · in development · Storybook v2
+    As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
+15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · in development · Storybook v2
+    As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.
 
 # Links: from → type → to (cites): why
 cards-and-ideas → builds on → connected-stories
@@ -35,10 +39,14 @@ data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
 data-model-page → builds on → verified-checks
+kit-in-storybook → builds on → storybook-shell
+kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version
 kitflow-version → builds on → storybook-shell
 map-page → builds on → connected-stories
 reusable-screens → builds on → storybook-shell
+sections-and-search → builds on → storybook-shell
+sections-and-search → builds on → map-page
 style-page → builds on → storybook-shell
 style-page → builds on → verified-checks
 verified-checks → builds on → storybook-shell
