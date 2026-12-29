@@ -245,15 +245,16 @@ const MOST = 8;
 
 // The decisions that touch some words and tables, best match first. What a decision is about counts most; among its
 // own words a rare one counts more, and from ten decisions up a word that over a third of them use doesn't count.
+// says: all the words there are, held against what a decision is about, which somebody chose.
 // asked: the words are a short question, so one is enough; a whole story shares a word or two with nearly all.
-function touching(list, { words, tables = [], asked }) {
+function touching(list, { words, says = words, tables = [], asked }) {
   const now = [...list.values()].filter((d) => !d.by);
   const own = new Map(now.map((d) => [d.id, wordsOf(d.says, 3)]));
   const seen = new Map();
   const spread = (w) => { if (!seen.has(w)) seen.set(w, now.filter((d) => has(own.get(d.id), w)).length); return seen.get(w); };
   const used = new Set(tables.map((t) => t.toLowerCase()));
   return now.map((d) => {
-    const about = d.about.filter((a) => used.has(a.toLowerCase()) || ((w) => w.size > 0 && [...w].every((x) => has(words, x)))(wordsOf(a, 2)));
+    const about = d.about.filter((a) => used.has(a.toLowerCase()) || ((w) => w.size > 0 && [...w].every((x) => has(says, x)))(wordsOf(a, 2)));
     const shared = [...own.get(d.id)].filter((w) => has(words, w) && !(now.length >= 10 && spread(w) > now.length / 3));
     const weight = shared.reduce((n, w) => n + Math.log(1 + now.length / Math.max(1, spread(w))), 0);
     const enough = asked ? shared.length > 0 : shared.length >= 2;
@@ -266,7 +267,7 @@ function storyWords(st) {
   const said = [st.title, ...(st.lines ?? []).map((l) => l[1])];
   const often = new Map();
   for (const line of said) for (const w of wordsOf(line, 3)) often.set(w, (often.get(w) ?? 0) + 1);
-  return new Set([...wordsOf(st.title, 3), ...[...often].filter(([, n]) => n >= 3).map(([w]) => w)]);
+  return { says: new Set(often.keys()), words: new Set([...wordsOf(st.title, 3), ...[...often].filter(([, n]) => n >= 3).map(([w]) => w)]) };
 }
 // A word without its ending, as the decision writes it.
 const written = (says, w) => String(says).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.find((x) => stem(x) === w) ?? w;
@@ -323,7 +324,7 @@ export const verbs = {
         const n = (how) => cited.filter((d) => d.how === how).length;
         const skip = new Set([...cited, ...made].map((d) => d.id));
         const tables = [...(index.model?.used?.get(slug)?.roles?.keys() ?? [])];
-        const maybe = touching(list, { words: storyWords(story), tables, asked: false }).filter((m) => !skip.has(m.d.id));
+        const maybe = touching(list, { ...storyWords(story), tables, asked: false }).filter((m) => !skip.has(m.d.id));
         const total = cited.length + made.length;
         const parts = [n("follows") && `follows ${n("follows")}`, n("changes") && `would change ${n("changes")}`, n("changed") && `changed ${n("changed")}`, n("behind") && `still follows ${n("behind")} that ${n("behind") === 1 ? "was" : "were"} replaced`, n("replaced") && `names ${n("replaced")} already replaced`, made.length && `made ${made.length}`].filter(Boolean);
         const listed = [...cited.map((d) => row(d, { head: says[d.how], slug, more: d.note ? [`here: ${d.note}`] : [] })), ...made.map((d) => row(d, { head: "made", slug }))];
