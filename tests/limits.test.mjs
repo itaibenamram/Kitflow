@@ -84,7 +84,7 @@ test("a schema script that writes nothing is an error, and a folder that links t
   writeFileSync(join(dir, "kit/schema.mjs"), "console.log('done');\n");
   const r = node(dir, "kit/build.mjs");
   assert.equal(r.status, 1, r.out);
-  assert.match(r.out, /^ERROR.*wrote no kit\/map\/schema\.json/m);
+  assert.match(r.out, /^ERROR.*wrote no new kit\/map\/schema\.json/m);
 });
 
 test("with proof: off nothing is called proven", (t) => {
@@ -120,4 +120,40 @@ test("with no git history, next doesn't say shipped without saying that merges c
   edit(join(dir, "stories/checks.md"), /^(\| L\d+\.\d+ \|[^|]*\|)[^|]*\|/gm, "$1 done |");
   assert.match(node(dir, "build.mjs").out, /merges can't be seen/, "also with proof: off");
   assert.match(node(dir, "ask.mjs", "next").out, /^Nothing is left[^\n]*\n\nMerges can't be seen in this clone/);
+  assert.match(node(dir, "ask.mjs", "next", "local-api").out, /Merges can.t be seen in this clone/);
+});
+
+test("a check the page lost stops an open story, and a settled one says so", (t) => {
+  const dir = copy(t);
+  const page = join(dir, "src/flow-hand-off.html"), brief = join(dir, "stories/hand-off.brief.md");
+  const id = readFileSync(page, "utf8").match(/<span class="check" data-check="(L4\.\d+)"/)[1];
+  edit(page, new RegExp(`<span class="check" data-check="${id.replace(".", "\\.")}"[\\s\\S]*?</span>`), "");
+  let r = node(dir, "build.mjs");
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, new RegExp(`^ERROR.*no step shows ${id.replace(".", "\\.")}, which the brief or stories/checks\\.md gives this story`, "m"));
+  edit(join(dir, "stories/checks.md"), new RegExp(`^\\| ${id.replace(".", "\\.")} .*\\n`, "m"), "");
+  assert.match(node(dir, "build.mjs").out, /^ERROR.*no step shows/m, "the brief alone is enough");
+  edit(brief, /^status: .*$/m, "status: approved");
+  r = node(dir, "build.mjs");
+  assert.match(r.out, /^warn.*no step shows/m);
+  assert.doesNotMatch(r.out, /^ERROR.*no step shows/m);
+  edit(join(dir, "kit.brief.md"), /^tracker:.*$/m, "$&\nproof: require");
+  assert.match(node(dir, "build.mjs").out, /^ERROR.*no step shows/m, "strict proof doesn't lose it with the page");
+});
+
+test("a kit brief whose settings can't be read is an error, so proof: require can't fall away in silence", (t) => {
+  const dir = copy(t), brief = join(dir, "kit.brief.md");
+  edit(brief, /^tracker:.*$/m, "$&\nProof: require");
+  const whole = readFileSync(brief, "utf8");
+  assert.equal(V.readProof(dir), "require", "whatever the case of the word");
+  writeFileSync(brief, `\uFEFF\n${whole}`);
+  assert.equal(V.readProof(dir), "require", "with a byte order mark and an empty line");
+  writeFileSync(brief, whole.replace(/^---$/gm, (m, at) => (at ? "" : m)));
+  assert.match(node(dir, "build.mjs").out, /^ERROR kit\.brief\.md: its settings can't be read/m);
+});
+
+test("a pass typed by hand is no proof without a test or a screenshot", (t) => {
+  const dir = copy(t), facts = V.gitFacts(dir);
+  const p = V.proofOf({ status: "done", evidence: "kit.css", verified: "pass 2026-12-01 by agent" }, { kitDir: dir, facts, slug: "a" });
+  assert.deepEqual([p.state, /no test or screenshot named/.test(p.why)], ["unproven", true]);
 });

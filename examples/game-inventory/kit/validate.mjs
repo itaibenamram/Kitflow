@@ -250,14 +250,22 @@ function parseValue(raw) {
 
 export function frontmatter(file) {
   if (!existsSync(file)) return null;
-  const head = (readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
+  const head = (readFileSync(file, "utf8").match(/^\uFEFF?\s*---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
   if (!head) return {};
   const out = {};
   for (const line of head.split(/\r?\n/)) {
     const m = line.match(/^([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
-    if (m) out[m[1]] = parseValue(m[2]);
+    if (m) out[m[1].toLowerCase()] = parseValue(m[2]);
   }
   return out;
+}
+
+// The checks a brief's numbered screens or steps name, of this story only: another story's check may be cited there.
+function briefChecks(kitDir, slug, number) {
+  const file = join(kitDir, "stories", `${slug}.brief.md`);
+  if (!number || !existsSync(file)) return [];
+  const steps = (readFileSync(file, "utf8").match(/^## (?:Screens|Steps)\b[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m) || [])[1] ?? "";
+  return [...steps.matchAll(/^\d+\. .*$/gm)].flatMap((l) => l[0].match(/\b[A-Z]+\d+\.\d+\b/g) ?? []).filter((id) => id.replace(/^[A-Z]+|\.\d+$/g, "") === String(number));
 }
 
 export const readBrief = (kitDir, slug) => frontmatter(join(kitDir, "stories", `${slug}.brief.md`));
@@ -578,6 +586,7 @@ export function proofOf(row, { kitDir, facts, slug }) {
   const why =
     !evidence.length ? "no evidence named; add a screenshot or a test"
     : missing ? missing.why
+    : !evidence.some((e) => ["test", "shot"].includes(e.kind)) ? "no test or screenshot named; another file or a pull request is not proof by itself"
     : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> by <who>`
     : !verified ? `not verified yet; run ${verifySkill()} ${slug ?? "<story>"}`
     : "";
@@ -989,6 +998,8 @@ export function validate(kitDir) {
 
   if (!existsSync(join(kitDir, "kit.brief.md"))) err("kit", "missing kit.brief.md (run the kit interview first)");
   const kitBrief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  // Read as empty, every setting would fall back to its default, and proof: require would be off without a word.
+  if (existsSync(join(kitDir, "kit.brief.md")) && !Object.keys(kitBrief).length) err("kit.brief.md", "its settings can't be read: they go at the top, between two lines of ---");
   const game = kitBrief.engine !== undefined;
   if (game) {
     const g = gameBriefProblems(kitBrief);
@@ -1222,6 +1233,10 @@ export function validate(kitDir) {
         if (checks.size && !row) err(f, `check ${id} is not in stories/checks.md`);
         else if (row && !CHECK_STATES.includes(row.status)) err("stories/checks.md", `${id} status "${row.status}" must be one of: ${CHECK_STATES.join(", ")}`);
       }
+      // What a story counts comes from its page, so a check the page lost would leave it looking complete.
+      const lost = [...new Set([...briefChecks(kitDir, slug, brief?.number), ...[...checks].filter(([, row]) => row.flow === `flow-${slug}`).map(([id]) => id)])].filter((id) => !ids.has(id));
+      // Strict proof would otherwise lose the check with the page.
+      if (lost.length) (level === "require" ? err : rule)(f, `no step shows ${lost.join(", ")}, which the brief or stories/checks.md gives this story; draw ${lost.length > 1 ? "them" : "it"}, or take ${lost.length > 1 ? "them" : "it"} out of both${level === "require" ? "" : later}`);
 
       if (prList(brief?.prs).length) namesPrs = true;
       if (story.asksPr) warn(b, `every check is ${proof ? "proven" : "done"} and no pull request is named; add prs: [<number>] and the story ships once it merges (prs: none when the project has no pull requests)`);
