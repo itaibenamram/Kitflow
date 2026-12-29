@@ -3,7 +3,7 @@
 
 1   Find any story by name in one calm storybook that scales (storybook-shell) · shipped · Storybook v2
     As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name.
-2   Trust that every check was really verified (verified-checks) · in development · Storybook v2
+2   Trust that every check was really verified (verified-checks) · shipped · Storybook v2
     As a product owner, I see which checks are proven, with the test or screenshot that proves them, and whether a story is really finished, without anyone keeping its status up to date.
 3   See which Kitflow version a storybook was built with (kitflow-version) · shipped · Storybook v2
     As a product owner with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version.
@@ -29,8 +29,14 @@
     As a product owner, I see my stories under the parts of the product I think in, such as Spending or Cards & accounts, with how far each part has come.
 15  Ask the UI kit where a part is used and what needs attention, without leaving the story (kit-in-storybook) · shipped · Storybook v2
     As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.
+17  Ask what a story needs, or what is left, and get it in one answer (agent-commands) · for approval · Story to product
+    As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
 
 # Links: from → type → to (cites): why
+agent-commands → builds on → verified-checks (K2.14)
+agent-commands → builds on → sections-and-search
+agent-commands → changes → data-model-page (K13.16): story is the one answer that isn't cut at about 60 lines
+agent-commands → relates to → storybook-shell: its home shows the owner the same list
 cards-and-ideas → builds on → connected-stories
 cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:epic" content="62">
+<meta name="kit:issues" content="71">
+<title>Flow · Ask what a story needs, or what is left, and get it in one answer</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.9 · flow 17</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Ask what a story needs, or what is left, and get it in one answer</h1><span class="grow"></span><span class="chip">kit v1.9 · flow 17</span></div>
+  <p class="story"><b>As a product owner,</b> I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first. <b>As a coding agent,</b> I ask one question before I build and get all of that story and nothing else: its screens and checks, what it leans on, the files and the tests. When I come back halfway, what is proven folds away and what is left stands out.</p>
+  <ul class="roles"><li><b>Coding agent</b> asks before it builds, when it comes back, and before it proves.</li><li><b>Product owner</b> asks an agent what is left, in chat.</li></ul>
+  <p class="lede xs mute">Drawn with Relay, the example that ships with Kitflow. Its API key story is real; the other stories, what it leans on, what it leaves out and all progress are made up.</p>
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Two questions</div><div class="v">story: everything one story needs. next: what is left</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>One truth</div><div class="v">The storybook's own functions, so both say the same</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-eye"/></svg>Only reads</div><div class="v">No index, no database, nothing to keep up to date</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-clock"/></svg>On trial</div><div class="v">Each stays only if agents read less and build as well</div></div>
+  </div>
+
+<h2 class="sec-hd">Screens</h2>
+<div class="steps">
+
+<section class="step" data-from="a terminal, in a project with a Kitflow kit" data-no-screen="the story question and its whole answer, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs story local-api</b>
+Read room status from scripts with a personal API key (6): approved, no code yet. 5 of 5 checks left, all to build
+
+As a developer, I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and
+what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can
+turn the whole API off in one switch.
+
+Screens    from Settings › API keys. To see them: kit/flow-local-api.html
+1  Your keys. Settings has an API keys page listing your keys by label, with the first characters only, when each
+   expires and when it was last used. A key expiring within a week is amber.
+   build  L6.1  keys list shows label, prefix, expiry and last use
+2  Make a key. A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.
+   build  L6.2  key expiry defaults to 30 days, at most 90
+3  See it once. The full key shows once, with Copy. Relay keeps only its hash.
+   build  L6.3  the secret is shown once; only its hash is stored
+4  The owner's switch. The workspace owner sees every key. Revoke asks for a short reason, which the key's owner
+   sees. The owner can also switch the API off; scripts then get 403 api_off.
+   build  L6.5  the workspace owner revokes any key with a reason
+   build  L6.6  one switch turns the API off (403 api_off)
+
+Leans on
+   D-7    A check is built only when a test whose title names it passes (first-launch)
+   L1.13  several rooms on one repo (open-room, built, not proven)
+
+Architecture
+   The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It
+   shares the store the windows read from, so the numbers match what you see.
+
+Data model
+   API key    label, a hash of the secret, expiry, last use, revoke note · reads only; at most 90 days
+   Workspace  the API switch · off means every key gets 403
+   Room       what the windows already show · the API reads the same store, so the numbers match
+
+Data and contract
+   GET /v1/rooms                 rooms you're in, with live state
+   GET /v1/rooms/:id/items       work items, tracks, checks
+   GET /v1/spend?month=2026-11   spend by room and agent
+   GET /v1/me                    the key's owner and expiry
+   401 key_invalid · 401 key_expired · 403 api_off · 429 slow_down
+
+   api_keys: id text pk · owner_id text &gt; people · label text · hash text · expires_at time · revoked_at time null
+             revoke_note text null · last_used time null
+
+Independent review
+   The store has no read-only view; the API must go through one so a bug can't write.
+   Spend totals are computed in the window code; move them to the store so the API and the window agree.
+
+What you haven't thought of
+   Laptop sleeps mid-request: scripts get a closed connection, not a wrong number; document the retry.
+   Month boundary: spend for the current month is "so far"; the response says partial: true.
+   Another app on port 7777: Relay picks the next free port and shows it on the API keys page.
+
+Code hygiene
+   One home for each number, no second copy of spend.
+   Tests: one per check, named for it; a revoked or expired key gets 401; every route runs against a read-only store.
+   app/api/server.ts                  NEW  loopback server, key check, rate limit
+   app/api/routes/*.ts                NEW  one file per endpoint, thin
+   store/read-view.ts                 NEW  the read-only view the API uses
+   store/spend.ts                          spend totals, now shared with the window (moved, not copied)
+   store/migrations/014_api_keys.sql  NEW  adds api_keys and workspaces.api_on; additive only
+   ui/settings/api-keys/              NEW  list, new key sheet, reveal sheet
+
+Left out
+   Keys that can write. A key limited to some rooms.
+
+Next: when the code starts, add its pull request to prs in kit/stories/local-api.brief.md</pre>
+<div class="cap"><span class="num">1</span><div><h3>Ask for everything one story needs</h3><p>The first line says where the story stands and how much is left. Under it is all a builder needs and nothing about other stories: each screen in words with its checks, the decisions and checks it leans on in their own words, then the builder's parts and the tests. This one runs past the 60 lines where other answers stop, and it is still never cut: a check that got cut is a check nobody builds.</p><div class="checks"><span class="check" data-check="K17.1">K17.1 ask.mjs story prints one story whole and in one answer: where it stands, each screen with its checks, what it leans on in its own words, every one of the builder's parts, and what is left out</span><span class="check" data-check="K17.2">K17.2 an answer to story is never cut short; every other answer still stops at about 60 lines</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the story question asked again halfway, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs story local-api</b>
+Read room status from scripts with a personal API key (6): in development, PR #31 open. 3 of 5 checks left: 1 to
+prove, 2 to build
+
+As a developer, I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and
+what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can
+turn the whole API off in one switch.
+
+Screens    from Settings › API keys. To see them: kit/flow-local-api.html
+1  Your keys                <span class="ok">proven</span>  L6.1
+2  Make a key               <span class="ok">proven</span>  L6.2
+3  See it once. The full key shows once, with Copy. Relay keeps only its hash.
+   prove  L6.3  the secret is shown once; only its hash is stored
+                ui/settings/api-keys/reveal.test.ts has no test named "L6.3 shows the key once"
+4  The owner's switch. The workspace owner sees every key. Revoke asks for a short reason, which the key's owner
+   sees. The owner can also switch the API off; scripts then get 403 api_off.
+   build  L6.5  the workspace owner revokes any key with a reason
+   build  L6.6  one switch turns the API off (403 api_off)
+
+[…]  shortened in this drawing: the same parts as in step 1, from Leans on to Left out
+
+2 proven screens are folded: add --all
+Next: write the test for L6.3 and run kitflow:verify local-api, then build L6.5</pre>
+<div class="cap"><span class="num">2</span><div><h3>Come back halfway</h3><p>The same question, two checks later. Proven screens fold to one line, so what is left stands out, and a check that isn't proven says why. The rules, files and tests stay, because they hold until the last check.</p><div class="checks"><span class="check" data-check="K17.3">K17.3 screens with every check proven fold to one line and open with --all; each other check says build, prove or fix, and an unproven or failed one says why</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the story question before approval and after shipping, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs story watch-the-spend</b>
+See what each room costs before the month ends (5): for approval, so no code yet. 2 questions are open
+
+Open
+   Count a room's cost from the day it opened, or from the first of the month? Proposed: the first of the month.
+   Warn at 80% of the budget? Proposed: yes, once.
+
+Next: the owner answers and approves. To read the story: kit/stories/watch-the-spend.md
+
+$ <b>node kit/ask.mjs story first-launch</b>
+Open Relay for the first time (2): shipped, PR #12 merged. Nothing is left: all 7 checks are proven
+
+Next: node kit/ask.mjs next</pre>
+<div class="cap"><span class="num">3</span><div><h3>Hear when not to build</h3><p>A story that waits for its owner says so on the first line and shows only the open questions, so no agent starts on something nobody approved. A finished one says nothing is left.</p><div class="checks"><span class="check" data-check="K17.4">K17.4 a story that isn't approved says no code yet and shows its open questions; a shipped one says nothing is left</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the next question for every story, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs next</b>
+6 of 7 stories have something left: 1 check to fix, 2 to prove, 12 to build, and 2 stories wait for their owner
+
+<span class="bad">fix</span>    review-a-change   in development, PR #27 open   L3.4 failed on 2026-12-20
+prove  open-room         built, not proven             L1.13
+build  local-api         in development, PR #31 open   L6.5, L6.6; to prove: L6.3; builds on open-room
+build  hand-off          approved, no code yet         L4.1 to L4.10; builds on open-room
+owner  watch-the-spend   for approval                  2 open questions
+owner  search-the-rooms  for approval                  a brief, no screens yet
+
+Next: node kit/ask.mjs next review-a-change
+
+$ <b>node kit/ask.mjs next</b>          # once everything is done
+Nothing is left: all 7 stories are shipped, and all 49 checks are proven</pre>
+<div class="cap"><span class="num">4</span><div><h3>Ask what is left in the whole product</h3><p>One line for each story with something left, by what has to happen: fix, prove, build, or wait for the owner. Nearly finished work comes first, then work already started. A story with several kinds of work is listed once: under fix if a check failed, else under build if one isn't built yet. The list doesn't guess what matters most to you, but it names an unfinished story another one builds on. The storybook's home reads the same status and counts.</p><div class="checks"><span class="check" data-check="K17.5">K17.5 ask.mjs next lists each story with something left once, in the order fix, prove, build started, build not started, owner, with its checks and any unfinished story it builds on; a failed check puts it under fix, else one to build under build, else prove</span><span class="check" data-check="K17.6">K17.6 owner is every story that waits for approval, is a draft, or was changed or reopened, a brief with no screens included; with nothing left, next says so in one line</span><span class="check" data-check="K17.7">K17.7 a story's status and its number of checks left are the same in both answers, on its page and on the storybook's home</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the next question for one story, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs next local-api</b>
+3 of 5 checks left: 1 to prove, 2 to build. In development, PR #31 open
+
+prove  L6.3  step 3  the secret is shown once; only its hash is stored
+                     ui/settings/api-keys/reveal.test.ts has no test named "L6.3 shows the key once"
+build  L6.5  step 4  the workspace owner revokes any key with a reason
+build  L6.6  step 4  one switch turns the API off (403 api_off)
+<span class="ok">proven</span> L6.1, L6.2
+
+Next: write the test for L6.3 and run kitflow:verify local-api, then build L6.5
+
+$ <b>node kit/ask.mjs next review-a-change</b>
+1 of 6 checks left: 1 to fix. In development, PR #27 open
+
+<span class="bad">fix</span>    L3.4  step 3  a comment stays on its line when the file changes
+                     failed on 2026-12-20: tests/review.test.ts › L3.4 a comment stays on its line
+<span class="ok">proven</span> L3.1, L3.2, L3.3, L3.5, L3.6
+
+Next: fix L3.4, then run it again with kitflow:verify review-a-change</pre>
+<div class="cap"><span class="num">5</span><div><h3>Ask what is left in one story</h3><p>Each check left, with the screen it is on, its words, and why it isn't proven. This is all an agent needs to prove a story, so it no longer opens the brief, the page and the list of checks to find out.</p><div class="checks"><span class="check" data-check="K17.8">K17.8 ask.mjs next &lt;story&gt; lists each check left with its step, its words and the reason, names the proven ones, and ends with what to do</span></div></div></div>
+</section>
+<section class="step" data-no-screen="a wrong name, a script and a game's kit, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs story local-apy; echo "exit $?"</b>
+No story "local-apy". Closest: local-api, review-a-change, open-room
+exit 1
+
+$ <b>node kit/ask.mjs next local-api --json | jq -c '.answer, [.checks[] | select(.left) | [.left, .id]]'</b>
+"3 of 5 checks left: 1 to prove, 2 to build. In development, PR #31 open"
+[["prove","L6.3"],["build","L6.5"],["build","L6.6"]]
+
+$ <b>node kit/ask.mjs next</b>          # in a game's kit, the same question
+1 of 3 stories has something left: 2 checks to build
+
+build  inventory-rules   in development, no pull requests   G1.4, G1.6
+
+Next: node kit/ask.mjs next inventory-rules</pre>
+<div class="cap"><span class="num">6</span><div><h3>Ask from anywhere</h3><p>A wrong name gets the closest ones, a script gets the same answer as data, and a game's kit answers the same questions. The commands only read: starting, building and recording proof stay as they are.</p><div class="checks"><span class="check" data-check="K17.9">K17.9 both answers only read, have the same content with --json, answer an unknown name with the closest ones and exit 1, and work in a web kit and in a game's kit</span></div></div></div>
+</section>
+<section class="step" data-no-screen="the lines that change in the agents' instructions">
+<pre class="term"><b>kitflow:verify, step 1</b>
+  was  Read. The story's brief kit/stories/&lt;slug&gt;.brief.md, its page kit/src/flow-&lt;slug&gt;.html, and its rows in
+       kit/stories/checks.md (the Flow column is flow-&lt;slug&gt;).
+  now  Ask. node kit/ask.mjs next &lt;slug&gt; lists each check left, the screen it is on and why it isn't proven.
+
+<b>kitflow:story-build, when the code is built</b>
+  was  (nothing says what to read, so an agent opens the brief, the page and the lists)
+  now  Start from node kit/ask.mjs story &lt;slug&gt;: everything this story needs. Ask again after a break.
+
+<b>/story, with no text</b>
+  was  Name the stories that are waiting (a brief with no page, a page for approval), and ask which one, or what the new
+       story's person does.
+  now  Name the stories node kit/ask.mjs next marks owner, and ask which one, or what the new story's person does.</pre>
+<div class="cap"><span class="num">7</span><div><h3>Have agents ask by themselves</h3><p>A command nobody runs saves nothing, so the instructions ask at the three moments it helps: before the code, before proving, and when you type /story with nothing after it. The text these questions replace goes in the same pull request. This is the version the trial tests, and it changes with what we learn.</p><div class="checks"><span class="check" data-check="K17.10">K17.10 verify, story-build and /story ask these questions, and the text and file reading they replace are gone</span></div></div></div>
+</section>
+</div>
+
+<section class="module" id="trial">
+<h2 class="sec-hd">The trial that decides</h2>
+<p>A rough version, run on three of Kitflow's own stories, shows what an agent would read, in words. Most of the saving comes from not reading whole files. The story's own page, which the build already writes, saves almost as much before any code exists. The new answer pulls ahead once part of the story is proven.</p>
+<table class="tbl" style="margin:10px 0 18px"><tr><th>Story</th><th class="num" style="white-space:normal">The files that hold it</th><th class="num" style="white-space:normal">Its own page</th><th class="num" style="white-space:normal">The story question, nothing proven</th><th class="num" style="white-space:normal">The story question, every screen proven</th></tr><tr><td>Data model</td><td class="num">21,816</td><td class="num">3,455</td><td class="num">3,051</td><td class="num">1,240</td></tr><tr><td>Verified checks</td><td class="num">16,741</td><td class="num">3,542</td><td class="num">2,034</td><td class="num">1,270</td></tr><tr><td>Kit in the storybook</td><td class="num">19,012</td><td class="num">2,341</td><td class="num">1,900</td><td class="num">690</td></tr></table>
+<p>So the trial has three ways, not two. Sonnet and Haiku each build one new story and finish one half-built story, in each way:</p>
+<table class="tbl" style="margin:10px 0 18px"><tr><th>Way</th><th>What the agent is told</th></tr><tr><td>Today</td><td>The instructions as they are</td></tr><tr><td>The story's own page</td><td>One line changes: read kit/stories/&lt;story&gt;.md, the page the build already writes</td></tr><tr><td>The new questions</td><td>story and next</td></tr></table>
+<p>We compare the words read, the checks proven, and anything built wrong or missed. A question stays only if agents read less with it than with the story's own page, and nothing gets worse. The results go in the pull request before you merge.</p>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Plain Node, no dependencies, nothing stored and no migration. What is left of a story comes from storyState() and the checks' proof, which the pages and the build already use; work.mjs only puts it in words. Old kits get both questions with the kit's other scripts, and no story has to change.</p>
+<pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/work.mjs          (NEW) the verbs story and next: what is left of a story, and its answer in words
+core/assets/ask.mjs           (changed) sends story and next there; a verb can say its answer is never cut
+scripts/sync-core.mjs         (changed) work.mjs joins the kit's scripts, in both plugins and the examples
+kit-build, story-build,       (changed) work.mjs in their lists of scripts to copy, and in the tests that copy them
+kit-anatomy.md, README.md
+core/skills/verify            (changed) step 1 asks next &lt;story&gt; in place of reading three files
+story-build, both plugins     (changed) the code starts from story &lt;name&gt;
+/story, both plugins          (changed) with no text, it asks next for the stories that wait
+README.md                     (changed) the two questions, beside the others
+tests/work.test.mjs           (NEW) K17.1 to K17.9, on Relay, on a story halfway and on the game example
+tests/skills.test.mjs         (changed) K17.10</pre>
+<p>Tests: one per check, named for it. K17.7 compares both answers with the story's page and the storybook's home on the same kit.</p>
+</section>
+
+<table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono" style="white-space:nowrap">K17.1–K17.4</td><td>What one story needs, at the start, halfway, and when not to build</td><td><span class="chip" style="white-space:nowrap">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.5–K17.8</td><td>What is left, in all stories and in one</td><td><span class="chip" style="white-space:nowrap">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.9</td><td>A wrong name, a script, a game</td><td><span class="chip" style="white-space:nowrap">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.10</td><td>The instructions that use them, after the trial</td><td><span class="chip" style="white-space:nowrap">not started</span></td></tr>
+</table>
+
+<section id="changed">
+<h2 class="sec-hd">What changes</h2>
+<table class="tbl"><tr><th>Was</th><th>Now</th><th>Why</th></tr><tr><td>To start on a story, an agent opens its brief, its page and the lists of checks and decisions</td><td>It asks story &lt;name&gt;</td><td>Kitflow's data model story is 3,000 words. The files that hold it are 21,800</td></tr><tr><td>To prove a story, an agent reads its brief, its page and its rows in checks.md</td><td>It asks next &lt;story&gt;</td><td>All it needs is the checks left and why</td></tr><tr><td>Nobody can ask an agent what is left without it opening every brief</td><td>It asks next</td><td>The storybook's home knows, but an agent doesn't open pages</td></tr></table>
+</section>
+
+<section id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>A search through the app's code. Both questions read only Kitflow's own files and which pull requests git shows as merged.</li><li>A priority, an estimate or an assignee. That is a task manager, and Kitflow isn't one.</li><li>The screens as pictures or markup. The answer says where the page is. The question screen comes with named kit parts.</li><li>Anything new in the storybook. Its home already shows this to you.</li></ul>
+</section>
+
+<section id="open">
+<h2 class="sec-hd">Open</h2>
+<ol class="open-q"><li>Approve this story, or say what to change.</li><li>Should the story question be the only one whose answer is never cut at about 60 lines? It changes a rule of the data model story (K13.16). Proposed: Yes. A cut answer hides checks, and the agent asks again anyway.</li><li>If agents do as well by reading the story's own page, should the story question go, and only next (what is left) stay? Proposed: Yes. The page is one file and costs nothing to keep.</li></ol>
+</section>
+</div>
+</body>
+</html>
