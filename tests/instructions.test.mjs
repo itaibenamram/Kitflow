@@ -136,3 +136,28 @@ test("verify, story-build and /story ask what is left or read the story's page, 
     assert.doesNotMatch(story, /stories that are waiting/);
   }
 });
+
+test("K21.7 the writer holds a request against earlier decisions, the reviewer holds the story against them, and an answer that replaces one is written down", () => {
+  for (const p of PLUGINS) {
+    const interview = read(join(home(p), "skills/story-interview/SKILL.md"));
+    const steps = interview.slice(interview.indexOf("1. **Read first.**"), interview.indexOf("4. **Write the story brief**"));
+    assert.match(steps, /hold the request against every row of `kit\/stories\/decisions\.md`/);
+    assert.match(steps, /changes D-n: <what>` there and ask it under \*\*Open\*\*/);
+    assert.match(interview, /^## Follows /m);
+    const reviewer = read(join(home(p), "agents/story-reviewer.md"));
+    assert.match(reviewer, /against every row of `<kit>\/stories\/decisions\.md` that isn't superseded/);
+    assert.match(reviewer, /its checks against each other, its edge cases and its screens\. Two that can't both be true are a `\[must\]`: quote both sides/);
+    const revise = read(join(home(p), "skills/story-revise/SKILL.md"));
+    assert.match(revise, /write `\(superseded by D-n\)` in the old row/);
+    assert.match(revise, /in the brief of the story it was made in, add `- D-n: <what it means there>`/);
+  }
+});
+
+test("K22.6 story-build finds a part's component before it builds one and links it, and kit-build and the drift audit link what they find", () => {
+  const skill = (f) => read(join(home("kitflow"), "skills", f));
+  const code = skill("story-build/SKILL.md").split(/^## When the code is built from a story$/m)[1].split(/^## /m)[0];
+  assert.match(code, /For each kit part the story draws, find its component before you build one: \*\*Kit parts in the code\*\* on the story's page names it, and so does `node kit\/ask\.mjs part <name>`\. None linked\? Look in the code first\. Then add `data-code` to the part's figure in `kit\/src\/kit\.html`, in the same pull request/);
+  assert.match(skill("kit-build/SKILL.md"), /link the parts whose component you opened: `data-code` on the figure .*Leave the rest; each is linked when a story uses it\./);
+  assert.match(skill("kit-drift-audit/SKILL.md"), /Link the component you found, and leave a part you aren't sure about unlinked/);
+  assert.match(skill("kit-build/kit-anatomy.md"), /^## Link a part to its component$/m);
+});

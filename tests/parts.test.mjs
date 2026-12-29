@@ -111,7 +111,7 @@ test("ask part prints the rule, the markup and every story and step; an unknown 
   assert.equal(r.status, 0);
   const line = read(relay, "src/kit.html").split("\n").findIndex((l) => l.includes('data-part="wi"')) + 1;
   const wi = json(relay, "part", "wi");
-  assert.match(r.stdout, /^Work card \(wi\) is used in \d+ stor(?:y|ies), \d+ steps?, by its class \(an estimate\)\. Work and decisions\n\nPlace {4}not yet: .*\nMarkup {3}\.wi\(\.hd\(.*\nRule {5}\S/);
+  assert.match(r.stdout, /^Work card \(wi\) is used in \d+ stor(?:y|ies), \d+ steps?, by its class \(an estimate\)\. Work and decisions\n\nPlace {4}not yet: .*\nMarkup {3}\.wi\(\.hd\(.*\nCode {5}none linked: .*\nRule {5}\S/);
   assert.match(r.stdout, new RegExp(`kit/src/kit\\.html, line ${line}, and`));
   for (const u of wi.uses) assert.ok(r.stdout.includes(`${u.name} ${u.steps.join(", ")}`), u.name);
   assert.equal(ask(relay, "part", "work", "card").stdout, r.stdout, "by its name too");

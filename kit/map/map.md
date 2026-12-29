@@ -39,6 +39,10 @@
     As a product owner, I approve screens in the colors, font and corners the app really has.
 20  Press through the app before it is built (clickable-mockups) · for approval · Real screens, visual stories
     As a product owner, I press through a story the way a person would, on my phone or on a desktop, and then through the whole app, before any of it is built.
+21  Write each story against the decisions already made (follow-decisions) · in development · Story to product
+    As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
+22  Link each kit part to its code (parts-in-code) · in development · Story to product
+    As a coding agent, I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one.
 
 # Links: from → type → to (cites): why
 agent-commands → builds on → verified-checks (K2.14)
@@ -49,6 +53,7 @@ cards-and-ideas → builds on → map-page
 clickable-mockups → builds on → reusable-screens (D-24)
 clickable-mockups → builds on → named-parts (K18.3)
 clickable-mockups → builds on → visual-story-page
+clickable-mockups → builds on → agent-commands
 clickable-mockups → changes → visual-story-page: Play joins the strip of screens
 clickable-mockups → changes → storybook-shell: the sidebar gets Try the app
 connected-stories → builds on → storybook-shell
@@ -57,6 +62,11 @@ data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
 data-model-page → builds on → verified-checks
+follow-decisions → builds on → agent-commands
+follow-decisions → builds on → data-model-page
+follow-decisions → builds on → connected-stories
+follow-decisions → changes → storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
+follow-decisions → relates to → context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
 kit-in-storybook → builds on → storybook-shell
 kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version
@@ -65,6 +75,12 @@ map-page → builds on → connected-stories
 named-parts → builds on → reusable-screens (D-24, D-25)
 named-parts → builds on → kit-in-storybook (K15.7, K15.11)
 named-parts → changes → kit-in-storybook: the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)
+parts-in-code → builds on → kit-in-storybook (K15.11)
+parts-in-code → builds on → named-parts (K18.2)
+parts-in-code → builds on → agent-commands (D-49)
+parts-in-code → changes → kit-in-storybook: the part's panel and `ask part` name the component
+parts-in-code → changes → named-parts: `ask part` has one more line (K18.2)
+parts-in-code → changes → visual-story-page: one more closed row for builders (K11.5)
 ready-made-readers → builds on → data-model-page (K13.8, K13.12)
 reusable-screens → builds on → storybook-shell
 sections-and-search → builds on → storybook-shell

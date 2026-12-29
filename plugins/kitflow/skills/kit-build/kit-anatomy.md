@@ -25,6 +25,7 @@ kit/
   look.mjs            copied from the plugin, don't edit (takes colors, fonts and sizes from the app's style file)
   kit-tokens.mjs      copied from the plugin, don't edit (stand-ins for base names kit.css lacks)
   fonts/              the app's font files, copied by the build when a font is linked
+  decisions.mjs       copied from the plugin, don't edit (decisions: who follows each, what replaced it, a number used for two)
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
@@ -115,6 +116,17 @@ Outside Foundations, every figure is a part with a name:
 - `data-apart="menu: opens over the page, a menu under its button"`, only when the build finds the part looks like another and both should stay: the other part's class, then the reason.
 
 The kit page then says under each part how many stories use it, and lists at the top what needs attention: a part no story uses, a class stories draw that the kit doesn't explain, two parts that look alike, a part with no name. None of these fails the build.
+
+## Link a part to its component
+
+`data-code="src/ui/toast.tsx#Toast"` on the figure names the component that draws the part in the app, so the next story reuses it:
+
+- The path starts at the project's root, the folder the kit is in. `../../packages/ui/toast.tsx#Toast` reaches a shared folder in the same repository.
+- After `#` comes a name that is in that file: a component, or a class in a style file (`styles/buttons.css#btn`). A file that is one component needs none (`src/ui/Toast.vue`).
+- Several components: a comma between them. One from an installed package: `package:@acme/ui#Button`, which nothing checks.
+- Link only what you opened and know draws the part. A foundation (a color, an icon) needs a link only when the app has a component for it.
+
+Every build looks for the file and the name. A component that moved gives a warning, never an error: find it and correct the link. A link under a folder that isn't beside the kit isn't checked, so a kit copied without its app stays quiet.
 
 ## Mark a part, so stories can place it
 

@@ -178,7 +178,7 @@ function parseArea(source, id, file) {
     const line = raw.trim(), where = `${file}:${at + i + 1}`;
     if (!line || line.startsWith("<!--")) return;
     const head2 = line.match(/^##\s+(\S+)(?:\s+·\s+(.+))?$/);
-    if (head2) { t = { name: head2[1].replace(/`/g, ""), plain: head2[2]?.trim() ?? "", about: "", area: id, at: where, plans: [], labels: [], by: [] }; plan = null; tables.push(t); return; }
+    if (head2) { t = { name: head2[1].replace(/`/g, ""), plain: head2[2]?.trim() ?? "", about: "", area: id, at: where, plans: [], labels: [], by: [], rules: [] }; plan = null; tables.push(t); return; }
     if (line.startsWith(t ? "#" : "##")) { errors.push(`${where}: "${line.slice(0, 40)}" is no table heading; write "## real_name · Plain name"`); return; }
     if (!t) { if (!line.startsWith("#")) errors.push(`${where}: "${line.slice(0, 40)}" stands before any table; a table starts with "## name · Plain name"`); return; }
     const say = line.match(/^(New in|Changed in|Driven by):\s*(.+)$/i);
@@ -189,15 +189,39 @@ function parseArea(source, id, file) {
     if (say) {
       const x = say[2].match(/^([\w-]+)(?:\s+\((\S+)\))?$/);
       if (!x) { errors.push(`${where}: write "${say[1]}: story-slug (CHECK-ID)"`); return; }
-      plan = { story: x[1].replace(/^flow-/, ""), check: x[2] ?? "", did: /^new/i.test(say[1]) ? "created" : "changed", columns: [], at: where };
+      plan = { story: x[1].replace(/^flow-/, ""), check: x[2] ?? "", did: /^new/i.test(say[1]) ? "created" : "changed", columns: [], rules: [], at: where };
       t.plans.push(plan);
       return;
     }
+    // A table no story brings: one that comes with a move to another database, or that only the system writes.
+    const own = line.match(/^Planned:\s*(.*)$/i);
+    if (own) {
+      if (!own[1]) errors.push(`${where}: say why it is planned, "Planned: comes with the move to Postgres"`);
+      plan = { story: "", why: own[1].replace(/\.$/, ""), check: "", did: "created", columns: [], rules: [], at: where };
+      t.plans.push(plan);
+      return;
+    }
+    // A rule about the whole table: a key of several columns, or words no database holds ("only billing writes it").
+    const rule = line.match(/^(?:[-*]\s+)?Rule:\s*(.*)$/i);
+    if (rule) { if (rule[1]) (plan ?? t).rules.push({ text: rule[1].replace(/`/g, ""), at: where }); else errors.push(`${where}: write "Rule: unique (shop_id, slug)", or the rule in plain words`); return; }
     const col = line.match(/^[-*]\s+(.+)$/);
     if (col) { const c = parseColumn(col[1].replace(/`/g, "")); if (plan && !c.type) errors.push(`${where}: column ${t.name}.${c.name} has no type`); (plan ? plan.columns : t.labels).push({ ...c, at: where }); return; }
     t.about = `${t.about} ${line}`.trim();
   });
   return { area, tables, errors };
+}
+
+// Rules a database holds can be looked for in the code; the rest is kept as the words it is.
+const KEYED = /^(?:unique|primary key|foreign key|check)\b/i;
+const flat = (s) => s.toLowerCase().replace(/::[\w ]+/g, "").replace(/[()"`]/g, " ").replace(/\s*([,>=<])\s*/g, "$1").replace(/\s+/g, " ").trim();
+const inBrackets = (s) => (s.match(/\(([^()]*)\)/)?.[1] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+const ruleColumns = (text) => (/^(?:unique|primary key|foreign key)\b/i.test(text) ? inBrackets(text).filter((x) => /^[\w$]+$/.test(x)) : []);
+function hasRule(t, text) {
+  const want = flat(text), cols = inBrackets(text), one = cols.length === 1 && !/\bwhere\b/i.test(text) ? t.columns.find((c) => c.name === cols[0] && c.built) : null;
+  if (t.rules.some((r) => flat(r) === want)) return true;
+  if (/^foreign key/i.test(text)) return t.rules.some((r) => flat(r).startsWith(`${want} `)) || (!!one?.ref && flat(`foreign key (${one.name}) > ${one.ref.replace(/\.([^.]+)$/, " ($1)")}`).startsWith(want));
+  if (/^check/i.test(text)) return t.columns.some((c) => c.rule && flat(`check ${c.rule}`) === want);
+  return !!one && (one.key === "primary" || (one.key === "unique" && !/^primary/i.test(text)));
 }
 
 function readAreas(kitDir) {
@@ -293,7 +317,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
 
   // Tables: the code's first, then what a story plans and the code doesn't have yet.
   const tables = new Map();
-  const blank = (name, over) => ({ name, plain: "", about: "", area: "", at: "", sql: "", kind: "table", columns: [], rules: [], changes: [], ...over });
+  const blank = (name, over) => ({ name, plain: "", about: "", area: "", at: "", sql: "", kind: "table", columns: [], rules: [], told: [], changes: [], ...over });
   for (const t of schema?.tables ?? []) {
     if (tables.has(t.name)) { errors.push(`${SCHEMA}: table ${t.name} is there twice; the reader should end with one`); continue; }
     tables.set(t.name, blank(t.name, { ...t, built: true, columns: (t.columns ?? []).map((c) => ({ key: "", ref: "", default: "", rule: "", note: "", label: "", null: null, ...c, type: c.type ?? "", built: true })), rules: t.rules ?? [], changes: [] }));
@@ -319,17 +343,20 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     if (w.plain) t.plain = w.plain;
     if (w.about) t.about = w.about;
     t.area = w.area;
+    for (const r of w.rules) t.told.push({ text: r.text });
     for (const l of w.labels) { const c = t.columns.find((x) => x.name === l.name); if (c) c.label = l.label || c.label; else if (built) warnings.push(`${l.at}: ${w.name} has no column ${l.name}`); }
     for (const p of w.plans) {
-      const story = slugOf(p.story);
-      if (!story) { errors.push(`${p.at}: no story ${p.story}${near(p.story, [...bySlug.keys()])}`); continue; }
-      const before = t.changes.find((c) => c.story === story);
-      const change = before ?? { story, did: p.did, check: "", columns: [], at: "" };
-      if (!before) t.changes.push(change);
-      change.planned = true;
-      change.did = p.did;
-      change.check ||= p.check;
-      if (p.did === "changed") for (const c of p.columns) if (!change.columns.includes(c.name)) change.columns.push(c.name);
+      const story = p.story && slugOf(p.story);
+      if (p.story && !story) { errors.push(`${p.at}: no story ${p.story}${near(p.story, [...bySlug.keys()])}`); continue; }
+      if (story) {
+        const before = t.changes.find((c) => c.story === story);
+        const change = before ?? { story, did: p.did, check: "", columns: [], at: "" };
+        if (!before) t.changes.push(change);
+        change.planned = true;
+        change.did = p.did;
+        change.check ||= p.check;
+        if (p.did === "changed") for (const c of p.columns) if (!change.columns.includes(c.name)) change.columns.push(c.name);
+      } else t.why = p.why;
       // Of two plans for one column the later one counts.
       const settledBuilt = built && (p.did === "created" || bySlug.get(story).status === "shipped");
       for (const c of p.columns) {
@@ -339,6 +366,12 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
           const col = { ...c, note: "", built: false, planned: c.type, plannedBy: story, ...(settledBuilt ? { differs: `planned ${c.type}, not built` } : {}) };
           if (now) t.columns[t.columns.indexOf(now)] = col; else t.columns.push(col);
         }
+      }
+      for (const r of p.rules) {
+        const there = KEYED.test(r.text) ? hasRule(t, r.text) : null;
+        for (const c of ruleColumns(r.text)) if (!t.columns.some((x) => x.name === c)) warnings.push(`${r.at}: ${w.name} has no column ${c}, which its rule names${near(c, t.columns.map((x) => x.name))}`);
+        // One the code has is among the table's own rules already.
+        if (!there) t.told.push({ text: r.text, ...(story ? { by: story } : {}), ...(there === false ? { planned: true } : {}), ...(there === false && settledBuilt ? { differs: "planned, not built" } : {}) });
       }
       // A table this story made: a column it has and the plan doesn't, unless another story brought it.
       if (p.did === "created" && built && p.columns.length) for (const c of t.columns) {
@@ -536,6 +569,7 @@ export function modelNotes(m) {
   const declared = built && m.links.length && !m.links.some((l) => l.proof.includes("foreign key"));
   const out = [`data model: ${built ? `${count(built, kinds.size === 1 ? [...kinds][0] : "table")}${planned ? ` and ${planned} planned` : ""}, ${count(m.areas.size, "area")}, read from ${m.from.join(", ")}${declared ? "; links declared by the reader" : ""}` : `${count(planned, "planned table")}, no code to read yet`}`];
   for (const t of m.tables.values()) for (const c of t.columns) if (c.differs) out.push(`differs  ${t.name}.${c.name}: ${c.differs}`);
+  for (const t of m.tables.values()) for (const r of t.told) if (r.differs) out.push(`differs  ${t.name}: ${r.text} is ${r.differs}`);
   if (m.unnamed.length) out.push(`no plain name yet: ${m.unnamed.slice(0, 12).join(", ")}${m.unnamed.length > 12 ? ` and ${m.unnamed.length - 12} more` : ""}`);
   const old = m.report.filter((r) => r.page && SETTLED.includes(r.status) && !r.written);
   if (old.length) {
@@ -549,6 +583,7 @@ export function modelNotes(m) {
 // ---- ask.mjs ----
 
 const columnLine = (c) => [c.name, c.type, c.key === "primary" ? "pk" : c.key === "unique" ? "unique" : "", c.null === true ? "null" : c.null === false && c.key !== "primary" ? "not null" : "", c.ref ? `> ${c.refTable ?? c.ref}` : ""].filter(Boolean).join(" ");
+const ruleLines = (t) => [...t.rules, ...t.told.map((r) => `${r.text}${r.differs ? ` (${r.differs})` : r.planned ? " (planned)" : ""}`)];
 const noModel = { ok: false, answer: "This kit has no data model yet. Write schema: { sql: <folder> } or schema: { drizzle: <config> } in kit.brief.md (references/schema-reader.md), or plan tables in kit/src/model/<area>.md" };
 const roleWord = (r, t) => (r.role === "new" ? (t.built ? "built" : "planned") : r.role === "changed" ? "changed" : "as is");
 
@@ -595,11 +630,12 @@ export const verbs = {
         answer: `${count(rows.length, "table")}: ${[["planned"], ["built", "new and built"], ["changed"], ["as is", "used as is"]].filter(([w]) => n(w)).map(([w, l = w]) => `${n(w)} ${l}`).join(", ")}`,
         rows: rows.map((x) => {
           const head = `${x.t.name.padEnd(width)}  ${x.word.padEnd(7)}  `;
-          if (x.word !== "changed" || !x.r.columns.length) return wrap(head, cols(x, false).length ? cols(x, false) : x.t.columns.map(columnLine));
-          return [...wrap(head, cols(x, true)), ...(cols(x, false).length ? wrap(" ".repeat(head.length), cols(x, false)) : [])];
+          const pad = " ".repeat(head.length), rules = ruleLines(x.t).length ? wrap(`${pad}rules: `, ruleLines(x.t)) : [];
+          if (x.word !== "changed" || !x.r.columns.length) return [...wrap(head, cols(x, false).length ? cols(x, false) : x.t.columns.map(columnLine)), ...rules];
+          return [...wrap(head, cols(x, true)), ...(cols(x, false).length ? wrap(pad, cols(x, false)) : []), ...rules];
         }),
         after: near2.length ? wrap("one link away: ", near2).join("\n") : "",
-        json: { story: s.slug, tables: rows.map((x) => ({ name: x.t.name, plain: x.t.plain, status: x.word, changed: x.r.columns, columns: x.t.columns.map(columnJson) })), near: near2 },
+        json: { story: s.slug, tables: rows.map((x) => ({ name: x.t.name, plain: x.t.plain, status: x.word, changed: x.r.columns, columns: x.t.columns.map(columnJson), rules: ruleLines(x.t) })), near: near2 },
         next: changed ? `node kit/ask.mjs table ${changed.t.name}` : [...u.lines.keys()].length ? `node kit/ask.mjs fields ${s.slug} ${[...u.lines.keys()][0]}` : "",
       };
     },
@@ -623,15 +659,16 @@ export const verbs = {
         ok: true,
         answer: `${[count(down.length, "table"), count(t.stories.length, "story", "stories"), count(t.screens.length, "marked screen")].join(", ").replace(/, ([^,]+)$/, " and $1")} depend on ${t.name}`,
         rows: [
-          ...row("started by", [t.origin ? `${t.origin.story}${t.origin.check ? ` (${t.origin.check}${t.origin.words ? `: ${t.origin.words}` : ""})` : ""}` : t.madeAt ? `${t.madeAt}, and no story says why` : "not recorded"]),
-          ...row("defined in", t.at && t.at !== t.madeAt ? [t.at] : t.origin && t.at ? [t.at] : []),
+          ...row("started by", [t.origin ? `${t.origin.story}${t.origin.check ? ` (${t.origin.check}${t.origin.words ? `: ${t.origin.words}` : ""})` : ""}` : t.why ? `no story: ${t.why}` : t.madeAt ? `${t.madeAt}, and no story says why` : "not recorded"]),
+          ...row("defined in", t.at && t.at !== t.madeAt ? [t.at] : (t.origin || t.why) && t.at ? [t.at] : []),
           ...row("driven by", up.length ? up.map((l) => label(l, l.from)) : ["nothing; it is a starting point"]),
           ...row("tables", down.map((l) => `${l.to}${l.columns.length ? `.${l.columns.join(", ")}` : l.how ? ` (${l.how})` : ""}${m.tables.get(l.to).built ? "" : ", planned"}`)),
           ...row("stories", [...did("new").map((x) => `${x.slug} created it`), ...did("changed").map((x) => `${x.slug} ${x.columns.length ? `added ${x.columns.join(", ")}` : "changed its rules"}`), ...(did("as is").length ? [`${did("as is").map((x) => x.slug).join(", ")} ${did("as is").length === 1 ? "uses" : "use"} it`] : [])]),
           ...row("screens", screens),
           ...row("columns", t.columns.map((c) => `${columnLine(c)}${c.differs ? ` (${c.differs})` : ""}`)),
+          ...row("rules", ruleLines(t)),
         ],
-        json: { name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, origin: t.origin, driven_by: up.map((l) => ({ table: l.from, columns: l.columns, how: l.how, proof: l.proof })), tables: down.map((l) => ({ table: l.to, columns: l.columns, how: l.how, proof: l.proof })), stories: t.stories, screens: t.screens.map(({ slug, num, title }) => ({ story: slug, step: num, title })), columns: t.columns.map(columnJson) },
+        json: { name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, origin: t.origin, ...(t.why ? { why: t.why } : {}), driven_by: up.map((l) => ({ table: l.from, columns: l.columns, how: l.how, proof: l.proof })), tables: down.map((l) => ({ table: l.to, columns: l.columns, how: l.how, proof: l.proof })), stories: t.stories, screens: t.screens.map(({ slug, num, title }) => ({ story: slug, step: num, title })), columns: t.columns.map(columnJson), rules: ruleLines(t) },
       };
     },
   },

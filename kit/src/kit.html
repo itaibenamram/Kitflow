@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.10">
-<title>Kitflow design kit · v1.10</title>
+<meta name="kit:version" content="1.12">
+<title>Kitflow design kit · v1.12</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.10 · responsive</span>
+  <b>Kitflow design kit</b><span class="chip line">v1.12 · responsive</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.10</h1>
+  <h1>Kitflow design kit · v1.12</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -356,10 +356,10 @@
       <h3>Decision</h3>
       <div class="fold">
         <div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Category settings<span class="meta">8 decisions · Nov 22</span></div>
-        <div class="dec"><span class="id">D-11</span><span class="hl">A curated 36-icon picker with a neutral fallback</span><span class="dt">Nov 22</span><span class="why">Searchable, scrollable grid inside Add and Edit: 6 columns on desktop, 5 on phone, about 3 rows visible.</span></div>
+        <div class="dec"><span class="id">D-11</span><span class="hl">A curated 36-icon picker with a neutral fallback</span><span class="dt">Nov 22</span><span class="why">Searchable, scrollable grid inside Add and Edit: 6 columns on desktop, 5 on phone, about 3 rows visible.</span><span class="of"><span>About icons, categories</span><span>Replaces D-6</span><span>Followed by <a>Category settings</a>, <a>Spending categories</a></span></span></div>
         <div class="dec old"><span class="id">D-6</span><span class="hl">A curated icon picker of about 30 to 40 icons</span><span class="dt">Nov 22</span><span class="why">Keep system buckets (Uncategorized, Refunds) locked and non-removable.</span><span class="by">superseded by D-11</span></div>
       </div>
-      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it.</figcaption>
+      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it. <span class="new">new</span> The last line says <b>what it is about</b>, what it replaced and which stories follow it, each a link.</figcaption>
     </figure>
   </div>
 
@@ -406,8 +406,8 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
     </figure>
     <figure data-part="part-panel" class="surface pad full">
       <h3>Part panel</h3>
-      <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
-      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
+      <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="col" style="gap:4px"><b>In the code</b><span class="mono sm">Toast</span><span class="mono xs mute">src/ui/toast.tsx</span></div><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
     </figure>
     <figure data-part="att-h" class="surface pad full">
       <h3>Attention list</h3>

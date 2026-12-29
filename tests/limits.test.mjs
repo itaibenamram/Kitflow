@@ -2,7 +2,7 @@
 // "unbounded resource use" and "fail-open completion" checks).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -157,4 +157,22 @@ test("a pass typed by hand is no proof without a test or a screenshot", (t) => {
   const dir = copy(t), facts = V.gitFacts(dir);
   const p = V.proofOf({ status: "done", evidence: "kit.css", verified: "pass 2026-12-01 by agent" }, { kitDir: dir, facts, slug: "a" });
   assert.deepEqual([p.state, /no test or screenshot named/.test(p.why)], ["unproven", true]);
+});
+
+test("shots.mjs empties only the story's own folder in .shots, and closes the browser when that fails", async (t) => {
+  const top = mkdtempSync(join(tmpdir(), "kitflow-limits-")), kit = join(top, "project/kit");
+  t.after(() => rmSync(top, { recursive: true, force: true }));
+  cpSync(join(root, "examples/relay"), kit, { recursive: true });
+  mkdirSync(join(top, "project/app"));
+  writeFileSync(join(top, "project/app/keep.txt"), "keep");
+  // A page where each of these names leads, so nothing but the name can stop it.
+  for (const to of [join(top, "app.html"), join(kit, "flow-...html"), join(kit, "flow-..html")]) cpSync(join(kit, "flow-hand-off.html"), to);
+  let open = 0;
+  const playwright = { chromium: { launch: async () => { open++; return { newPage: async () => { throw new Error("no page"); }, close: async () => { open--; } }; } } };
+  for (const slug of ["a/../../../app", "a\\..\\..\\..\\app", "..", "."]) await assert.rejects(S.shoot(kit, slug, { playwright }), /is not a story's name/, slug);
+  assert.ok(existsSync(join(top, "project/app/keep.txt")) && existsSync(join(kit, "kit.brief.md")));
+  assert.equal(open, 0, "refused before a browser starts");
+  writeFileSync(join(kit, ".shots"), "a file where the folder goes");
+  await assert.rejects(S.shoot(kit, "hand-off", { playwright }));
+  assert.equal(open, 0, "a browser left open would keep the command running");
 });

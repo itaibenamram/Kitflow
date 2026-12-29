@@ -385,7 +385,7 @@ html .page .needs .chip { white-space: nowrap; }
 
 /* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
 .dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .id { min-width: 4ch; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .dec .hl { font-weight: 600; color: var(--ink); }
 .dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
 .dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -666,6 +666,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -722,6 +727,19 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-earlier>summary::-webkit-details-marker{display:none}
+.sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.sp-earlier[open]>summary::before{transform:rotate(45deg)}
+.sp-earlier>summary b{font-weight:600}.sp-earlier>summary span{margin-left:auto;color:var(--mute);font-size:var(--fs-sm)}
+.sp-dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.sp-dec .id{min-width:4ch;padding-top:2px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+.sp-dec .hl{font-weight:600;color:var(--ink)}.sp-dec.old .hl{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.sp-dec .dt{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.sp-dec .why,.sp-dec .of{grid-column:2/-1;font-size:var(--fs-sm);color:var(--ink2)}
+.sp-dec .of{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--mute)}.sp-dec .of a{color:var(--acc)}
+.sp-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--line2)}.sp-dot.warn{background:var(--warn)}
 .sp-steps{margin-top:26px}
 .sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
@@ -736,14 +754,17 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-row>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .sp-row[open]>summary::after{transform:rotate(225deg)}
 .sp-in{padding:4px 0 22px}
+.sp-part{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}.sp-part:first-child{border-top:0}.sp-part>b{font-weight:600}.sp-part .c{flex:1;min-width:0;color:var(--mute);overflow-wrap:anywhere}.sp-part .c b,.sp-part .c span{font-family:var(--mono);font-size:var(--fs-xs)}.sp-part .c b{margin-right:4px;font-weight:600;color:var(--ink)}.sp-part .n{color:var(--mute);font-size:var(--fs-xs)}.sp-in>.sp-part+p{margin:12px 0 0}
 .sp-in>:first-child,.sp-in>.module>:first-child{margin-top:0}
 @media (max-width:640px){
 .sp-head h1{font-size:21px}
 .sp-card.desktop{width:304px}
 .sp-bar a{min-width:44px;height:44px}
+.sp-part>*{flex:0 0 100%}
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}
+.sp-dec{grid-template-columns:auto minmax(0,1fr)}.sp-dec .dt{grid-column:2}.sp-dec .of{row-gap:0}.sp-dec .of a{line-height:32px;padding:6px 0}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
@@ -808,8 +829,8 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Draw screens from the kit's own parts, by name</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/75" target="_blank" rel="noopener">#75</a></span><span class="sp-x">PR #76 merged</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">8 fixed</span><span class="chip">0 deviations</span><span class="chip warn">1 for you</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Steps 1 to 7: captions rewritten as short, complete sentences, the same in the page and the brief</li><li>step 4: the brief now says, as the page did, that only parts the kit has marked are refused</li><li>top tiles: fragments are now sentences</li><li><span class="mono">S6</span> step 1: the status strips had no word on hover, now they do</li><li>step 1: the amount in Transaction details had no ₪</li><li>step 3: the toast's sample words now match the kit page in step 1</li><li>step 6: the label said approved over a screen that says in development, now it says both</li><li>open question 2: shorter, same proposal</li></ul><b>For you</b><ul><li>none beyond the two under Open</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 4 connected stories</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-reusable-screens.html">Reusable screens</a><a class="sb-cite" href="index.html#decisions-D-24">D-24</a><a class="sb-cite" href="index.html#decisions-D-25">D-25</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.7">K15.7</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.11">K15.11</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-clickable-mockups.html">Clickable mockups</a><a class="sb-cite" href="flow-named-parts.html#check-K18.3">K18.3</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)">Kit in the storybook</a></span></span></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>9 of 9 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/35" target="_blank" rel="noopener">Real screens, visual stories</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/75" target="_blank" rel="noopener">#75</a></span><span class="sp-x">PR #76 merged</span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">8 fixed</span><span class="chip">0 deviations</span><span class="chip warn">1 for you</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Steps 1 to 7: captions rewritten as short, complete sentences, the same in the page and the brief</li><li>step 4: the brief now says, as the page did, that only parts the kit has marked are refused</li><li>top tiles: fragments are now sentences</li><li><span class="mono">S6</span> step 1: the status strips had no word on hover, now they do</li><li>step 1: the amount in Transaction details had no ₪</li><li>step 3: the toast's sample words now match the kit page in step 1</li><li>step 6: the label said approved over a screen that says in development, now it says both</li><li>open question 2: shorter, same proposal</li></ul><b>For you</b><ul><li>none beyond the two under Open</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, design review, 6 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-reusable-screens.html">Reusable screens</a><a class="sb-cite" href="index.html#decisions-D-24">D-24</a><a class="sb-cite" href="index.html#decisions-D-25">D-25</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.7">K15.7</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.11">K15.11</a></span></span><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-clickable-mockups.html">Clickable mockups</a><a class="sb-cite" href="flow-named-parts.html#check-K18.3">K18.3</a></span><span class="sb-cn"><a href="flow-parts-in-code.html">Parts in code</a><a class="sb-cite" href="flow-named-parts.html#check-K18.2">K18.2</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)">Kit in the storybook</a></span></span><span class="sb-conn"><b>Changed by</b><span class="sb-cn"><a href="flow-parts-in-code.html" title="`ask part` has one more line (K18.2)">Parts in code</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I see the kit's real parts on every new screen, and before I change a part I know which stories it changes. <b>As a coding agent,</b> I place a part by its name and write only the words inside it, and a wrong name or a missing word stops the build. A part that changes later never changes a story that was already approved.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
@@ -821,6 +842,10 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <a class="sp-card" href="#step-6"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">6</span><b>Change a part once</b></span><span class="sp-c">1 of 1 check proven</span></a>
 <a class="sp-card" href="#step-7"><span class="sp-shot none">No screen: an older kit, in a terminal</span><span class="sp-t"><span class="sp-n">7</span><b>Move over one part at a time</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 </nav>
+<details class="sp-earlier" id="earlier"><summary><b>Earlier decisions</b><span>follows 2</span></summary>
+<div class="sp-dec"><span class="id">D-25</span><span class="hl">A missing or partial screen fails the build for stories not yet approved</span><span class="dt">follows</span><span class="why">the ones approved before this get one summary line, and their next version must pass</span><span class="of"><span>From <a href="flow-reusable-screens.html">Reusable screens</a></span></span></div>
+<div class="sp-dec"><span class="id">D-24</span><span class="hl">An approved story keeps the version of each screen it was approved with</span><span class="dt">follows</span><span class="why">a changed screen is a new version</span><span class="of"><span>From <a href="flow-reusable-screens.html">Reusable screens</a></span></span></div>
+</details>
 <div class="sp-steps">
 <nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="See what a change to a part reaches">1</a><a href="#step-2" title="Ask for a part, ready to place">2</a><a href="#step-3" title="Place it and write only the words">3</a><a href="#step-4" title="What the build refuses">4</a><a href="#step-5" title="Ask for a screen, ready to fill">5</a><a href="#step-6" title="Change a part once">6</a><a href="#step-7" title="Move over one part at a time">7</a></nav>
 <div class="steps">
@@ -1136,7 +1161,7 @@ document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('cli
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 const one=P.has('part')&&document.getElementById(P.get('part'));
-if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used,:scope > .kit-code').forEach(x=>x.remove());
 for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
 one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
 const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}

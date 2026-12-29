@@ -140,6 +140,48 @@ test("a planned table shows its plan, and once it is built every column that cam
   assert.doesNotMatch(build(dir), /return_items\.quantity: planned/);
 });
 
+test("a story plans rules for a whole table, and one the code lacks is listed", () => {
+  const plan = (dir) => put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md")
+    .replace("- id uuid pk\n- return_id", "Rule: unique (return_id, order_item_id) where received_at is null\nRule: unique (id)\nRule: Never changes once the money is back\n- received_at timestamptz\n- id uuid pk\n- return_id")
+    .replace("## import_errors · Import errors\n", "## import_errors · Import errors\nRule: Only the import writes here\n"));
+  const early = keep(shop());
+  plan(early);
+  assert.doesNotMatch(build(early), /differs|has no column/);
+  assert.deepEqual(model(early).tables.return_items.told.map((r) => [r.text, !!r.planned]), [["unique (return_id, order_item_id) where received_at is null", true], ["unique (id)", true], ["Never changes once the money is back", false]]);
+  assert.match(ask(early, "data", NEW).stdout, /rules: unique \(return_id, order_item_id\) where received_at is null \(planned\)/);
+  assert.match(ask(early, "table", "import_errors").stdout, /rules +Only the import writes here/);
+
+  const dir = keep(shop({ built: true }));
+  plan(dir);
+  assert.match(build(dir), /differs {2}return_items: unique \(return_id, order_item_id\) where received_at is null is planned, not built/, "a difference is listed and nothing fails");
+  put(dir, "db/migrations/0004_once.sql", "CREATE UNIQUE INDEX once ON return_items (return_id, order_item_id) WHERE (received_at IS NULL);\nCREATE UNIQUE INDEX own ON return_items (id);\n");
+  assert.doesNotMatch(build(dir), /differs {2}return_items: /);
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md").replace("Rule: unique (id)", "Rule: unique (idd)"));
+  assert.match(build(dir), /return_items has no column idd, which its rule names/);
+});
+
+test("a table no story brings is planned with its reason, and held against the code once it is built", () => {
+  const plan = "\n## audit_rows · Audit rows\nWho changed what.\nPlanned: comes with the move to Postgres.\n- id uuid pk\n- order_id uuid not null > orders\n- said text not null\nRule: unique (order_id, said)\n";
+  const dir = keep(shop());
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md") + plan);
+  assert.match(build(dir), /and 4 planned/);
+  const t = model(dir).tables.audit_rows;
+  assert.deepEqual([t.built, t.origin, t.why, t.stories], [false, null, "comes with the move to Postgres", []]);
+  assert.deepEqual(t.up.map((l) => l.t), ["orders"]);
+  assert.deepEqual(t.told, [{ text: "unique (order_id, said)", planned: true }]);
+  assert.match(read(dir, "kit/index.html"), /1 table no story explains/, "it has its reason, so it isn't listed as unexplained");
+  assert.match(ask(dir, "table", "audit_rows").stdout, /started by +no story: comes with the move to Postgres/);
+
+  put(dir, "db/migrations/0009_audit.sql", "CREATE TABLE audit_rows (id uuid PRIMARY KEY, order_id uuid NOT NULL REFERENCES orders(id), extra text);\n");
+  const out = build(dir);
+  assert.match(out, /differs {2}audit_rows\.said: planned text, not built/);
+  assert.match(out, /differs {2}audit_rows\.extra: built, not planned/);
+  assert.match(out, /differs {2}audit_rows: unique \(order_id, said\) is planned, not built/);
+
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md").replace("Planned: comes with the move to Postgres.", "Planned:"));
+  assert.match(build(dir, { ok: false }), /orders\.md:\d+: say why it is planned/);
+});
+
 test("the SQL reader ends with today's schema, keeps who made a rebuilt table, and says what it can't read", () => {
   const dir = keep(shop());
   put(dir, "db/migrations/0004_more.sql", `-- story: size-guide

@@ -35,7 +35,7 @@ Write the parts below in this order. The build then arranges every page the same
 4. **For you**: the approval, while the story waits for one, and the open questions. Not drawn when nothing waits;
 5. every step in full, under a bar with the step numbers;
 6. what changed, what was decided, what is left out;
-7. **For builders**: roles, key decisions, modules and needs, each a closed row. A part it doesn't know goes here too, under its own `h2`, so give each part one.
+7. **For builders**: roles, key decisions, modules and needs, each a closed row. In a kit whose parts are linked to code, the build adds the first row, **Kit parts in the code**; don't write it. A part it doesn't know goes here too, under its own `h2`, so give each part one.
 
 So a step's `h3` is also its name in the strip: keep it short, and say what the person does.
 
@@ -158,7 +158,8 @@ Pick the other modules from the brief: `decisions` (key-decision strip), `archit
 ## Registries
 
 - `kit/stories/checks.md`: `| ID | Check | Status | Flow |`. The build adds a row, `not started`, for each check a step shows and the brief names. A check on a page that the brief doesn't name, and has no row, fails the build: a mistyped ID or a check nobody approved.
-- `kit/stories/decisions.md`: `| ID | Decision | Date | From |`. Add a row when a question is decided.
+- `kit/stories/decisions.md`: `| ID | Decision | Date | From | About |`. Add a row when a question is decided. About is optional: the tables or plain words it is about (`limits, agents`), so a later story finds it. A decision that no longer holds gets `(superseded by D-n)` in its row. A list without the About column stays as it is.
+- A brief cites earlier decisions under `## Follows`: `- D-12`, or `- changes D-9: <what>` with a question under Open. On the page and in the brief's Decided list, `<li><b>D-12</b></li>` alone gets the list's words. Any other words must mean the same decision: a number used for something else fails the build.
 - `kit/stories/epics.md`: `| Epic | Title | What it's for |`, one row per epic. The first cell is the epic's issue number, or a short name when the tracker is off, and all three cells are needed.
 - `kit/stories/sections.md` (optional): `| Section | Title | What it's for | Icon |`, one row per part of the product, in the order the storybook shows them. The first cell is a short id a brief names in `section:`; the icon is a symbol's name in `kit/icons.svg` without `i-`. No file: stories are grouped by epic.
 

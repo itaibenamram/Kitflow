@@ -107,8 +107,8 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 
 - **Checks table** (`reg`): ID, status and story never wrap and shrink to their content; the check text takes the rest. The story is named ("Money movements · step 3"), never "Flow 11".
   `div(table.reg(tr(th.fit ×3) + tr(td.fit.id + td.fit(span.cst) + td.fit(a.story(span.at))) ×2))`
-- **Decision** (`dec`): Decisions are grouped by the story they were made in. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. A replaced decision is struck through and names the one that replaced it.
-  `.fold(.fh(svg.i.sm + span.meta) + .dec(span.id + span.hl + span.dt + span.why) + .dec.old(span.id + span.hl + span.dt + span.why + span.by))`
+- **Decision** (`dec`): Decisions are grouped by the story they were made in. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. A replaced decision is struck through and names the one that replaced it. The last line says what it is about, what it replaced and which stories follow it, each a link.
+  `.fold(.fh(svg.i.sm + span.meta) + .dec(span.id + span.hl + span.dt + span.why + span.of) + .dec.old(span.id + span.hl + span.dt + span.why + span.by))`
 
 ## Proof
 
@@ -127,8 +127,8 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
   `.menu(.mi.hi(svg.i.sm) + .mi(svg.i.sm) ×2)`
 - **Toast** (`toast`): A toast confirms a copy and nothing else, and leaves on its own.
   `span.toast(svg.i.sm)`
-- **Part panel** (`part-panel`): A panel beside the page, never in its place: the thing itself, its rule, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.
-  `div(.part-panel(.hd(span.mono.xs.faint + span.grow + span.ib(svg.i)) + .bd(.part-live(span.toast(svg.i.sm)) + p.sm + .uses(.h + .u(span.strip.ok + span.t + a.stepn) + .u(span.strip.warn + span.t + a.stepn ×2))) + .ft(span.btn + span.grow + span.xs.mute(span.kbd))))`
+- **Part panel** (`part-panel`): A panel beside the page, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.
+  `div(.part-panel(.hd(span.mono.xs.faint + span.grow + span.ib(svg.i)) + .bd(.part-live(span.toast(svg.i.sm)) + p.sm + .col(span.mono.sm + span.mono.xs.mute) + .uses(.h + .u(span.strip.ok + span.t + a.stepn) + .u(span.strip.warn + span.t + a.stepn ×2))) + .ft(span.btn + span.grow + span.xs.mute(span.kbd))))`
 - **Attention list** (`att-h`): What a page needs from you, grouped by what is wrong, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.
   `.fold(.fh(span.chip.warn) + .att-h + .need(span.nm + span.why + span.grow + span.btn) + .att-h + .need(span.nm(span.cls) + span.why + span.grow + span.btn))`
 

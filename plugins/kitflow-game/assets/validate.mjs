@@ -8,6 +8,7 @@ import { dirname, isAbsolute, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
+import { decisionProblems } from "./decisions.mjs";
 import { lookProblems } from "./look.mjs";
 import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
@@ -97,7 +98,7 @@ export function hasOutsideLink(html, allowedHref) {
 }
 
 const all = (re, s) => [...s.matchAll(re)];
-const blockById = (html, id) => (html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`, "i")) || [])[1];
+export const blockById = (html, id) => (html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`, "i")) || [])[1];
 const codeBlocks = (html = "") =>
   all(/<pre[^>]*class="[^"]*\bcode\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi, html).map((m) => decode(m[1]).replace(/^\n+|\s+$/g, ""));
 const items = (html = "") => all(/<li[^>]*>([\s\S]*?)<\/li>/gi, html).map((m) => text(m[1])).filter(Boolean);
@@ -190,11 +191,13 @@ export function parseFlow(html) {
 // A markdown table row split into cells. "\|" is a literal bar inside a cell, never a column break.
 export const cells = (line) => line.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 
-// Each registry has four columns; checks.md may add two more, Evidence and Verified, when its header names them.
+// Each registry has four columns; checks.md may add two more, Evidence and Verified, and decisions.md one, About, when
+// its header names them.
 // A row with more cells than its table (a "|" in the text) keeps its first and last columns, and the extra text is
 // joined back into the text column, so nothing is lost; the build warns about it. A shorter row reads as empty cells.
 const REGISTRY_WIDTH = 4;
 const CHECKS_WIDTH = 6;
+const DECISIONS_WIDTH = 5;
 
 function registryTable(kitDir, name) {
   const file = join(kitDir, "stories", name);
@@ -207,14 +210,19 @@ function registryTable(kitDir, name) {
       return c.slice(1, c[c.length - 1] === "" ? -1 : undefined);
     });
   const head = all.find((inner) => /^(?:id|#)$/i.test(inner[0] ?? ""));
-  const width = name === "checks.md" && head && head.length >= CHECKS_WIDTH && /evidence/i.test(head[4] ?? "") ? CHECKS_WIDTH : REGISTRY_WIDTH;
+  const width = name === "checks.md" && head && head.length >= CHECKS_WIDTH && /evidence/i.test(head[4] ?? "") ? CHECKS_WIDTH : name === "decisions.md" && /^about$/i.test(head?.[4] ?? "") ? DECISIONS_WIDTH : REGISTRY_WIDTH;
   const lines = all.filter((inner) => inner.length >= REGISTRY_WIDTH && inner[0] && !/^-+$/.test(inner[0]) && !/^(?:id|#)$/i.test(inner[0]));
   return { width, lines };
 }
 
+// In decisions.md with an About column, a row without that cell and with a bar in its text has five cells too. Its date
+// is one cell late.
+const barInText = (name, width, inner) => name === "decisions.md" && width === DECISIONS_WIDTH && inner.length === width && !/^\d{4}-\d\d/.test(inner[2]) && /^\d{4}-\d\d-\d\d$/.test(inner[3]);
+
 function registryRows(kitDir, name) {
   const { width, lines } = registryTable(kitDir, name);
   return lines.map((inner) => {
+    if (barInText(name, width, inner)) return ["", inner[0], `${inner[1]} | ${inner[2]}`, inner[3], inner[4], "", ""];
     const tail = width - 2;
     const fixed = inner.length > width ? [inner[0], inner.slice(1, inner.length - tail).join(" | "), ...inner.slice(inner.length - tail)] : [...inner, ...Array(width - inner.length).fill("")];
     return ["", ...fixed, ""];
@@ -225,7 +233,7 @@ function registryRows(kitDir, name) {
 export function registryProblems(kitDir) {
   return ["checks.md", "decisions.md"].flatMap((name) => {
     const { width, lines } = registryTable(kitDir, name);
-    return lines.filter((inner) => inner.length > width).map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: width }));
+    return lines.filter((inner) => inner.length > width || barInText(name, width, inner)).map((inner) => ({ file: `stories/${name}`, id: inner[0], cells: inner.length, expected: inner.length > width ? width : REGISTRY_WIDTH }));
   });
 }
 
@@ -234,7 +242,7 @@ export function readChecks(kitDir) {
 }
 
 export function readDecisions(kitDir) {
-  return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1], decision: c[2], date: c[3], from: c[4] }));
+  return registryRows(kitDir, "decisions.md").map((c) => ({ id: c[1].replace(/[`*[\]]/g, "").trim(), decision: c[2], date: c[3], from: c[4], about: (c[5] ?? "").split(",").map((a) => a.replace(/`/g, "").trim()).filter((a) => a && !/^[-–—]$/.test(a)) }));
 }
 
 export const problemText =(p) => `row ${p.id} has ${p.cells} cells, expected ${p.expected}. A "|" in the text splits the row; write it as \\|. The storybook still shows the row, with the extra text joined back in.`;
@@ -435,6 +443,25 @@ export function readSchemaSetting(kitDir) {
   const path = v[kind].replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, "");
   if (isAbsolute(path) || path.split("/").includes("..")) return { error: `schema: "${v[kind]}" must be a path inside the project` };
   return { kind, path, ...(existsSync(join(kitDir, "..", path)) ? {} : { error: `schema: there is no ${path} in the project` }) };
+}
+
+// The project's own pages in the sidebar: pages: { Release plan: plan.html } in kit.brief.md, each a file in the kit's
+// folder that the project writes itself. The build links to it and never reads, changes or checks it.
+export function readOwnPages(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.pages;
+  if (v === undefined || v === "") return { pages: [], errors: [], missing: [] };
+  const say = "pages needs a name and a file in the kit's folder for each: pages: { Release plan: plan.html }";
+  if (typeof v !== "object" || Array.isArray(v) || !Object.keys(v).length) return { pages: [], errors: [say], missing: [] };
+  const pages = [], errors = [], missing = [];
+  for (const [title, raw] of Object.entries(v)) {
+    const file = String(raw).replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!/^[\w./ -]+\.html$/i.test(file) || isAbsolute(file) || file.split("/").includes("..")) { errors.push(`pages: "${raw}" is no page in the kit's folder; ${say}`); continue; }
+    if (/^(?:index|kit)\.html$|^(?:flow|screen)-/i.test(file) || existsSync(join(kitDir, "src", file))) { errors.push(`pages: ${file} is a page Kitflow writes and is in the sidebar already`); continue; }
+    if (pages.some((p) => p.file === file)) { errors.push(`pages: ${file} is named twice`); continue; }
+    if (!existsSync(join(kitDir, file))) missing.push(`pages: there is no ${file} in the kit's folder yet, so its link opens nothing`);
+    pages.push({ file, route: `page-${file.replace(/\.html$/i, "")}`, title });
+  }
+  return { pages, errors, missing };
 }
 
 // Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
@@ -1017,6 +1044,9 @@ export function validate(kitDir) {
   if (tracker?.error) err("kit.brief.md", tracker.error);
   const schema = existsSync(join(kitDir, "schema.mjs")) ? null : readSchemaSetting(kitDir);
   if (schema?.error) err("kit.brief.md", schema.error);
+  const own = readOwnPages(kitDir);
+  own.errors.forEach((m) => err("kit.brief.md", m));
+  own.missing.forEach((m) => warn("kit.brief.md", m));
   for (const p of lookProblems(kitDir)) err(p.file, p.message);
   const epics = readEpics(kitDir);
   const level = readProof(kitDir);
@@ -1293,6 +1323,13 @@ export function validate(kitDir) {
     const linked = checkLinks(readLinks(kitDir), { stories: new Set([...briefs, ...pages, ...named]), checks: new Set(checkRows.keys()), decisions: new Set(decisionRows.map((d) => d.id)) });
     errors.push(...linked.errors);
     warnings.push(...linked.warnings);
+  }
+  // Decisions (decisions.mjs): a number that means two things, a change nobody is asked about, a lost replacement.
+  {
+    const found = decisionProblems(kitDir);
+    errors.push(...found.errors);
+    warnings.push(...found.warnings);
+    notes.push(...found.notes);
   }
   if (drawnBefore.length) notes.push(`screens: ${drawnBefore.length === 1 ? "1 story was" : `${drawnBefore.length} stories were`} approved before every step had to show a full screen: ${drawnBefore.join(", ")}. The next version of each must.`);
   return { errors, warnings, notes };

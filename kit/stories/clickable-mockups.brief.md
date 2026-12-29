@@ -8,8 +8,9 @@ roles: [product owner, coding agent]
 sources:
   - Itai (2026-12-29), "clickable app mockups, which would make it more like a Figma alternative, is great. Obviously, agent native, token efficient"
   - Itai (2026-12-28), "we are once step from being able to have app mock ups just from stories"
+  - Itai (2026-12-29), "Make it part of mockups", on moving shared example people and numbers into this story
   - A working sketch made from the screens of five Sunup stories, on phone and desktop
-depends_on: [flow-reusable-screens (D-24), flow-named-parts (K18.3), flow-visual-story-page]
+depends_on: [flow-reusable-screens (D-24), flow-named-parts (K18.3), flow-visual-story-page, flow-agent-commands]
 stores_data: no
 epic: 35
 section: pages
@@ -22,7 +23,7 @@ version: 1
 
 ## Story
 
-As a product owner, I press through a story the way a person would, on my phone or on a desktop, and then through the whole app, before any of it is built. As a coding agent, I say where a button leads in a few words, and the build tells me about a wrong path or a screen nobody can reach. The mockup is always the stories' own screens, so there is no second copy to keep up to date.
+As a product owner, I press through a story the way a person would, on my phone or on a desktop, and then through the whole app, before any of it is built. As a coding agent, I say where a button leads in a few words, and the build tells me about a wrong path, a screen nobody can reach, or an example number that changes from one screen to the next. The mockup is always the stories' own screens, so there is no second copy to keep up to date.
 
 ## Screens
 
@@ -36,6 +37,7 @@ Starts from: Storybook › a story › Play
 6. **Send it to someone.** The app mockup is one file that opens with no connection. On a phone it fills the screen. It holds only the screens, without your checks, decisions or notes. (K20.8)
 7. **Say where a button leads.** The agent writes one line on a step, with the words on the button and the step it opens. The line covers phone and desktop. The app's tabs are linked once, on the app screen, for every story. (K20.9)
 8. **Let the build check the paths.** The build stops at a link whose words are not on the screen, a link to a step that doesn't exist, and, in a new story, a screen nobody can reach. An agent can ask for the paths as a few lines of text, without opening a page. (K20.10, K20.11)
+9. **Keep the example the same from screen to screen.** Home says groceries cost one amount, and the screen it opens says another. The build compares the two screens of every link and names both amounts, so the agent corrects the story it is drawing before you see it. It also notices when you press one fund and another one opens. There is no list of examples to keep: the screens already drawn are the example. (K20.12, K20.13)
 
 Checks:
 
@@ -50,6 +52,8 @@ Checks:
 - K20.9 one line on a step links controls by their words on every device; one line on an app screen links it for every story
 - K20.10 a link to missing words or a missing step fails the build with the closest match, and so does an unreachable step in a story for approval that has links
 - K20.11 `ask play <story>` prints the paths, and `ask play` alone prints the controls and screens the app still lacks
+- K20.12 for two linked screens that show the same words with different amounts, or a pressed row that opens another row's screen, the build warns and names both stories, steps and values
+- K20.13 the warning never fails the build; it names the story still open to change, and two approved stories that differ get one summary line
 
 ## Modules
 
@@ -57,12 +61,18 @@ Checks:
 - **On an app screen** the line sits once in its file, and names screens: `Home: home; Spending: spending`. A link changes nothing you see, so it can be added to an approved screen without a new version.
 - **What happens by itself:** `data-then="4: Grok marks it Time to buy"`.
 - **What can be pressed** is the whole kit part around the words, so a row works anywhere on it.
+- **What is compared.** Only screens joined by a link, on the same device, and only words that stand beside one amount on both. Amounts that differ for a reason, such as two months, usually stand beside different words.
 - **No second copy.** Play shows the frames on the story's own page. The app mockup, `kit/app.html`, is written by the build from the same pages, like the storybook.
 - **Cost.** The sketch's 26 screens needed 67 links besides the tabs, bell and account button, between two and three a screen. A link is a few words, and no screen was drawn again.
 
+## What we measured
+
+- Tried on the sketch's 26 screens. Six differences came up between linked screens: five were real (money in, housing, groceries, the amount over a usual month, and a fund that opened another fund) and one was not (what dining cost against how much it was over). That is why a difference warns and never stops the build.
+- Of ten contradictions another project's agent reported between its stories, shared examples would have caught none. This makes the mockup believable; it does not replace following earlier decisions.
+
 ## Code hygiene
 
-- `core/assets/play.mjs` (NEW) reads the links, finds their controls, holds the player and answers `ask play`
+- `core/assets/play.mjs` (NEW) reads the links, finds their controls, holds the player and compares the examples on linked screens, and answers `ask play`
 - `core/assets/screens.mjs` (changed) carries an app screen's links into the steps drawn on it, and leaves them out of the approved look
 - `core/assets/story-page.mjs` (changed) the Play button
 - `core/assets/storybook.mjs` (changed) Try the app in the sidebar
@@ -74,6 +84,12 @@ Checks:
 - `tests/play.test.mjs` (NEW) one test per check; `tests/smoke.test.mjs` (changed) pressing through on phone and desktop
 - Migration: none. A page without links builds the same screens as today.
 
+## Follows
+
+- D-24: links are not part of an approved screen's look, so adding one needs no new version
+- D-25: an unreachable screen follows the same rule, failing only stories not yet approved
+- D-38: `ask play` is a verb of the one command, brought by its own module
+
 ## Connects to
 
 - changes flow-visual-story-page: Play joins the strip of screens
@@ -81,6 +97,7 @@ Checks:
 
 ## Left out
 
+- A list of shared example people and amounts. It would be a second record to keep up to date.
 - Typing in a field, filters that really filter, and saved changes. Each screen shows what its story drew.
 - Drawing or moving things by hand in the mockup. Changes go through the story, so the mockup can't drift from it.
 - Pinned comments on a screen. A likely next step.
@@ -88,10 +105,12 @@ Checks:
 
 ## Assumed
 
-- Kitflow 0.41.0, after the padding fix and the update command in 0.40.0.
-- Screens from different stories can show different example numbers. The mockup shows them as drawn and doesn't correct them.
+- Kitflow 0.45.0, after the project adapters in 0.44.0.
+- The mockup shows every screen as drawn. A different number is corrected in its story, never in the mockup.
+- An approved story keeps its numbers until its next version.
 
 ## Open
 
 - Should a new story fail the build when one of its screens can't be reached? Proposed: yes, once the story has links. Older stories are not affected.
 - Should the app mockup include stories still waiting for your approval? Proposed: no. You play those from their own page, and they join the app when you approve them.
+- Should a link also say what the button changes, the "Does" line you approved earlier? Proposed: no, only where it leads. In the trial for following decisions, agents found all 16 planted contradictions without a lookup, so there is no sign yet that the extra line would help.
