@@ -132,6 +132,19 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - **Attention list** (`att-h`): What a page needs from you, grouped by what is wrong, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.
   `.fold(.fh(span.chip.warn) + .att-h + .need(span.nm + span.why + span.grow + span.btn) + .att-h + .need(span.nm(span.cls) + span.why + span.grow + span.btn))`
 
+## Playing a story
+
+- **Player** (`play`): One bar, then the app’s own screen at its real size. The bar says which story and which screen, and holds Back, Show links, the device and Start again. Nothing else sits beside the screen.
+  `.play(.play-bar(span.btn(svg.i.sm) + span.at(span.now) + span.grow + span.btn + span.seg + span.btn + span.ib(svg.i)) + .play-stage(.pad.col(.row(span.grow + span.btn.lit))))`
+- **What can be pressed** (`lit`): While Show links is on, everything that leads somewhere is outlined, the whole part and not only its words. A dashed line marks the thing just pressed that leads nowhere yet.
+  `.row.wrap(span.btn.lit + span.chip.line.lit.off)`
+- **Go on** (`play-next`): What happens without a press is a button that says it in words. A story without links has Back, its place and Next in the same spot.
+  `.col(span.play-next(span.btn.primary(svg.i.sm)) + span.play-next(span.btn.dis + span.n + span.btn.primary))`
+- **Leads nowhere yet** (`play-note`): A press that leads nowhere names what was pressed, and leaves by itself after four seconds. It is never an error.
+  `span.play-note(span.more)`
+- **Mockup menu on a phone** (`play-dot`): On a phone the screen is full, and one round button opens what the bar holds on a desktop. It moves above a sheet the app opens, and can be dragged off anything it covers.
+  `div(.play-sheet(.in(.play-row(svg.i + span.t) ×4))) + div(span.play-dot(svg.i))`
+
 ## Empty, error
 
 - **Empty state** (`empty`): An empty Needs you says what is true, it doesn't hide. No results repeats the filters and offers one way out.
@@ -159,7 +172,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `play-phone` `play-foot`
 
 ## Icons
 

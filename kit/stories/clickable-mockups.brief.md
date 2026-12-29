@@ -109,8 +109,12 @@ Checks:
 - The mockup shows every screen as drawn. A different number is corrected in its story, never in the mockup.
 - An approved story keeps its numbers until its next version.
 
+## Decided
+
+- D-56 Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected
+- D-57 The whole-app mockup holds approved and shipped stories only; a story still for approval plays from its own page
+- D-58 A link says only where a control leads, not what it changes
+
 ## Open
 
-- Should a new story fail the build when one of its screens can't be reached? Proposed: yes, once the story has links. Older stories are not affected.
-- Should the app mockup include stories still waiting for your approval? Proposed: no. You play those from their own page, and they join the app when you approve them.
-- Should a link also say what the button changes, the "Does" line you approved earlier? Proposed: no, only where it leads. In the trial for following decisions, agents found all 16 planted contradictions without a lookup, so there is no sign yet that the extra line would help.
+- Approve the drawn screens, or mark changes on them.

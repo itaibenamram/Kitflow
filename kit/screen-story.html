@@ -667,6 +667,41 @@ html .page .needs .chip { white-space: nowrap; }
 .dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
 .dec .of a { color: var(--acc); }
 .frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
+
+/* Playing a story or the whole app (flow 20): a bar, then the app's own screens. What the player adds floats over
+   them at the foot. On a phone there is no bar: the screen is full and one round button opens the same things. */
+.play { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.play-bar { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.play-bar > .at { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.play-bar > .at > * { flex: none; } .play-bar > .at > .now { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+.play-bar .btn[aria-pressed="true"] { background: var(--selb); border-color: var(--sel); color: var(--sel); }
+.play-stage { position: relative; min-height: 0; overflow: hidden; background: var(--sunk); }
+.play-stage > .app { background: var(--bg); }
+.play-stage > .play-phone { margin: 18px auto 0; }
+.play-phone { position: relative; width: 406px; height: 860px; border: 8px solid var(--ink); border-radius: 34px; overflow: hidden; background: var(--bg); }
+.play-phone > .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
+.play-stage > .part-panel { box-shadow: var(--sh); }
+.play-foot { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 0 14px; }
+.frame.phone > .play-foot { bottom: 86px; padding-right: 70px; }
+/* What can be pressed, while Show links is on, and the thing just pressed that leads nowhere. */
+.lit { outline: 2px solid var(--sel); outline-offset: 2px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--sel) 9%, transparent) !important; }
+.lit.off { outline: 2px dashed var(--mute); background: none !important; }
+tr.lit, .nav.lit { outline-offset: -2px; } .list-row.lit { outline-offset: -1px; }
+/* Go on: what happens by itself, or Back and Next in a story without links. */
+.play-next { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 6px 6px 16px; border: 1px solid var(--line2); border-radius: 24px; background: var(--panel); box-shadow: var(--sh); font-size: var(--fs-sm); color: var(--ink2); }
+.play-next:has(> .btn:first-child) { padding-left: 6px; } .play-next .btn { height: 34px; border-radius: 17px; }
+.play-next .n { font-variant-numeric: tabular-nums; color: var(--mute); white-space: nowrap; }
+.frame.phone .play-next .btn { height: 44px; border-radius: 22px; }
+/* Pressed, and it leads nowhere. */
+.play-note { display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 10px 14px; border-radius: var(--r-lg); background: var(--ink); color: var(--bg); box-shadow: var(--sh); font-size: var(--fs-sm); }
+.play-note b { font-weight: 600; } .play-note .more { opacity: .72; white-space: nowrap; }
+/* The one round button of a phone, and the sheet it opens. It moves up when the app opens a sheet of its own. */
+.play-dot { position: absolute; right: 14px; bottom: 86px; z-index: 2; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: var(--sh); }
+.play-sheet { position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; background: rgb(0 0 0 / .32); }
+.play-sheet > .in { max-height: 88%; overflow: hidden; padding: 14px 16px 26px; border-radius: 18px 18px 0 0; background: var(--panel); display: grid; gap: 2px; }
+.play-row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; border-top: 1px solid var(--line); color: var(--ink); }
+.play-row > .t { flex: 1; min-width: 0; display: grid; } .play-row > .t > .xs { color: var(--mute); } .play-row > .i { color: var(--mute); flex: none; }
+.play-row > .n { color: var(--mute); font-variant-numeric: tabular-nums; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -784,7 +819,7 @@ html .step>.frame.phone{order:-1}}
   </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>
-  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-connected-stories.html">See which stories each story builds on, and which build on it</a></td><td>v2</td><td>shipped</td></tr><tr><td><a href="flow-reusable-screens.html">Draw a story from the app's full screens, and write only what changed</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-verified-checks.html">Trust that every check was really verified</a></td><td>v3</td><td>shipped</td></tr><tr><td><a href="flow-visual-story-page.html">Open a story on its screens, with what needs me first and the builder's parts folded</a></td><td>v3</td><td>shipped</td></tr></table>
+  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-clickable-mockups.html">Press through the app before it is built</a></td><td>v5</td><td>for approval</td></tr><tr><td><a href="flow-connected-stories.html">See which stories each story builds on, and which build on it</a></td><td>v2</td><td>shipped</td></tr><tr><td><a href="flow-reusable-screens.html">Draw a story from the app's full screens, and write only what changed</a></td><td>v1</td><td>shipped</td></tr><tr><td><a href="flow-verified-checks.html">Trust that every check was really verified</a></td><td>v3</td><td>shipped</td></tr><tr><td><a href="flow-visual-story-page.html">Open a story on its screens, with what needs me first and the builder's parts folded</a></td><td>v3</td><td>shipped</td></tr></table>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];

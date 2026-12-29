@@ -57,3 +57,6 @@
 | D-53 | If the trial shows no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions | 2026-12-29 | flow-follow-decisions |
 | D-54 | A linked component that is gone gives a warning and doesn't stop the build | 2026-12-29 | flow-parts-in-code |
 | D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |
+| D-56 | Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected | 2026-12-29 | flow-clickable-mockups |
+| D-57 | The whole-app mockup holds approved and shipped stories only; a story still for approval plays from its own page | 2026-12-29 | flow-clickable-mockups |
+| D-58 | A link says only where a control leads, not what it changes | 2026-12-29 | flow-clickable-mockups |

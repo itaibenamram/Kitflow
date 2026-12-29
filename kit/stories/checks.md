@@ -164,3 +164,16 @@
 | K22.5 | links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds | done | flow-parts-in-code | tests/parts-in-code.test.mjs › K22.5 links under a folder that isn't beside the kit are not checked, and the build prints one note per folder | pass 2026-12-29 by agent |
 | K22.6 | story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app | done | flow-parts-in-code | tests/instructions.test.mjs › K22.6 story-build finds a part's component before it builds one and links it, and kit-build and the drift audit link what they find | pass 2026-12-29 by agent |
 | K22.7 | a kit with no link, and a game's kit, build the same pages as before, with no new warning | done | flow-parts-in-code | tests/parts-in-code.test.mjs › K22.7 a kit with no link builds the same pages as before, and a game's kit never reads one | pass 2026-12-29 by agent |
+| K20.1 | a story's Play opens its first screen at real size, on phone and desktop, using the frames already on the page | not started | flow-clickable-mockups |  |  |
+| K20.2 | a story with no links plays its steps in order with Next and Back, and its page needs no change | not started | flow-clickable-mockups |  |  |
+| K20.3 | pressing a linked control opens its step; Close and Back return to the screen before, scrolled where it was | not started | flow-clickable-mockups |  |  |
+| K20.4 | pressing a control with no link names it, shows the links that work, and adds it to a list that can be copied | not started | flow-clickable-mockups |  |  |
+| K20.5 | a step that follows without a press shows what happens on a button that leads to it | not started | flow-clickable-mockups |  |  |
+| K20.6 | the app mockup opens on the app's first screen, uses the newest version of each app screen, and includes approved and shipped stories only | not started | flow-clickable-mockups |  |  |
+| K20.7 | a story starts from the control named in its "Starts from"; when that control isn't found, the build says so and the story opens from a list | not started | flow-clickable-mockups |  |  |
+| K20.8 | the app mockup is one file that works offline, fills a phone's screen, and holds no check, decision or note | not started | flow-clickable-mockups |  |  |
+| K20.9 | one line on a step links controls by their words on every device; one line on an app screen links it for every story | not started | flow-clickable-mockups |  |  |
+| K20.10 | a link to missing words or a missing step fails the build with the closest match, and so does an unreachable step in a story for approval that has links | not started | flow-clickable-mockups |  |  |
+| K20.11 | ask play <story> | not started | flow-clickable-mockups |  |  |
+| K20.12 | for two linked screens that show the same words with different amounts, or a pressed row that opens another row's screen, the build warns and names both stories, steps and values | not started | flow-clickable-mockups |  |  |
+| K20.13 | the warning never fails the build; it names the story still open to change, and two approved stories that differ get one summary line | not started | flow-clickable-mockups |  |  |

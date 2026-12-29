@@ -6,19 +6,19 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
 <meta name="kit:version" content="1.12">
-<title>Kitflow design kit · v1.12</title>
+<title>Kitflow design kit · v1.13</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b>Kitflow design kit</b><span class="chip line">v1.12 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.13 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#playing">Playing</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.12</h1>
+  <h1>Kitflow design kit · v1.13</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
@@ -46,7 +46,7 @@
     <figure data-part="lk" class="surface pad full">
       <h3>Kit and app, side by side</h3>
       <div class="lks"><kit-part name="lk"><div class="lk"><div class="w"><b><kit-slot name="what">Card corners</kit-slot></b><span class="mono xs mute"><kit-slot name="value">--r</kit-slot></span></div><div class="s"><span class="k">Kit</span><kit-slot name="kit"><i style="border-radius:12px"></i>12px</kit-slot></div><div class="s"><span class="k">App</span><kit-slot name="app"><i style="border-radius:7px"></i>7px</kit-slot></div></div></kit-part></div>
-      <figcaption><span class="new">new</span> One value where the kit and the app differ. <b>Neither side is marked wrong</b>, because which one is right is the owner's choice.</figcaption>
+      <figcaption>One value where the kit and the app differ. <b>Neither side is marked wrong</b>, because which one is right is the owner's choice.</figcaption>
     </figure>
     <figure data-part="mono" class="surface pad">
       <h3>Type</h3>
@@ -172,12 +172,12 @@
       <div class="shell-side" style="border:0;border-radius:var(--r)">
         <a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a>
       </div>
-      <figcaption><span class="new">new</span> The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
+      <figcaption>The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
     </figure>
     <figure data-part="back" class="surface pad">
       <h3>Way back</h3>
       <div class="row"><a class="back"><svg class="i sm"><use href="#i-arrow-left"/></svg>Buy plans</a><b>Sunup design kit</b></div>
-      <figcaption><span class="new">new</span> <b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
+      <figcaption><b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
     </figure>
   </div>
 
@@ -359,7 +359,7 @@
         <div class="dec"><span class="id">D-11</span><span class="hl">A curated 36-icon picker with a neutral fallback</span><span class="dt">Nov 22</span><span class="why">Searchable, scrollable grid inside Add and Edit: 6 columns on desktop, 5 on phone, about 3 rows visible.</span><span class="of"><span>About icons, categories</span><span>Replaces D-6</span><span>Followed by <a>Category settings</a>, <a>Spending categories</a></span></span></div>
         <div class="dec old"><span class="id">D-6</span><span class="hl">A curated icon picker of about 30 to 40 icons</span><span class="dt">Nov 22</span><span class="why">Keep system buckets (Uncategorized, Refunds) locked and non-removable.</span><span class="by">superseded by D-11</span></div>
       </div>
-      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it. <span class="new">new</span> The last line says <b>what it is about</b>, what it replaced and which stories follow it, each a link.</figcaption>
+      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it. The last line says <b>what it is about</b>, what it replaced and which stories follow it, each a link.</figcaption>
     </figure>
   </div>
 
@@ -407,12 +407,41 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
     <figure data-part="part-panel" class="surface pad full">
       <h3>Part panel</h3>
       <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="col" style="gap:4px"><b>In the code</b><span class="mono sm">Toast</span><span class="mono xs mute">src/ui/toast.tsx</span></div><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
-      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
+      <figcaption><b>A panel beside the page</b>, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
     </figure>
     <figure data-part="att-h" class="surface pad full">
       <h3>Attention list</h3>
       <div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">2</span></div><div class="att-h">No story uses it</div><div class="need"><span class="nm">Monthly cash flow</span><span class="why">never drawn in a story</span><span class="grow"></span><span class="btn">Open</span></div><div class="att-h">Stories draw it, the kit doesn't explain it</div><div class="need"><span class="nm"><span class="cls">feed-day</span></span><span class="why">in 10 stories</span><span class="grow"></span><span class="btn">Show where</span></div></div>
-      <figcaption><span class="new">new</span> What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
+      <figcaption>What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="playing">Playing a story</h2>
+  <div class="spec">
+    <figure data-part="play" class="surface pad full">
+      <h3>Player</h3>
+      <div class="play" style="height:230px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden"><div class="play-bar"><span class="btn"><svg class="i sm"><use href="#i-arrow-left"/></svg>Back</span><span class="at"><b>Spending categories</b><span class="now">Open every category from Spending</span></span><span class="grow"></span><span class="btn" aria-pressed="true">Show links</span><span class="seg"><button aria-pressed="true">Desktop</button><button>Phone</button></span><span class="btn">Start again</span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="play-stage"><div class="pad col" style="background:var(--bg);height:100%"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn lit">All categories</span></div></div></div></div>
+      <figcaption><span class="new">new</span> <b>One bar, then the app’s own screen</b> at its real size. The bar says which story and which screen, and holds Back, Show links, the device and Start again. Nothing else sits beside the screen.</figcaption>
+    </figure>
+    <figure data-part="lit" class="surface pad">
+      <h3>What can be pressed</h3>
+      <div class="row wrap" style="gap:14px"><span class="btn lit">All categories</span><span class="chip line lit off">6 months</span></div>
+      <figcaption><span class="new">new</span> While Show links is on, <b>everything that leads somewhere is outlined</b>, the whole part and not only its words. A dashed line marks the thing just pressed that leads nowhere yet.</figcaption>
+    </figure>
+    <figure data-part="play-next" class="surface pad">
+      <h3>Go on</h3>
+      <div class="col" style="justify-items:start;gap:12px"><span class="play-next"><span>What happens next</span><span class="btn primary">Your agent sorts it as Dining<svg class="i sm"><use href="#i-arrow-right"/></svg></span></span><span class="play-next"><span class="btn dis">Back</span><span class="n">1 of 5</span><span class="btn primary">Next</span></span></div>
+      <figcaption><span class="new">new</span> <b>What happens without a press</b> is a button that says it in words. A story without links has Back, its place and Next in the same spot.</figcaption>
+    </figure>
+    <figure data-part="play-note" class="surface pad">
+      <h3>Leads nowhere yet</h3>
+      <span class="play-note"><span><b>Generic market</b> isn’t linked to a screen yet.</span><span class="more">2 so far</span></span>
+      <figcaption><span class="new">new</span> A press that leads nowhere <b>names what was pressed</b>, and leaves by itself after four seconds. It is never an error.</figcaption>
+    </figure>
+    <figure data-part="play-dot" class="surface pad">
+      <h3>Mockup menu on a phone</h3>
+      <div style="position:relative;height:300px;border-radius:var(--r);overflow:hidden;background:var(--sunk)"><div class="play-sheet"><div class="in"><b>Every category, with both comparisons</b><div class="play-row"><svg class="i"><use href="#i-arrow-left"/></svg><span class="t">Back one screen</span></div><div class="play-row"><svg class="i"><use href="#i-link"/></svg><span class="t">Show links</span><span class=switch></span></div><div class="play-row"><svg class="i"><use href="#i-refresh"/></svg><span class="t">Start again</span></div><div class="play-row"><svg class="i"><use href="#i-close"/></svg><span class="t">Close the mockup</span></div></div></div></div><div style="position:relative;height:60px"><span class="play-dot" style="bottom:4px"><svg class="i"><use href="#i-play"/></svg></span></div>
+      <figcaption><span class="new">new</span> On a phone the screen is full, and <b>one round button</b> opens what the bar holds on a desktop. It moves above a sheet the app opens, and can be dragged off anything it covers.</figcaption>
     </figure>
   </div>
 
