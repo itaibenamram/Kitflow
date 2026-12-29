@@ -25,6 +25,12 @@ function append(dir, file, line) {
   writeFileSync(p, `${readFileSync(p, "utf8").trimEnd()}\n${line}\n`);
 }
 
+// The page shows the check too: a row whose check no step shows is an error of its own.
+function draw(dir, id) {
+  const p = join(dir, "src/flow-local-api.html"), page = readFileSync(p, "utf8");
+  writeFileSync(p, page.replace(/<span class="check" data-check=/, `<span class="check" data-check="${id}">${id} pipe a into b</span>$&`));
+}
+
 test("a row splits on bars, but a backslash-escaped bar is a literal bar", () => {
   assert.deepEqual(cells("| L6.9 | pipe `a \\| b` into it | done | flow-local-api |"), ["", "L6.9", "pipe `a | b` into it", "done", "flow-local-api", ""]);
   assert.deepEqual(cells("| a | b"), ["", "a", "b"]);
@@ -32,6 +38,7 @@ test("a row splits on bars, but a backslash-escaped bar is a literal bar", () =>
 
 test("an escaped bar stays in the check, the decision and the epic, with no warning (K1.10)", () => {
   const dir = relayCopy();
+  draw(dir, "L6.9");
   append(dir, "checks.md", "| L6.9 | pipe `a \\| b` into the key list | not started | flow-local-api |");
   append(dir, "decisions.md", "| D-8 | Keys print as prefix \\| label | 2026-11-02 | flow-local-api |");
   append(dir, "epics.md", "| 9 | Billing \\| invoices | What Relay costs |");
@@ -48,6 +55,7 @@ test("an escaped bar stays in the check, the decision and the epic, with no warn
 
 test("a row with extra cells warns with its ID and the fix, and keeps its text, status and story (K1.10)", () => {
   const dir = relayCopy();
+  draw(dir, "L6.9");
   append(dir, "checks.md", "| L6.9 | pipe a | b into the key list | not started | flow-local-api |");
   append(dir, "decisions.md", "| D-8 | Keys print as prefix | label | or | name | 2026-11-02 | flow-local-api |");
   assert.deepEqual(readChecks(dir).get("L6.9"), { check: "pipe a | b into the key list", status: "not started", flow: "flow-local-api", evidence: "", verified: "" });

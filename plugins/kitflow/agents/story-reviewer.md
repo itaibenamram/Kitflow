@@ -42,4 +42,4 @@ FINDINGS:
 - [should] ...
 ```
 
-At most 10 findings, the most important first. One finding that holds for several steps is one finding: name the steps.
+At most 10 findings, the most important first; never leave out a `[must]`, and say how many others you left out. One finding that holds for several steps is one finding: name the steps.

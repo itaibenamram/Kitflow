@@ -577,7 +577,8 @@ const builtNotProven = (dir) => {
   edit("stories/local-api.brief.md", /^status: .*$/m, "status: approved");
   edit("stories/checks.md", "| ID | Check | Status | Flow |\n| --- | --- | --- | --- |", "| ID | Check | Status | Flow | Evidence | Verified |\n| --- | --- | --- | --- | --- | --- |");
   edit("stories/checks.md", /\| [^|]+ \| flow-local-api \|$/gm, "| done | flow-local-api | | |");
-  edit("stories/checks.md", /(\| L6\.1 .*flow-local-api \|) \| \|$/m, "$1 kit.brief.md | pass 2026-12-01 @a1b2c3d by agent |");
+  writeFileSync(join(dir, "page.png"), "png");
+  edit("stories/checks.md", /(\| L6\.1 .*flow-local-api \|) \| \|$/m, "$1 page.png | pass 2026-12-01 @a1b2c3d by agent |");
 };
 
 test("built, not proven: one line on home opens to each story with its reason, under the name on a phone (K2.4, K2.13)", { skip }, async () => {
@@ -604,7 +605,7 @@ test("a proof chip opens to its evidence, result, date and who, with no commit (
       const chip = page.locator('[data-by="story"] [data-ev="L6.1"]');
       await chip.click();
       const text = await page.locator('[data-by="story"] #ev-L6\\.1').innerText();
-      assert.match(text, /kit\.brief\.md[\s\S]*pass · Dec 1 · by agent/);
+      assert.match(text, /page\.png[\s\S]*pass · Dec 1 · by agent/);
       assert.doesNotMatch(text, /@|a1b2c3d/);
       if (process.env.KITFLOW_SHOTS) await page.screenshot({ path: join(process.env.KITFLOW_SHOTS, `chip-${viewport.width}.png`) });
     }, builtNotProven);

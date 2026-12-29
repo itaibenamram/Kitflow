@@ -559,7 +559,7 @@ test("opening a brief-only story shows the brief rendered; once the flow page ex
   writeFileSync(join(dir, "src/flow-watchlist.html"), flow);
   const b = join(dir, "stories/watchlist.brief.md");
   const hand = readFileSync(join(dir, "stories/hand-off.brief.md"), "utf8");
-  writeFileSync(b, readFileSync(b, "utf8").replace(/^preset: ux$/m, `preset: ${hand.match(/^preset: (.*)$/m)[1]}`).replace("stores_data: yes", "stores_data: no"));
+  writeFileSync(b, readFileSync(b, "utf8").replace(/^preset: ux$/m, `preset: ${hand.match(/^preset: (.*)$/m)[1]}`).replace("stores_data: yes", "stores_data: no").replace(/ \(L7\.[^)]*\)/g, ""));
   const run = build(dir);
   assert.equal(run.status, 0, run.stdout);
   const s = dataOf(readFileSync(join(dir, "index.html"), "utf8")).stories.find((x) => x.slug === "watchlist");

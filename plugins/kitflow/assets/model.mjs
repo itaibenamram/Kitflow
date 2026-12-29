@@ -110,7 +110,9 @@ export function refreshSchema(kitDir) {
   const r = spawnSync(process.execPath, [join(kitDir, READER)], { cwd: join(kitDir, ".."), encoding: "utf8", timeout: 60000 });
   for (const n of existsSync(join(kitDir, "map")) ? readdirSync(join(kitDir, "map")) : []) if (n === `schema.json.${r.pid}`) rmSync(join(kitDir, "map", n));
   const said = (s) => (s ?? "").split("\n").map((l) => l.trimEnd()).filter(Boolean);
-  if (r.status === 0 && !existsSync(join(kitDir, SCHEMA))) out.errors.push(`kit/${READER} ran and wrote no kit/${SCHEMA}; it has to end with writeSchema()`);
+  // Ended well and wrote nothing: what is there, if anything, is the last read.
+  const stale = () => { try { return changedSince(kitDir, readSchema(kitDir)).length > 0; } catch { return true; } };
+  if (r.status === 0 && stale()) out.errors.push(`kit/${READER} ran and wrote no new kit/${SCHEMA}, so the data model ${kept()}; it has to end with writeSchema()`);
   else if (r.status === 0) out.lines.push(...again, ...said(r.stdout), ...said(r.stderr));
   else {
     const all = said(r.stderr), why = r.error?.code === "ETIMEDOUT" ? "it ran for more than a minute" : all.find((l) => /^\S*Error\b/.test(l)) ?? all.at(-1) ?? `it ended with ${r.status ?? r.signal}`;
