@@ -6,16 +6,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="kit:type" content="brief">
-<meta name="kit:preset" content="blueprint">
+<meta name="kit:type" content="flow">
 <meta name="kit:status" content="for approval">
 <meta name="kit:version" content="1">
+<meta name="kit:preset" content="blueprint">
 <meta name="kit:epic" content="62">
 <meta name="kit:issues" content="89">
-<meta name="kit:screens" content="5">
-<meta name="kit:checks" content="7">
-<meta name="kit:open" content="2">
-<title>Brief · Link each kit part to its code</title>
+<title>Flow · Link each kit part to its code</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -821,43 +818,275 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 </svg>
 
 <div class="kit-bar"><a class="kit-home" href="index.html#flow-parts-in-code"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
-  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">brief · v1 · story 22</span>
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.12 · flow 22</span>
   <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <header class="sp-head">
+<header class="sp-head">
 <h1>Link each kit part to its code</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 5 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/89" target="_blank" rel="noopener">#89</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 4 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 7 proven · 7 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/89" target="_blank" rel="noopener">#89</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 4 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a><a class="sb-cite" href="flow-kit-in-storybook.html#check-K15.11">K15.11</a></span><span class="sb-cn"><a href="flow-named-parts.html">Named parts</a><a class="sb-cite" href="flow-named-parts.html#check-K18.2">K18.2</a></span><span class="sb-cn"><a href="flow-agent-commands.html">Agent commands</a><a class="sb-cite" href="index.html#decisions-D-49">D-49</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-kit-in-storybook.html" title="the part's panel and `ask part` name the component">Kit in the storybook</a></span></span></div>
 </header>
+<p class="story"><b>As a coding agent,</b> I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one. <b>As a product owner,</b> I see which parts of the kit exist in the app, and I hear about it when one is gone.</p>
+<nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
+<a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>See where a part lives in the app</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>Build a story from the parts that exist</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot none">No screen: a question an agent asks in a terminal</span><span class="sp-t"><span class="sp-n">3</span><b>Ask for a part</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">4</span><b>Hear about a component that is gone</b></span><span class="sp-c">2 checks</span></a>
+<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: the attribute and the lines that change in the instructions</span><span class="sp-t"><span class="sp-n">5</span><b>Link a part when its component is built</b></span><span class="sp-c">2 checks</span></a>
+</nav>
+<section class="sp-you" id="open">
+<h2>For you</h2>
+<ol class="open-q"><li>Approve this story, or mark changes on it.</li></ol>
+</section>
 <details class="sp-earlier" id="earlier" open><summary><b>Earlier decisions</b><span>follows 2</span></summary>
 <div class="sp-dec"><span class="id">D-51</span><span class="hl">A difference between the kit and the app doesn't stop the build</span><span class="dt">follows</span><span class="why">it stays listed until the owner says which one is right</span><span class="of"><span>From <a href="flow-shared-look.html">Shared look</a></span><span>This story: a difference between the kit and the app is listed, and doesn't stop the build</span></span></div>
 <div class="sp-dec"><span class="id">D-49</span><span class="hl">The trial dropped the story question, so code starts from the story's own page, kit/stories/&lt;story&gt;.md</span><span class="dt">follows</span><span class="of"><span>From <a href="flow-agent-commands.html">Agent commands</a></span><span>This story: the list goes on the story's page, where code starts</span></span></div>
 </details>
-  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset blueprint · for product owner, coding agent · stores data: no.</p>
-<h2 class="sec-hd">Story</h2>
-<p class="story">As a coding agent, I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one. As a product owner, I see which parts of the kit exist in the app, and I hear about it when one is gone.</p>
-<h2 class="sec-hd">Screens</h2>
-<p>Starts from: Storybook › Design kit › Toast</p>
-<ol><li><b>See where a part lives in the app.</b> The part's panel names its component and file. A part that nobody has linked says so. The Design kit page counts both. (K22.1)</li><li><b>Build a story from the parts that exist.</b> The story's own page, which code starts from, lists the kit parts its screens draw. Each has its component, or says that none is linked yet. (K22.2)</li><li><b>Ask for a part.</b> The answer an agent gets today also names the component to reuse. (K22.3)</li><li><b>Hear about a component that is gone.</b> When its file or its name is no longer there, the build says which part lost it, and the part is listed under what needs attention. A kit opened without the app's code checks nothing, and says so once. (K22.4, K22.5)</li><li><b>Link a part when its component is built.</b> Whoever builds the component adds the link in the same pull request. An older app is linked a few parts at a time, as stories use them. A kit with no links builds as before. (K22.6, K22.7)</li></ol>
-<h2 class="sec-hd">Modules</h2>
-<ul><li><b>The link is one attribute</b> on the part's figure on the kit page: <span class="mono">data-code=&quot;src/ui/toast.tsx#Toast&quot;</span>, a file from the top of the repository and a name in it. A part with two versions, such as web and phone, lists both with a comma.</li><li><b>It works with any technology.</b> The name can be a component, a template or a class in a style file. Kitflow opens only the files that are named, and only looks for the name.</li><li><b>It is written once and checked at every build,</b> so it can't quietly go out of date.</li><li><b>The list on a story's page is worked out,</b> from the parts its screens draw. Parts placed by name are exact, and hand-drawn ones are an estimate, as today.</li></ul>
-<h2 class="sec-hd">What we measured</h2>
-<p>On an app with 69 named parts:</p>
-<ul><li>49 have their class name somewhere in the app's screen code, but only 24 in a single file. The button's is in 41 files.</li><li>Only 7 have a component with the same name.</li><li>So a search doesn't settle which component draws a part, and Kitflow can't work the link out by itself. Someone has to write it once.</li></ul>
-<h2 class="sec-hd">Code hygiene</h2>
-<ul><li><span class="mono">core/assets/parts.mjs</span> (changed) reads the link, checks it, and prints it in <span class="mono">ask part</span> and <span class="mono">ask attention</span></li><li><span class="mono">core/assets/storybook.mjs</span> (changed) the part's panel and the counts on the Design kit page</li><li><span class="mono">core/assets/build.mjs</span>, <span class="mono">core/assets/story-page.mjs</span> (changed) the list on a story's page and in its markdown twin</li><li><span class="mono">core/assets/whats-new.mjs</span> (changed) one row for the release</li><li><span class="mono">kit-build, story-build, kit-drift-audit</span> (changed) when to write a link; the audit writes the ones it finds</li><li><span class="mono">kit-anatomy.md, story-anatomy.md</span> (changed) the attribute and the list</li><li><span class="mono">examples/relay</span> (changed) a few parts linked to a small sample app</li><li><span class="mono">tests/parts-in-code.test.mjs</span> (NEW) one test per check</li><li>No schema change and no migration.</li></ul>
-<h2 class="sec-hd">Follows</h2>
-<ul><li>D-49: the list goes on the story's page, where code starts</li><li>D-51: a difference between the kit and the app is listed, and doesn't stop the build</li></ul>
-<h2 class="sec-hd">Connects to</h2>
-<ul><li>changes flow-kit-in-storybook: the part's panel and <span class="mono">ask part</span> name the component</li></ul>
+<div class="sp-steps">
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="See where a part lives in the app">1</a><a href="#step-2" title="Build a story from the parts that exist">2</a><a href="#step-3" title="Ask for a part">3</a><a href="#step-4" title="Hear about a component that is gone">4</a><a href="#step-5" title="Link a part when its component is built">5</a></nav>
+<div class="steps">
+
+<section id="step-1" class="step" data-from="Storybook › Design kit › Toast">
+<div class="frame desktop" style="height:900px" data-screen="storybook@6"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">9</span></a><a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v1.4</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">52</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">15</span></a><a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">8</span></a>
+      
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Rooms<span class="n">3</span></div><a class="srow s-ok" title="Open a room · approved"><span class="t">Open a room</span></a><a class="srow s-ok" title="Hand off · approved"><span class="t">Hand off</span></a><a class="srow s-ok" title="Search the rooms · approved"><span class="t">Search the rooms</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Agents<span class="n">3</span></div><a class="srow s-ok" title="Watch the spend · shipped"><span class="t">Watch the spend</span></a><a class="srow s-warn" title="Pause before overspending · for approval"><span class="t">Pause before overspending</span></a><a class="srow s-acc" title="Review a change · in development"><span class="t">Review a change</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Settings<span class="n">3</span></div><a class="srow s-ok" title="API keys · approved"><span class="t">API keys</span></a><a class="srow s-ok" title="Name your rooms · approved"><span class="t">Name your rooms</span></a><a class="srow s-ok" title="Export a room · approved"><span class="t">Export a room</span></a>
+      
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Relay design kit</h3><span class="xs mute">v1.4 · 22 parts · 13 linked to the code</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.33.0</span></div>
+      <div class="shell-body" style="position:relative">
+        <h2 class="sec-hd" style="margin-top:0">Overlays</h2><div style="display:grid;grid-template-columns:480px;gap:14px"><div class="surface pad col"><h3>Toast</h3><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm mute">One line, an undo where it's safe, gone after 5 s.</p><div><span class="sm">In the code: <b class="mono">Toast</b> <span class="mono xs mute">src/ui/toast.tsx</span></span></div><div><a class="chip">Used in 5 stories, 7 steps</a></div></div><div class="surface pad col"><h3>Menu</h3><div class="part-live"><div class="menu"><div class="mi">Open session<span class="kbd">↵</span></div><div class="mi hi">Restart<span class="kbd">⌘R</span></div></div></div><p class="sm mute">Menus list actions with their shortcut. The destructive one is last, in red, after a divider.</p><div><span class="sm mute">In the code: none linked yet</span></div><div><a class="chip">Used in 3 stories, 4 steps</a></div></div></div>
+        <div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm">One line, an undo where it's safe, gone after 5 s.</p>
+<div class="col" style="gap:4px"><b>In the code</b><span class="mono sm">Toast</span><span class="mono xs mute">src/ui/toast.tsx</span></div>
+<div class="col" style="gap:4px"><b>Used in 5 stories, 7 steps</b><p class="sm mute">If you change it:</p></div>
+<div class="col" style="gap:0"><b class="sm">1 story changes with it</b><div class="uses"><div class="u"><span class="strip warn" title="for approval"></span><span class="t">Pause before overspending</span><a class="stepn" title="Open step 3">3</a></div></div></div>
+<div class="col" style="gap:0"><b class="sm">4 approved stories keep today's toast</b><div class="uses"><div class="u"><span class="strip acc" title="in development"></span><span class="t">Review a change</span><a class="stepn" title="Open step 3">3</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Hand off</span><a class="stepn" title="Open step 2">2</a><a class="stepn" title="Open step 5">5</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">API keys</span><a class="stepn" title="Open step 3">3</a><a class="stepn" title="Open step 4">4</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Export a room</span><a class="stepn" title="Open step 2">2</a></div></div></div></div><div class="ft"><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> close</span></div></div>
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" style="height:1080px" data-screen="storybook@6"><div class="status"><span>9:41</span><span>Relay storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Design kit</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <h2 class="sec-hd" style="margin-top:0">Overlays</h2><div style="display:grid;grid-template-columns:1fr;gap:14px"><div class="surface pad col"><h3>Toast</h3><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm mute">One line, an undo where it's safe, gone after 5 s.</p><div><span class="sm">In the code: <b class="mono">Toast</b> <span class="mono xs mute">src/ui/toast.tsx</span></span></div><div><a class="chip">Used in 5 stories, 7 steps</a></div></div><div class="surface pad col"><h3>Menu</h3><div class="part-live"><div class="menu"><div class="mi">Open session<span class="kbd">↵</span></div><div class="mi hi">Restart<span class="kbd">⌘R</span></div></div></div><p class="sm mute">Menus list actions with their shortcut. The destructive one is last, in red, after a divider.</p><div><span class="sm mute">In the code: none linked yet</span></div><div><a class="chip">Used in 3 stories, 4 steps</a></div></div></div>
+      <div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm">One line, an undo where it's safe, gone after 5 s.</p>
+<div class="col" style="gap:4px"><b>In the code</b><span class="mono sm">Toast</span><span class="mono xs mute">src/ui/toast.tsx</span></div>
+<div class="col" style="gap:4px"><b>Used in 5 stories, 7 steps</b><p class="sm mute">If you change it:</p></div>
+<div class="col" style="gap:0"><b class="sm">1 story changes with it</b><div class="uses"><div class="u"><span class="strip warn" title="for approval"></span><span class="t">Pause before overspending</span><a class="stepn" title="Open step 3">3</a></div></div></div>
+<div class="col" style="gap:0"><b class="sm">4 approved stories keep today's toast</b><div class="uses"><div class="u"><span class="strip acc" title="in development"></span><span class="t">Review a change</span><a class="stepn" title="Open step 3">3</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Hand off</span><a class="stepn" title="Open step 2">2</a><a class="stepn" title="Open step 5">5</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">API keys</span><a class="stepn" title="Open step 3">3</a><a class="stepn" title="Open step 4">4</a></div><div class="u"><span class="strip ok" title="approved"></span><span class="t">Export a room</span><a class="stepn" title="Open step 2">2</a></div></div></div></div><div class="ft"><span class="xs mute">Close returns to the kit</span></div></div>
+    </div>
+  </div>
+<div class="cap"><span class="num">1</span><div><h3>See where a part lives in the app</h3><p>The toast's panel names its component and its file, above the stories that use it. The menu's card says that none is linked yet. The top bar counts the linked parts. Colors, type and other foundations aren't components, so they say nothing.</p><div class="checks"><span class="check" data-check="K22.1">K22.1 a part's panel and its card on the Design kit page name its component and file, or say that none is linked; the top bar counts the linked parts, and foundations such as colors say nothing · not started</span></div></div></div>
+</section>
+<section id="step-2" class="step">
+<div class="frame desktop" style="height:800px" data-screen="storybook@6"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">9</span></a><a class="srow link"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v1.4</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">52</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">15</span></a><a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">8</span></a>
+      
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Rooms<span class="n">3</span></div><a class="srow s-ok" title="Open a room · approved"><span class="t">Open a room</span></a><a class="srow s-ok" title="Hand off · approved"><span class="t">Hand off</span></a><a class="srow s-ok" title="Search the rooms · approved"><span class="t">Search the rooms</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Agents<span class="n">3</span></div><a class="srow s-ok" title="Watch the spend · shipped"><span class="t">Watch the spend</span></a><a class="srow s-warn" title="Pause before overspending · for approval"><span class="t">Pause before overspending</span></a><a class="srow s-acc on" title="Review a change · in development"><span class="t">Review a change</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Settings<span class="n">3</span></div><a class="srow s-ok" title="API keys · approved"><span class="t">API keys</span></a><a class="srow s-ok" title="Name your rooms · approved"><span class="t">Name your rooms</span></a><a class="srow s-ok" title="Export a room · approved"><span class="t">Export a room</span></a>
+      
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><span class="shell-crumb"><a>Agents</a> ›</span><h3>Review a change before it merges</h3><span class="strip acc"></span><span class="xs mute" style="white-space:nowrap">in development</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.33.0</span></div>
+      <div class="shell-body" style="position:relative">
+        <div class="col" style="gap:14px"><div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a></div><h2 class="sec-hd" style="margin-top:0">Left out</h2><ul class="sm"><li>Merging without a review. It gets its own story.</li><li>Comments on single lines of a change.</li></ul><h2 class="sec-hd" style="margin-top:0">For builders</h2><div class="fold"><div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Kit parts in the code<span class="meta">5 parts · 4 linked</span></div><div class="need"><span class="nm">Message</span><span class="why"><span class="mono">Message</span> <span class="mono">src/room/message.tsx</span></span><span class="grow"></span><span class="xs mute">steps 1, 2, 3</span></div><div class="need"><span class="nm">Work card</span><span class="why"><span class="mono">WorkCard</span> <span class="mono">src/work/work-card.tsx</span></span><span class="grow"></span><span class="xs mute">steps 1, 3</span></div><div class="need"><span class="nm">Buttons</span><span class="why"><span class="mono">Button</span> <span class="mono">src/ui/button.tsx</span></span><span class="grow"></span><span class="xs mute">steps 2, 3</span></div><div class="need"><span class="nm">Ask card</span><span class="why">none linked yet</span><span class="grow"></span><span class="xs mute">step 2</span></div><div class="need"><span class="nm">Toast</span><span class="why"><span class="mono">Toast</span> <span class="mono">src/ui/toast.tsx</span></span><span class="grow"></span><span class="xs mute">step 3</span></div></div><p class="sm mute">Reuse a linked component. For one that isn't linked, look in the code before you build it, then link it.</p><div class="crows"><div class="crow"><b>Data model</b><span>3 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>6 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>5 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" style="height:1000px" data-screen="storybook@6"><div class="status"><span>9:41</span><span>Relay storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b class="sm">Review a change</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="col" style="gap:14px"><div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a>3</a></div><h2 class="sec-hd" style="margin-top:0">Left out</h2><ul class="sm"><li>Merging without a review. It gets its own story.</li><li>Comments on single lines of a change.</li></ul><h2 class="sec-hd" style="margin-top:0">For builders</h2><div class="fold"><div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Kit parts in the code<span class="meta">5 parts · 4 linked</span></div><div class="need two"><span class="nm">Message</span><span class="why"><span class="mono">Message</span> <span class="mono">src/room/message.tsx</span> · steps 1, 2, 3</span></div><div class="need two"><span class="nm">Work card</span><span class="why"><span class="mono">WorkCard</span> <span class="mono">src/work/work-card.tsx</span> · steps 1, 3</span></div><div class="need two"><span class="nm">Buttons</span><span class="why"><span class="mono">Button</span> <span class="mono">src/ui/button.tsx</span> · steps 2, 3</span></div><div class="need two"><span class="nm">Ask card</span><span class="why">none linked yet · step 2</span></div><div class="need two"><span class="nm">Toast</span><span class="why"><span class="mono">Toast</span> <span class="mono">src/ui/toast.tsx</span> · step 3</span></div></div><p class="sm mute">Reuse a linked component. For one that isn't linked, look in the code before you build it, then link it.</p><div class="crows"><div class="crow"><b>Data model</b><span>3 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>6 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>5 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div></div>
+      
+    </div>
+  </div>
+<pre class="code">kit/stories/review-a-change.md
+
+## Kit parts in the code
+
+Reuse the component a part names. None linked? Look in the code before you build one, then link it.
+
+| Kit part | Component | Steps |
+| --- | --- | --- |
+| Message (`msg`) | `Message` in `src/room/message.tsx` | 1, 2, 3 |
+| Work card (`wi`) | `WorkCard` in `src/work/work-card.tsx` | 1, 3 |
+| Buttons (`btn`) | `Button` in `src/ui/button.tsx` | 2, 3 |
+| Ask card (`ask`) | none linked | 2 |
+| Toast (`toast`) | `Toast` in `src/ui/toast.tsx` | 3 |</pre>
+<div class="cap"><span class="num">2</span><div><h3>Build a story from the parts that exist</h3><p>Under For builders, the story's page lists every kit part its screens draw, with its component and the steps that draw it. Its markdown twin has the same list, and that is where a coding agent starts. Four of these five exist, so the agent reuses them. It looks for an ask card in the code, and builds one only if there is none. Nobody writes this list; it comes from the screens.</p><div class="checks"><span class="check" data-check="K22.2">K22.2 a story's page and its markdown twin list the kit parts its screens draw, each with its component or that none is linked, and the steps that draw it; a part found only by its class is marked as an estimate · not started</span></div></div></div>
+</section>
+<section id="step-3" class="step" data-no-screen="a question an agent asks in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs part toast</b>
+Toast (toast) is placed by name in 5 stories, 7 steps. Overlays
+
+<span class="row-in" style="--in:9ch">Place    &lt;kit-part use="toast" action="Undo"&gt;Ben added · reviews from the next track&lt;/kit-part&gt;</span>
+<span class="row-in" style="--in:18ch">         words    needed: goes inside the tag</span>
+<span class="row-in" style="--in:18ch">         action   optional: left out, nothing is drawn</span>
+<span class="row-in" style="--in:9ch">Code     Toast in src/ui/toast.tsx</span>
+<span class="row-in" style="--in:9ch">Rule     Toast: one line, an undo where it's safe, gone after 5 s.</span>
+<span class="row-in" style="--in:9ch">         kit/src/kit.html, line 214</span>
+
+If it changes
+<span class="row-in" style="--in:9ch">changes  Pause before overspending 3</span>
+<span class="row-in" style="--in:9ch">keeps    Review a change 3 · Hand off 2, 5 · API keys 3, 4 · Export a room 2</span>
+
+$ <b>node kit/ask.mjs part menu</b>          # the line that differs
+<span class="row-in" style="--in:9ch">Code     none linked: look in the code before you build one, then add data-code to its figure</span></pre>
+<div class="cap"><span class="num">3</span><div><h3>Ask for a part</h3><p>The answer an agent already gets has one more line, the component to reuse. When none is linked, it says what to do.</p><p class="xs mute kit-reason">No screen here: a question an agent asks in a terminal</p><div class="checks"><span class="check" data-check="K22.3">K22.3 node kit/ask.mjs part &lt;name&gt; prints the component and its file, or that none is linked, and says so when it is gone · not started</span></div></div></div>
+</section>
+<section id="step-4" class="step">
+<div class="frame desktop" style="height:800px" data-screen="storybook@6"><div class="shell">
+    <nav class="shell-side">
+      <div class="side-search"><svg class="i sm"><use href="#i-search"/></svg>Search<span class="kbd">⌘K</span></div>
+      <a class="srow link"><svg class="i sm"><use href="#i-home"/></svg><span class="t">Home</span></a><a class="srow link"><svg class="i sm"><use href="#i-link"/></svg><span class="t">Map</span><span class="n">9</span></a><a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v1.4</span></a><a class="srow link"><svg class="i sm"><use href="#i-check"/></svg><span class="t">Checks</span><span class="n">52</span></a><a class="srow link"><svg class="i sm"><use href="#i-info"/></svg><span class="t">Decisions</span><span class="n">15</span></a><a class="srow link"><svg class="i sm"><use href="#i-edit"/></svg><span class="t">Style</span><span class="n">8</span></a>
+      
+      <div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Rooms<span class="n">3</span></div><a class="srow s-ok" title="Open a room · approved"><span class="t">Open a room</span></a><a class="srow s-ok" title="Hand off · approved"><span class="t">Hand off</span></a><a class="srow s-ok" title="Search the rooms · approved"><span class="t">Search the rooms</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Agents<span class="n">3</span></div><a class="srow s-ok" title="Watch the spend · shipped"><span class="t">Watch the spend</span></a><a class="srow s-warn" title="Pause before overspending · for approval"><span class="t">Pause before overspending</span></a><a class="srow s-acc" title="Review a change · in development"><span class="t">Review a change</span></a><div class="side-head"><svg class="i sm"><use href="#i-down"/></svg>Settings<span class="n">3</span></div><a class="srow s-ok" title="API keys · approved"><span class="t">API keys</span></a><a class="srow s-ok" title="Name your rooms · approved"><span class="t">Name your rooms</span></a><a class="srow s-ok" title="Export a room · approved"><span class="t">Export a room</span></a>
+      
+      <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
+    </nav>
+    <div class="shell-main">
+      <div class="shell-top"><span class="ib" title="Fold sidebar ["><svg class="i"><use href="#i-left"/></svg></span><h3>Relay design kit</h3><span class="xs mute">v1.4 · 22 parts · 13 linked to the code</span><span class="grow"></span><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="shell-ver xs faint">Kitflow 0.33.0</span></div>
+      <div class="shell-body" style="position:relative">
+        <div class="col" style="gap:14px"><p class="sm mute">Every part Relay's screens are made of, with its rule. Stories use only these.</p><div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">3</span></div><div class="att-h">Its component is gone from the code</div><div class="need"><span class="nm">Toast</span><span class="why">no <span class="mono">Toast</span> in <span class="mono">src/ui/toast.tsx</span></span><span class="grow"></span><span class="btn">Open</span></div><div class="need"><span class="nm">Work card</span><span class="why">no file <span class="mono">src/work/work-card.tsx</span></span><span class="grow"></span><span class="btn">Open</span></div><div class="att-h">No story uses it</div><div class="need"><span class="nm">Private reply</span><span class="why">never drawn in a story</span><span class="grow"></span><span class="btn">Open</span></div></div><h2 class="sec-hd" style="margin-top:0">Overlays</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="surface pad col"><h3>Toast</h3><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm mute">One line, an undo where it's safe, gone after 5 s.</p><div><span class="sm">In the code: <span class="mono">Toast</span> is gone from <span class="mono xs">src/ui/toast.tsx</span></span></div><div><a class="chip">Used in 5 stories, 7 steps</a></div></div><div class="surface pad col"><h3>Menu</h3><div class="part-live"><div class="menu"><div class="mi">Open session<span class="kbd">↵</span></div><div class="mi hi">Restart<span class="kbd">⌘R</span></div></div></div><p class="sm mute">Menus list actions with their shortcut. The destructive one is last, in red, after a divider.</p><div><span class="sm mute">In the code: none linked yet</span></div><div><a class="chip">Used in 3 stories, 4 steps</a></div></div></div></div>
+        
+      </div>
+    </div>
+  </div></div>
+<div class="frame phone" style="height:1240px" data-screen="storybook@6"><div class="status"><span>9:41</span><span>Relay storybook</span></div>
+    <div class="phone-body">
+      <div class="row"><span class="ib" title="Menu"><svg class="i"><use href="#i-menu"/></svg></span><b>Design kit</b><span class="grow"></span><span class="ib" title="Search"><svg class="i"><use href="#i-search"/></svg></span></div>
+      <div class="col" style="gap:14px"><p class="sm mute">Every part Relay's screens are made of, with its rule. Stories use only these.</p><div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">3</span></div><div class="att-h">Its component is gone from the code</div><div class="need two"><span class="nm">Toast</span><span class="why">no <span class="mono">Toast</span> in <span class="mono">src/ui/toast.tsx</span></span></div><div class="need two"><span class="nm">Work card</span><span class="why">no file <span class="mono">src/work/work-card.tsx</span></span></div><div class="att-h">No story uses it</div><div class="need two"><span class="nm">Private reply</span><span class="why">never drawn in a story</span></div></div><h2 class="sec-hd" style="margin-top:0">Overlays</h2><div style="display:grid;grid-template-columns:1fr;gap:14px"><div class="surface pad col"><h3>Toast</h3><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span></div><p class="sm mute">One line, an undo where it's safe, gone after 5 s.</p><div><span class="sm">In the code: <span class="mono">Toast</span> is gone from <span class="mono xs">src/ui/toast.tsx</span></span></div><div><a class="chip">Used in 5 stories, 7 steps</a></div></div><div class="surface pad col"><h3>Menu</h3><div class="part-live"><div class="menu"><div class="mi">Open session<span class="kbd">↵</span></div><div class="mi hi">Restart<span class="kbd">⌘R</span></div></div></div><p class="sm mute">Menus list actions with their shortcut. The destructive one is last, in red, after a divider.</p><div><span class="sm mute">In the code: none linked yet</span></div><div><a class="chip">Used in 3 stories, 4 steps</a></div></div></div></div>
+      
+    </div>
+  </div>
+<pre class="term">$ <b>node kit/build.mjs</b>
+<span class="row-in" style="--in:6ch">warn  src/kit.html: Toast (toast) is linked to src/ui/toast.tsx, which has no Toast any more; fix data-code on its figure</span>
+<span class="row-in" style="--in:6ch">warn  src/kit.html: Work card (wi) is linked to src/work/work-card.tsx, which isn't there; fix data-code on its figure</span>
+
+valid · 2 warning(s)
+
+$ <b>node kit/build.mjs</b>          # the same kit, without the app
+<span class="row-in" style="--in:6ch">note  code: 13 parts are linked, and the app's code isn't beside this kit, so none was checked</span>
+
+valid · 0 warning(s)</pre>
+<div class="cap"><span class="num">4</span><div><h3>Hear about a component that is gone</h3><p>Someone renamed the toast and moved the work card. The build warns about each, still passes, and lists both under Needs attention until the link is right. It only looks for the file and the name in it, so it can't tell whether the component still looks like the part. A kit opened without the app checks nothing, and says so in one line.</p><div class="checks"><span class="check" data-check="K22.4">K22.4 a linked file that isn't there, or a name that isn't in it, gives one warning per part and a line under Needs attention, in the part's panel and in ask.mjs attention; the build still passes · not started</span><span class="check" data-check="K22.5">K22.5 when none of the linked files or their top folders are beside the kit, the build prints one note, checks nothing and gives no warning · not started</span></div></div></div>
+</section>
+<section id="step-5" class="step" data-no-screen="the attribute and the lines that change in the instructions">
+<pre class="term"><b>kit/src/kit.html, in the pull request that builds the ask card</b>
+<span class="row-in" style="--in:6ch">&lt;figure data-part="ask" data-code="src/room/ask-card.tsx#AskCard"&gt;</span>
+
+<b>kitflow:story-build, when the code starts</b>
+<span class="row-in" style="--in:7ch">  new  Reuse the component each part names under Kit parts in the code. None linked? Look for one first, and build it only when there is none. Then add data-code to the part's figure, in the same pull request.</span>
+
+<b>kitflow:kit-build, for an app that already has code</b>
+<span class="row-in" style="--in:7ch">  new  Link the parts whose component you opened: data-code on the figure. Leave the rest; each is linked when a story uses it.</span>
+
+<b>kitflow:kit-drift-audit, while it finds each part in the code</b>
+<span class="row-in" style="--in:7ch">  new  Link the component you found, and leave a part you aren't sure about unlinked.</span></pre>
+<div class="cap"><span class="num">5</span><div><h3>Link a part when its component is built</h3><p>The agent that builds the ask card adds one attribute to its figure, in the same pull request. An app that already has code is linked a few parts at a time, as stories use them. A kit with no link looks and builds as before.</p><p class="xs mute kit-reason">No screen here: the attribute and the lines that change in the instructions</p><div class="checks"><span class="check" data-check="K22.6">K22.6 story-build reuses the components the list names and links a new one in the same pull request; kit-build and the drift audit link the components they find in an app · not started</span><span class="check" data-check="K22.7">K22.7 a kit with no link, and a game's kit, build the same pages as before, with no new warning · not started</span></div></div></div>
+</section>
+</div>
+</div>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-54</b> A linked component that is gone gives a warning and doesn't stop the build.</li>
+<li><b>D-55</b> If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page.</li>
+</ol>
+</section>
+<section id="left-out">
 <h2 class="sec-hd">Left out</h2>
 <ul><li>Drawing the app's real components inside the kit. It means running each project's own build. It gets its own trial later.</li><li>Guessing the component. A wrong link is worse than none.</li><li>Checking that the component looks like the part. The drift audit does that when asked.</li><li>Games. Their parts are already pictures from the engine.</li></ul>
-<h2 class="sec-hd">Assumed</h2>
-<ul><li>Paths start at the top of the repository, the folder that holds the kit.</li><li>One agent with the list and one without build the same small story, on two projects and with two models. We count the parts that were rebuilt instead of reused.</li></ul>
-<h2 class="sec-hd">Open</h2>
-<ul><li>Should a component that is gone stop the build? Proposed: no. It is a warning until the link is fixed, because a rename in the app shouldn't block a story.</li><li>If the trial shows no clear difference, what stays? Proposed: the link, its check and <span class="mono">ask part</span>. The list on the story's page goes.</li></ul>
+</section>
+<section class="sp-builders" id="builders">
+<h2 class="sec-hd">For builders</h2>
+<details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
+<div class="sp-in"><ul class="roles"><li><b>Product owner</b> sees which parts exist in the app, and which lost their component.</li><li><b>Coding agent</b> reuses the components a story's page names, and links the ones it builds.</li></ul></div>
+</details>
+<details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
+<div class="sp-in"><div class="ops" id="decisions">
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-link"/></svg>One attribute</div><div class="v">Written once, on the part's own figure</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>Checked each build</div><div class="v">A link can't quietly go out of date</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Worked out</div><div class="v">A story's list comes from the parts its screens draw</div></div>
+<div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-clock"/></svg>Tried after</div><div class="v">With and without the list, on two projects</div></div>
+  </div></div>
+</details>
+<details class="sp-row"><summary><b>What is written, and where</b></summary>
+<div class="sp-in"><section class="module" id="contract">
+<pre class="code">On the part's figure in kit/src/kit.html
+
+data-code="src/ui/toast.tsx#Toast"                         a file, and a name in it
+data-code="src/ui/Toast.vue"                               the file is the component
+data-code="styles/buttons.css#btn"                         a class in a style file
+data-code="web/toast.tsx#Toast, phone/Toast.kt#Toast"      two apps, one part</pre>
+<table class="tbl"><tr><th>Rule</th><th>How it works</th></tr>
+<tr><td>Where the path starts</td><td>At the top of the repository that holds the kit</td></tr>
+<tr><td>What is checked</td><td>The file is there, and the name appears in it as a whole word. A name left only in a comment still counts</td></tr>
+<tr><td>When the app isn't there</td><td>No linked file is there, and neither is the first folder of any link. Then nothing is checked</td></tr>
+<tr><td>Which parts a story lists</td><td>The ones its screens draw: exact for parts placed by name, and by class for the rest, marked as an estimate. A part that only comes with an app screen is listed too, because the builder needs it</td></tr>
+<tr><td>What is never listed</td><td>Foundations: colors, type, icons and spacing</td></tr>
+<tr><td>What is written by hand</td><td>The attribute, once, by whoever builds or finds the component. The lists and counts are worked out</td></tr></table>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Edge cases</b><span>5 cases</span></summary>
+<div class="sp-in"><section class="module" id="edges">
+<table class="tbl"><tr><th>When</th><th>Then</th></tr>
+<tr><td>A link has a full path, a web address or leaves the repository</td><td>A warning says that a link starts at the top of the repository</td></tr>
+<tr><td>One of a part's two components is gone</td><td>The warning names that one, and the other stays listed</td></tr>
+<tr><td>A story draws no kit part, or no part is linked anywhere in the kit</td><td>The story's page has no list</td></tr>
+<tr><td>The part has no name yet (no data-part)</td><td>It can still be linked, but no story lists it until it has a name</td></tr>
+<tr><td>The app is in another repository</td><td>Links can't be checked there, so leave them out</td></tr></table>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Why the link is written by hand</b></summary>
+<div class="sp-in"><section class="module" id="measured">
+<p>On an app with 69 named parts and 145 screen files, 49 parts have their class name somewhere in the screen code, and only 24 of them in a single file. The button's is in 41 files. Only 7 parts have a component with the same name. A search can't settle which component draws a part, and a wrong link is worse than none.</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>The trial</b></summary>
+<div class="sp-in"><section class="module" id="trial">
+<p>The same small story, built with the list on its page and without it, on two projects and with two models. We count the parts that were rebuilt although the app had one. With no clear difference, the list leaves the story's page, and the link, its check and ask part stay (D-55).</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>Code hygiene</b><span>11 files</span></summary>
+<div class="sp-in"><section class="module" id="code-hygiene">
+<p>Plain Node ES modules, no dependencies. One file reads and checks the links for the build, the pages and the command, so they can't give different answers. No schema change, no migration and no index file.</p>
+<pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/parts.mjs          (changed) reads and checks the links; ask part and ask attention
+core/assets/storybook.mjs      (changed) the part's panel, the count in the top bar, Needs attention
+core/assets/build.mjs          (changed) the line on a part's card; the warnings and the note; the list in the markdown twin
+core/assets/story-page.mjs     (changed) the list on a story's page
+core/assets/whats-new.mjs      (changed) one row for the release
+story-build, kit-build, kit-drift-audit  (changed) reuse, and when to link
+kit-anatomy.md, story-anatomy.md, README.md  (changed) the attribute and the list
+examples/relay                 (changed) four parts linked to a small sample app
+kit/src/kit.html               (changed) kit 1.12: the part panel says where the part is in the code
+tests/parts-in-code.test.mjs   (NEW) K22.1 to K22.5 and K22.7; tests/instructions.test.mjs (changed) K22.6</pre>
+<p>Tests: one per check, named for it.</p>
+</section></div>
+</details>
+<details class="sp-row"><summary><b>What the screens need</b><span>5 rows</span></summary>
+<div class="sp-in"><table class="needs">
+<tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.1</td><td>Where a part lives in the app</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.2</td><td>The parts a story draws, with their components</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.3</td><td>The question for one part</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.4, K22.5</td><td>A component that is gone, and a kit without the app</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K22.6, K22.7</td><td>When a link is written, and kits with none</td><td><span class="chip">not started</span></td></tr>
+</table></div>
+</details>
+<details class="sp-row"><summary><b>Notes</b></summary>
+<div class="sp-in"><p class="lede xs mute">Drawn with Relay, the example that ships with Kitflow. Its stories, files and progress here are made up.</p></div>
+</details>
+</section>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];

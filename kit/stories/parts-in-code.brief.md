@@ -6,6 +6,7 @@ number: 22
 preset: blueprint
 roles: [product owner, coding agent]
 sources:
+  - Itai (2026-12-29), "Yes" to the brief and both proposed answers
   - Itai (2026-12-29), approved the round of improvements, item 4, "Link each kit part to its component in the code"
   - A review by an agent that used Kitflow on a large product, "Production component reuse", rated a major opportunity
   - A count on an app with 69 named parts and 145 screen files
@@ -80,7 +81,11 @@ On an app with 69 named parts:
 - Paths start at the top of the repository, the folder that holds the kit.
 - One agent with the list and one without build the same small story, on two projects and with two models. We count the parts that were rebuilt instead of reused.
 
+## Decided
+
+- D-54 A linked component that is gone gives a warning and doesn't stop the build.
+- D-55 If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page.
+
 ## Open
 
-- Should a component that is gone stop the build? Proposed: no. It is a warning until the link is fixed, because a rename in the app shouldn't block a story.
-- If the trial shows no clear difference, what stays? Proposed: the link, its check and `ask part`. The list on the story's page goes.
+- Approved.
