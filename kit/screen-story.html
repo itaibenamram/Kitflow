@@ -381,7 +381,7 @@ html .page .needs .chip { white-space: nowrap; }
 
 /* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
 .dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .id { min-width: 4ch; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .dec .hl { font-weight: 600; color: var(--ink); }
 .dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
 .dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -662,6 +662,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}

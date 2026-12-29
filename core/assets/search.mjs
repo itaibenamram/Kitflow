@@ -26,7 +26,7 @@ export function searchEntries(data) {
     ...(data.sections ?? []).map((x) => ({ kind: "section", id: x.id, name: x.title, second: x.id, where: "", lines: [["", x.purpose]], n: x.stories.length, icon: x.icon })),
     ...data.stories.map((s) => ({ kind: "story", id: s.slug, num: s.num, name: s.short || s.title, second: s.short ? s.title : "", where: s.sectionTitle ?? "", lines: s.lines ?? [], tone: s.tone, status: s.status })),
     ...data.checks.map((c) => ({ kind: "check", id: c.id, name: c.id, second: "", where: at(c.file, c.step), lines: [["", c.check]], story: owner.get(c.file)?.slug ?? null, flow: c.flow })),
-    ...data.decisions.map((d) => ({ kind: "decision", id: d.id, name: d.id, second: "", where: at(d.file) || d.from, lines: [["", d.decision]] })),
+    ...data.decisions.map((d) => ({ kind: "decision", id: d.id, name: d.id, second: "", where: at(d.file) || d.from, lines: [["", d.decision], ...(d.about?.length ? [["About", d.about.join(", ")]] : [])] })),
     ...(data.style?.rules ?? []).map((r) => ({ kind: "rule", id: r.id, name: r.id, second: r.title, where: "", lines: [["", r.text]] })),
     ...(data.parts ?? []).map((p) => ({ kind: "part", id: p.id, name: p.name, second: "", where: p.section, lines: [["", p.rule]], n: p.uses ? p.uses.length : 0 })),
     // Tables and fields go by their plain and their real names; a field says which table it is in.

@@ -21,6 +21,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
    - The game's rules files (`scripts/rules/` or wherever the brief or repo keeps tuning values) and the logic they feed. Every number in a mechanic comes from a file there, or the story proposes the file and constant.
    - The kit's parts: `kit/shots/manifest.json` once captured, else `ui/kit/kit.tscn` (each part's `kit_part` and `kit_rule`).
    - The names of the existing `kit/src/flow-*.html` files (the new flow number is the highest one there, or in the `number:` of a brief in `kit/stories/`, plus one; open only the ones this story touches), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
+   - The decisions already made: hold the request against every row of `kit/stories/decisions.md` that isn't superseded; one seldom uses the request's own words. List what the story follows under `## Follows`, by number. When it needs one to be different, write `- changes D-n: <what>` there and ask it under **Open**, naming the number; never work around it quietly. Two that seem to disagree with each other are a question too.
    - `kit/map/map.md`, every story and link: name in `depends_on` what this story builds on, and under `## Connects to` what it changes, relates to or conflicts with.
 2. **Pick the preset and say so.** Don't ask.
    - **mechanic:** the feature is rules first: sizes, limits, what happens when something can't fit. Numbers, states, edge cases.
@@ -58,6 +59,7 @@ Starts from: <screen> › <what the player does>
 1. <what the player sees or does> (G1.1)
 ## Edge cases            (mechanic: each with the check that proves it)
 ## Code hygiene          (mechanic: files, where the logic lives, tests)
+## Follows               (optional) earlier decisions, by number: - D-12, or - changes D-9: <what>, with a question under Open
 ## Connects to           (optional) - <changes | relates | conflicts> flow-<slug> [(D-n)]: why
 ## Left out
 ## Assumed

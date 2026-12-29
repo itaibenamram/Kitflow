@@ -385,7 +385,7 @@ html .page .needs .chip { white-space: nowrap; }
 
 /* Decision: a bold headline (the choice), the reasoning under it, the date as quiet meta. */
 .dec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
-.dec .id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
+.dec .id { min-width: 4ch; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); padding-top: 2px; }
 .dec .hl { font-weight: 600; color: var(--ink); }
 .dec .why { grid-column: 2 / -1; color: var(--ink2); font-size: var(--fs-sm); }
 .dec .dt { font-size: var(--fs-xs); color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -666,6 +666,11 @@ html .page .needs .chip { white-space: nowrap; }
 .lk > .s > svg { flex: none; display: block; }
 .lk > .s > i { flex: none; width: 44px; height: 34px; background: var(--sunk); border: 1px solid var(--line2); }
 .frame.phone .lk { grid-template-columns: minmax(0, 1fr); }
+
+/* What a decision is about, and the stories that follow it (flow 21). */
+.dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
+.dec .of a { color: var(--acc); }
+.frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -722,6 +727,19 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
+.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-earlier>summary::-webkit-details-marker{display:none}
+.sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.sp-earlier[open]>summary::before{transform:rotate(45deg)}
+.sp-earlier>summary b{font-weight:600}.sp-earlier>summary span{margin-left:auto;color:var(--mute);font-size:var(--fs-sm)}
+.sp-dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.sp-dec .id{min-width:4ch;padding-top:2px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+.sp-dec .hl{font-weight:600;color:var(--ink)}.sp-dec.old .hl{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.sp-dec .dt{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.sp-dec .why,.sp-dec .of{grid-column:2/-1;font-size:var(--fs-sm);color:var(--ink2)}
+.sp-dec .of{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--mute)}.sp-dec .of a{color:var(--acc)}
+.sp-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--line2)}.sp-dot.warn{background:var(--warn)}
 .sp-steps{margin-top:26px}
 .sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
@@ -744,6 +762,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}
+.sp-dec{grid-template-columns:auto minmax(0,1fr)}.sp-dec .dt{grid-column:2}.sp-dec .of{row-gap:0}.sp-dec .of a{line-height:32px;padding:6px 0}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}
@@ -808,8 +827,8 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Find any story by name in one calm storybook that scales</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>16 of 16 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issues <a href="https://github.com/itaibenamram/kitflow/issues/10" target="_blank" rel="noopener">#10</a>, <a href="https://github.com/itaibenamram/kitflow/issues/15" target="_blank" rel="noopener">#15</a></span><span class="sp-x">PRs #12, #19 merged</span><span class="sp-x">Past versions <a href="history/flow-storybook-shell.v1.html" target="_blank" title="shipped · Issue #15: &quot;those are the briefs.md and they're not on the storybook&quot;">v1</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issues, pull requests, past versions, 9 connected stories</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a></span><span class="sb-cn"><a href="flow-kitflow-version.html">Kitflow version</a></span><span class="sb-cn sb-x3"><a href="flow-reusable-screens.html">Reusable screens</a></span><span class="sb-cn sb-x3"><a href="flow-sections-and-search.html">Sections and search</a></span><span class="sb-cn sb-x5"><a href="flow-style-page.html">Style page</a></span><span class="sb-cn sb-x5"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn sb-x5"><a href="flow-visual-story-page.html">Visual story page</a></span><button type="button" class="sb-morebtn sb-m5">3 more</button><button type="button" class="sb-morebtn sb-m3">5 more</button></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-agent-commands.html" title="its home shows the owner the same list">Agent commands</a></span></span></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>16 of 16 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issues <a href="https://github.com/itaibenamram/kitflow/issues/10" target="_blank" rel="noopener">#10</a>, <a href="https://github.com/itaibenamram/kitflow/issues/15" target="_blank" rel="noopener">#15</a></span><span class="sp-x">PRs #12, #19 merged</span><span class="sp-x">Past versions <a href="history/flow-storybook-shell.v1.html" target="_blank" title="shipped · Issue #15: &quot;those are the briefs.md and they're not on the storybook&quot;">v1</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issues, pull requests, past versions, 10 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a></span><span class="sb-cn"><a href="flow-kitflow-version.html">Kitflow version</a></span><span class="sb-cn sb-x3"><a href="flow-reusable-screens.html">Reusable screens</a></span><span class="sb-cn sb-x3"><a href="flow-sections-and-search.html">Sections and search</a></span><span class="sb-cn sb-x5"><a href="flow-style-page.html">Style page</a></span><span class="sb-cn sb-x5"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn sb-x5"><a href="flow-visual-story-page.html">Visual story page</a></span><button type="button" class="sb-morebtn sb-m5">3 more</button><button type="button" class="sb-morebtn sb-m3">5 more</button></span><span class="sb-conn"><b>Changed by</b><span class="sb-cn"><a href="flow-follow-decisions.html" title="a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one">Follow decisions</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-agent-commands.html" title="its home shows the owner the same list">Agent commands</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can fold and search with a key, and every story called by its name. When the book grows past a dozen stories I still find my way: numbers on top, filters, dates, and groups I can fold. Nothing on the page may look broken or wrap into nonsense.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">

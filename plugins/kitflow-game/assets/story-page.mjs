@@ -217,6 +217,28 @@ function forYou(open, status) {
   return `<section class="sp-you" id="open">\n<h2>For you</h2>\n${list.trim()}\n</section>`;
 }
 
+// What the story follows and would change among the decisions made before it, in the main list's words. Open while the
+// owner has the story to approve. earlier: decisions.mjs earlierDecisions, each with its headline and its story's name.
+const HOW = { follows: ["follows"], changes: ["would change", "warn"], behind: ["follows the old one", "warn"], changed: ["changed"], replaced: ["replaced"] };
+function earlierFold(earlier, status) {
+  if (!earlier.length) return "";
+  const n = (how) => earlier.filter((d) => d.how === how).length;
+  const sum = [n("follows") && `follows ${n("follows")}`, n("changes") && `would change ${n("changes")}`, n("changed") && `changed ${n("changed")}`, n("behind") && `follows ${n("behind")} already replaced`].filter(Boolean).join(" · ");
+  const row = (d) => {
+    const [word, tone] = HOW[d.how];
+    const gone = ["behind", "changed", "replaced"].includes(d.how) && (d.now ?? d.by);
+    const of = [d.from && `From ${d.story ? `<a href="flow-${esc(d.from)}.html">${esc(d.story)}</a>` : esc(d.from)}`, d.note && `This story: ${esc(d.note)}`].filter(Boolean);
+    return `<div class="sp-dec${d.how === "changed" || d.how === "replaced" ? " old" : ""}"><span class="id">${esc(d.id)}</span><span class="hl">${esc(d.headline)}</span><span class="dt">${tone ? `<i class="sp-dot ${tone}" aria-hidden="true"></i>` : ""}${word}${gone ? `, now ${esc(gone)}` : ""}</span>${d.why ? `<span class="why">${esc(d.why)}</span>` : ""}${of.length ? `<span class="of">${of.map((x) => `<span>${x}</span>`).join("")}</span>` : ""}</div>`;
+  };
+  return `<details class="sp-earlier" id="earlier"${NEEDS_OWNER.includes(status) ? " open" : ""}><summary><b>Earlier decisions</b><span>${sum}</span></summary>\n${earlier.map(row).join("\n")}\n</details>`;
+}
+
+// The same list on a game mechanic, whose page keeps its own order: above its open questions.
+export function mechanicWithEarlier(page, { story, earlier = [] }) {
+  const fold = earlierFold(earlier, story.status);
+  return fold ? page.replace(/(?=<section\b[^>]*id="(?:open|decided)")/i, () => `<style>${EARLIER_CSS}</style>\n${fold}\n`) : page;
+}
+
 // The files a line of a file list starts with: "NEW core/a.mjs  why", "README.md", "kit/kit.css, kit/src/kit.html".
 const PART = "[\\w@.*()[\\]{}-]+";
 const FILE = `(?:${PART}(?:\\/${PART})+|[\\w@-][\\w@.-]*\\.[a-z]{1,8})(?![\\w/])`;
@@ -264,7 +286,7 @@ const thingsIn = (raw, id) => {
 
 // The page in its owner's order. story is its entry in the storybook's index, state(id) how a check stands, and rows
 // the extra lines under its facts. A page this can't read (no .page, story or steps) comes back as it was, with why.
-export function arrange(page, { story, state, raw = page, rows = [], facts = [], model = null, icons = "" }) {
+export function arrange(page, { story, state, raw = page, rows = [], facts = [], model = null, icons = "", earlier = [] }) {
   const open = page.match(/<(?:div|main)\b[^>]*class="(?:[^"]*\s)?page(?:\s[^"]*)?"[^>]*>/i);
   if (!open) return { page, problem: 'has no <div class="page">, so it keeps its old layout' };
   const from = open.index + open[0].length;
@@ -314,6 +336,7 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [],
     stripOf(steps.html, story, state),
     storyData(model, story, icons),
     forYou(all("open")[0], story.status),
+    earlierFold(earlier, story.status),
     stepsOf(steps.html, story, model, icons),
     ...moreSteps.map((p) => p.html),
     ...kept("changed"), ...kept("decided"), ...kept("left-out"),
@@ -324,11 +347,26 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [],
 }
 
 // A story that is only a brief gets the same name and facts above the brief itself.
-export function arrangeBrief(page, { story, rows = [], model = null, icons = "" }) {
-  return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => `${storyHead(story, { rows })}\n${storyData(model, story, icons)}`), model?.used?.has(story.slug) && story.slug);
+export function arrangeBrief(page, { story, rows = [], model = null, icons = "", earlier = [] }) {
+  return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => `${storyHead(story, { rows })}\n${storyData(model, story, icons)}${earlierFold(earlier, story.status)}`), model?.used?.has(story.slug) && story.slug);
 }
 
 const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
+
+const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
+.sp-earlier>summary::-webkit-details-marker{display:none}
+.sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.sp-earlier[open]>summary::before{transform:rotate(45deg)}
+.sp-earlier>summary b{font-weight:600}.sp-earlier>summary span{margin-left:auto;color:var(--mute);font-size:var(--fs-sm)}
+.sp-dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.sp-dec .id{min-width:4ch;padding-top:2px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+.sp-dec .hl{font-weight:600;color:var(--ink)}.sp-dec.old .hl{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.sp-dec .dt{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.sp-dec .why,.sp-dec .of{grid-column:2/-1;font-size:var(--fs-sm);color:var(--ink2)}
+.sp-dec .of{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--fs-xs);color:var(--mute)}.sp-dec .of a{color:var(--acc)}
+.sp-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--line2)}.sp-dot.warn{background:var(--warn)}
+`;
 
 // Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
 const CSS = `<style>/* kitflow-story */
@@ -367,7 +405,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
-.sp-steps{margin-top:26px}
+${EARLIER_CSS}.sp-steps{margin-top:26px}
 .sp-bar{position:sticky;top:var(--sp-top,0px);z-index:15;display:flex;align-items:center;gap:2px;margin:0 -4px 4px;padding:6px 4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .sp-bar a{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--r-sm);color:var(--mute);font-size:var(--fs-sm);text-decoration:none;font-variant-numeric:tabular-nums}
 .sp-bar a:hover{background:var(--sunk);color:var(--ink)}.sp-bar a.on{background:var(--sunk);color:var(--ink);font-weight:600}
@@ -389,6 +427,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-more{display:block;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
 .sp-on .sp-head:not(.open) .sp-x,.sp-head.open .sp-more,html:not(.sp-on) .sp-more{display:none}
 .sp-review>summary,span.sp-review{min-height:44px}
+.sp-dec{grid-template-columns:auto minmax(0,1fr)}.sp-dec .dt{grid-column:2}.sp-dec .of{row-gap:0}.sp-dec .of a{line-height:32px;padding:6px 0}
 .sp-facts a{display:inline-block;line-height:44px}.sp-head.open .sp-facts{gap:0 16px;margin-top:0}
 .sb-conn{display:block}.sb-conn>b{margin-right:8px}
 .sb-cn,.sb-morebtn{display:inline-block;line-height:44px;margin-right:10px}.sb-cn a{display:inline-block;line-height:44px}

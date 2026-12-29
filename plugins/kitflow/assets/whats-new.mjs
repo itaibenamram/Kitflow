@@ -37,4 +37,6 @@ export const NEWS = [
   { version: "0.40.0", say: "Story pages always have space at their sides, and no sideways scrollbar." },
   { version: "0.40.0", say: "/kit update brings a project to the newest Kitflow and offers what it doesn't use yet." },
   { version: "0.41.0", say: "The data model shows the rules a table keeps in the database (uniqueness among some rows, row-level security, triggers, revoked rights, keys of several columns), and a story can plan them." },
+  { version: "0.42.0", say: "Each new story is written against the decisions already made: it lists the ones it follows, asks before it changes one, and Needs you names the stories that still follow a replaced one.",
+    care: { when: () => true, text: "A story that isn't approved yet stops the build when it uses a decision's number for something else, or cites a number that isn't in stories/decisions.md. Give a new decision its own number and row, or write only the number." } },
 ];
