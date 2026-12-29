@@ -237,7 +237,7 @@ if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built pa
 const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
-if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...index.model.warnings); }
+if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...reading.warnings, ...index.model.warnings.filter((w) => !(reading.errors.length + reading.warnings.length) || !/ changed since the data model was read/.test(w))); }
 for (const line of [...reading.lines, ...modelNotes(model)]) console.log(line);
 if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);

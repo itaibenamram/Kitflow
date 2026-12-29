@@ -47,6 +47,7 @@
 | D-43 | The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words | 2026-12-29 | flow-verified-checks |
 | D-44 | Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do | 2026-12-29 | flow-verified-checks |
 | D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn | 2026-12-29 | flow-verified-checks |
+| D-46 | The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database | 2026-12-29 | flow-ready-made-readers |
 | D-47 | (superseded by D-49) The answer to the story question is never cut at about 60 lines, the one exception to K13.16, because a cut answer hides checks | 2026-12-29 | flow-agent-commands |
 | D-48 | The story question stays only if agents read less with it than with the story's own page and nothing gets worse; else only next stays | 2026-12-29 | flow-agent-commands |
 | D-49 | The trial dropped the story question, so code starts from the story's own page, kit/stories/<story>.md | 2026-12-29 | flow-agent-commands |

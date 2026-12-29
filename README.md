@@ -38,11 +38,11 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
-  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  work.mjs
+  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
   ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, data, table, fields)
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
-  schema.mjs           optional, yours: reads the code's schema → map/schema.json
+  schema.mjs           optional, yours: reads a schema that the schema: line can't
   src/model/<area>.md  optional: plain names for tables, and the tables stories plan
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
   src/screen-*.html    standalone screens → kit/screen-*.html
@@ -70,7 +70,7 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 
 **The data model, in every story.** Right under a story's screens stands what data drives it: its tables from left to right by what drives what, each new, changed or used as is, in its area's color. Each step lists the fields its screen shows or fills in, numbered as on the screen; the Data switch, or N, takes the marks off. A table opens in a panel over the story and says where it started (the story and the check that asked for it), what drives it, and which tables, stories and screens depend on it, so you know what a change would touch before you ask for it. "Simple" reads in plain words; "Technical" is the columns, types, keys, rules and SQL. **Data model** in the sidebar shows the whole product as at most twelve areas and what feeds what, and lists the tables no story explains. Search finds any table or field by its plain or real name.
 
-It works for any storage. Kitflow knows no database: the agent writes one small reader for your project, `kit/schema.mjs` (three worked ones in `core/references/schema-reader.md`: SQL migrations, a document store with no foreign keys, a game's save file), which reads files and never connects to anything. Tables a story plans are lines in `kit/src/model/<area>.md`; once the code has them, built stands beside planned and the build prints what came out different, without failing. Before any code, the plans alone make the page. An old story gets its picture with no edit when the build finds its tables, and stays as it was when it names none.
+**Where the schema is** takes one line in `kit/kit.brief.md`: `schema: { sql: db/migrations }` for SQL files (PostgreSQL, MySQL, SQLite), or `schema: { drizzle: drizzle.config.ts }` for Drizzle, which is asked to print its schema. The build reads it again by itself when those files change, and never connects to a database. Any other storage works with a small script of your own, `kit/schema.mjs` (worked ones in `core/references/schema-reader.md`: a document store with no foreign keys, a game's save file). Tables a story plans are lines in `kit/src/model/<area>.md`; once the code has them, built stands beside planned and the build prints what came out different, without failing. Before any code, the plans alone make the page. An old story gets its picture with no edit when the build finds its tables, and stays as it was when it names none.
 
 Agents ask the same model: `node kit/ask.mjs data <story>` prints a story's tables and columns, `table <name>` everything that depends on a table, and `fields <story> <step>` a step's fields as kit markup already tied to their columns.
 
@@ -106,7 +106,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
@@ -199,7 +199,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

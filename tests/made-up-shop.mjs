@@ -1,5 +1,5 @@
-// Juniper & Co, a made-up online shop, as a project with a kit: SQL migrations, the worked reader from
-// references/schema-reader.md, the words of its areas, and a story whose screens are tied to their columns.
+// Juniper & Co, a made-up online shop, as a project with a kit: SQL migrations and the line that points at them,
+// the words of its areas, and a story whose screens are tied to their columns.
 // Nothing here comes from a real product.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -14,6 +14,9 @@ export const read = (dir, file) => readFileSync(join(dir, file), "utf8");
 
 // The readers as the reference shows them, by the heading they stand under.
 export const reader = (heading) => read(root, "core/references/schema-reader.md").split(`## ${heading}`)[1].match(/```js\n([\s\S]*?)```/)[1];
+
+// The schema: line of kit.brief.md, or none.
+export const setting = (dir, value) => put(dir, "kit/kit.brief.md", read(dir, "kit/kit.brief.md").replace(/^schema:.*\n/m, "").replace(/^product:.*\n/m, (l) => `${l}${value ? `schema: ${value}\n` : ""}`));
 
 // A project folder with a kit in it: the Relay example's look, without its stories.
 export function project() {
@@ -209,7 +212,7 @@ export function shop({ built = false } = {}) {
   for (const [f, sql] of Object.entries(MIGRATIONS)) put(dir, `db/migrations/${f}`, sql);
   if (built) put(dir, "db/migrations/0003_returns.sql", RETURNS);
   for (const [a, md] of Object.entries(AREAS)) put(dir, `kit/src/model/${a}.md`, md);
-  put(dir, "kit/schema.mjs", reader("SQL migrations"));
+  setting(dir, "{ sql: db/migrations }");
   story(dir, "check-out-on-one-page", { number: 4, title: "Check out on one page", steps: [
     { title: "Check your cart", text: "Every item, with its price.", check: "J4.1", screen: "<p>Linen shirt</p>" },
     { title: "Pay", text: "The price paid stays.", check: "J4.3", screen: "<p>Pay €48.00</p>" },
