@@ -50,7 +50,7 @@ The checks:
 ## Code hygiene
 
 - Added: `core/assets/read-sql.mjs` (the worked SQL reader, now part of Kitflow, with enums, backticks and named keys), `core/assets/read-drizzle.mjs` (runs the project's Drizzle and hands the SQL on), `tests/readers.test.mjs`.
-- Changed: `core/assets/model.mjs` (reads the setting, runs the right reader), `core/assets/validate.mjs` (checks the setting), `core/references/schema-reader.md` (the setting first; a script only for the unusual), kit-build and kit-interview (write the line instead of a script), `README.md`.
+- Changed: `core/assets/model.mjs` (reads the setting, runs the right reader), `core/assets/validate.mjs` (checks the setting), `core/assets/build.mjs` (a failed read says so once), `core/assets/storybook.mjs` (the version), `scripts/sync-core.mjs` (copies the readers into each kit), `tests/made-up-shop.mjs` (uses the line), `core/references/schema-reader.md` (the setting first; a script only for the unusual), kit-build, story-build, kit-anatomy and kit-interview (write the line instead of a script), `README.md`.
 - Removed: the long SQL example in `schema-reader.md`. The reader itself takes its place, so an agent reads and copies less.
 - Tests: `tests/readers.test.mjs`. Drizzle's two printed outputs are saved as fixtures, so tests need no network.
 - Migration: none. A project with its own `kit/schema.mjs` keeps working. No new package.

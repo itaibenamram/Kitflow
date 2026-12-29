@@ -10,12 +10,12 @@ schema: { drizzle: drizzle.config.ts }    # the project's Drizzle config
 | Line | What the build does |
 |---|---|
 | `sql` | Reads the `.sql` files in name order (`V2` before `V10`), PostgreSQL, MySQL or SQLite, and ends with today's tables. Down migrations are left out. Tools that keep SQL migrations, Prisma Migrate among them, work with this line |
-| `drizzle` | Runs the project's own `drizzle-kit export`, which prints today's schema as SQL, and reads that. No database is contacted, but the project's packages must be installed. Migration files aren't needed |
+| `drizzle` | Runs the project's own `drizzle-kit export`, which prints today's schema as SQL, and reads that. No database is contacted, but the project's packages must be installed. Migration files aren't needed. The build watches the schema files and what they import. An address variable the config insists on gets a stand-in; another variable has to be set |
 | `off` | Nothing to read; the build stops suggesting a line |
 
 - The path is from the project's root, the folder the kit is in.
 - **It stays true by itself.** `node kit/build.mjs` reads again whenever the files changed: the `.sql` files, or for Drizzle the config, the schema's files and what they import. When a read fails, the build says why and keeps the last good one. `validate.mjs`, for CI, writes nothing: it warns that the committed copy is behind.
-- **Nothing is guessed.** A statement that changes a table and can't be read is printed as `not read`, with its file and line.
+- **Nothing is guessed.** A statement that changes a table and can't be read is printed as `not read` by every build, with its file and line.
 - **A comment right above a table names its story:** `-- story: check-out-on-one-page (J4.3)`, or `// story: …` in a Drizzle file. At the top of a SQL file, with an empty line under it, it counts for the whole file. A comment at the end of a column's line becomes its note.
 
 Next, write the names the owner reads (Plain names and areas, below).

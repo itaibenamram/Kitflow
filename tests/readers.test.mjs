@@ -3,7 +3,7 @@
 // (0.31.11 and 1.0.0-beta.22), so nothing here needs the network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { project, put, read, reader, run, setting, shop, story } from "./made-up-shop.mjs";
 import { readSql } from "../core/assets/read-sql.mjs";
@@ -44,6 +44,7 @@ function drizzle({ print = printed("0.31"), script = 'process.stdout.write(requi
   put(dir, "drizzle.config.ts", 'import { defineConfig } from "drizzle-kit";\nexport default defineConfig({ dialect: "postgresql", schema: "./src/schema.ts", dbCredentials: { url: process.env.DATABASE_URL! } });\n');
   put(dir, "src/schema.ts", DRIZZLE);
   put(dir, "lib/stamps.ts", 'import { timestamp } from "drizzle-orm/pg-core";\nexport const stamps = { at: timestamp({ withTimezone: true }).defaultNow() };\n');
+  put(dir, "node_modules/drizzle-orm/package.json", "{}");
   put(dir, "node_modules/drizzle-kit/package.json", '{ "bin": { "drizzle-kit": "./bin.cjs" } }');
   put(dir, "node_modules/drizzle-kit/printed.sql", print);
   put(dir, "node_modules/drizzle-kit/bin.cjs", `require("node:fs").appendFileSync(__dirname + "/log", process.argv.slice(2).join(" ") + " " + process.env.DATABASE_URL + "\\n");\n${script}\n`);
@@ -137,19 +138,55 @@ CREATE TABLE parts_1 PARTITION OF parts FOR VALUES FROM ('2026-01-01') TO ('2027
   assert.deepEqual(cols(lite.t.User), ["id INTEGER not null key primary default counts up", "email TEXT not null key unique", "name null"]);
   assert.deepEqual(cols(lite.t.Post), ["id INTEGER not null key primary", "authorId INTEGER null > User.id", "title TEXT not null default ''"]);
 
+  // Keys and links as they are after a swap, a rename or a drop.
+  const later = sql(`create table a (id int primary key, e text unique, total int check (total > 0), x int, unique (e, x));
+create unique index i1 on a(e); create unique index i2 on a(e); alter table a drop constraint a_e_key; drop index i1;
+create table b (a_id int references a(id), r int[] default array[1,2] not null, s serial, q int, w int -- about w
+);
+alter table a rename column total to amount; alter table a rename column x to y; alter table a rename column id to uid;
+create table users (id int); drop table users; create table accounts (id int primary key); create table s (a int references accounts(id)); alter table accounts rename to users;
+create table c (b int); create table d (id int primary key, c int references c); drop table c cascade;
+create table e (like a including all); create schema old; create table old.z (id int); drop schema old cascade;
+create table two (m int, n int, primary key (m, n)); create table three (m int, n int, foreign key (m, n) references two);
+create table four (id int references 'users'(id));`);
+  assert.deepEqual(later.missed, []);
+  assert.deepEqual(cols(later.t.a), ["uid int not null key primary", "e text null key unique", "amount int null : amount > 0", "y int null"]);
+  assert.deepEqual(later.t.a.rules, ["unique (e, y)"]);
+  assert.deepEqual(cols(later.t.b), ["a_id int null > a.uid", "r int[] not null default array[1,2]", "s serial not null", "q int null", "w int null"]);
+  assert.deepEqual(later.t.b.columns.map((c) => c.note), ["", "", "", "", "about w"]);
+  assert.deepEqual([cols(later.t.s), cols(later.t.d)[1], later.t["old.z"]], [["a int null > users.id"], "c int null", undefined]);
+  assert.deepEqual([cols(later.t.e)[0], later.t.e.columns[1].key, later.t.e.rules], ["uid int not null key primary", "unique", ["unique (e, y)"]]);
+  assert.deepEqual([...cols(later.t.three), ...cols(later.t.four)], ["m int null > two.m", "n int null > two.n", "id int null > users.id"]);
+  const paths = sql("set search_path to app, public; create table a (id int primary key); create table b (a int references a);\nset search_path = public; create table a (id text);");
+  assert.deepEqual([Object.keys(paths.t), cols(paths.t["app.b"])], [["app.a", "app.b", "a"], ["a int null > app.a.id"]]);
+
+  // Strings: a backslash means something only in MySQL, whatever the quotes around names.
+  assert.deepEqual(Object.keys(sql("CREATE TABLE `a` (`p` text CHECK (`p` NOT LIKE '%\\_%' ESCAPE '\\'));\nCREATE TABLE `b` (x text default 'x');\nCREATE TABLE `c` (x int);").t), ["a", "b", "c"]);
+  assert.deepEqual(Object.keys(sql("create table a (x text);\ninsert into a values ('O\\'Brien; x');\ncreate table orders (id int);").t), ["a", "orders"]);
+  const swallowed = sql("create table a (x text default 'oops);\ncreate table b (y text default 'z');");
+  assert.ok(swallowed.missed.length, "quotes that don't add up are listed");
+  // A dump's rows, psql's own lines, and MySQL's procedures.
+  const dump = sql("\\restrict abc\nCREATE TABLE a (id int);\nCOPY a (id) FROM stdin;\n1\tO'Brien; x\n\\.\n\nALTER TABLE ONLY a ADD CONSTRAINT a_pkey PRIMARY KEY (id);\nCREATE TABLE b (id int);");
+  assert.deepEqual([cols(dump.t.a), dump.t.b.at], [["id int not null key primary"], "db/1.sql:8"]);
+  const proc = sql("create table a (id int auto_increment primary key);\nDELIMITER //\ncreate procedure p() begin create table tmp_x (id int); drop table a; end //\ncreate table c (id int) //\nDELIMITER ;\ncreate table b like a;");
+  assert.deepEqual([Object.keys(proc.t), proc.t.b.columns[0].key, proc.t.b.at], [["a", "c", "b"], "primary", "db/1.sql:6"]);
+
   // The undo half of a migration is no part of today.
   const undo = sql({ file: "db/1.up.sql", text: "CREATE TABLE a (id int);" }, { file: "db/1.down.sql", text: "DROP TABLE a;" }, { file: "db/2.sql", text: "-- +goose Up\nCREATE TABLE b (id int);\n-- +goose Down\nDROP TABLE b;\n" }, { file: "db/3.sql", text: "-- migrate:up\nCREATE TABLE c (id int);\n-- migrate:down\nDROP TABLE c;\n" });
   assert.deepEqual(Object.keys(undo.t), ["a", "b", "c"]);
+  const more = sql({ file: "db/1.sql", text: "-- Up Migration\ncreate table a (id int);\n-- Down Migration\ndrop table a;" }, { file: "db/2.sql", text: "create table b (id int);\n---- create above / drop below ----\ndrop table b;" }, { file: "db/3_lock_down.sql", text: "create table c (id int);" }, { file: "db/u2_users.sql", text: "create table d (id int);" }, { file: "db/4_x_up.sql", text: "create table e (id int);" }, { file: "db/4_x_down.sql", text: "drop table e;" }, { file: "db/V5__f.sql", text: "create table f (id int);" }, { file: "db/U5__f.sql", text: "drop table f;" });
+  assert.deepEqual(Object.keys(more.t).sort(), ["a", "b", "c", "d", "e", "f"], "a name that only sounds like an undo is read");
 });
 
 test("a statement that changes a table and can't be read is listed with its file and line, and nothing is guessed (K16.4)", () => {
-  const r = sql("CREATE TABLE a (id int);\n\nCREATE TABLE b AS SELECT * FROM a;\nALTER TABLE a FROBNICATE;\nALTER TABLE gone ADD x int;\nDO $$ BEGIN\n  EXECUTE 'CREATE TABLE made (id int)';\nEND $$;\nCREATE VIRTUAL TABLE s USING fts5(x);\nINSERT INTO a VALUES (1);\nCREATE VIEW v AS SELECT 1;");
-  assert.deepEqual(r.missed.map((m) => m.at), ["db/1.sql:3", "db/1.sql:4", "db/1.sql:5", "db/1.sql:7", "db/1.sql:9"]);
+  const r = sql("CREATE TABLE a (id int);\n\nCREATE TABLE b AS SELECT * FROM a;\nALTER TABLE a FROBNICATE;\nALTER TABLE gone ADD x int;\nDO $$ BEGIN\n  EXECUTE 'CREATE TABLE made (id int)';\nEND $$;\nCREATE VIRTUAL TABLE s USING fts5(x);\nINSERT INTO a VALUES (1);\nSELECT * INTO best FROM a;\nWITH x AS (SELECT 1) INSERT INTO a SELECT * FROM x;\nCREATE VIEW v AS SELECT 1;");
+  assert.deepEqual(r.missed.map((m) => m.at), ["db/1.sql:3", "db/1.sql:4", "db/1.sql:5", "db/1.sql:7", "db/1.sql:9", "db/1.sql:11"]);
   assert.match(r.missed[1].what, /alter table a FROBNICATE/);
   assert.deepEqual(Object.keys(r.t), ["a"]);
   const dir = keep(shop());
   put(dir, "db/migrations/0005.sql", "CREATE TABLE b AS SELECT * FROM orders;\n");
-  assert.match(build(dir), /db\/migrations\/0005\.sql:1: not read: CREATE TABLE b AS SELECT \* FROM orders \(its columns come from a query\)/);
+  const line = /db\/migrations\/0005\.sql:1: not read/;
+  for (const again of ["read", "nothing new to read"]) assert.match(build(dir), /db\/migrations\/0005\.sql:1: not read: CREATE TABLE b AS SELECT \* FROM orders \(its columns come from a query\)/, again);
 });
 
 test("the same Drizzle schema gives the same tables on 0.31 and on 1.0 (K16.5)", () => {
@@ -170,6 +207,13 @@ test("Drizzle is read with no database address set, and each table names its lin
   assert.equal(t.orders.at, "src/schema.ts:12", "not the line kept as a comment");
   assert.deepEqual([t.customers.by[0].story, t.customers.by[0].check], ["one", "J1.1"]);
   assert.deepEqual(t.orders.columns.map((c) => c.note), ["", "who bought", "in cents", "", ""]);
+
+  // The same name in two schemas: each its own line. A config may insist on another variable.
+  const two = drizzle({ print: 'CREATE TABLE "auth"."users" ("id" uuid PRIMARY KEY);\nCREATE TABLE "users" ("id" uuid PRIMARY KEY);\n', script: 'if (!process.env.POSTGRES_URL) throw new Error("POSTGRES_URL is not set"); process.stdout.write(require("node:fs").readFileSync(__dirname + "/printed.sql", "utf8"));' });
+  put(two, "drizzle.config.ts", 'export default { schema: "./src/schema.ts", dbCredentials: { url: process.env.POSTGRES_URL } };\n');
+  put(two, "src/schema.ts", 'const auth = pgSchema("auth");\nexport const a = auth.table("users", { id: uuid().primaryKey() });\nexport const b = pgTable("users", { id: uuid().primaryKey() });\n');
+  build(two);
+  assert.deepEqual([schema(two)["auth.users"].at, schema(two).users.at], ["src/schema.ts:2", "src/schema.ts:3"]);
 });
 
 test("a change in a watched file is read by the next build, and a column that differs from the plan is listed (K16.7)", () => {
@@ -186,6 +230,25 @@ test("a change in a watched file is read by the next build, and a column that di
   put(dz, "lib/stamps.ts", `${read(dz, "lib/stamps.ts")}// touched\n`);
   put(dz, "node_modules/drizzle-kit/printed.sql", `${printed("0.31")}\nCREATE TABLE "returns" ("id" uuid PRIMARY KEY);\n`);
   assert.match(build(dz), /lib\/stamps\.ts changed, so the data model was read again:\n3 tables/, "a file the schema imports counts too");
+  // An import by a short name, and one of a package in the same repository.
+  put(dz, "tsconfig.json", '{ // short names\n "compilerOptions": { "paths": { "@/*": ["./web/*"], }, } }');
+  put(dz, "web/more.ts", "export const more = {};\n");
+  put(dz, "packages/ids/package.json", "{}"); put(dz, "packages/ids/index.ts", "export const id = 1;\n");
+  mkdirSync(join(dz, "node_modules/@shop"), { recursive: true });
+  symlinkSync(join(dz, "packages/ids"), join(dz, "node_modules/@shop/ids"), "junction");
+  put(dz, "src/schema.ts", `import { more } from "@/more";\nimport { id } from "@shop/ids";\n${DRIZZLE}`);
+  build(dz);
+  for (const f of ["web/more.ts", "packages/ids/index.ts"]) { put(dz, f, `${read(dz, f)}// touched\n`); assert.match(build(dz), /changed, so the data model was read again/, f); }
+  put(dz, "web/unrelated.ts", "export {};\n");
+  assert.doesNotMatch(build(dz), /read again/);
+  // The migrations' own schema is no path to the tables.
+  put(dz, "drizzle.config.ts", 'export default { migrations: { table: "m", schema: "public" }, schema: "./src/schema.ts" };\n');
+  assert.match(build(dz), /tables read from drizzle\.config\.ts, src\/schema\.ts,/);
+  // An import nobody can follow: every script counts.
+  put(dz, "src/schema.ts", `import { x } from "#gone";\n${DRIZZLE}`);
+  build(dz);
+  put(dz, "web/unrelated.ts", "export {}; // touched\n");
+  assert.match(build(dz), /the project's files changed, so/);
   // A schema line worked out by code: every script of the project is watched.
   put(dz, "drizzle.config.ts", "export default { schema: paths() };\n");
   build(dz);

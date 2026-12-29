@@ -35,9 +35,11 @@ export const readable = (name) => String(name).replace(/\[\]$/, "").replace(/([a
 export function sources(kitDir, dir, ...endings) {
   const root = join(kitDir, "..");
   const walk = (at) => (!existsSync(at) || at === join(kitDir) ? [] : statSync(at).isFile() ? [at] : readdirSync(at).sort().filter((n) => n !== "node_modules" && !n.startsWith(".")).flatMap((n) => walk(join(at, n))));
-  return walk(join(root, dir)).filter((f) => !endings.length || endings.some((e) => f.endsWith(e)))
-    .map((f) => ({ file: relative(root, f).replaceAll("\\", "/"), text: readFileSync(f, "utf8") }));
+  return walk(join(root, dir)).filter((f) => !endings.length || endings.some((e) => f.toLowerCase().endsWith(e)))
+    .map((f) => ({ file: relative(root, f).replaceAll("\\", "/"), text: textOf(readFileSync(f)) }));
 }
+// PowerShell writes UTF-16 when it saves what a command prints.
+const textOf = (b) => (b[0] === 0xff && b[1] === 0xfe ? b.toString("utf16le") : b.toString("utf8")).replace(/^\uFEFF/, "");
 
 const print = (files) => createHash("sha1").update(files.map((f) => `${f.file}\n${f.text.replace(/\r\n/g, "\n")}`).join("\n")).digest("hex").slice(0, 12);
 
@@ -54,23 +56,23 @@ const readSchema = (kitDir) => JSON.parse(readFileSync(join(kitDir, SCHEMA), "ut
 
 // What changed since kit/map/schema.json was written: the folders it was read from, and the reader itself.
 function changedSince(kitDir, schema) {
-  const dirs = (schema?.from ?? []).filter((f) => print(sources(kitDir, f.dir, ...f.endings)) !== f.print).map((f) => f.dir);
+  const dirs = (schema?.from ?? []).filter((f) => print(sources(kitDir, f.dir, ...f.endings)) !== f.print).map((f) => (f.dir === "." ? "the project's files" : f.dir));
   const own = readerOf(kitDir);
   return own && schema?.reader !== own.print ? [...dirs, own.name] : dirs;
 }
 
 // Writes kit/map/schema.json. from: [[dir, ...endings]] as given to sources(), so the build knows when they changed.
 // The file is replaced in one move, and never by an empty one: a reader that suddenly finds nothing has lost its way.
-export function writeSchema(kitDir, { from, areas = [], tables, links = [] }, { quiet = false } = {}) {
+export function writeSchema(kitDir, { from, areas = [], tables, links = [], missed = [] }, { quiet = false } = {}) {
   const seen = from.map(([dir, ...endings]) => ({ dir, endings, print: print(sources(kitDir, dir, ...endings)) }));
   const file = join(kitDir, SCHEMA), draft = `${file}.${process.pid}`;
   let had = 0;
   try { had = readSchema(kitDir).tables.length; } catch { /* the first read, or a file nobody can read */ }
   if (had && !tables.length) throw new Error(`no table found in ${seen.map((f) => f.dir).join(", ")}, where the last read found ${had}; if that is right, delete kit/${SCHEMA}`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(draft, `${JSON.stringify({ from: seen, reader: readerOf(kitDir)?.print ?? "", areas, tables, links }, null, 1)}\n`);
+  writeFileSync(draft, `${JSON.stringify({ from: seen, reader: readerOf(kitDir)?.print ?? "", areas, tables, links, missed }, null, 1)}\n`);
   renameSync(draft, file);
-  const line = `${count(tables.length, "table")} read from ${seen.map((f) => f.dir).join(", ")}, written to kit/${SCHEMA}`;
+  const line = `${count(tables.length, "table")} read from ${seen.map((f) => (f.dir === "." ? "the project's files" : f.dir)).join(", ")}, written to kit/${SCHEMA}`;
   if (!quiet) console.log(line);
   return line;
 }
@@ -82,16 +84,17 @@ export function refreshSchema(kitDir) {
   const reader = readerOf(kitDir);
   if (!reader) return { ...out, lines: suggest(kitDir) };
   let changed = [];
-  try { changed = changedSince(kitDir, readSchema(kitDir)); if (!changed.length) return out; } catch { /* not read yet, or not readable: read it now */ }
+  const notRead = (missed) => (missed ?? []).map((m) => `${m.at}: not read: ${m.what}`);
+  try { const last = readSchema(kitDir); changed = changedSince(kitDir, last); if (!changed.length) return { ...out, lines: notRead(last.missed) }; } catch { /* not read yet, or not readable: read it now */ }
   const again = changed.length ? [`${changed.join(", ")} changed, so the data model was read again:`] : [];
   const kept = () => (existsSync(join(kitDir, SCHEMA)) ? "still shows the last read" : "was not read");
   if (reader.kind) {
     try {
-      const from = [reader.kind === "sql" && reader.path.endsWith(".sql") ? [reader.path] : [reader.path, ".sql"]];
+      const from = [reader.kind === "sql" && /\.sql$/i.test(reader.path) ? [reader.path] : [reader.path, ".sql"]];
       const got = reader.kind === "sql" ? { from, ...readSql(sources(kitDir, ...from[0])) } : readDrizzle(kitDir, reader.path);
       if (!got.tables.length) throw new Error(`no table found in ${reader.path}`);
       const line = writeSchema(kitDir, got, { quiet: true });
-      out.lines.push(...again, line, ...got.missed.map((m) => `${m.at}: not read: ${m.what}`));
+      out.lines.push(...again, line, ...notRead(got.missed));
     } catch (e) {
       // No packages in a clean checkout is no fault of the schema, as long as there is a read to show.
       (e.missing && kept().startsWith("still") ? out.warnings : out.errors).push(`the data model ${kept()}: ${e.message}`);
@@ -132,6 +135,7 @@ function suggest(kitDir) {
   let k = 0;
   while (parts.length > 1 && same(k)) k++;
   const line = configs.length === 1 ? `{ drizzle: ${rel(configs[0])} }` : !configs.length && parts.length ? `{ sql: ${(parts.length === 1 && parts[0].length === 1 ? parts[0] : parts.length === 1 ? parts[0].slice(0, -1) : parts[0].slice(0, k)).join("/") || "."} }` : "";
+  if (configs.length > 1) return [`note  this project has ${configs.length} Drizzle configs (${configs.map(rel).join(", ")}): write the one that holds the schema in kit.brief.md, "schema: { drizzle: ${rel(configs[0])} }" ("schema: off" ends this note)`];
   return line ? [`note  this project has a schema: write "schema: ${line}" in kit.brief.md and the storybook shows its data model ("schema: off" ends this note)`] : [];
 }
 

@@ -1,7 +1,9 @@
 // Kitflow SQL reader: today's tables from SQL files, whether a folder of migrations run in order or one file with the
 // whole schema. PostgreSQL, MySQL and SQLite. It reads text and never connects to a database.
 //
-//   readSql(files, { area })  files: [{ file, text }] as sources() in model.mjs gives them; area: name → its area's id
+//   readSql(files, { area, mysql })
+//                             files: [{ file, text }] as sources() in model.mjs gives them; area: name → its area's id;
+//                             mysql: true or false when it is known, else the text shows it
 //                             returns { tables, missed }: tables as writeSchema() takes them, and what it could not
 //                             read as [{ at, what }]. Nothing is guessed: a statement it doesn't know is in missed.
 //
@@ -21,10 +23,19 @@ const LEX = (slashes) => new RegExp([
   String.raw`(?<p>\S)`,
 ].join("|"), "g");
 
-function lex(text, line = 1) {
+// In MySQL a backslash escapes the next letter of a string; elsewhere '\\' is a whole string. Backticks prove nothing:
+// SQLite has them too.
+function isMysql(texts) {
+  return texts.some((text) => {
+    const code = text.replace(/--[^\n]*|\/\*(?!!)[\s\S]*?\*\/|\b[eE]'(?:[^'\\]|\\[\s\S]|'')*'/g, " ");
+    return /\w\\'\w/.test(code) || /\/\*!\d|\bengine\s*=\s*\w|\bauto_increment\b|\bunsigned\b|\bon\s+update\s+current_timestamp|\bdefault\s+(?:charset|character\s+set)\b|^\s*delimiter\s+\S/im.test(code.replace(/'[^'\n]*'/g, "''"));
+  });
+}
+
+function lex(text, line, slashes) {
   const out = [];
   let from = 0;
-  for (const m of text.matchAll(LEX(text.includes("`")))) {
+  for (const m of text.matchAll(LEX(slashes))) {
     for (; from < m.index; from++) if (text[from] === "\n") line++;
     const g = m.groups, k = ["c", "body", "str", "q", "w", "n", "p"].find((x) => g[x] !== undefined);
     const raw = m[0].trimStart();
@@ -34,7 +45,7 @@ function lex(text, line = 1) {
 }
 
 // Statements end at ";". Each keeps the comments inside it, and the block of comments that touches its first line.
-function statements(text, line) {
+function statements(text, slashes, line = 1) {
   const out = [];
   let now = [], above = [];
   const flush = () => {
@@ -48,7 +59,7 @@ function statements(text, line) {
     } else above.push(...now);
     now = [];
   };
-  for (const t of lex(text, line)) { if (t.k === "p" && t.raw === ";") flush(); else now.push(t); }
+  for (const t of lex(text, line, slashes)) { if (t.k === "p" && t.raw === ";") flush(); else now.push(t); }
   flush();
   return out;
 }
@@ -75,8 +86,8 @@ function split(ts) {
   const out = [[]];
   let depth = 0;
   for (const t of ts) {
-    if (p(t, "(")) depth++;
-    if (p(t, ")")) depth--;
+    if (p(t, "(") || p(t, "[")) depth++;
+    if (p(t, ")") || p(t, "]")) depth--;
     if (p(t, ",") && !depth) { out.at(-1).end = t; out.push([]); } else out.at(-1).push(t);
   }
   return out.filter((x) => x.length);
@@ -90,7 +101,7 @@ function say(ts) {
 const DEFAULTS = ["public", "main", "dbo"];
 // A name, maybe with its schema in front: [key, the place after it].
 function nameAt(ts, i) {
-  if (!ident(ts[i])) return [null, i];
+  if (!ident(ts[i]) && ts[i]?.k !== "str") return [null, i]; // SQLite takes 'users' for a name
   const names = [ts[i].v];
   while (p(ts[i + 1], ".") && ident(ts[i + 2])) { names.push(ts[i + 2].v); i += 2; }
   const [name, schema] = names.reverse();
@@ -110,6 +121,7 @@ function column(ts) {
   const c = { name: ts[0].v, type: "", null: true, key: "", ref: "", default: "", rule: "", note: "" };
   let i = until(ts, 1), name = "";
   const type = ts.slice(1, i);
+  if (type.length === 1 && /^(?:small|big)?serial\d?$/i.test(type[0].v)) c.null = false;
   c.type = say(type).replace(/^(?:public|pg_catalog)\./, "");
   if (is(type[0], "ENUM", "SET") && p(type[1], "(")) Object.assign(c, { type: type[0].raw.toLowerCase(), rule: is(type[0], "ENUM") ? oneOf(type) : oneOf(type).replace("one of", "any of") });
   c.names = [];
@@ -118,10 +130,10 @@ function column(ts) {
     const t = ts[i];
     if (is(t, "CONSTRAINT")) { name = ts[i + 1]?.v ?? ""; i += 2; }
     else if (is(t, "NOT") && is(ts[i + 1], "NULL")) { c.null = false; i += 2; }
-    else if (is(t, "PRIMARY")) { c.key = "primary"; c.null = false; named("pkey"); i += 2; }
-    else if (is(t, "UNIQUE")) { c.key ||= "unique"; named("key"); i++; }
+    else if (is(t, "PRIMARY")) { c.null = false; named("pkey"); i += 2; }
+    else if (is(t, "UNIQUE")) { named("key"); i++; }
     else if (is(t, "DEFAULT")) { const e = until(ts, i + 1, p(ts[i + 1], "(") ? 0 : 1); c.default = say(ts.slice(i + 1, e)); if (/^null\b/i.test(c.default)) c.default = ""; if (/^nextval\(/i.test(c.default)) c.default = "counts up"; i = e; }
-    else if (is(t, "REFERENCES")) { const [to, k] = nameAt(ts, i + 1); const cols = p(ts[k], "(") ? columnList(ts, k) : []; c.ref = { table: to, column: cols[0] ?? "" }; named("fkey"); i = p(ts[k], "(") ? closing(ts, k) : k; }
+    else if (is(t, "REFERENCES")) { const [to, k] = nameAt(ts, i + 1); const cols = p(ts[k], "(") ? columnList(ts, k) : []; if (to) { c.ref = { table: to, column: cols[0] ?? "", nth: 0 }; named("fkey"); } i = p(ts[k], "(") ? closing(ts, k) : k; }
     else if (is(t, "CHECK")) { const e = closing(ts, i + 1); c.rule = say(ts.slice(i + 2, e - 1)); named("check"); i = e; }
     else if (is(t, "COMMENT")) { const k = p(ts[i + 1], "=") ? i + 2 : i + 1; c.note = ts[k]?.v ?? ""; i = k + 1; }
     else if (is(t, "GENERATED", "AS")) {
@@ -149,22 +161,22 @@ function addRule(t, all) {
   if (open < 0) return false; // ADD CONSTRAINT … USING INDEX, and what this reader doesn't know
   const cols = is(ts[0], "CHECK", "EXCLUDE") ? [] : columnList(ts, open);
   const own = cols.map((n) => col(t, n));
-  const keep = (kind, undo) => t.names.push({ name: name || `${bare(t.name)}_${kind === "pkey" ? "" : `${cols.join("_")}_`}${kind}`, kind, undo });
+  const keep = (kind, undo) => t.names.push({ cols: own, name: name || `${bare(t.name)}_${kind === "pkey" ? "" : `${cols.join("_")}_`}${kind}`, kind, undo });
+  // Words, or what gives them: a key names its columns as they are called at the end.
   const text = (words) => { t.rules.push(words); return () => { t.rules = t.rules.filter((r) => r !== words); }; };
   if (is(ts[0], "PRIMARY")) {
     own.forEach((c) => { if (c) c.null = false; });
-    if (cols.length === 1 && own[0]) { own[0].key = "primary"; keep("pkey", () => { own[0].key = ""; }); } else {
-      const undo = text(`primary key (${cols.join(", ")})`), was = own.map((c) => c?.key);
-      own.forEach((c) => { if (c) c.key = "primary"; });
-      keep("pkey", () => { undo(); own.forEach((c, i) => { if (c) c.key = was[i]; }); });
-    }
+    keep("pkey", cols.length === 1 && own[0] ? () => {} : text(() => `primary key (${own.map((c, i) => c?.name ?? cols[i]).join(", ")})`));
   } else if (is(ts[0], "UNIQUE")) {
-    if (cols.length === 1 && own[0]) { own[0].key ||= "unique"; keep("key", () => { if (own[0].key === "unique") own[0].key = ""; }); if (!name && ident(ts[1]) && !is(ts[1], "KEY", "INDEX")) t.names.at(-1).name = ts[1].v; } else keep("key", text(`unique ${say(ts.slice(open, closing(ts, open)))}`));
+    if (cols.length === 1 && own[0]) keep("key", () => {}); else keep("key", text(own.every(Boolean) ? () => `unique (${own.map((c) => c.name).join(", ")})` : `unique ${say(ts.slice(open, closing(ts, open)))}`));
+    const at = is(ts[1], "KEY", "INDEX") ? 2 : 1; // MySQL: UNIQUE KEY name (…)
+    if (!name && ident(ts[at])) t.names.at(-1).name = ts[at].v;
   } else if (is(ts[0], "FOREIGN")) {
     const k = closing(ts, open);
-    if (!is(ts[k], "REFERENCES")) return false;
-    const [to, at] = nameAt(ts, k + 1), there = p(ts[at], "(") ? columnList(ts, at) : [];
-    own.forEach((c, i) => { if (c) c.ref = { table: to, column: there[i] ?? "" }; });
+    const [to, at] = nameAt(ts, k + 1);
+    if (!is(ts[k], "REFERENCES") || !to) return false;
+    const there = p(ts[at], "(") ? columnList(ts, at) : [];
+    own.forEach((c, i) => { if (c) c.ref = { table: to, column: there[i] ?? "", nth: i }; });
     keep("fkey", () => own.forEach((c) => { if (c) c.ref = ""; }));
   } else if (is(ts[0], "CHECK")) {
     const inside = ts.slice(open + 1, closing(ts, open) - 1).filter((x, i, a) => !(ident(x) && x.v === bare(t.name) && p(a[i + 1], ".")) && !(p(x, ".") && a[i - 1]?.v === bare(t.name)));
@@ -178,18 +190,38 @@ const bare = (name) => name.slice(name.lastIndexOf(".") + 1);
 
 // ---- the files, in order ----
 
-// Undo halves of migrations: a file of its own, or what follows a tool's "down" line.
-const UNDO_FILE = /(?:^|[./_-])(?:down|undo|rollback)\.sql$|(?:^|\/)U\d[^/]*\.sql$/i;
+// Undo halves of migrations: a file of its own, or what follows a tool's "down" line. "lock_down.sql" is no undo, so a
+// name that only ends that way counts when the file it undoes is there too.
+function isUndo(file, all) {
+  if (/(?:^|[./])down\.sql$|\.(?:undo|rollback)\.sql$/i.test(file)) return true;
+  const end = file.match(/^(.*)([_-])(?:down|undo|rollback)\.sql$/i);
+  if (end) return ["up", "do"].some((x) => all.has(`${end[1]}${end[2]}${x}.sql`.toLowerCase())) || all.has(`${end[1]}.sql`.toLowerCase());
+  const flyway = file.match(/^(.*\/)?U(\d[\w.]*?)__[^/]*\.sql$/);
+  return !!flyway && [...all].some((f) => f.startsWith(`${flyway[1] ?? ""}v${flyway[2]}__`.toLowerCase()));
+}
 const upOnly = (text) => {
   let down = false;
-  return text.split("\n").map((l) => { if (/^\s*--\s*(?:\+\w+\s+|migrate:|@)down\b|^\s*--\s*(?:\/\/@UNDO|=+ ?down ?=+)/i.test(l)) down = true; else if (/^\s*--\s*(?:\+\w+\s+|migrate:|@)up\b/i.test(l)) down = false; return down ? "" : l; }).join("\n");
+  return text.split("\n").map((l) => { if (/^\s*--\s*(?:\+\w+\s+|migrate:|@)down\b|^\s*--\s*(?:\/\/@UNDO|=+ ?down ?=+)|^\s*-{2,}\s*down(?:\s+migration)?\s*:?\s*$|^-+ create above \/ drop below -+/i.test(l)) down = true; else if (/^\s*--\s*(?:\+\w+\s+|migrate:|@)up\b|^\s*-{2,}\s*up(?:\s+migration)?\s*:?\s*$/i.test(l)) down = false; return down ? "" : l; }).join("\n");
 };
+// What stands in a file and is no SQL: a dump's rows, psql's own lines, and the bodies between MySQL's DELIMITER lines.
+// Lines stay where they are.
+const blank = (s) => s.replace(/[^\n]+/g, "");
+const onlySql = (text) => text
+  .replace(/^(COPY\b[^;]*\bFROM\s+stdin\b[^;]*;)([^\n]*\n[\s\S]*?^\\\.[ \t]*$)/gim, (all, copy, rows) => copy + blank(rows))
+  .replace(/^\\(?:restrict|unrestrict|connect|c|set|unset|i|ir|include|echo|encoding|pset|timing)\b[^\n]*/gm, "")
+  .replace(/^[ \t]*DELIMITER[ \t]+(\S+)[ \t]*\n([\s\S]*?)(?:^[ \t]*DELIMITER[ \t]+;[ \t]*$|(?![\s\S]))/gim, (all, mark, body) => `\n${mark === ";" ? body : body.split(mark).map((x) => (/^\s*(?:create|alter|drop|rename)\s+table\b/i.test(x) ? `${x};` : blank(x))).join("")}`);
 // What an ALTER TABLE can say that changes nothing a reader shows.
 const QUIET = "OWNER ENABLE DISABLE FORCE NO VALIDATE CLUSTER REPLICA RESET ATTACH DETACH INHERIT ENGINE CONVERT AUTO_INCREMENT DEFAULT CHARACTER CHARSET COLLATE ORDER ROW_FORMAT ALGORITHM LOCK".split(" ");
 
-export function readSql(files, { area = () => "" } = {}) {
+export function readSql(files, { area = () => "", mysql = isMysql(files.map((f) => f.text)) } = {}) {
   const tables = new Map(), dropped = new Map(), enums = new Map(), missed = [];
-  const find = (key) => tables.get(key) ?? [...tables.values()].find((t) => t.name.toLowerCase() === String(key).toLowerCase());
+  const low = (key) => tables.get(key) ?? [...tables.values()].find((t) => t.name.toLowerCase() === String(key).toLowerCase());
+  let path = ""; // the schema that a name with none in front belongs to, with its dot: SET search_path
+  const full = (name) => (path && !name.includes(".") ? path + name : name);
+  const find = (key) => (key ? low(full(key)) ?? low(key) : undefined);
+  const near = (t) => (t.name.includes(".") ? t.name.slice(0, t.name.lastIndexOf(".") + 1) : "");
+  const target = (t, c) => (c.ref ? low(near(t) + c.ref.table) ?? low(c.ref.table) : undefined);
+  const pointing = (to) => [...tables.values()].flatMap((t) => t.columns.filter((c) => target(t, c) === to));
 
   function run(s, file, whole) {
     const ts = s.tokens, at = `${file}:${s.line}`;
@@ -197,11 +229,29 @@ export function readSql(files, { area = () => "" } = {}) {
     const from = storyIn(s.lead.map(plain).join(" ")) ?? whole;
     const by = (did, columns) => ({ story: from?.story ?? null, check: from?.check ?? "", did, columns, at });
 
+    if (ts.some((t) => t.k === "str" && /;\s*\n\s*create\s+table\b/i.test(t.raw))) return miss("a string in it holds other statements, so its quotes may be read wrong");
+    if (is(ts[0], "SELECT", "WITH")) {
+      let depth = 0;
+      const into = ts.findIndex((t, i) => { if (p(t, "(")) depth++; if (p(t, ")")) depth--; return !depth && is(t, "INTO") && !is(ts[i - 1], "INSERT", "MERGE", "REPLACE") && ident(ts[i + 1]) && !is(ts[i + 1], "TEMP", "TEMPORARY", "OUTFILE", "DUMPFILE"); });
+      if (into > 0) miss("its columns come from a query");
+      if (is(ts[0], "SELECT") && ts.some((t) => is(t, "SET_CONFIG")) && ts.find((t) => t.k === "str")?.v === "search_path") path = "";
+      return;
+    }
+    if (is(ts[0], "SET")) {
+      const k = skip(ts, 1, is(ts[1], "LOCAL") ? "LOCAL" : "SESSION");
+      if (is(ts[k], "SEARCH_PATH")) { const first = ts.slice(k + 2).filter((t) => ident(t) || t.k === "str").map((t) => t.v).find((v) => v && v !== "$user") ?? ""; path = !first || DEFAULTS.includes(first.toLowerCase()) || is(ts[k + 2], "DEFAULT") ? "" : `${first}.`; }
+      return;
+    }
+    if (is(ts[0], "DROP") && is(ts[1], "SCHEMA")) {
+      const gone = split(ts.slice(skip(ts, 2, "IF", "EXISTS"))).map((x) => x[0]?.v ?? "").map((n) => (DEFAULTS.includes(n.toLowerCase()) ? "" : `${n}.`));
+      for (const t of [...tables.values()]) if (gone.includes(near(t))) { pointing(t).forEach((c) => { c.ref = ""; }); tables.delete(t.name); }
+      return;
+    }
     if (is(ts[0], "DO")) {
       const body = ts.find((t) => t.k === "body" || t.k === "str");
       if (!body || !/\btable\b/i.test(body.raw)) return;
       const cut = body.k === "body" ? body.tag.length + 2 : 1;
-      for (const x of statements(body.raw.slice(cut, -cut), body.line)) {
+      for (const x of statements(body.raw.slice(cut, -cut), mysql, body.line)) {
         const start = x.tokens.findIndex((t, i) => is(t, "CREATE", "ALTER", "DROP") && x.tokens.slice(i + 1, i + 4).some((y) => is(y, "TABLE")) && (!i || is(x.tokens[i - 1], "BEGIN", "THEN", "ELSE", "LOOP")));
         if (start >= 0) run({ ...x, tokens: x.tokens.slice(start), lead: s.lead, sql: say(x.tokens.slice(start)) }, file, whole);
         else if (x.tokens.some((t) => is(t, "EXECUTE")) && /\btable\b/i.test(x.sql)) missed.push({ at: `${file}:${x.tokens.find((t) => is(t, "EXECUTE")).line}`, what: `${x.sql.replace(/\s+/g, " ").slice(0, 90)} (put together while it runs)` });
@@ -219,7 +269,7 @@ export function readSql(files, { area = () => "" } = {}) {
         const t = find(name);
         if (is(ts[k], "USING")) k += 2;
         const c = t && p(ts[k], "(") ? columnList(ts, k) : [];
-        if (c.length === 1 && c[0] && col(t, c[0]) && !ts.slice(k).some((x) => is(x, "WHERE")) && !col(t, c[0]).key) { const own = col(t, c[0]); own.key = "unique"; t.names.push({ name: ts[on - 1].v, kind: "key", undo: () => { if (own.key === "unique") own.key = ""; } }); }
+        if (c.length === 1 && c[0] && col(t, c[0]) && !ts.slice(k).some((x) => is(x, "WHERE"))) t.names.push({ name: ts[on - 1].v, kind: "key", cols: [col(t, c[0])], undo: () => {} });
         return;
       }
       if (!is(ts[i], "TABLE") || words.some((w) => /^TEMP/.test(w))) return;
@@ -227,16 +277,26 @@ export function readSql(files, { area = () => "" } = {}) {
       const soft = skip(ts, i + 1, "IF", "NOT", "EXISTS");
       let [name, k] = nameAt(ts, soft);
       if (!name) return miss();
-      if (soft > i + 1 && find(name)) return;
+      name = full(name);
+      if (soft > i + 1 && low(name)) return;
       if (is(ts[k], "PARTITION")) return; // a part of a table that is already there
       const t = { name, area: "", at, sql: `${s.sql};`, columns: [], rules: [], names: [], by: [by("created", [])] };
-      const like = (other) => { const o = find(other); if (o) t.columns.push(...o.columns.map((c) => ({ ...c, key: "", ref: "" }))); return !!o; };
-      if (is(ts[k], "LIKE")) { if (!like(nameAt(ts, k + 1)[0])) return miss(); tables.set(name, t); return; }
+      // LIKE copies the keys in MySQL, and in PostgreSQL when it says so. It never copies a link.
+      const like = (other, keys) => {
+        const o = find(other);
+        if (!o) return false;
+        const copy = new Map(o.columns.map((c) => [c, { ...c, ref: "" }]));
+        t.columns.push(...copy.values());
+        if (keys) for (const n of o.names) if (["pkey", "key"].includes(n.kind)) { const cols = n.cols.map((c) => copy.get(c)); let undo = () => {}; if (cols.length > 1 && cols.every(Boolean)) { const rule = () => `${n.kind === "pkey" ? "primary key" : "unique"} (${cols.map((c) => c.name).join(", ")})`; t.rules.push(rule); undo = () => { t.rules = t.rules.filter((r) => r !== rule); }; } t.names.push({ ...n, cols, undo, name: mysql ? n.name : n.name.replace(bare(o.name), bare(t.name)) }); }
+        return true;
+      };
+      const withKeys = (x) => mysql || x.some((y, i) => is(y, "INCLUDING") && is(x[i + 1], "ALL", "INDEXES"));
+      if (is(ts[k], "LIKE")) { if (!like(nameAt(ts, k + 1)[0], mysql)) return miss(); tables.set(name, t); return; }
       if (!p(ts[k], "(") || is(ts[k + 1], "SELECT", "WITH")) return miss("its columns come from a query");
       const end = closing(ts, k), items = split(ts.slice(k + 1, end - 1));
       const rules = [];
       for (const item of items) {
-        if (is(item[0], "LIKE") && ident(item[1])) { if (!like(nameAt(item, 1)[0])) miss(); continue; }
+        if (is(item[0], "LIKE") && ident(item[1])) { if (!like(nameAt(item, 1)[0], withKeys(item))) miss(); continue; }
         if (isRule(item)) { rules.push(item); continue; }
         if (!ident(item[0])) { miss(say(item).slice(0, 40)); continue; }
         t.columns.push(own(t, column(item)));
@@ -244,7 +304,7 @@ export function readSql(files, { area = () => "" } = {}) {
       for (const r of rules) if (!addRule(t, r)) miss(say(r).slice(0, 40));
       // A comment is about what stands before it on its line, or else about what comes next.
       for (const c of s.notes) {
-        const item = items.find((x) => [...x, ...(x.end ? [x.end] : [])].some((y) => y.end <= c.at && y.last === c.line)) ?? items.find((x) => x[0].at > c.at);
+        const item = items.findLast((x) => [...x, ...(x.end ? [x.end] : [])].some((y) => y.end <= c.at && y.last === c.line)) ?? items.find((x) => x[0].at > c.at);
         const its = item && !isRule(item) && col(t, item[0].v), words = plain(c);
         if (its && words) its.note = `${its.note} ${words}`.trim();
       }
@@ -254,7 +314,7 @@ export function readSql(files, { area = () => "" } = {}) {
       tables.set(name, t);
       return;
     }
-    if (is(ts[0], "DROP") && is(ts[1], "TABLE")) { for (const x of split(ts.slice(skip(ts, 2, "IF", "EXISTS")))) { const t = find(nameAt(x, 0)[0]); if (t) { dropped.set(t.name, t); tables.delete(t.name); } } return; }
+    if (is(ts[0], "DROP") && is(ts[1], "TABLE")) { for (const x of split(ts.slice(skip(ts, 2, "IF", "EXISTS")))) { const t = find(nameAt(x, 0)[0]); if (t) { if (is(ts.at(-1), "CASCADE")) pointing(t).forEach((c) => { c.ref = ""; }); dropped.set(t.name, t); tables.delete(t.name); } } return; }
     if (is(ts[0], "DROP") && is(ts[1], "INDEX")) { const n = bare(nameAt(ts, skip(ts, skip(ts, 2, "CONCURRENTLY"), "IF", "EXISTS"))[0] ?? ""); for (const t of tables.values()) forget(t, n); return; }
     if (is(ts[0], "RENAME") && is(ts[1], "TABLE")) { for (const x of split(ts.slice(2))) { const [a, k] = nameAt(x, 0); if (find(a)) rename(find(a), nameAt(x, k + 1)[0], by); } return; }
     if (is(ts[0], "COMMENT") && is(ts[1], "ON")) {
@@ -291,8 +351,8 @@ export function readSql(files, { area = () => "" } = {}) {
 
   // A column's own rules, named as the database would name them, so a later DROP CONSTRAINT finds them.
   function own(t, c) {
-    const undo = { pkey: () => { c.key = ""; }, key: () => { if (c.key === "unique") c.key = ""; }, fkey: () => { c.ref = ""; }, check: () => { c.rule = ""; } };
-    for (const [name, kind] of c.names) t.names.push({ name: name || `${bare(t.name)}_${kind === "pkey" ? "" : `${c.name}_`}${kind}`, kind, undo: undo[kind] });
+    const undo = { pkey: () => {}, key: () => {}, fkey: () => { c.ref = ""; }, check: () => { c.rule = ""; } };
+    for (const [name, kind] of c.names) t.names.push({ cols: [c], name: name || `${bare(t.name)}_${kind === "pkey" ? "" : `${c.name}_`}${kind}`, kind, undo: undo[kind] });
     delete c.names;
     return c;
   }
@@ -305,7 +365,7 @@ export function readSql(files, { area = () => "" } = {}) {
   // Renamed, or a new table that takes the name of one dropped before it: then who made the old one still counts.
   function rename(t, to, by) {
     const old = dropped.get(to), key = t.name.includes(".") && !to.includes(".") ? `${t.name.slice(0, t.name.lastIndexOf("."))}.${to}` : to;
-    if (!old) for (const x of tables.values()) for (const c of x.columns) if (c.ref && c.ref.table === t.name) c.ref.table = key;
+    for (const c of pointing(t)) c.ref.table = key;
     tables.delete(t.name);
     if (old) {
       const fresh = t.columns.map((c) => c.name).filter((n) => !old.columns.some((c) => c.name === n));
@@ -314,6 +374,16 @@ export function readSql(files, { area = () => "" } = {}) {
     }
     t.name = key;
     tables.set(key, t);
+  }
+
+  // Links to a column and rules about it follow its new name.
+  function renameColumn(t, c, to) {
+    const was = c.name, swap = (s) => (typeof s === "string" ? s.replace(/'(?:[^']|'')*'|[\w$\u0080-\uffff]+/g, (w) => (w === was ? to : w)) : s);
+    if (was === to) return;
+    for (const y of pointing(t)) if (y.ref.column === was) y.ref.column = to;
+    c.name = to;
+    t.rules = t.rules.map(swap);
+    for (const x of t.columns) x.rule = swap(x.rule);
   }
 
   function change(t, a, touched, by) {
@@ -335,7 +405,7 @@ export function readSql(files, { area = () => "" } = {}) {
       if (is(a[1], "FOREIGN")) return forget(t, a[3]?.v);
       if (is(a[1], "INDEX", "KEY", "CHECK") && ident(a[2])) { forget(t, a[2].v); return true; }
       const k = skip(a, skip(a, 1, "COLUMN"), "IF", "EXISTS"), c = col(t, a[k]?.v);
-      if (c) t.columns.splice(t.columns.indexOf(c), 1);
+      if (c) { for (const n of t.names.filter((x) => x.cols?.includes(c))) forget(t, n.name); t.columns.splice(t.columns.indexOf(c), 1); }
       return !!c || k > 2;
     }
     if (is(a[0], "RENAME")) {
@@ -343,9 +413,7 @@ export function readSql(files, { area = () => "" } = {}) {
       if (is(a[1], "CONSTRAINT", "INDEX", "KEY")) { for (const n of t.names) if (n.name === a[2].v) n.name = a[4].v; return true; }
       const k = skip(a, 1, "COLUMN"), c = col(t, a[k]?.v);
       if (!c || !is(a[k + 1], "TO")) return false;
-      const was = c.name;
-      c.name = a[k + 2].v;
-      for (const x of tables.values()) for (const y of x.columns) if (y.ref && y.ref.column === was && find(y.ref.table) === t) y.ref.column = c.name;
+      renameColumn(t, c, a[k + 2].v);
       touched.push(c.name);
       return true;
     }
@@ -355,7 +423,9 @@ export function readSql(files, { area = () => "" } = {}) {
       if (is(a[0], "CHANGE")) k++;
       if (!c || !ident(a[k])) return false;
       const { names, ...now } = column(a.slice(k));
-      Object.assign(c, now, { key: now.key || c.key, ref: now.ref || c.ref, note: now.note || c.note });
+      renameColumn(t, c, now.name);
+      for (const [name, kind] of names) if (["pkey", "key"].includes(kind)) t.names.push({ name: name || c.name, kind, cols: [c], undo: () => {} });
+      Object.assign(c, now, { ref: now.ref || c.ref, note: now.note || c.note });
       touched.push(c.name);
       return true;
     }
@@ -376,11 +446,13 @@ export function readSql(files, { area = () => "" } = {}) {
     return is(a[0], "SET", "ALTER", "TABLESPACE") || QUIET.includes(a[0]?.up);
   }
 
-  const inOrder = [...files].filter((f) => !UNDO_FILE.test(f.file)).sort((a, b) => a.file.localeCompare(b.file, "en", { numeric: true }));
+  const names = new Set(files.map((f) => f.file.toLowerCase()));
+  const inOrder = [...files].filter((f) => !isUndo(f.file, names)).sort((a, b) => a.file.localeCompare(b.file, "en", { numeric: true }));
   for (const { file, text } of inOrder) {
-    const body = upOnly(text.replace(/\r\n/g, "\n"));
+    const body = upOnly(onlySql(text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n")));
+    path = "";
     const top = body.match(/^\s*((?:[ \t]*--[^\n]*\n)+)[ \t]*\n/)?.[1];
-    for (const s of statements(body)) run(s, file, top ? storyIn(top) : null);
+    for (const s of statements(body, mysql)) run(s, file, top ? storyIn(top) : null);
   }
 
   // Links end at a real table: in the same schema first. One schema for everything is no part of a name.
@@ -388,15 +460,15 @@ export function readSql(files, { area = () => "" } = {}) {
   const only = schemas.size === 1 && [...schemas][0] ? `${[...schemas][0]}.` : "";
   const short = (n) => (only && n.startsWith(only) ? n.slice(only.length) : n);
   const out = [...tables.values()].map((t) => {
-    const near = t.name.includes(".") ? `${t.name.slice(0, t.name.lastIndexOf("."))}.` : "";
+    const key = (c) => (t.names.some((n) => n.kind === "pkey" && n.cols.includes(c)) ? "primary" : t.names.some((n) => n.kind === "key" && n.cols.length === 1 && n.cols[0] === c) ? "unique" : "");
     const columns = t.columns.map((c) => {
-      const to = c.ref && (find(near + c.ref.table) ?? find(c.ref.table));
+      const to = target(t, c), first = to?.names.find((n) => n.kind === "pkey")?.cols[c.ref.nth];
       const values = enums.get(c.type) ?? enums.get(bare(c.type));
-      return { ...c, ref: c.ref ? `${short(to?.name ?? c.ref.table)}.${c.ref.column || to?.columns.find((x) => x.key === "primary")?.name || "id"}` : "", rule: c.rule || (values ? `one of ${values.join(", ")}` : "") };
+      return { ...c, key: key(c), ref: c.ref ? `${short(to?.name ?? c.ref.table)}.${c.ref.column || first?.name || "id"}` : "", rule: c.rule || (values ? `one of ${values.join(", ")}` : "") };
     });
     const { names, ...rest } = t;
     const name = short(t.name);
-    return { ...rest, name, area: area(name) || (name.includes(".") ? name.slice(0, name.indexOf(".")) : ""), columns };
+    return { ...rest, rules: t.rules.map((r) => (typeof r === "string" ? r : r())), name, area: area(name) || (name.includes(".") ? name.slice(0, name.indexOf(".")) : ""), columns };
   });
   return { tables: out, missed };
 }

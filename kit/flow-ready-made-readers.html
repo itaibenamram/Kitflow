@@ -845,17 +845,18 @@ db/migrations/0003_returns.sql:10: not read: CREATE TABLE best_sellers AS SELECT
 </section>
 
 <section id="step-3" class="step" data-no-screen="the files the build reads, and its output">
-<div class="surface pad col"><pre class="code">// src/db/schema.ts
+<div class="surface pad col"><pre class="code">// src/db/schema.ts, from line 40
 // Something a customer is sending back
 // story: send-something-back (J12.1)
 export const returns = pgTable("returns", {
   id: uuid().primaryKey(),
   orderId: uuid("order_id").notNull().references(() =&gt; orders.id), // the order it came from
+  reason: returnReason().notNull(),
 });</pre><pre class="code">$ node kit/build.mjs
 9 tables read from drizzle.config.ts, src/db/schema.ts, written to kit/map/schema.json
 
 $ node kit/ask.mjs table returns
-defined in   src/db/schema.ts:4</pre></div>
+defined in   src/db/schema.ts:42</pre></div>
 <div class="cap"><span class="num">3</span><div><h3>Drizzle</h3><p>The build asks the project's own Drizzle to print today's schema and reads that. It works on 0.31 and 1.0, contacts no database, and each table still points to its line in the TypeScript file.</p><div class="checks"><span class="check" data-check="K16.5" data-proof="proven" title="proven">K16.5 the same Drizzle schema gives the same tables on 0.31 and on 1.0 · proven</span><span class="check" data-check="K16.6" data-proof="proven" title="proven">K16.6 reading Drizzle works with no database address set, and each table names its line in the TypeScript file · proven</span></div></div></div>
 </section>
 
@@ -867,7 +868,7 @@ differs  return_items.quantity: planned integer, built smallint
 differs  return_items.received_at: built, not planned
 
 $ node kit/build.mjs          # Drizzle, and the schema has an error
-ERROR the data model still shows the last read: drizzle-kit export: bad thing in schema (src/db/schema.ts:21)
+ERROR the data model still shows the last read: drizzle-kit export: bad thing in schema (src/db/schema.ts:58)
 
 $ node kit/build.mjs          # Drizzle, before npm install
 warn  the data model still shows the last read: drizzle-kit isn't installed here</pre></div>
@@ -923,7 +924,7 @@ writeSchema(kitDir, { from, tables, links: [{ from: "products", to: "import_erro
 <p>Drizzle is read through its own tool because reading the TypeScript as text breaks on helpers and imports, and the saved snapshots changed format in 1.0. The printed SQL is the same idea in both versions.</p>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Edge cases</b><span>6 cases</span></summary>
+<details class="sp-row"><summary><b>Edge cases</b><span>10 cases</span></summary>
 <div class="sp-in"><section class="module" id="edges">
 <table class="tbl">
 <tr><th>When</th><th>Then</th></tr>
@@ -932,6 +933,10 @@ writeSchema(kitDir, { from, tables, links: [{ from: "products", to: "import_erro
 <tr><td>The path is wrong</td><td>The build fails and names the path</td></tr>
 <tr><td>Drizzle's packages aren't installed</td><td>A warning when there is a last read; an error when there is none</td></tr>
 <tr><td>The schema's paths are worked out by code in the Drizzle config</td><td>Every script of the project is watched</td></tr>
+<tr><td>An import that can't be followed</td><td>Every script of the project is watched</td></tr>
+<tr><td>Two Drizzle configs in one project</td><td>The note names both, and the agent picks the one that holds the schema</td></tr>
+<tr><td>The config insists on an address</td><td>A variable it names with URL, URI or DSN in it gets a stand-in that leads nowhere. Another one has to be set to any value</td></tr>
+<tr><td>A file named like an undo, such as lock_down.sql</td><td>It is read, unless the file it would undo is there too</td></tr>
 <tr><td>Two sources in one project</td><td>Its own script</td></tr>
 </table>
 </section></div>

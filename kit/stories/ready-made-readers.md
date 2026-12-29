@@ -70,12 +70,13 @@ Starts from: A project with a kit, and a schema in SQL files or Drizzle
    - [x] `K16.6` reading Drizzle works with no database address set, and each table names its line in the TypeScript file
 
    ```
-   // src/db/schema.ts
+   // src/db/schema.ts, from line 40
    // Something a customer is sending back
    // story: send-something-back (J12.1)
    export const returns = pgTable("returns", {
      id: uuid().primaryKey(),
      orderId: uuid("order_id").notNull().references(() => orders.id), // the order it came from
+     reason: returnReason().notNull(),
    });
    ```
 
@@ -85,7 +86,7 @@ Starts from: A project with a kit, and a schema in SQL files or Drizzle
    9 tables read from drizzle.config.ts, src/db/schema.ts, written to kit/map/schema.json
    
    $ node kit/ask.mjs table returns
-   defined in   src/db/schema.ts:4
+   defined in   src/db/schema.ts:42
    ```
 
 4. **The schema changes.** The build watches the SQL files, or the TypeScript files behind Drizzle and what they import. After a change it reads again and lists each column that differs from the plan. When it can't read, the last good read stays: a schema with an error fails the build, and a checkout without its packages gets a warning.
@@ -100,7 +101,7 @@ Starts from: A project with a kit, and a schema in SQL files or Drizzle
    differs  return_items.received_at: built, not planned
    
    $ node kit/build.mjs          # Drizzle, and the schema has an error
-   ERROR the data model still shows the last read: drizzle-kit export: bad thing in schema (src/db/schema.ts:21)
+   ERROR the data model still shows the last read: drizzle-kit export: bad thing in schema (src/db/schema.ts:58)
    
    $ node kit/build.mjs          # Drizzle, before npm install
    warn  the data model still shows the last read: drizzle-kit isn't installed here
@@ -148,6 +149,10 @@ Starts from: A project with a kit, and a schema in SQL files or Drizzle
 | The path is wrong | The build fails and names the path |
 | Drizzle's packages aren't installed | A warning when there is a last read; an error when there is none |
 | The schema's paths are worked out by code in the Drizzle config | Every script of the project is watched |
+| An import that can't be followed | Every script of the project is watched |
+| Two Drizzle configs in one project | The note names both, and the agent picks the one that holds the schema |
+| The config insists on an address | A variable it names with URL, URI or DSN in it gets a stand-in that leads nowhere. Another one has to be set to any value |
+| A file named like an undo, such as lock_down.sql | It is read, unless the file it would undo is there too |
 | Two sources in one project | Its own script |
 
 ## Code hygiene
@@ -192,3 +197,7 @@ tests/made-up-shop.mjs             changed  the made-up shop uses the line
 ## Decided
 
 - D-46 The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database
+
+## Open questions
+
+1. Approved.
