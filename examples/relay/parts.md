@@ -31,8 +31,8 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - **Agent state** (`av`): State lives on the orb: a green ring while it works, a soft ring while it listens, faded when off, a slow amber pulse only for a real stall, a dashed ring when you paused it. The words stay next to it.
   `.col.sm(.row(span.av.c1.run) + .row(span.av.c2.listen) + .row(span.av.c3.off) + .row(span.av.c4.stall) + .row(span.av.c5.pause))`
 - **Roster row** (`roster-row`): Roster row. On hover the status gives way to icon controls (second row shows hover).
-  `<kit-part use="roster-row" who="Ava" job="lead" harness="Harness A" model="model-a" status="running · 4m">…</kit-part>`
-  `.roster-row(span.av.c1.run + .grow(div(span.mute) + .spec-line(span.mono)) + span.st) + .roster-row.hover(span.av.c2.listen + .grow(div(span.mute) + .spec-line(span.mono)) + span.st + span.ctl(span.ib(svg.i) ×2 + span.ib.bad(svg.i)))`
+  `<kit-part use="roster-row" who="Ava" job="lead" harness="Harness A" model="model-a" effort="high" status="running · 4m">…</kit-part>`
+  `.roster-row(span.av.c1.run + .grow(div(span.mute) + .spec-line(span.mono)) + span.st + span.ctl(span.ib(svg.i))) + .roster-row.hover(span.av.c2.listen + .grow(div(span.mute) + .spec-line(span.mono)) + span.st + span.ctl(span.ib(svg.i) ×2 + span.ib.bad(svg.i)))`
 
 ## Messages
 

@@ -781,27 +781,26 @@ const olderStories = (dir) => {
   }
   writeFileSync(at("src/screens/old-settings.v1.html"), readFileSync(at("src/screens/settings.v1.html"), "utf8").replace(/<kit-part use="btn"[^>]*>([\s\S]*?)<\/kit-part>/g, '<span class="btn">$1</span>'));
 };
-for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]]) {
-  test(`${device}: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)`, { skip }, () =>
-    open(viewport, async (page, url) => {
-      await page.goto(`${url}#kit~part-btn`);
-      await until(async () => (await place(page)).part, "Icon buttons and buttons");
-      const panel = page.locator("#sb-part");
-      assert.deepEqual(await panel.locator(".sb-reach .sb-uses-t b").allInnerTexts(), ["1 story changes with it", "1 approved story keeps today's btn", "6 older stories were drawn by hand"]);
-      assert.deepEqual(await panel.locator(".sb-reach").evaluateAll((gs) => gs.map((g) => g.innerText.includes("estimate"))), [false, false, true]);
-      const text = await panel.innerText();
-      assert.match(text, /Used in 8 stories, \d+ steps\s+If you change it:/);
-      assert.match(text, /No change to the kit's btn reaches them\./);
-      const rows = panel.locator(".sb-reach").last().locator(".sb-use");
-      const shown = () => rows.evaluateAll((rs) => rs.filter((r) => r.checkVisibility()).length);
-      assert.equal(await shown(), 3);
-      await panel.getByText("Show 3 more").click();
-      assert.equal(await shown(), 6);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-      if (device === "phone") assert.deepEqual(await panel.locator("a, button, summary").evaluateAll((xs) => xs.filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent)), []);
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/panel-${device}.png` });
-      const step = panel.locator(".sb-reach .s a").first(), href = await step.getAttribute("href");
-      await step.click();
-      await until(async () => (await place(page)).hash, href);
-    }, olderStories));
-}
+const panelOf = (device, viewport) => () =>
+  open(viewport, async (page, url) => {
+    await page.goto(`${url}#kit~part-btn`);
+    await until(async () => (await place(page)).part, "Icon buttons and buttons");
+    const panel = page.locator("#sb-part");
+    assert.deepEqual(await panel.locator(".sb-reach .sb-uses-t b").allInnerTexts(), ["1 story changes with it", "1 approved story keeps today's btn", "6 older stories were drawn by hand"]);
+    assert.deepEqual(await panel.locator(".sb-reach").evaluateAll((gs) => gs.map((g) => g.innerText.includes("estimate"))), [false, false, true]);
+    const text = await panel.innerText();
+    assert.match(text, /Used in 8 stories, \d+ steps\s+If you change it:/);
+    assert.match(text, /No change to the kit's btn reaches them\./);
+    const rows = panel.locator(".sb-reach").last().locator(".sb-use");
+    const shown = () => rows.evaluateAll((rs) => rs.filter((r) => r.checkVisibility()).length);
+    assert.equal(await shown(), 3);
+    await panel.getByText("Show 3 more").click();
+    assert.equal(await shown(), 6);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    if (device === "phone") assert.deepEqual(await panel.locator("a, button, summary").evaluateAll((xs) => xs.filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent)), []);
+    const step = panel.locator(".sb-reach .s a").first(), href = await step.getAttribute("href");
+    await step.click();
+    await until(async () => (await place(page)).hash, href);
+  }, olderStories);
+test("desktop: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)", { skip }, panelOf("desktop", { width: 1280, height: 800 }));
+test("phone: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)", { skip }, panelOf("phone", { width: 390, height: 844 }));

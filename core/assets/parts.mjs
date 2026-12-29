@@ -298,12 +298,13 @@ export function kitSource(kitDir, page) {
 const TYPED = 40; // letters of a sample worth typing on one line
 const short = (v) => (v.length > TYPED ? `${v.slice(0, TYPED - 1).trimEnd()}…` : v);
 const goesIn = (s, i) => (i ? (s.plain ? `${s.name}="…"` : `<kit-fill slot="${s.name}">…</kit-fill>`) : "goes inside the tag");
-// The line that places a part, with the kit page's own words where the story's go.
+// The line that places a part, with the kit page's own words where the story's go. Markup a story may leave out isn't in
+// it, nor a part's only look, which is a state (hover) more often than a choice.
 export function placeLine(part) {
   const [first, ...rest] = part.slots;
   const attrs = rest.filter((s) => s.plain).map((s) => ` ${s.name}="${esc(short(s.shows))}"`).join("");
-  const fills = rest.filter((s) => !s.plain).map((s) => `<kit-fill slot="${s.name}">…</kit-fill>`).join("");
-  return `<kit-part use="${part.name}"${part.looks.length ? ` is="${part.looks[0]}"` : ""}${attrs}>${first ? esc(first.plain ? short(first.shows) : "…") : ""}${fills}</kit-part>`;
+  const fills = rest.filter((s) => !s.plain && !s.optional).map((s) => `<kit-fill slot="${s.name}">…</kit-fill>`).join("");
+  return `<kit-part use="${part.name}"${part.looks.length > 1 ? ` is="${part.looks[0]}"` : ""}${attrs}>${first ? esc(first.plain ? short(first.shows) : "…") : ""}${fills}</kit-part>`;
 }
 
 const quoted = (v) => `"${v}"`;

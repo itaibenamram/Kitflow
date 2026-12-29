@@ -124,11 +124,12 @@ A marked part is placed by name, and no story types its markup again. Mark a par
 ```
 
 - `name` is the figure's `data-part`, and the class of the one element inside.
-- What a slot holds is the sample the kit page shows. The first slot takes what a story writes inside the tag, so make it the main words.
+- What a slot holds is the sample the kit page shows. The first slot takes what a story writes inside the tag, so make it the main words: a toast's sentence, a sheet's title.
 - `optional` goes on a slot alone in its own element; a story that leaves it out loses that element.
 - `looks="primary ghost"` names the classes that make its variants. Show each on the page by placing the part: `<kit-part use="btn" is="primary">Save</kit-part>`.
+- Give every fact the part shows a place, so no story drops one. What a hidden or hover state adds is an optional place.
 - A slot can hold markup. A list of rows is one slot, and each row can be a part of its own.
-- **Then move the stories that wait for approval.** The build names each one that still draws the part by hand; place it there in the same change. Approved stories stay as they are.
+- **Then move the stories that wait for approval.** The build names each one that still draws the part by hand; place it there in the same change. That is part of marking, and marking alone changes no look, so the kit keeps its version. Approved stories stay as they are.
 
 Changing a marked part's markup changes every story for approval, and no approved one. Colors and sizes in `kit.css` change everywhere.
 

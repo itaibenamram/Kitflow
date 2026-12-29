@@ -72,6 +72,7 @@ test("ask part prints the line to paste, each place and the looks, and what a ch
   assert.match(toast, /\n {9}action +optional: action="…", left out, nothing is drawn\n/);
   const data = json(dir, "part", "roster-row");
   assert.deepEqual(data.places.map((p) => [p.name, p.needed])[0], ["orb", true]);
+  assert.match(data.place, /^<kit-part use="roster-row" who="Ava"[^>]*>…<\/kit-part>$/, "one look is a state, and markup a story may leave out isn't in the line");
   assert.equal(data.uses[0].change, "changes");
   // The line it prints is one the build takes.
   inStep2(dir, json(dir, "part", "toast").place);
@@ -95,7 +96,7 @@ test("a placed part is the kit's own markup with the story's words, in frames, p
   // Relay's room places its members row; every device a step draws gets the part.
   const dir = relay(t, (d) => {
     const room = "src/screens/room.v2.html";
-    edit(d, room, /$/, `<template data-frame="phone" data-without="title bar, rooms, room header, messages: a small test screen"><div class="frame phone"><div class="tabbar"></div><div data-region="members"><kit-part use="roster-row" who="Eli" job="planner" harness="B" model="m" status="off"><span class="av">E</span></kit-part></div><kit-slot name="over"></kit-slot></div></template>`);
+    edit(d, room, /$/, `<template data-frame="phone" data-without="title bar, rooms, room header, messages: a small test screen"><div class="frame phone"><div class="tabbar"></div><div data-region="members"><kit-part use="roster-row" who="Eli" job="planner" harness="B" model="m" effort="high" status="off"><span class="av">E</span></kit-part></div><kit-slot name="over"></kit-slot></div></template>`);
     edit(d, HAND, '<kit-screen use="room@2" height-desktop="520">', '<kit-screen use="room@2" height-desktop="520"><kit-fill slot="over"><kit-part use="toast">Sent to billing</kit-part></kit-fill>');
   });
   ok(dir);
@@ -117,7 +118,7 @@ test("an unknown part, place or look and an empty needed place fail the build, b
     ['<kit-part use="toast"></kit-part>', /toast needs its words; write them inside the tag/],
     ['<kit-part use="toast" undo="Undo">x</kit-part>', /toast has no place "undo"; it has words, action/],
     ['<kit-part use="btn" is="danger">x</kit-part>', /btn has no look "danger"; it has primary, ghost, dis/],
-    ['<kit-part use="roster-row" job="planner" harness="B" model="m" status="off">E</kit-part>', /roster-row needs its who; write who="…", or a <kit-fill slot="who">/],
+    ['<kit-part use="roster-row" job="planner" harness="B" model="m" effort="high" status="off">E</kit-part>', /roster-row needs its who; write who="…", or a <kit-fill slot="who">/],
     ['<kit-part use="toast" words="a">b</kit-part>', /toast: words is given twice/],
     ['<kit-part use="menu">x</kit-part>', /menu isn't marked yet; mark its words on the kit page first/],
     ['<kit-part name="btn"><span class="btn">x</span></kit-part>', /<kit-part name="btn"> marks a part, which is done on the kit page/],

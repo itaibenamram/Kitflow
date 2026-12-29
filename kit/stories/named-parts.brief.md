@@ -75,7 +75,7 @@ Starts from: Storybook › Design kit › Toast
 
 ## Assumed
 
-- Before this ships, Sonnet and Haiku each draw the same new story with and without named parts. If the screens aren't closer to the kit, or get worse, we stop and tell you.
+- Tried on 2026-12-29: Sonnet and Haiku each drew the same new story with and without named parts. By name, every row, button and toast was the kit's own. By hand, one of the two left a fact out of all 15 rows. No screen got worse, and named parts took about 5% more tokens.
 - On an approved story, the older part is marked only in the part's panel, not on the story's page.
 
 ## Decided
