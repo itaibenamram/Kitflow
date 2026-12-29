@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KIT_SCRIPTS } from "../scripts/sync-core.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const put = (dir, file, text) => { mkdirSync(dirname(join(dir, file)), { recursive: true }); writeFileSync(join(dir, file), text); };
@@ -22,7 +23,7 @@ export const setting = (dir, value) => put(dir, "kit/kit.brief.md", read(dir, "k
 export function project() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-shop-"));
   const kit = join(dir, "kit");
-  cpSync(join(root, "examples/relay"), kit, { recursive: true });
+  copyRelay(kit);
   for (const f of KIT_SCRIPTS) cpSync(join(root, "core/assets", f), join(kit, f));
   for (const f of ["src/flow-hand-off.html", "src/flow-local-api.html", "src/screens", "stories", "map", "flow-hand-off.html", "flow-local-api.html"]) rmSync(join(kit, f), { recursive: true, force: true });
   mkdirSync(join(kit, "stories"));

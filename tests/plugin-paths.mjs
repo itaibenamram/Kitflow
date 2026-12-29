@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // The web plugin's assets, as kit-build copies them into a project's kit/ folder.
 export const webAssets = join(root, "plugins/kitflow/assets");
-export const WEB_KIT_FILES = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
+export const WEB_KIT_FILES = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
 // The game plugin's assets, and the example game (its kit and its Godot project).
 export const gameAssets = join(root, "plugins/kitflow-game/assets");
 export const gameExample = join(root, "examples/game-inventory");

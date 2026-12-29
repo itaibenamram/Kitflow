@@ -3,12 +3,17 @@
 
 Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class="b">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.
 
+A part with a `<kit-part use="…">` line is placed in a story by that line, with your words in it, and never typed out: `node kit/ask.mjs part <name>` says which places and looks it has.
+
 ## Foundations
 
 - **Mark and title** (`chip`): The storybook is titled with the product's name and takes the product's accent. Kitflow appears in the chrome only once: its 14px mark and the faint version tag at the end of the top bar. The same mark is the browser tab's icon.
   `.row(span.ib(svg.i) + span.chip.line)`
 - **Color tokens** (`swatches`): Each color has one job. Amber means it waits on you (for approval, changed, reopened). Red appears only for a check that failed its verification.
   `.swatches(.sw ×8)`
+- **Kit and app, side by side** (`lk`): One value where the kit and the app differ. Neither side is marked wrong, because which one is right is the owner's choice.
+  `<kit-part use="lk" value="--r">Card corners<kit-fill slot="kit">…</kit-fill><kit-fill slot="app">…</kit-fill></kit-part>`
+  `.lks(.lk(.w(span.mono.xs.mute) + .s(span.k) ×2))`
 - **Type** (`mono`): System font. IDs, dates and issue numbers are mono and small; they tag a name, they never replace it.
   `.mute + .mono.xs`
 - **Icon buttons and shortcuts** (`ib`): Icon buttons carry their name in a tooltip. Every shortcut is shown on the control it triggers, so nobody has to learn it from a help page.
@@ -153,7 +158,7 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d �
 - Data: `hover`
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
-- Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
+- Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
 - Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up`
 
 ## Icons

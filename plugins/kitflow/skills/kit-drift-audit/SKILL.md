@@ -11,12 +11,12 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 ## Steps
 
-1. **Scan.** Open the theme and tokens file, then every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code.
+1. **Scan.** `node kit/ask.mjs look` compares the tokens: each value it says differs is a row, and you look for no others by hand (no `look:` line yet? It names the file to write there; an app whose look isn't in CSS variables is read by hand). Then open every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code.
 2. **Sort each finding into one kind:**
    - **Drift:** the code contradicts its own tokens or anything in the approved `kit.brief.md`, e.g. a blue button when the brand color is green.
    - **Proposal:** the kit picked something the code and the user never settled, e.g. dropping card shadows. A value you proposed in the brief that differs from the code is a proposal too, unless the playback named the difference and the user approved it.
    - **Missing:** the kit has it and the code lacks it, e.g. no loading state or no focus ring.
-3. **Ask about the proposals only,** in rounds of up to 3 questions, one proposal per question. For each, offer "Kit (Recommended)" and "Keep the code". Drift follows the user's earlier answers, and missing items are backlog, so neither needs a question. Record each answer as a `D-` row in `kit/stories/decisions.md`, and don't ask again about a proposal that has one. **"Keep the code" changes the kit:** before step 4, set the token or part in `kit/kit.css`, its caption in `kit/src/kit.html`, and the value or rule in `kit/kit.brief.md` and `kit/STYLE.md` where they state it, so later stories are drawn the way the user chose. On a kit that was already handed over, raise its version as **kitflow:kit-build** update mode says.
+3. **Ask about the proposals only,** in rounds of up to 3 questions, one proposal per question. For each, offer "Kit (Recommended)" and "Keep the code". Drift follows the user's earlier answers, and missing items are backlog, so neither needs a question. Record each answer as a `D-` row in `kit/stories/decisions.md`, and don't ask again about a proposal that has one. **"Keep the code" changes the kit:** before step 4, link the token to the app (`--r: app(--radius);`) or set the part in `kit/kit.css`, its caption in `kit/src/kit.html`, and the value or rule in `kit/kit.brief.md` and `kit/STYLE.md` where they state it, so later stories are drawn the way the user chose. On a kit that was already handed over, raise its version as **kitflow:kit-build** update mode says.
 4. **Write the section** at the end of `kit/src/kit.html`, replacing the one from an earlier audit:
    ```html
    <h2 id="drift">Drift: code vs kit</h2>

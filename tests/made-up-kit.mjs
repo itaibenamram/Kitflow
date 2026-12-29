@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KIT_SCRIPTS } from "../scripts/sync-core.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const AREAS = ["Checkout", "Catalog", "Delivery", "Returns", "Payments", "Accounts", "Suppliers", "Stock", "Reports", "Marketing", "Support", "Stores", "Staff", "Settings"];
@@ -15,7 +16,7 @@ export const idOf = (area) => area.toLowerCase();
 
 export function relayKit(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-made-up-"));
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of KIT_SCRIPTS) cpSync(join(root, "core/assets", f), join(dir, f));
   prepare?.(dir);
   return dir;

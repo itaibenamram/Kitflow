@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseStyle, readStyle, styleProblems } from "../core/assets/validate.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const SAMPLE = `# Style
 
@@ -36,7 +37,7 @@ A retired rule keeps its number here.
 
 function relayCopy() {
   const dir = join(mkdtempSync(join(tmpdir(), "kitflow-style-")), "kit");
-  cpSync(join(root, "examples/relay"), dir, { recursive: true });
+  copyRelay(dir);
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
   return dir;
 }

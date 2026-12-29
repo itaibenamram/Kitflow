@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { root, WEB_KIT_FILES, webAssets } from "./plugin-paths.mjs";
+import { copyRelay } from "./relay.mjs";
 
 const V = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/validate.mjs")).href); // the game plugin's copy: it carries the engine adapters a game brief names
 const SCAN = await import(pathToFileURL(join(root, "plugins/kitflow-game/assets/engines/godot/scan.mjs")).href);
@@ -47,7 +48,7 @@ test("a game brief names what is wrong: values, inputs per platform, families, t
 test("a brief without engine: goes through the web rules unchanged", () => {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-gb-"));
   try {
-    cpSync(join(root, "examples/relay"), dir, { recursive: true });
+    copyRelay(dir);
     for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
     const r = V.validate(dir);
     assert.deepEqual(r.errors, []);

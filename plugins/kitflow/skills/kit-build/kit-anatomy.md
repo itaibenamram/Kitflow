@@ -22,6 +22,8 @@ kit/
   read-sql.mjs        copied from the plugin, don't edit (reads the schema from SQL files)
   read-drizzle.mjs    copied from the plugin, don't edit (reads it through the project's own Drizzle)
   model-page.mjs      copied from the plugin, don't edit (draws the data model)
+  look.mjs            copied from the plugin, don't edit (takes colors, fonts and sizes from the app's style file)
+  fonts/              the app's font files, copied by the build when a font is linked
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
@@ -80,7 +82,7 @@ kit/
 </html>
 ```
 
-`build.mjs` adds the theme switch script. Never add `<script>`, `<link>` or web fonts yourself.
+`build.mjs` adds the theme switch script. Never add `<script>`, `<link>` or web fonts yourself: a font linked to the app (`--font: app(--font-sans);`) brings its files, into `kit/fonts/`.
 
 ## Sections
 
@@ -154,4 +156,4 @@ A caption tells the next person what a screen **must or must not do**. Write one
 
 ## Tokens
 
-Every token lives in the `:root` block of `kit.css`. Brand tokens: `--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`. Selection and focus: `--sel`, `--selb` (default: the accent). Size: `--fs`, `--r`, `--h-control`, `--h-phone` (controls inside a phone frame), `--h-icon`. The phone frame's inner screen is 390×844. Every color is `light-dark(<light>, <dark>)`. Product components go below `/* ===== Product components ===== */` and use only tokens. A raw color in a page fails the build.
+Every token lives in the `:root` block of `kit.css`. Brand tokens: `--acc`, `--acc-ink`, `--accb`, `--brand`, `--font`. Selection and focus: `--sel`, `--selb` (default: the accent). Size: `--fs`, `--r`, `--h-control`, `--h-phone` (controls inside a phone frame), `--h-icon`. The phone frame's inner screen is 390×844. Every color is `light-dark(<light>, <dark>)`, or `app(--name)` for the app's own value, in both themes (`look:` in `kit.brief.md` names its style file). Product components go below `/* ===== Product components ===== */` and use only tokens. A raw color in a page fails the build.

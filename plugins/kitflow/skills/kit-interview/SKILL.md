@@ -42,6 +42,7 @@ include: { skeletons: <bool>, motion: none | state | brand, data_viz: <bool>, fo
 stories: { check_prefix: <letter>, decision_prefix: D-, status: [not started, partly, done], approver: <role> }
 kit_dir: kit
 tracker: off                 # or { kind: github | gitlab, repo: owner/name, host: <gitlab host> }
+# look: src/styles/tokens.css        # uncomment when the app sets its look in CSS variables, with its own path; a list for several files
 # schema: { sql: db/migrations }   # uncomment when the project has a schema, with its own path: SQL files, or { drizzle: drizzle.config.ts }
 proof: show                  # off | show (default) | require: how hard the build holds checks to their evidence
 ---
@@ -57,7 +58,7 @@ A full example is `../../examples/relay/kit.brief.md`.
 
 | Situation | Do |
 |---|---|
-| Repo has tokens | Recommend keeping them, and say where you found them |
+| Repo has tokens | Recommend keeping them, and say where you found them. CSS variables: write the file in `look:`, so the kit reads them and holds no copy |
 | Code ignores its tokens | List the drift in the playback, recommend `drift_audit: true` |
 | User says "your call" | Pick, and write the choice into the brief so it's visible |
 | User approves and adds a change in the same message | Apply the change and save the brief before building |

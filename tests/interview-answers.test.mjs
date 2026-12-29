@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gameAssets, gameExample, root, threeEngine, threeExample } from "./plugin-paths.mjs";
+import { relayCss } from "./relay.mjs";
 import { answered, GAME_ANSWERS, GAME_FILL, ONLY, questions, templateBrief, WEB_ANSWERS, WEB_FILL } from "./interview-answers.mjs";
 
 const load = (f) => import(pathToFileURL(join(gameAssets, f)).href);
@@ -149,7 +150,8 @@ test("a new web kit builds from the interview's template, and from every answer"
     const kit = mkdtempSync(join(tmpdir(), "kitflow-answer-"));
     try {
       mkdirSync(join(kit, "src"));
-      for (const f of ["kit.css", "icons.svg", "src/kit.html", ...KIT_SCRIPTS]) cpSync(join(root, "examples/relay", f), join(kit, f));
+      writeFileSync(join(kit, "kit.css"), relayCss());
+      for (const f of ["icons.svg", "src/kit.html", ...KIT_SCRIPTS]) cpSync(join(root, "examples/relay", f), join(kit, f));
       writeFileSync(join(kit, "kit.brief.md"), `---\n${answered(text, patch)}\n---\n`);
       const r = await run([join(kit, "build.mjs")]);
       if (r.status !== 0) failed.push(`${name}\n  ${r.said.trim().slice(-1200)}`);
