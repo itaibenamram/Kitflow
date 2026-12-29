@@ -596,6 +596,8 @@ export function compareLook(kitDir) {
     const kind = kindOf(name, k.light);
     const row = { name, called: CALLED[name] ?? comment(d) ?? name.slice(2).replace(/^fs-(.+)/, "$1 text size").replaceAll("-", " "), kind, kit: k };
     if (taken.has(name)) { out.linked.push({ ...row, link: taken.get(name).value }); continue; }
+    // A value set to another of the kit's follows that one, and has nothing of its own to link.
+    if (taken.has(d.value.match(/^var\((--[^\s(),]+)\)$/)?.[1])) { out.linked.push({ ...row, link: d.value }); continue; }
     const same = (n, v) => (kindOf(n, v.light) === kind || kind === "other") && sameValue(kind, k.light, v.light) && sameValue(kind, k.dark, v.dark);
     const mine = app.values.get(name)?.why ? null : app.values.get(name);
     if (mine && same(name, mine)) { out.same.push(row); used.add(name); continue; }

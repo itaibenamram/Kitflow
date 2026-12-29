@@ -17,6 +17,7 @@ issues: [79]
 status: approved
 prs: [80]
 version: 1
+screens_after: { storybook: same }
 ---
 
 ## Story
@@ -50,6 +51,7 @@ Starts from: Storybook › Design kit › Foundations
 - A rough reader of about 50 lines read the variables, in light and dark, from Sunup, a new Vite app, Bootstrap, Pico and daisyUI. In a new Next.js app it got the colors, but not the two fonts, which are set while the app runs. Angular Material's file has one theme only. From Mantine it got the defaults, and from Radix Themes the color scales, but not what an app chooses on top of them.
 - In Sunup, 44 of the 50 names shared by the kit and the app have the same value. The plan counted six differences. Three of them are corners the app has under another name, so three real ones are left: the main font, the card corners and the size of large amounts.
 - So this is a small gain for Sunup today. It is worth more to a project whose app is still changing.
+- The instructions were tried on two models, Sonnet and Haiku, on an app that calls its values by other names (`--primary`, `--card`) and gets its font while it runs. Both linked the same 14 values by meaning, wrote the font's name in the kit and left the app alone. In a project with no code, both started the app's style file from the kit with the one command.
 
 ## Code hygiene
 
@@ -64,6 +66,7 @@ Starts from: Storybook › Design kit › Foundations
 - `README.md` (changed) the look: line, and that a kit with its own font files keeps them in kit/fonts/
 - `examples/relay` (changed) gets a small style file of its own, and its kit is linked to it
 - `tests/look.test.mjs` (NEW) one test per check, with a small style file for each way of switching themes
+- `tests/relay.mjs` (NEW) copies the Relay example as a kit with no app beside it, for the older tests
 - `tests/smoke.test.mjs` (changed) the card on desktop and phone, with nothing overlapping at 390px
 - Migration: none. A kit without `look:` builds the same HTML as today.
 

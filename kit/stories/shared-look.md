@@ -5,7 +5,7 @@ Status: in development · version 1 · preset blueprint
 
 Epic: [#62](https://github.com/itaibenamram/kitflow/issues/62) · Issues: [#79](https://github.com/itaibenamram/kitflow/issues/79)
 
-Proof: 0 of 9 proven · 9 not started
+Proof: 9 of 9 proven
 
 ## Story
 
@@ -21,21 +21,21 @@ As a product owner, I approve screens in the colors, font and corners the app re
 Starts from: Storybook › Design kit › Foundations
 
 1. **See where the kit and the app differ.** Every kit types its own copy of the app's colors, fonts, sizes and corners, and nobody notices when one side changes. Now one line in the kit's settings names the app's style file. The Design kit page then says at the top how many values differ, and shows both sides next to each other. Neither side is marked wrong. You say which one is right, and the build keeps passing until you do.
-   - [ ] `K19.1` once look: in kit.brief.md names the app's style file, the Design kit page lists each value that differs with the kit's and the app's side by side, and counts the ones that match and the ones only the kit has; a difference is no error
+   - [x] `K19.1` once look: in kit.brief.md names the app's style file, the Design kit page lists each value that differs with the kit's and the app's side by side, and counts the ones that match and the ones only the kit has; a difference is no error
 2. **Ask what can be shared.** The agent asks one question and gets the lines to paste. The same value can have another name in the app, and the same name can mean another thing. So a value under another name is only suggested, and nothing is linked until the agent writes the line. No screen here: a question an agent asks in a terminal
-   - [ ] `K19.2` node kit/ask.mjs look prints, for each value of the kit, whether it differs, is the same in the app, is there under another name or is used only by the kit, with the line that links it; it changes nothing
+   - [x] `K19.2` node kit/ask.mjs look prints, for each value of the kit, whether it differs, is the same in the app, is there under another name or is used only by the kit, with the line that links it; it changes nothing
 3. **Draw every screen in the app's own look.** You said the app is right about the font and the amounts, and the kit is right about the corners. The agent changes the corners in the app's own style file, then links all three. From then on the kit holds no copy of these values. Every page is drawn with the app's values, in light and in dark. When the font's files are in the project, the pages use the app's real font too.
-   - [ ] `K19.3` a value written as app(--name) in kit.css is drawn with the app's value on every built page, also when the app's file takes it from another variable or from a file it imports
-   - [ ] `K19.4` light and dark each show the app's values, whether the app switches with a class, a data attribute, the system setting or light-dark(), and also when dark is its default
-   - [ ] `K19.5` the font files the app's style file names are copied into kit/fonts/ and used by every page, so the font shows with no connection and on a computer that doesn't have it
+   - [x] `K19.3` a value written as app(--name) in kit.css is drawn with the app's value on every built page, also when the app's file takes it from another variable or from a file it imports
+   - [x] `K19.4` light and dark each show the app's values, whether the app switches with a class, a data attribute, the system setting or light-dark(), and also when dark is its default
+   - [x] `K19.5` the font files the app's style file names are copied into kit/fonts/ and used by every page, so the font shows with no connection and on a computer that doesn't have it
 4. **The app changes, and the kit follows.** Someone changes the main color in the app. The next build draws every story with it and says what moved. Nobody edits the kit. Approved stories take the new color too, as they already do when the kit's own colors change. No screen here: what the build prints in a terminal
-   - [ ] `K19.6` a change in the app's style file reaches every page with the next build and no other command, and the build prints each value that changed, before and after
+   - [x] `K19.6` a change in the app's style file reaches every page with the next build and no other command, and the build prints each value that changed, before and after
 5. **A link breaks, and the build stops.** The kit never falls back to an old value without saying so. The build stops when the style file moved, when the app has no such name, and when a value is only known while the app runs. Next.js does that with its fonts, so there the agent writes the font's name in the kit. No screen here: what the build prints in a terminal
-   - [ ] `K19.7` a style file that isn't there, a name the app doesn't have and a value only known while the app runs each fail the build, naming the kit's value and, for a name, the closest one
+   - [x] `K19.7` a style file that isn't there, a name the app doesn't have and a value only known while the app runs each fail the build, naming the kit's value and, for a name, the closest one
 6. **No app yet: the kit starts it.** In a new project the kit comes first. When the agent writes the app's first code, one command writes the kit's values into the app's first style file and links the kit to it. The pages look exactly the same. From then on the app owns its look. No screen here: one command an agent runs in a terminal
-   - [ ] `K19.8` node kit/build.mjs --start-look <file> writes the kit's values to a new style file, links the kit to it and leaves every page looking the same; it stops when the file already exists
+   - [x] `K19.8` node kit/build.mjs --start-look <file> writes the kit's values to a new style file, links the kit to it and leaves every page looking the same; it stops when the file already exists
 7. **Update an older kit, and nothing changes.** A kit that doesn't name a style file builds the same pages as before. When the project has one file with the app's look in CSS variables, the build proposes the line to write. You can turn that note off. No screen here: an older kit, in a terminal
-   - [ ] `K19.9` a kit without look: builds the same pages as before; the build proposes the line when it finds one style file with the app's variables, look: off ends that, and a project without one and a game kit get no message
+   - [x] `K19.9` a kit without look: builds the same pages as before; the build proposes the line when it finds one style file with the app's variables, look: off ends that, and a project without one and a game kit get no message
 
 ## How it works
 
@@ -77,10 +77,10 @@ tests/smoke.test.mjs                   (changed) the card on desktop and phone, 
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K19.1, K19.2 | Where the kit and the app differ, for you and for an agent | not started |
-| K19.3–K19.6 | Pages in the app's look, and what happens when it changes | not started |
-| K19.7 | What the build refuses | not started |
-| K19.8, K19.9 | New projects, older kits and games | not started |
+| K19.1, K19.2 | Where the kit and the app differ, for you and for an agent | proven |
+| K19.3–K19.6 | Pages in the app's look, and what happens when it changes | proven |
+| K19.7 | What the build refuses | proven |
+| K19.8, K19.9 | New projects, older kits and games | proven |
 
 ## Decided
 

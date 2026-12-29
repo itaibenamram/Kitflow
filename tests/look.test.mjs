@@ -88,8 +88,11 @@ test("ask look says of every kit value where it stands, with the line that links
   const own = [...new Set([...read(dir, "kit/kit.css").match(/:root \{([\s\S]*?)\n\}/)[1].matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]))].sort();
   assert.deepEqual(all, own, "every value of the kit is in one of the lists");
   assert.deepEqual(["kit/kit.css", "kit/kit.brief.md", "app/look.css"].map((f) => read(dir, f)), before);
+  // A value set to a linked one follows it, so there is nothing to link.
+  link(dir, { "--acc": "app(--brand-main)" });
+  assert.match(ask(dir, "look", "--all").out, /Linked\n[^]*  --sel: var\(--acc\);/);
   // The lines work as printed.
-  link(dir, Object.fromEntries([...j.same, ...j.other].map((x) => [x.name, x.link])));
+  link(dir, Object.fromEntries([...j.same, ...j.other].filter((x) => x.name !== "--acc").map((x) => [x.name, x.link])));
   good(dir);
   assert.match(ask(dir, "look").out, /: \d+ linked, 1 value differs, 0 can be linked/);
 });
