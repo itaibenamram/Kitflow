@@ -489,14 +489,14 @@ test("in a clone without its history, proof reads the same, named pull requests 
   git(tmpdir(), "clone", "-q", "--depth", "1", pathToFileURL(src).href, dir);
   r = build(dir);
   assert.equal(r.status, 0, out(r));
-  assert.deepEqual(out(r).split("\n").filter((l) => /history/.test(l)), ["warn  this clone has no history, so merges can't be seen. Named pull requests are taken as merged, and unproven checks only warn. Fetch with fetch-depth: 0 to check both."]);
+  assert.deepEqual(out(r).split("\n").filter((l) => /history/.test(l)), ["warn  this clone has no history, so merges can't be seen. Named pull requests are taken as merged. Fetch with fetch-depth: 0 to check them."]);
   assert.equal(data(dir).checks.find((x) => x.id === "L6.1").state, "proven");
   assert.equal(story(dir).status, "shipped");
-  // An unproven check reads unproven there too, and only warns.
+  // An unproven check reads unproven there too, and require stops the build: it can't see enough to excuse a story.
   setChecks(dir, { "L6.2": ["done"] }, { six: false });
   r = build(dir);
-  assert.equal(r.status, 0, out(r));
-  assert.match(out(r), /^warn {2}local-api: 1 check is marked done and not proven:/m);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /^ERROR local-api: 1 check is marked done and not proven:[\s\S]*Merges can't be seen here[^\n]*fetch-depth: 0/m);
   assert.equal(story(dir).status, "built, not proven");
   rmSync(src, { recursive: true });
   rmSync(dir, { recursive: true });

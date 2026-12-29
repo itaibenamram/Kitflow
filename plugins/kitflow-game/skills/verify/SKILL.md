@@ -60,4 +60,4 @@ The exit code says how much was shown: `0` every check of the story ran and pass
 - **Running verify unasked**, or after every commit. It runs when the user or the build hand-over asks.
 - **Typing `pass` by hand without running anything.** The build checks the evidence exists, but only running it proves the check.
 - **A screenshot of the wrong state.** It must show what the check says, with the story's real content.
-- **A shallow CI clone.** Merges are read from git, so a CI job that builds the kit needs `actions/checkout` with `fetch-depth: 0`. Without it the build takes named pull requests as merged, and unproven checks only warn. A failed check fails it there too.
+- **A shallow CI clone.** Merges are read from git, so a CI job that builds the kit needs `actions/checkout` with `fetch-depth: 0`. Without it the build takes named pull requests as merged and says so. `require` still fails there on every check that is failed or marked done and unproven, also in a story that merged before `require`.

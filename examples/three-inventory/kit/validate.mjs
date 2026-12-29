@@ -634,7 +634,8 @@ function lenient({ prs, named, merged, openPrs, facts }) {
   // "prs: none" is an answer: nothing will merge later, so the checks are held now.
   if (noPrs(named)) return "";
   if (!prs.length) return "It names no pull request, so this only warns.";
-  if (unseen(facts)) return "Merges can't be seen here, so this only warns.";
+  // A strict gate that can't see enough to excuse a story excuses none.
+  if (unseen(facts)) return "";
   // Git dates carry their own time zone, so they are compared as times, never as text.
   const last = Math.max(...merged.map((n) => Date.parse(facts.merged.get(n))));
   return !openPrs.length && facts.requireSince && last < Date.parse(facts.requireSince) ? "It merged before proof: require, so this only warns; its next version must pass." : "";
@@ -1207,13 +1208,14 @@ export function validate(kitDir) {
           `Fix them and run ${verifySkill()} ${slug}.`,
           story.toBuild.length ? `Still to build: ${story.toBuild.join(", ")}.` : "",
           failing ? "" : story.lenient,
+          prList(brief?.prs).length && unseen(facts) ? `Merges can't be seen here, so no story is excused for having merged before proof: require.${facts.top ? " Check out with fetch-depth: 0." : ""}` : "",
         ].filter(Boolean).join("\n    ");
         if (story.lenient && !failing) warnings.push(say);
         else errors.push(say);
       }
     }
   }
-  if (namesPrs && unseen(facts)) warnings.unshift(`${facts.top ? "this clone has no history" : "there is no git history here"}, so merges can't be seen. Named pull requests are taken as merged${proof ? ", and unproven checks only warn" : ""}.${facts.top ? ` Fetch with fetch-depth: 0 to check ${proof ? "both" : "them"}.` : ""}`);
+  if (namesPrs && unseen(facts)) warnings.unshift(`${facts.top ? "this clone has no history" : "there is no git history here"}, so merges can't be seen. Named pull requests are taken as merged.${facts.top ? " Fetch with fetch-depth: 0 to check them." : ""}`);
   if (mergedToBuild.length) notes.push(`merged, with checks still to build: ${mergedToBuild.join(", ")}.\n       Record the checks that are done, or add the next pull request to prs.`);
   if (proof) {
     const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
