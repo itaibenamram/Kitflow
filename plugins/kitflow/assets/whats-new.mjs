@@ -46,4 +46,5 @@ export const NEWS = [
   { version: "0.44.0", say: "A project can add its own part to the build (kit/project.mjs): change a page before Kitflow reads it, and add its own checks. outside_links: in kit.brief.md lists the outside addresses pages may link to." },
   { version: "0.44.0", say: "A story with fewer than 3 or more than 9 steps gets a warning, and no longer stops the build." },
   { version: "0.44.0", say: "Looking at an update tries it on a copy first, and names the errors it would bring." },
+  { version: "0.44.1", say: "Two new decisions that only read alike are offered two numbers, and the build asks whether they are one. An update that stops the build still shows what the decision check finds." },
 ];

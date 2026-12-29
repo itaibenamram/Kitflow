@@ -2,7 +2,7 @@
 // edited one, says what reads differently after it, and offers only what the project doesn't use yet.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -193,6 +193,32 @@ test("a look tries the update on a copy and names the errors it would bring, and
 
   rmSync(join(dir, ".git"), { recursive: true });
   assert.match(update(dir).out, /Not tried on a copy \(the project isn't in git/);
+});
+
+test("an update that crashes the project's own build still says what the decision check finds", withHistory, (t) => {
+  const dir = oldShop(t, { edit: (d) => {
+    mkdirSync(join(d, "kit/vendor/kitflow"), { recursive: true });
+    for (const n of oldScripts()) renameSync(join(d, "kit", n), join(d, "kit/vendor/kitflow", n));
+    put(d, "kit/vendor/kitflow/story-page.mjs", `${existsSync(join(d, "kit/vendor/kitflow/story-page.mjs")) ? read(d, "kit/vendor/kitflow/story-page.mjs") : ""}\nexport const gone = 1;\n`);
+    put(d, "kit/build.mjs", 'import { gone } from "./vendor/kitflow/story-page.mjs";\nconsole.log(`\\nvalid · ${gone - 1} warning(s)`);\n');
+    put(d, "kit/stories/decisions.md", "| ID | Decision | Date | From |\n|---|---|---|---|\n| D-1 | Only the owner of a shop revokes a key | 2026-10-01 | flow-keys |\n");
+    put(d, "kit/stories/share.brief.md", "---\nflow: share\ntitle: Share a lamp\nstatus: for approval\nversion: 1\n---\n## Decided\n\n- D-1: A shared list leaves out the price of every lamp\n");
+  } });
+  const look = update(dir);
+  assert.equal(look.status, 0, look.out);
+  assert.match(look.out, /Tried on a copy[^\n]*1 new error/);
+  assert.match(look.out, /The build stopped before it checked the decisions\. Checked on their own, from the briefs and pages as they are in the kit: 1 error, 0 warnings more once it runs:\n +- ERROR stories\/share\.brief\.md: D-1 means two things/);
+  // It already crashes today, in the same way: nothing is new, and the decisions are still told.
+  const today = read(dir, "kit/build.mjs");
+  put(dir, "kit/build.mjs", 'import { never } from "./vendor/kitflow/validate.mjs";\nconsole.log(never);\n');
+  assert.match(update(dir).out, /no new errors or warnings; the build has 1 error today\.[\s\S]*The build stopped before[\s\S]*D-1 means two things/);
+  // A build of its own that prints the finding and then fails: told once.
+  put(dir, "kit/build.mjs", `const d = await import("./vendor/kitflow/decisions.mjs").catch(() => null);\nfor (const e of d?.decisionProblems?.(new URL(".", import.meta.url).pathname).errors ?? []) console.log("ERROR " + e);\nconsole.log("Build failed");\nprocess.exit(1);\n`);
+  const once = update(dir).out;
+  assert.equal(once.match(/D-1 means two things/g)?.length, 1, once);
+  put(dir, "kit/build.mjs", today);
+  put(dir, "kit/project.mjs", "export const page = (s) => s;\n");
+  assert.match(update(dir).out, /they can't be checked on their own: project\.mjs may change the pages first\./);
 });
 
 test("a storybook.mjs of the project's own is an unknown version, not an ancient one, and edited scripts are not called the update's errors", withHistory, (t) => {
