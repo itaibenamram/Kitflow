@@ -180,6 +180,30 @@ test("a standalone screen is built and listed under Screens without story rules"
   assert.match(result.stdout, /src\/screen-overview\.html: raw color outside kit\.css/);
 });
 
+test("a project's own pages stand in the sidebar, and the build leaves them alone", (t) => {
+  const dir = relayCopy();
+  t.after(() => rmSync(dir, { recursive: true }));
+  const brief = join(dir, "kit.brief.md"), before = readFileSync(brief, "utf8");
+  const pages = (line) => writeFileSync(brief, before.replace(/^---\n/, () => `---\npages: ${line}\n`));
+  assert.doesNotMatch(storybookHtml(dir), /More pages<|"ownPages"/, "a kit without the line looks as before");
+
+  const own = "<!doctype html><title>x</title><p style='color:#abc'>https://example.com</p>";
+  writeFileSync(join(dir, "plan.html"), own);
+  pages("{ Release plan & dates: plan.html, Review: reports/review.html }");
+  const run = build(dir), html = readFileSync(join(dir, "index.html"), "utf8");
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(html, /More pages<[\s\S]*?href="#page-plan"[^>]*><span class="t">Release plan &amp; dates<\/span>[\s\S]*?href="#page-reports%2Freview"[^>]*><span class="t">Review</);
+  assert.match(run.stdout + run.stderr, /pages: there is no reports\/review\.html/);
+  assert.equal(readFileSync(join(dir, "plan.html"), "utf8"), own);
+
+  for (const [line, why] of [["{ Out: ../plan.html }", /is no page in the kit's folder/], ["{ Site: https://example.com/a.html }", /is no page in the kit's folder/], ["{ Kit: kit.html }", /in the sidebar already/], ["plan.html", /pages needs a name and a file/]]) {
+    pages(line);
+    const bad = build(dir);
+    assert.equal(bad.status, 1, line);
+    assert.match(bad.stdout + bad.stderr, why);
+  }
+});
+
 test("titles are escaped in the page and in the embedded data", () => {
   const dir = relayCopy();
   const p = join(dir, "src", "flow-hand-off.html");

@@ -445,6 +445,25 @@ export function readSchemaSetting(kitDir) {
   return { kind, path, ...(existsSync(join(kitDir, "..", path)) ? {} : { error: `schema: there is no ${path} in the project` }) };
 }
 
+// The project's own pages in the sidebar: pages: { Release plan: plan.html } in kit.brief.md, each a file in the kit's
+// folder that the project writes itself. The build links to it and never reads, changes or checks it.
+export function readOwnPages(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.pages;
+  if (v === undefined || v === "") return { pages: [], errors: [], missing: [] };
+  const say = "pages needs a name and a file in the kit's folder for each: pages: { Release plan: plan.html }";
+  if (typeof v !== "object" || Array.isArray(v) || !Object.keys(v).length) return { pages: [], errors: [say], missing: [] };
+  const pages = [], errors = [], missing = [];
+  for (const [title, raw] of Object.entries(v)) {
+    const file = String(raw).replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!/^[\w./ -]+\.html$/i.test(file) || isAbsolute(file) || file.split("/").includes("..")) { errors.push(`pages: "${raw}" is no page in the kit's folder; ${say}`); continue; }
+    if (/^(?:index|kit)\.html$|^(?:flow|screen)-/i.test(file) || existsSync(join(kitDir, "src", file))) { errors.push(`pages: ${file} is a page Kitflow writes and is in the sidebar already`); continue; }
+    if (pages.some((p) => p.file === file)) { errors.push(`pages: ${file} is named twice`); continue; }
+    if (!existsSync(join(kitDir, file))) missing.push(`pages: there is no ${file} in the kit's folder yet, so its link opens nothing`);
+    pages.push({ file, route: `page-${file.replace(/\.html$/i, "")}`, title });
+  }
+  return { pages, errors, missing };
+}
+
 // Proof. A kit sets proof: off | show | require in kit.brief.md; missing means show. Under show, every check gets
 // a proof state and the build prints one summary line; under require, a story whose checks are all done or whose
 // PR has merged also fails the build while any check is not proven. off is the storybook as it was before.
@@ -1025,6 +1044,9 @@ export function validate(kitDir) {
   if (tracker?.error) err("kit.brief.md", tracker.error);
   const schema = existsSync(join(kitDir, "schema.mjs")) ? null : readSchemaSetting(kitDir);
   if (schema?.error) err("kit.brief.md", schema.error);
+  const own = readOwnPages(kitDir);
+  own.errors.forEach((m) => err("kit.brief.md", m));
+  own.missing.forEach((m) => warn("kit.brief.md", m));
   for (const p of lookProblems(kitDir)) err(p.file, p.message);
   const epics = readEpics(kitDir);
   const level = readProof(kitDir);

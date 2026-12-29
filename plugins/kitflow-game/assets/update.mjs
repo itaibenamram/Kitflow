@@ -5,6 +5,8 @@
 //   node <plugin root>/assets/update.mjs kit --apply    copies the scripts, rebuilds, and says what reads differently
 //   --replace-edited   also overwrite scripts that were changed in the project
 // A kit folder with no scripts yet gets its first copy the same way (kit-build step 1).
+// A project with a build of its own around Kitflow keeps Kitflow's scripts in a folder below the kit's, such as
+// kit/vendor/kitflow/: then only that folder is updated, and the project's own kit/build.mjs says how it went.
 // It writes the scripts, a game's page look (kit.css) when nobody changed it, and what the kit's own build writes.
 // The brief, stories, a web kit's kit.css and everything else in the project stay as they are.
 // Exit code: 1 when nothing could be done, or when the build has errors after the update.
@@ -42,11 +44,21 @@ function readKit(dir) {
   return { brief, has, stories, game: Boolean(brief?.engine) || has("kit-render.mjs"), style: brief && existsSync(stylePath(dir, brief)), page: has("src/kit.html") ? readFileSync(join(dir, "src/kit.html"), "utf8") : "" };
 }
 
+// Where the kit keeps Kitflow's scripts: the kit folder, or a folder below it when the ones in the kit folder are the
+// project's own and carry no Kitflow version.
+function scriptsHome(dir) {
+  const isHome = (d) => versionIn(join(d, "storybook.mjs")) !== null && existsSync(join(d, "validate.mjs"));
+  if (isHome(dir)) return dir;
+  const below = (d, depth) => readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !/^(\.|node_modules$|src$|stories$|history$|shots$)/.test(e.name)).sort((a, b) => (a.name < b.name ? -1 : 1))
+    .flatMap((e) => { const sub = join(d, e.name); return isHome(sub) ? [sub] : depth > 1 ? below(sub, depth - 1) : []; });
+  return below(dir, 3)[0] ?? dir;
+}
+
 // Every file the kit takes from the plugin: { name, body (the plugin's), now (the kit's, or null) }.
-function wanted(dir, kit) {
+function wanted(dir, kit, whole) {
   const files = KIT_SCRIPTS.map((n) => [n, [n]]);
   if (kit.game) {
-    files.push(...GAME_KIT_SCRIPTS.map((n) => [n, [n]]), ["kit.css", ["kit.base.css", "game.css"]]);
+    files.push(...GAME_KIT_SCRIPTS.map((n) => [n, [n]]), ...(whole ? [["kit.css", ["kit.base.css", "game.css"]]] : []));
     files.push(...engineScripts(assets, kit.brief.engine).map((n) => [`engines/${kit.brief.engine}/${n}`, [`engines/${kit.brief.engine}/${n}`]]));
   }
   return files.map(([name, from]) => ({ name, body: from.map((f) => readFileSync(join(assets, f), "utf8")).join(""), now: existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : null }));
@@ -70,18 +82,34 @@ function statuses(dir) {
 }
 
 // Files outside the kit that list its scripts by name (a linter's ignore list, a copy step) and miss the new ones.
-function listers(dir, kept, added) {
+// A page or a text that only mentions them is no list.
+function listers(dir, home, kept, added) {
   if (!added.length || !kept.length) return [];
   const top = git(dir, "rev-parse", "--show-toplevel");
   if (!top) return [];
-  const folder = basename(dir);
-  const names = (text, n) => text.includes(`${folder}/${n}`);
+  const folder = `${basename(dir)}${home === dir ? "" : `/${relative(dir, home).replaceAll("\\", "/")}`}`;
+  const listed = (text, n) => new RegExp(`(^|["'\`\\s=(/])${`${folder}/${n}`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(["'\`\\s,;:)]|$)`, "m").test(text);
   const files = (git(top, "grep", "-lIF", "--untracked", "-e", `${folder}/build.mjs`, "-e", `${folder}/validate.mjs`) ?? "").split("\n").filter(Boolean);
   const inKit = `${relative(realpathSync(top), realpathSync(dir)).replaceAll("\\", "/")}/`;
-  return files.filter((f) => !f.startsWith(inKit)).flatMap((file) => {
+  return files.filter((f) => !f.startsWith(inKit) && !/\.(html?|md|mdx|txt|svg)$/i.test(f)).flatMap((file) => {
     const text = readFileSync(join(top, file), "utf8");
-    const missing = added.filter((n) => !names(text, n));
-    return kept.filter((n) => names(text, n)).length >= 3 && missing.length ? [{ file, missing }] : [];
+    const missing = added.filter((n) => !listed(text, n));
+    return kept.filter((n) => listed(text, n)).length >= 3 && missing.length ? [{ file, missing }] : [];
+  });
+}
+// The same message about many places is one line: how often, one of them whole, and the files.
+function grouped(messages) {
+  const groups = new Map();
+  for (const m of messages) {
+    const [, file, rest] = m.match(/^(\S+?)(?::\d+)?: ([\s\S]*)$/) ?? [null, "", m];
+    const shape = rest.split("\n")[0].replace(/"[^"]*"|“[^”]*”/g, "…").replace(/[A-Z]+-?\d+(\.\d+)?|\d+/g, "n");
+    if (!groups.has(shape)) groups.set(shape, []);
+    groups.get(shape).push({ m, file });
+  }
+  return [...groups.values()].sort((a, b) => b.length - a.length).flatMap((g) => {
+    if (g.length < 4) return g.map((x) => x.m);
+    const files = [...new Set(g.map((x) => x.file))].filter(Boolean);
+    return [`${g.length} times: ${g[0].m}${files.length > 1 ? `\n  in ${list(files, 30)}` : ""}`];
   });
 }
 function git(cwd, ...args) {
@@ -90,8 +118,8 @@ function git(cwd, ...args) {
 }
 
 function main(argv) {
-  const unknown = argv.find((a) => a.startsWith("--") && !["--apply", "--replace-edited"].includes(a));
-  if (unknown) return stop(`unknown option ${unknown}. Options: --apply, --replace-edited`);
+  const bad = argv.find((a) => a.startsWith("--") && !["--apply", "--replace-edited"].includes(a));
+  if (bad) return stop(`unknown option ${bad}. Options: --apply, --replace-edited`);
   const dir = resolve(argv.find((a) => !a.startsWith("--")) ?? "kit");
   const shown = relative(process.cwd(), dir).replaceAll("\\", "/") || ".";
   const apply = argv.includes("--apply");
@@ -103,11 +131,13 @@ function main(argv) {
 
   const to = versionIn(join(assets, "storybook.mjs"));
   const first = !existsSync(join(dir, "build.mjs"));
-  const from = versionIn(join(dir, "storybook.mjs"));
+  const home = scriptsHome(dir);
+  const homeShown = home === dir ? shown : `${shown}/${relative(dir, home).replaceAll("\\", "/")}`;
+  const from = versionIn(join(home, "storybook.mjs"));
   if (from && newer(from, to)) return stop(`the kit is on Kitflow ${from}, newer than this plugin (${to}). Update the plugin first; nothing was changed`);
 
   const released = new Set(JSON.parse(readFileSync(join(assets, "releases.json"), "utf8")));
-  const files = wanted(dir, kit);
+  const files = wanted(home, kit, home === dir);
   const added = files.filter((f) => f.now === null);
   const changed = files.filter((f) => f.now !== null && lf(f.now) !== lf(f.body));
   // A game's kit.css may carry the project's own rules: then it stays, and the answer says so.
@@ -122,6 +152,8 @@ function main(argv) {
     return say([`Copied Kitflow ${to}: ${some(write.length, "file")} into ${shown}/.`]);
   }
 
+  // Scripts from before 0.10 carry no version. So does a storybook.mjs the project wrote itself: then nobody can tell.
+  const unknown = !from && edited.some((f) => f.name === "storybook.mjs");
   const since = from ?? "0.0.0";
   const news = NEWS.filter((n) => newer(n.version, since) && !newer(n.version, to));
   const offers = (rows) => rows.filter((n) => n.offer?.missing(kit)).map((n) => n.offer);
@@ -134,29 +166,32 @@ function main(argv) {
   const ownCssLine = ownCss.length ? ["", `${shown}/kit.css has the project's own rules, so it stays as it is. The plugin's is assets/kit.base.css followed by assets/game.css.`] : [];
   const editedLines = block(`${some(edited.length, "script")} changed in this project, so ${edited.length === 1 ? "it matches" : "they match"} no Kitflow release (an edit, or a formatter):`, names(edited));
 
-  if (!write.length) return say([`Up to date: ${shown} is on Kitflow ${to}. Nothing to copy.`, ...ownCssLine, ...offerLines]);
+  if (!write.length) return say([`Up to date: ${homeShown} is on Kitflow ${to}. Nothing to copy.`, ...ownCssLine, ...offerLines]);
 
-  const title = from === to ? `Kitflow ${to}, repaired` : `Kitflow ${from ?? "before 0.10"} to ${to}`;
+  const title = from === to ? `Kitflow ${to}, repaired` : `Kitflow ${from ?? (unknown ? "of an unknown version" : "before 0.10")} to ${to}`;
   const counts = [changed.length - ownCss.length && `${some(changed.length - ownCss.length, "file")} changed`, added.length && `${added.length} new`].filter(Boolean).join(", ");
-  const newsLines = block("What's new:", news.filter((n) => n.say).map((n) => `${n.version}  ${n.say}`));
+  const newsLines = unknown ? ["", "What's new can't be told: storybook.mjs is not one Kitflow released, and names no version."] : block("What's new:", news.filter((n) => n.say).map((n) => `${n.version}  ${n.say}`));
   const careLines = block("May need a hand:", news.filter((n) => n.care?.when(kit)).map((n) => `${n.version}  ${n.care.text}`));
-  const lists = () => block("Lists the kit's scripts by name and misses the new ones:", listers(dir, KIT_SCRIPTS.filter((n) => !names(added).includes(n)), names(added)).map((l) => `${l.file}: add ${list(l.missing, 30)}`));
-  if (!apply) return say([`${title}: ${counts}. Nothing was changed; --apply does it.`, ...editedLines, ...ownCssLine, ...newsLines, ...careLines, ...lists(), ...offerLines]);
-  if (edited.length && !argv.includes("--replace-edited")) return stop([`Nothing was changed: ${edited.length === 1 ? "a script here was" : "some scripts here were"} edited, and an update would lose that.`, ...editedLines, "", "Look at what was changed (git log -p). A fix Kitflow needs belongs in the plugin. Then run again with --replace-edited."].join("\n"));
+  const lists = () => block("Lists the kit's scripts by name and misses the new ones:", listers(dir, home, KIT_SCRIPTS.filter((n) => !names(added).includes(n)), names(added)).map((l) => `${l.file}: add ${list(l.missing, 30)}`));
+  const homeLine = home === dir ? [] : ["", `Kitflow's scripts are in ${homeShown}/, so only that folder is updated. ${shown}/build.mjs is the project's own and stays.`];
+  if (!apply) return say([`${title}: ${counts}. Nothing was changed; ${edited.length ? "--apply stops at the edited scripts" : "--apply does it"}.`, ...homeLine, ...editedLines, ...ownCssLine, ...newsLines, ...careLines, ...lists(), ...offerLines]);
+  if (edited.length && !argv.includes("--replace-edited")) return stop([`Nothing was changed: ${edited.length === 1 ? "a script here was" : "some scripts here were"} edited, and an update would lose that.`, ...editedLines, "", "Look at what was changed (git log -p). A fix Kitflow needs belongs in the plugin: then run again with --replace-edited.", `Are they the project's own build around Kitflow's scripts? Keep them, and don't replace them: that turns on every rule they left out. Put Kitflow's scripts in a folder of their own, such as ${shown}/vendor/kitflow/, unedited, and import them from there. This command then updates only that folder.`].join("\n"));
 
   const before = build(dir);
-  const undo = keep(dir, shown, write, added);
-  copy(dir, write);
+  const undo = keep(home, homeShown, write, added, `${shown}/build.mjs`);
+  copy(home, write);
   const after = build(dir);
-  const fresher = (now, then) => now.filter((x) => !then.includes(x));
+  const fresher = (now, then) => [...new Set(now)].filter((x) => !then.includes(x));
   const errors = fresher(after.errors, before.errors);
   const warnings = fresher(after.warnings, before.warnings);
+  const shortWarnings = grouped(warnings);
   const moved = before.statuses && after.statuses ? [...after.statuses].filter(([slug, s]) => before.statuses.has(slug) && before.statuses.get(slug).status !== s.status).map(([slug, s]) => `${s.name}: ${before.statuses.get(slug).status}, now ${s.status}`) : [];
   say([
     `${title}: ${counts}. ${after.ok ? `The build is valid, ${some(after.warnings.length, "warning")} (${before.warnings.length} before).` : `The build has ${some(after.errors.length, "error")}${before.ok ? "" : `; it had ${before.errors.length} before the update too`}.`}`,
-    ...block(`Errors the update brought (${errors.length}):`, errors),
-    ...block(`Errors that were there before (${after.errors.length - errors.length}):`, after.errors.filter((e) => !errors.includes(e))),
-    ...block(`New warnings (${warnings.length}):`, warnings.slice(0, 20), warnings.length > 20 ? `and ${warnings.length - 20} more: node ${shown}/build.mjs` : ""),
+    ...homeLine,
+    ...block(edited.length ? `Errors the replaced scripts didn't report (${errors.length}). Not all are new in Kitflow ${to}: scripts edited here may have left older rules out:` : `Errors the update brought (${errors.length}):`, grouped(errors)),
+    ...block(`Errors that were there before (${after.errors.length - errors.length}):`, grouped(after.errors.filter((e) => !errors.includes(e)))),
+    ...block(`New warnings (${warnings.length}):`, shortWarnings.slice(0, 20), shortWarnings.length > 20 ? `and ${shortWarnings.length - 20} more: node ${shown}/build.mjs` : ""),
     ...block(`Stories whose status reads differently (${moved.length}):`, moved),
     ...ownCssLine, ...lists(),
     "", `To undo: ${undo}`,
@@ -166,7 +201,7 @@ function main(argv) {
 
 // Before anything is overwritten: how to get it back. Git has the old scripts when they are committed as they are;
 // otherwise they are kept in a folder of their own.
-function keep(dir, shown, write, added) {
+function keep(dir, shown, write, added, builder) {
   const old = write.filter((f) => f.now !== null);
   const q = (path) => (/[^\w./-]/.test(path) ? `"${path}"` : path);
   const steps = [];
@@ -180,7 +215,7 @@ function keep(dir, shown, write, added) {
     }
   }
   if (added.length) steps.push(`rm ${added.map((f) => q(`${shown}/${f.name}`)).join(" ")}`);
-  return [...steps, `node ${q(`${shown}/build.mjs`)}`].join(" && ");
+  return [...steps, `node ${q(builder)}`].join(" && ");
 }
 function copy(dir, files) {
   for (const f of files) { mkdirSync(dirname(join(dir, f.name)), { recursive: true }); writeFileSync(join(dir, f.name), f.body); }

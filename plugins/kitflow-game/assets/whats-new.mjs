@@ -41,5 +41,6 @@ export const NEWS = [
     care: { when: () => true, text: "A story that isn't approved yet stops the build when it uses a decision's number for something else, or cites a number that isn't in stories/decisions.md. Give a new decision its own number and row, or write only the number." } },
   { version: "0.43.0", say: "A kit part can name the component that draws it in your app. The build says when that component is gone.",
     offer: { name: "Parts linked to the code", why: "a story names the components it can reuse, so an agent doesn't write a second one", missing: (kit) => web(kit) && /\bdata-part=/.test(kit.page) && !/\bdata-code=/.test(kit.page), how: "only when the project has UI code: kit-anatomy.md, Link a part to its component. Start with the parts node kit/ask.mjs attention says reach the most stories; the rest are linked as stories use them" } },
+  { version: "0.43.1", say: "A table that no story brings can be planned with its reason (Planned: in src/model), and a project's own pages can stand in the storybook's sidebar (pages: in kit.brief.md)." },
   { version: "0.43.2", say: "The decision check also asks about a number another story gave out when the words only look alike, and offers each new decision a free number of its own." },
 ];
