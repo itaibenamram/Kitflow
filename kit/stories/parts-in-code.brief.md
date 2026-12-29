@@ -6,7 +6,7 @@ number: 22
 preset: blueprint
 roles: [product owner, coding agent]
 sources:
-  - Itai (2026-12-29), "Yes" to the brief and both proposed answers
+  - Itai (2026-12-29), "Yes" to the brief, both proposed answers, and a separate Opus agent reviewing the drawing before the code
   - Itai (2026-12-29), approved the round of improvements, item 4, "Link each kit part to its component in the code"
   - A review by an agent that used Kitflow on a large product, "Production component reuse", rated a major opportunity
   - A count on an app with 69 named parts and 145 screen files
@@ -15,7 +15,8 @@ stores_data: no
 epic: 62
 section: style
 issues: [89]
-status: for approval
+status: approved
+prs: [90]
 version: 1
 ---
 
@@ -92,3 +93,9 @@ On an app with 69 named parts:
 ## Open
 
 - Approved.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | 3bc5ea2 | ba426bd2 d105:37da 5e9f:5789 3941:7525 313d:2a6d 83d0:6f10 storybook@6=6aa1 | Step 2: the list of parts sat in a card above the closed rows; it is now one of those rows, open, as its caption says · step 2: a component ran into its file name; it is now bold with a gap, as on the part's card · step 2, phone: the steps have their own line, so "estimate" no longer wraps alone · steps 2 and 4: less empty space under section headings · step 4, phone: part names line up with the label above them · steps 1, 2 and 4, phone: frame heights now fit the content | none | none |

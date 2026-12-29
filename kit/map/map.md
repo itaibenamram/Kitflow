@@ -39,7 +39,7 @@
     As a product owner, I approve screens in the colors, font and corners the app really has.
 21  Write each story against the decisions already made (follow-decisions) · shipped · Story to product
     As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
-22  Link each kit part to its code (parts-in-code) · for approval · Story to product
+22  Link each kit part to its code (parts-in-code) · in development · Story to product
     As a coding agent, I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one.
 
 # Links: from → type → to (cites): why
