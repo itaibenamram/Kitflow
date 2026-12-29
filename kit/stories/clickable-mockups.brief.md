@@ -61,7 +61,7 @@ Checks:
 - **On an app screen** the line sits once in its file, and names screens: `Home: home; Spending: spending`. A link changes nothing you see, so it can be added to an approved screen without a new version.
 - **What happens by itself:** `data-then="4: Grok marks it Time to buy"`.
 - **What can be pressed** is the whole kit part around the words, so a row works anywhere on it.
-- **What is compared.** Only screens joined by a link, on the same device, and only words that stand beside one amount on both. Amounts that differ for a reason, such as two months, usually stand beside different words.
+- **What is compared.** Only screens joined by a link or by where a story starts, on the same device, and only words that stand beside one amount on both. Amounts that differ for a reason, such as two months, usually stand beside different words.
 - **No second copy.** Play shows the frames on the story's own page. The app mockup, `kit/app.html`, is written by the build from the same pages, like the storybook.
 - **Cost.** The sketch's 26 screens needed 67 links besides the tabs, bell and account button, between two and three a screen. A link is a few words, and no screen was drawn again.
 
@@ -120,3 +120,9 @@ Checks:
 ## Open
 
 - Approve the drawn screens, or mark changes on them.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-29 | 3bc5ea2 | cb17d805 a7a2:1de9 60e3:4a27 0842:d3d7 fd88:ad8c 9e31:560b 7a1d:3d2d e47c:b077 356e:9159 83d5:c1c3 player@1=b304 story@5=cf61 storybook@6=6aa1 | step 1 phone: Play is tall enough to tap · step 3 phone: the list named a control the phone doesn't have · steps 3 and 5 phone: Close in the player's sheets is 44 points · step 5 phone: the sidebar had four of the eight sections · step 5, 6 phone: the menu's title had no room · step 6: the Send note says what stays behind · step 8: the sample errors contradicted each other and the drawn Home · rules: a field can be pressed, an unreachable screen stops only a story for approval, the storybook also adds which versions wait | none | none |

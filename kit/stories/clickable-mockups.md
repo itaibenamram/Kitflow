@@ -32,7 +32,7 @@ Starts from: Storybook › Spending categories › Play
 5. **Play the whole app.** “Try the app” opens Sunup on its first screen, and its tabs lead to its other screens. Each story starts from the control it says it starts from. Two stories start at Groceries, so you choose. The bar names the story that drew this screen, and pressing the name opens it. A story that isn’t on a button yet opens from the Stories list. A new version still waiting for you isn’t in the app; the version you approved is. On a phone all of this is behind the round button. Not a full app screen: the mockup fills the window, over the storybook, so only the app's own screens show Not a full app screen: the mockup fills the phone, so only the app's own screen shows
    - [ ] `K20.6` the app mockup opens on the app's first screen, shows each story as it was last approved, and leaves out a story never approved
    - [ ] `K20.7` a story starts from the control named in its "Starts from"; when that control isn't found, the build says so and the story opens from a list
-6. **Send it to someone.** Save the mockup as a file and send it any way you like. The person who opens it gets the same app, with the same choice at a shared button and the same Stories list. Nothing about how it was made is in it: no checks, decisions, notes or link to a story’s page. On a phone the app fills the screen. Not a full app screen: the mockup fills the window, over the storybook, so only the app's own screens show Not a full app screen: the mockup fills the phone, so only the app's own screen shows
+6. **Send it to someone.** Save the mockup as a file and send it any way you like. The person who opens it gets the same app, with the same choice at a shared button and one plain list of the stories. Nothing about how it was made is in it: no checks, decisions, notes or link to a story’s page. On a phone the app fills the screen. Not a full app screen: the mockup fills the window, over the storybook, so only the app's own screens show Not a full app screen: the mockup fills the phone, so only the app's own screen shows
    - [ ] `K20.8` the app mockup is one file that works offline, fills a phone's screen, and holds no check, decision or note
 7. **Say where a button leads.** The agent writes one line on a step: the words on the control, then the step it opens. The words are looked up on the desktop and phone screens, so one line covers both. The app’s tabs are written once, on the app’s own screen. No screen here: what an agent writes in a story’s source file
    - [ ] `K20.9` one line on a step links controls by their words on every device; one line on an app screen links it for every story
@@ -48,21 +48,22 @@ Starts from: Storybook › Spending categories › Play
 
 | Rule | How it works |
 | --- | --- |
-| A link on a step | data-go="Groceries: 3; Compare months: 4; ‹ Groceries: back". The words, then a step’s number, or back |
+| A link on a step | data-go="Groceries: 3; Compare months: 4; ‹ All categories: back". The words, then a step’s number, or back |
 | Which words are found | Any words on the step’s screens, on whatever is on top: a button under an open sheet doesn’t count. An icon is found by its title. They must be on at least one of the step’s devices, or the build stops. A device without them has no link there |
 | The same words twice | Twice in one frame stops the build, unless the link says which: Where it went › Groceries picks the one under that heading |
-| What a link makes pressable | The smallest button, icon button, tab, menu entry, chip, choice, list row, table row or card around the words, all of it. Words in none of these, such as a heading, are pressable themselves |
+| What a link makes pressable | The smallest button, icon button, tab, menu entry, field, chip, choice, list row, table row or card around the words, all of it. Words in none of these, such as a heading, are pressable themselves |
 | What counts as not linked | A press on one of those parts with no link: it is named, listed, and counted by ask play. Cards are left out, because many only show something. A press on plain text does nothing |
 | When a story has links | When one of its own steps has data-go or data-then. Links that come with the app’s own screen don’t count, so an older story keeps Back and Next until its agent links it |
-| A screen nobody can reach | Judged for each device, from the first step, along data-go and data-then |
+| A screen nobody can reach | Judged for each device, from the first step, along data-go and data-then, once every link of the story works, so one wrong link is reported once. It stops the build only in a story still for approval that has links |
 | The app’s own screen | The line sits once in its file, and names screens: Home: home; Spending: spending. It changes nothing you see, so an approved screen can get it without a new version (D-24). Its words are checked on that screen alone; a step that covers or replaces a tab just doesn’t have that link |
 | What happens by itself | data-then="3: Your agent sorts it as Dining". The step, then the words on the button |
 | Back and Close | Return to the screen you came from, scrolled where it was. A sheet that is its own step closes the same way |
 | The app’s first screen | The one the first tab leads to, on the app screen most stories are drawn on. With no tabs or no links on them yet, the first step of the lowest-numbered story in the app |
 | Which version is in the app | Each story as it was last approved, so also one in development, built or shipped. A reopened story keeps its approved version from kit/history until the new one is approved. An app screen shows the newest version one of those stories uses |
 | Where a story starts | The last name in its “Starts from” is the control, and the name before it is the screen |
+| When a story starts at a tab | The tab always opens its screen, and the story begins there: its own links work on that screen |
 | Drawn in | The story whose step you are on. On an app screen reached by a tab, the newest story in the app that draws it |
-| One file | kit/app.html holds the screens, the names of the stories, the kit’s styles and icons, and the player. The storybook opens that same file and adds what only it knows: Drawn in, Not linked, Send and Close |
+| One file | kit/app.html holds the screens, the names of the stories, the kit’s styles and icons, and the player. The storybook opens that same file and adds what only it knows: Drawn in, Not linked, Send, Close and which new versions wait for you |
 | An amount | A number with a currency sign or a unit. A percent, a date and a plain count are not amounts |
 | Which amounts are compared | Only on screens joined by a link or by where a story starts, on the same device, and only when the same words stand beside exactly one amount on both |
 | When the wrong row opens | The pressed row starts with one name, and the screen it opens is headed with the name of another row of that list. A screen headed with anything else says nothing |
@@ -74,7 +75,7 @@ Starts from: Storybook › Spending categories › Play
 | When | Then |
 | --- | --- |
 | A tab is pressed while one story plays | It opens that screen in the whole app’s mockup, and Back returns to the story. If the app has no such screen yet, it counts as not linked |
-| A story has links on some steps only | It plays by its links. Every step must be reachable, so the build stops until the rest are linked (D-56) |
+| A story has links on some steps only | It plays by its links. Every step must be reachable, so in a story for approval the build stops until the rest are linked (D-56) |
 | A step has no screen, such as this story’s last three | Play skips it, and the build never asks for a link to it |
 | A step is drawn on one device only | On the other device the mockup shows the one it has, and says so in the bar |
 | A step has several frames for one device | The first opens, and Next at the foot leads through the others. A link is looked up in all of them. What happens by itself shows on the last |
