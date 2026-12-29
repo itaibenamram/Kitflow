@@ -8,7 +8,7 @@ import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { root } from "./plugin-paths.mjs";
 
-const { KIT_SCRIPTS, GAME_KIT_SCRIPTS, engineKitFiles } = await import(pathToFileURL(join(root, "scripts/sync-core.mjs")).href);
+const { KIT_SCRIPTS, GAME_KIT_SCRIPTS } = await import(pathToFileURL(join(root, "scripts/sync-core.mjs")).href);
 const PLUGINS = ["kitflow", "kitflow-game"];
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name === "node_modules" ? [] : e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])) : []);
 const read = (f) => readFileSync(f, "utf8");
@@ -57,15 +57,12 @@ for (const p of PLUGINS) {
 
   // The scripts a project's kit/ folder holds: the core ones, and for a game the game's own and its engine's.
   const kitScripts = p === "kitflow" ? KIT_SCRIPTS : [...KIT_SCRIPTS, ...GAME_KIT_SCRIPTS];
-  const adapter = readdirSync(join(root, "plugins/kitflow-game/assets/engines"));
 
-  test(`${p}: kit-build and story-build copy every script a kit needs, and no other`, () => {
-    const block = read(join(home(p), "skills/kit-build/SKILL.md")).match(/```bash\n([\s\S]*?)```/)[1];
-    const copied = [...block.matchAll(/\$P\/assets\/([\w-]+\.mjs)/g)].map((m) => m[1]);
-    assert.deepEqual(copied.sort(), [...kitScripts].sort(), "kit-build step 1");
-    const update = read(join(home(p), "skills/story-build/SKILL.md")).match(/copy (`build\.mjs`[^)]*?) from the plugin's `assets\/`/)[1];
-    assert.deepEqual([...update.matchAll(/`([\w-]+\.mjs)`/g)].map((m) => m[1]).sort(), [...kitScripts].sort(), "story-build's update of an older kit");
-    if (p === "kitflow-game") for (const e of adapter) assert.deepEqual([...block.matchAll(/\$P\/assets\/engines\/\$E\/([\w-]+\.mjs)/g)].map((m) => m[1]).sort(), engineKitFiles(e), `kit-build's copy of the ${e} adapter`);
+  test(`${p}: the skills leave copying the kit's scripts to update.mjs`, () => {
+    assert.match(read(join(home(p), "skills/kit-build/SKILL.md")).match(/```bash\n([\s\S]*?)```/)[1], /node "\$P\/assets\/update\.mjs" kit --apply/);
+    broken(p, docs(p), (text) => [["looked", true], ...[...text.matchAll(/\bcp [^\n]*\/assets\/[\w-]+\.mjs/g)].map(([line]) => [`copies scripts by hand: ${line}`, false])]);
+    for (const s of ["kit-build", "story-build"]) assert.match(read(join(home(p), "skills", s, "SKILL.md")), new RegExp(`\\*\\*${p}:kit-update\\*\\*`), s);
+    assert.match(read(join(home(p), "commands/kit.md")), new RegExp(`\`/kit update\`.*\\*\\*${p}:kit-update\\*\\*`));
   });
 
   test(`${p}: every kit script and option its instructions and messages name exists`, () => {

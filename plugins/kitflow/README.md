@@ -18,6 +18,7 @@ In Codex, ask in words: "make a UI kit for this project", "write the user story 
 |---|---|---|
 | `/kit` | A short interview, a one-page brief you approve, then the kit | `kit/kit.brief.md`, then `kit/index.html` |
 | `/kit` again | Add parts, or list where the code differs from the kit | the same pages, updated |
+| `/kit update` | The newest Kitflow in this project, then its new features, offered one at a time | what changed, by story, and how to undo it |
 | `/story <what the user does>` | A list of screens and checks you approve, then the drawn screens | `kit/flow-<name>.html` and `kit/stories/<name>.md` |
 | feedback on a story | The story changes in place until you approve it; after that, a new version | the same pages, with what changed |
 

@@ -20,11 +20,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 1. **Copy the scripts** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" "$P/assets/pages.mjs" "$P/assets/parts.mjs" "$P/assets/search.mjs" "$P/assets/model.mjs" "$P/assets/model-page.mjs" "$P/assets/look.mjs" "$P/assets/kit-tokens.mjs" "$P/assets/read-sql.mjs" "$P/assets/read-drizzle.mjs" "$P/assets/work.mjs" "$P/assets/ask.mjs" kit/
-   cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" "$P/assets/engine.mjs" kit/
-   E=godot; mkdir -p kit/engines/$E   # the brief's engine: godot or three
-   cp "$P/assets/engines/$E/engine.mjs" "$P/assets/engines/$E/drift.mjs" kit/engines/$E/
-   cat "$P/assets/kit.base.css" "$P/assets/game.css" > kit/kit.css
+   node "$P/assets/update.mjs" kit --apply   # every script the kit needs, its engine's, and kit.css
    cp "$P/assets/icons.base.svg" kit/icons.svg
    ```
    `kit-render.mjs` next to `build.mjs` tells the build this is a game kit: there is no `src/kit.html`. `kit/engines/<engine>/` is the engine adapter the kit page, capture, the drift audit and verify call.
@@ -49,7 +45,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 
 **three.js** (`engine: three`): the steps are the same with these files. Step 2 writes `theme.css`, `tokens.js` and `parts/*.js` (always) and `kit.html`, `kit.css`, `kit.js` (when missing) under `engine_kit_dir`. Step 3 fills `kit.js`'s `sample()` with imports of the game's catalog and rules; parts are elements with `data-kit-*` attributes (three.js section of [kit-anatomy.md](kit-anatomy.md)), and the game's own HUD imports the same `parts/*.js`. Step 4 is `npm install` in the game (three must be in `node_modules`). Step 5 needs Playwright where it runs (`npm install --no-save playwright@1.63.0 && npx playwright install chromium`): capture serves the game folder, opens `kit.html` in headless Chromium at the base size with the device scale set to the whole number, and needs no GPU or display.
 
-**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 10 (step 6 only if there is no `STYLE.md` yet). Copy the kit scripts again from the plugin first when `KITFLOW_VERSION` in `kit/storybook.mjs` is older.
+**Update mode** (the kit exists): run `node "$P/assets/kit-gen.mjs" kit --version 1.1` (1.1 for added parts, 2.0 when an existing rule changes), add or change parts in `kit.tscn`, set `kit_new = true` on new parts, then steps 4 to 10 (step 6 only if there is no `STYLE.md` yet). When `node "$P/assets/update.mjs" kit` says the kit is on an older Kitflow, use **kitflow-game:kit-update** first.
 
 ## Quick reference
 

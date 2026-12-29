@@ -9,20 +9,17 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { engineScripts, GAME_KIT_SCRIPTS, KIT_SCRIPTS } from "../core/assets/update.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PLUGINS = ["kitflow", "kitflow-game"];
-// The build scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin.
-export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
+// The build scripts a kit folder carries are listed once, in update.mjs, which copies them into a project's kit.
+export { KIT_SCRIPTS, GAME_KIT_SCRIPTS };
 const KITS = ["kit", "examples/relay", "examples/game-inventory/kit", "examples/three-inventory/kit"];
 // A game kit's page look is the shared base plus the game plugin's additions, joined into kit/kit.css.
 const GAME_KITS = [{ dir: "examples/game-inventory/kit", engine: "godot" }, { dir: "examples/three-inventory/kit", engine: "three" }];
-// The game plugin's own kit scripts, which a game kit carries next to the core ones.
-export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs", "engine.mjs"];
-// And its engine's adapter, in kit/engines/<engine>/: every .mjs but the generator and the repo scan, which only
-// run from the plugin.
 const engines = join(root, "plugins/kitflow-game/assets/engines");
-export const engineKitFiles = (engine) => readdirSync(join(engines, engine)).filter((n) => n.endsWith(".mjs") && !["gen.mjs", "scan.mjs"].includes(n)).sort();
+export const engineKitFiles = (engine) => engineScripts(join(root, "plugins/kitflow-game/assets"), engine);
 export const gameKitCss = () => Buffer.concat([readFileSync(join(root, "core/assets/kit.base.css")), readFileSync(join(root, "plugins/kitflow-game/assets/game.css"))]);
 
 // The worked examples each plugin carries: what an agent reads (briefs, sources, stories), not the built pages.
