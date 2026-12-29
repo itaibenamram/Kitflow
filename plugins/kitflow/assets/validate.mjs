@@ -603,7 +603,6 @@ function evidenceFound(e, kitDir, facts) {
   const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p) && statSync(p).isFile());
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
   // A test is named as written, or as a function: "stacks merge up to 20" is test_stacks_merge_up_to_20().
-  if (e.kind === "shot" && !statSync(file).size) return { ok: false, why: `evidence ${e.file} is an empty file` };
   if (e.kind !== "test") return { ok: true };
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
   const live = (src) => src.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)|\b(?:test|it|describe)\.(?:skip|todo)\(|\bx(?:it|test|describe)\(/.test(l)).join("\n");

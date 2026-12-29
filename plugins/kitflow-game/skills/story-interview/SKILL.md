@@ -20,7 +20,7 @@ Most game features need two stories: a **mechanic** says what the rules are (sta
    - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, or `gh` or `glab` can't read it, ask for its number and text, or offer to wait until they file one. Find its epic (the issue's parent, or ask) and the epic's row in `kit/stories/epics.md`; add the row if it is new (format in **kitflow-game:story-build**'s story-anatomy.md, Head).
    - The game's rules files (`scripts/rules/` or wherever the brief or repo keeps tuning values) and the logic they feed. Every number in a mechanic comes from a file there, or the story proposes the file and constant.
    - The kit's parts: `kit/shots/manifest.json` once captured, else `ui/kit/kit.tscn` (each part's `kit_part` and `kit_rule`).
-   - The names of the existing `kit/src/flow-*.html` files (the new flow number is the highest one there, or in the `number:` of a brief in `kit/stories/`, plus one; open at most three, the ones this story touches), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
+   - The names of the existing `kit/src/flow-*.html` files (the new flow number is the highest one there, or in the `number:` of a brief in `kit/stories/`, plus one; open only the ones this story touches), `kit/stories/checks.md` and `decisions.md` (next free `D-` number).
    - `kit/map/map.md`, every story and link: name in `depends_on` what this story builds on, and under `## Connects to` what it changes, relates to or conflicts with.
 2. **Pick the preset and say so.** Don't ask.
    - **mechanic:** the feature is rules first: sizes, limits, what happens when something can't fit. Numbers, states, edge cases.

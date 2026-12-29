@@ -9,7 +9,7 @@ description: Use only when the user or the story's build asks to verify a Kitflo
 
 Prove each check of one story with evidence that exists, and record the result in `kit/stories/checks.md`. A check is **proven** when its Evidence exists and its last run passed. A check marked done without that is **unproven** (grey); one whose last run failed is **failed** (the only red). Verify runs **only when asked**: there is no hook.
 
-The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails while a check marked done is unproven or any check failed; checks still to build, also one whose evidence is a pull request that is still open, never fail it, and what is unproven only warns in a story that names no pull request yet, unless it says `prs: none`).
+The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails while a check marked done is unproven or any check failed; checks still to build never fail it, and what is unproven only warns in a story that names no pull request yet, unless it says `prs: none`).
 
 ## Steps
 

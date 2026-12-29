@@ -25,7 +25,7 @@ Ask for the code of an approved story when you want it built, and for `kitflow:v
 
 ## How it knows it is done
 
-`node kit/build.mjs` prints `valid`, or each error with its file, and exits 1. `valid` is about the pages; checks that aren't proven are listed, and fail the build only with `proof: require` in `kit/kit.brief.md` (unproven ones only warn in a story with no pull request yet, or one that merged before you turned it on). Nothing is handed over as finished before that. You approve twice: the list of screens, then the screens.
+`node kit/build.mjs` prints `valid`, or each error with its file, and exits 1. `valid` is about the pages; checks that aren't proven are listed, and fail the build only with `proof: require` in `kit/kit.brief.md`. Nothing is handed over as finished before that. You approve twice: the list of screens, then the screens.
 
 ## When something is missing or fails
 

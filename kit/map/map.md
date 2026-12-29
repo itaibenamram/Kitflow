@@ -33,7 +33,7 @@
     As a coding agent, I write one line in the kit's settings that says where the schema is, and the build reads it from then on.
 17  Ask what is left, and get it in one answer (agent-commands) · shipped · Story to product
     As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
-18  Draw screens from the kit's own parts, by name (named-parts) · in development · Real screens, visual stories
+18  Draw screens from the kit's own parts, by name (named-parts) · shipped · Real screens, visual stories
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 
 # Links: from → type → to (cites): why
