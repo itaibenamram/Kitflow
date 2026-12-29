@@ -17,6 +17,8 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ADAPTERS } from "./adapters.mjs";
+import { decisionProblems } from "./decisions.mjs";
 import { frontmatter, stylePath } from "./validate.mjs";
 import { NEWS } from "./whats-new.mjs";
 
@@ -74,7 +76,21 @@ function build(dir) {
   const errors = of("ERROR ");
   const ended = lines.some((l) => /^valid · |^\d+ error\(s\)/.test(l)); // a script that crashed never gets to its verdict
   if (r.status !== 0 && (!ended || !errors.length)) errors.push(r.error?.code === "ETIMEDOUT" ? "the build ran for five minutes and was stopped" : lines.filter((l) => l.trim()).slice(0, 12).join("\n        ") || `the build ended with code ${r.status}`);
-  return { ok: r.status === 0, errors, warnings: of("warn  "), statuses: statuses(dir) };
+  // A crash (a project's own script that imports what is gone) hides what the build checks later. The decisions need
+  // only the briefs and the pages, so they are checked on their own, by this release.
+  return { ok: r.status === 0, ...(r.status !== 0 && !ended ? { alone: decisionsAlone(dir) } : {}), errors, warnings: of("warn  "), statuses: statuses(dir) };
+}
+function decisionsAlone(dir) {
+  if (existsSync(join(dir, ADAPTERS))) return { why: `${ADAPTERS} may change the pages first` };
+  try { return decisionProblems(dir); } catch (e) { return { why: String(e.message).split("\n")[0] }; }
+}
+function aloneLines(run, then) {
+  if (!run.alone) return [];
+  if (run.alone.why) return ["", `The build stopped before it checked the decisions, and they can't be checked on their own: ${run.alone.why}.`];
+  const errors = run.alone.errors.filter((x) => !then.errors.includes(x)), warnings = run.alone.warnings.filter((x) => !then.warnings.includes(x));
+  if (!errors.length && !warnings.length) return ["", "The build stopped before it checked the decisions. Checked on their own, they bring no new error or warning."];
+  const title = `The build stopped before it checked the decisions. Checked on their own, from the briefs and pages as they are in the kit: ${some(errors.length, "error")}, ${some(warnings.length, "warning")} more once it runs:`;
+  return block(title, [...errors.map((x) => `ERROR ${x}`), ...warnings.map((x) => `warn  ${x}`)]);
 }
 // The update tried on a copy, so the errors it would bring are known before anything changes. The copy is a clone of the
 // repository with today's uncommitted files on top: the build reads its history, and files beside the kit.
@@ -216,6 +232,7 @@ function main(argv) {
     return [
       "", `${how}: ${some(errors.length, "new error")}, ${some(warnings.length, "new warning")}${r.before.errors.length ? `; the build has ${some(r.before.errors.length, "error")} today` : ""}.`,
       ...block("New errors:", grouped(errors)), ...block("New warnings:", short.slice(0, 10), short.length > 10 ? `and ${short.length - 10} more` : ""),
+      ...aloneLines(r.after, r.before),
     ];
   };
   if (!apply) return say([`${title}: ${counts}. Nothing was changed; ${edited.length ? "--apply stops at the edited scripts" : "--apply does it"}.`, ...homeLine, ...editedLines, ...ownCssLine, ...tried(), ...newsLines, ...careLines, ...lists(), ...offerLines]);
@@ -233,6 +250,7 @@ function main(argv) {
     `${title}: ${counts}. ${after.ok ? `The build is valid, ${some(after.warnings.length, "warning")} (${before.warnings.length} before).` : `The build has ${some(after.errors.length, "error")}${before.ok ? "" : `; it had ${before.errors.length} before the update too`}.`}`,
     ...homeLine,
     ...block(edited.length ? `Errors the replaced scripts didn't report (${errors.length}). Not all are new in Kitflow ${to}: scripts edited here may have left older rules out:` : `Errors the update brought (${errors.length}):`, grouped(errors)),
+    ...aloneLines(after, before),
     ...block(`Errors that were there before (${after.errors.length - errors.length}):`, grouped(after.errors.filter((e) => !errors.includes(e)))),
     ...block(`New warnings (${warnings.length}):`, shortWarnings.slice(0, 20), shortWarnings.length > 20 ? `and ${shortWarnings.length - 20} more: node ${shown}/build.mjs` : ""),
     ...block(`Stories whose status reads differently (${moved.length}):`, moved),

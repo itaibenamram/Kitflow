@@ -248,17 +248,36 @@ test("K21.6 a number another story gave out is a question when only everyday wor
   assert.deepEqual([own.errors, own.warnings], [[], []]);
 });
 
-test("K21.6 each new decision is offered a number of its own, and two stories that say the same share one", () => {
+test("K21.6 each new decision is offered a number of its own, and only the same words share one", () => {
   const story = (decided) => ({ title: "S", status: "for approval", decided });
   const { errors } = decisionProblems(kit({ stories: {
     "a-share": story(["D-12: A shared room leaves out side messages between agents", "D-4: Exports are kept for thirty days on the server"]),
-    "b-export": story(["D-12: Side messages between agents are left out of a shared room"]),
+    "b-export": story(["D-12: A shared room leaves out side messages between agents."]),
     "c-print": story(["D-12: Printed pages always show the date in the corner"]),
   } }));
   const offered = Object.fromEntries(errors.map((e) => [`${e.match(/stories\/(\S+)\.brief/)[1]} ${e.match(/D-\d+/)[0]}`, e.match(/its own number, (D-\d+)/)[1]]));
   assert.equal(errors.length, 4);
   assert.equal(offered["a-share D-12"], offered["b-export D-12"]);
   assert.deepEqual([...new Set(Object.values(offered))].sort(), ["D-14", "D-15", "D-16"]);
+  assert.doesNotMatch(errors.join("\n"), /Reads like/);
+});
+
+test("K21.6 two new decisions that read alike are offered two numbers, and a reader is asked whether they are one", () => {
+  const story = (decided) => ({ title: "S", status: "for approval", decided });
+  const { errors } = decisionProblems(kit({ stories: {
+    "a-merge": story(["D-12: Merging a branch into main needs approval of the exact result"]),
+    "b-archive": story(["D-12: Archiving a file on main needs approval of the exact result"]),
+    "c-link": story(["D-12: A merge into main cannot skip approval, also when only a link changed"]),
+  } }));
+  assert.match(errors[0], /its own number, D-14,/);
+  assert.doesNotMatch(errors[0], /Reads like/);
+  assert.match(errors[1], /its own number, D-15, and a row in stories\/decisions\.md\.\n +Reads like D-14, offered to a-merge: “Merging a branch into main needs approval of the exact result”\n +One decision\? Use one number for both\.\n +The same one\?/);
+  assert.match(errors[2], /D-16[\s\S]*D-14, offered to a-merge[\s\S]*D-15, offered to b-archive/, "every one that reads alike is shown, not only the closest");
+  const bare = decisionProblems(kit({ stories: { "a-one": { ...story([]), follows: ["D-77"] }, "b-two": { ...story([]), follows: ["D-77"] } } })).errors;
+  assert.match(bare[1], /D-14 is free\.\n +a-one cites D-77 too\. Two decisions\? Give each its own number\./);
+  const apart = decisionProblems(kit({ stories: { "a-one": story(["D-77: Merging a branch into main needs approval"]), "b-two": story(["D-77: Archived files stay visible with a badge"]) } })).errors;
+  assert.match(apart[0], /D-14 is free/);
+  assert.match(apart[1], /D-15 is free\.$/);
 });
 
 test("K21.3 a Follows line is read however it is written, and one that can't be is a warning", () => {

@@ -208,14 +208,19 @@ export function decisionProblems(kitDir) {
       : `stories/decisions.md: ${p.ids[0]} is superseded by ${p.by}, which isn't in the list`);
   }
   const other = new Map(), unknown = new Map();
-  // Each new decision gets a number of its own, and two stories that say the same thing under one number share it.
+  // Each new decision is offered a number of its own. Two stories share one only when they say it in the same words:
+  // approving a merge and approving an archive read alike and are two decisions. So where another story's words under
+  // that number come close, both are shown and a reader says whether they are one.
   let last = Number(next(list).slice(2)) - 1;
   const given = [];
-  const free = (id, says = "") => {
-    const had = given.find((g) => g.id === id && (!says || !g.says || (shared(says, g.says) ?? 0) >= 0.5));
-    if (had) return had.number;
-    given.push({ id, says, number: `D-${++last}` });
-    return `D-${last}`;
+  const plainly = (t) => without(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  const free = (id, says, story) => {
+    const others = given.filter((g) => g.id === id);
+    const twin = others.find((g) => plainly(g.says) === plainly(says));
+    if (twin) return { number: twin.number, like: says || twin.story === story ? "" : `\n      ${twin.story} cites ${id} too. Two decisions? Give each its own number.` };
+    const near = others.map((g) => ({ ...g, close: shared(says, g.says) ?? 0 })).filter((g) => g.close >= 0.2).sort((a, b) => b.close - a.close);
+    given.push({ id, says, story, number: `D-${++last}` });
+    return { number: `D-${last}`, like: near.length ? `\n      Reads like ${near.map((g) => `${g.number}, offered to ${g.story}: “${cut(without(g.says))}”`).join("\n             and ")}\n      One decision? Use one number for both.` : "" };
   };
   const put = (map, st, id) => map.set(st.slug, uniq([...(map.get(st.slug) ?? []), id]));
   for (const st of stories.values()) {
@@ -223,8 +228,9 @@ export function decisionProblems(kitDir) {
     const brief = `stories/${st.slug}.brief.md`;
     for (const id of st.listed) {
       if (list.has(id)) continue;
-      if (settled) put(unknown, st, id);
-      else errors.push(`${brief}: ${id} isn't in stories/decisions.md\n      New decision? Give it a row there; ${free(id)} is free.`);
+      if (settled) { put(unknown, st, id); continue; }
+      const { number, like } = free(id, st.entries.find((e) => e.id === id)?.says ?? "", st.slug);
+      errors.push(`${brief}: ${id} isn't in stories/decisions.md\n      New decision? Give it a row there; ${number} is free.${like}`);
     }
     for (const u of st.unread) warnings.push(`${brief}: ## Follows can't read "${cut(u, 80)}". Write "- D-12", or "- changes D-9: what changes"`);
     const said = new Set();
@@ -234,12 +240,13 @@ export function decisionProblems(kitDir) {
       const sure = meansSomethingElse(e.says, d.decision);
       if (!sure && (settled || d.from === st.slug || !stories.has(d.from) || !mayMeanSomethingElse(e.says, d.decision))) continue;
       said.add(e.id);
+      if (settled) { put(other, st, e.id); continue; }
+      const { number, like } = free(e.id, e.says, st.slug);
       if (!sure) {
-        warnings.push(`${e.file}: ${e.id} may mean two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}” (from ${d.from})\n      The same decision? Write only the number. A new one? Give it its own number and a row in stories/decisions.md; ${free(e.id, e.says)} is free.`);
+        warnings.push(`${e.file}: ${e.id} may mean two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}” (from ${d.from})\n      The same decision? Write only the number. A new one? Give it its own number and a row in stories/decisions.md; ${number} is free.${like}`);
         continue;
       }
-      if (settled) put(other, st, e.id);
-      else errors.push(`${e.file}: ${e.id} means two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}”${d.from ? ` (from ${d.from})` : ""}\n      New decision? Give it its own number, ${free(e.id, e.says)}, and a row in stories/decisions.md.\n      The same one? Write only the number: the page takes the words from the list.`);
+      errors.push(`${e.file}: ${e.id} means two things\n      here   “${cut(without(e.says))}”\n      list   “${cut(d.says)}”${d.from ? ` (from ${d.from})` : ""}\n      New decision? Give it its own number, ${number}, and a row in stories/decisions.md.${like}\n      The same one? Write only the number: the page takes the words from the list.`);
     }
     if (!WAITING.includes(st.status)) continue;
     for (const [id, c] of st.cites) {
