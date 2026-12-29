@@ -158,7 +158,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
   const raws = new Map(built.map((p) => [p.name, p.raw]));
   const model = loadModel(kitDir, modelStories(kitDir, stories.map((s) => ({ ...s, tone: STRIP[s.status] ?? "" })), (s) => raws.get(s.file) ?? ""), { said: (id) => checkRows.get(id)?.check ?? decisions.find((d) => d.id === id)?.headline ?? "" });
 
-  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: level };
+  return { model, kit, stories, screens, checks, decisions, sections, chapters, unplaced, links, style, problems: registryProblems(kitDir), proof: level, mergesUnseen: unseen(record.facts) };
 }
 
 // What search reads of a story that is only a brief: its story sentence and each screen it plans.

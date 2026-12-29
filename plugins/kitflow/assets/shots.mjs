@@ -7,8 +7,9 @@
 // hidden. page-phone.png is the top of the story page itself in a phone-wide window. It also reports what a picture can't
 // show: steps with no frame and steps with no phone frame when the kit covers phones (unless the step says why), and the fingerprint of the screens
 // (validate.mjs reviewedAs) that a design review records.
-// The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright; without it, says how to
-// install it and exits 0, so nothing that calls it breaks.
+// The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright and its browser; without
+// them it says how to install them and exits 0, so nothing that calls it breaks. The fingerprint then starts with
+// "unseen", which the build shows for as long as that review stands.
 //   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]
 // --steps takes pictures of those steps only; --changed, of the steps that changed since the story's last design review
 // (every step when no review named its steps).
@@ -69,21 +70,27 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   const kit = readParts(kitDir);
   const bases = readScreens(kitDir, kit);
   const { html, uses } = existsSync(src) ? drawPage(kitDir, `flow-${slug}.html`, { screens: bases, kit }) : expandScreens(readFileSync(page, "utf8"), bases);
-  const last = readDesignReviews(kitDir, slug).at(-1)?.screens;
+  const review = readDesignReviews(kitDir, slug).at(-1), last = review?.screens;
   const drawn = (html.match(/<section\b[^>]*\bclass="[^"]*\bstep\b/gi) ?? []).length;
   const beyond = (only ?? []).filter((n) => n > drawn);
   if (beyond.length) throw new Error(`${slug} has ${drawn} step(s), so there is no step ${beyond.join(", ")}`);
-  const screens = only && !changed ? partlyReviewedAs(html, uses, only, last) : reviewedAs(html, uses);
+  const screens = only && !changed ? partlyReviewedAs(html, uses, only, review?.unseen ? undefined : last) : reviewedAs(html, uses);
   const since = changed ? sinceReview(html, uses, last) : null;
   if (since?.same || since?.known) only = since.changed;
   if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright@1.63.0 && npx playwright install chromium", files: [], screens, since };
   if (only && !only.length) return { files: [], screens, since, noFrame: [], noPhone: [], cutOff: [], sideways: 0 };
   const phoneKit = coversPhone(frontmatter(join(kitDir, "kit.brief.md")) ?? {});
+  // Before the old pictures go: a browser that can't start leaves them.
+  let browser;
+  try {
+    browser = await playwright.chromium.launch({ timeout: 60000, ...(process.env.KITFLOW_CHROME ? { executablePath: process.env.KITFLOW_CHROME } : {}) });
+  } catch (e) {
+    return { skipped: `Playwright's browser could not start (${e.message.split("\n")[0]}). If it isn't installed: npx playwright install chromium`, files: [], screens, since };
+  }
   const out = join(kitDir, ".shots", slug);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   writeFileSync(join(kitDir, ".shots", ".gitignore"), "*\n");
-  const browser = await playwright.chromium.launch(process.env.KITFLOW_CHROME ? { executablePath: process.env.KITFLOW_CHROME } : {});
   const files = [];
   const noFrame = [];
   const noPhone = [];
@@ -151,7 +158,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       if (r.cutOff.length) console.log(`content cut off below the frame: ${r.cutOff.join(", ")}; if the step needs it, bring it inside the frame (a toast, a dialog) or make room with height-desktop or height-phone on <kit-screen> (a long list)`);
       if (r.sideways) console.log(`the story page is ${r.sideways}px wide in a ${PHONE.width}px phone window, so it scrolls sideways`);
     }
-    console.log(`screens: ${r.screens}`);
+    console.log(`screens: ${r.skipped ? "unseen " : ""}${r.screens}`);
   } catch (e) {
     console.error(`shots: ${e.message}`);
     process.exit(1);

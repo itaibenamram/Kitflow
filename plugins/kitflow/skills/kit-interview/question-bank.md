@@ -30,6 +30,8 @@ Theme is light, dark or system. Don't ask: use the repo's theme if it has one, e
 
 ## Round 3: What the kit covers
 
+Ask it as two rounds: the parts, skeletons and motion, then the tracker and proof. When the question tool takes at most four options, split the parts in two questions.
+
 | Question | Options | Brief key |
 |---|---|---|
 | Loading skeletons in v1? | Yes, for the slow screens · No | `include.skeletons` |
