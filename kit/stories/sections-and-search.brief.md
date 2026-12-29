@@ -48,7 +48,7 @@ Starts from: Storybook › sidebar
 ## Code hygiene
 
 - Added: `core/assets/search.mjs` (entries, matching and order, used by the page and the command), `core/assets/ask.mjs` (only sends each verb to the file that owns it), `stories/sections.md` in a kit that uses sections (`| Section | Title | What it's for | Icon |`), `tests/sections.test.mjs`.
-- Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
+- Changed: `core/assets/validate.mjs` (`readSections()`, the `section:` and `icon:` fields), `core/assets/storybook.mjs` (sidebar, home, crumb, search), `core/assets/map.mjs` (lanes), `core/assets/build.mjs` (reads the pages through one function the command uses too), `scripts/sync-core.mjs` (copies the new files), story-interview (asks for the section, proposes one), story-anatomy, `README.md`.
 - Kit: new parts for the section head with its bar, the story row with an icon, and the search result with its matched line.
 - Tests: `tests/sections.test.mjs` (K14.1 to K14.5, K14.8, K14.10, K14.11), `tests/smoke.test.mjs` types real queries at 1280 and 390 wide (K14.6, K14.7, K14.9). They run on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories, not on Sunup.
 - Games: the storybook is shared, so a game kit can use `sections.md` and gets the search. Kitflow-game's own instructions stay as they are while it is frozen.

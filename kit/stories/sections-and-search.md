@@ -15,18 +15,18 @@ As a product owner, I see my stories under the parts of the product I think in, 
 
 Starts from: Storybook › sidebar
 
-1. **See your stories under the parts of your product.** The sidebar lists sections in the order you gave them. A head has the count and a thin bar of how far its stories are; hovering says it in words. A story is one line: its icon, its short name and its number, with the strip for its status. Sunup has 36 stories, so sections start folded; Spending is open because one of its stories waits on you. A story nobody has placed sits under "Not yet placed", last. Up to 30 stories, every section starts open.
+1. **See your stories under the parts of your product.** The sidebar lists sections in the order you gave them. A head has the count and a thin bar of how far its stories are; hovering says it in words. A story is one line: its icon, its short name and its number, with the strip for its status. Sunup has 36 stories, so sections start folded; Spending is open because one of its stories waits on you. A story nobody has placed sits under "Not yet placed", last (the third screen, scrolled to the end of the list), and the build warns about it. Up to 30 stories, every section starts open.
    - [ ] `K14.1` each story sits once in the sidebar, under its section, in the order of sections.md, as one line with its icon, short name and number, and each section's head shows its count and a bar of its stories' statuses
    - [ ] `K14.2` past 30 stories sections start folded, except the open story's and any with a story waiting on the owner; what the reader opens or folds is remembered
-2. **Read how far each part has come.** Further down Home, each section is a group with its icon, what it's for, the same bar larger, and the counts in words. "Group by" switches to epics and back, and stays as you left it; it shows only when a product has both. "Being built" above now lists only the 7 stories being built; before, it also held every shipped one, 21 lines.
+2. **Read how far each part has come.** Further down Home, each section is a group with its icon, what it's for, the same bar larger, and the counts in words. "Group by" switches to epics and back, and stays as you left it; it shows only when a product has both. "Being built" above now lists only the 7 stories being built; before, it also held every shipped one, 21 lines. On a phone a head leaves out the line on what the section is for.
    - [ ] `K14.3` home has one group per section with its icon, its line, its bar and the counts in words, and Group by switches between sections and epics when a kit has both, and is remembered
    - [ ] `K14.4` Being built on home lists only stories in development, never a shipped one
-3. **Know which part a story belongs to.** The bar over a story starts with its section. Pressing Holdings opens Home at that section. The sidebar has unfolded it and marks the story. The map's lanes are sections too, with the epic as a filter next to status. The epic stays on the story's own page.
+3. **Know which part a story belongs to.** The bar over a story starts with its section. Pressing Holdings opens Home at that section. The sidebar has unfolded it and marks the story. The map's lanes are sections too, with the epic as a filter next to status. On a phone the section is the small line over the story's name, and the map's chips are the sections; it has no epic filter there. The epic stays on the story's own page.
    - [ ] `K14.5` the bar over a story starts with its section, a link to that section on home, and the map has one lane per section with section and epic as filters
 4. **Find a story by any words you remember.** "/" or ⌘K, as before. Here "watchlist" is the story's short name, but "buy" is only in its step 5, so the line that has both is under the name and you know why it is there. Names come first, then sections, then text. Enter opens the story; a step's line opens it at that step.
    - [ ] `K14.6` a story is found by any words, in any order, each matching the start of a word in its name, its section, its story or any of its steps
    - [ ] `K14.7` a result found by its text shows the step and the line that matched, and results come names first, then sections, then text
-5. **Keep to one kind of result.** Chips under the box count each kind and keep to one: here the two checks that say "watchlist". Before you type, the stories you opened last are on top. When a kind has nothing, the box says so and offers to search everything. Tables and fields become a sixth chip once the data model story is in.
+5. **Keep to one kind of result.** Chips under the box count each kind and keep to one: here the two checks that say "watchlist". Before you type, the stories you opened last are on top. When a kind has nothing, the box says so and offers to search everything; when nothing has the words at all, it says that, with no button. Tables and fields become a sixth chip once the data model story is in.
    - [ ] `K14.8` chips count the results of each kind and keep to one, an empty box lists the stories opened last first, and no result says so and offers to search everything
 6. **Do the same on your phone.** The menu opens the same sections as 44px rows. The search icon in the bar opens the same search; results are one column, the matched line under the name on up to two lines. Only on phone: steps 1 and 4 show the same two moments on desktop
    - [ ] `K14.9` at 390px wide the drawer has the same sections and the search the same results in one column, every row is at least 44px tall and nothing scrolls sideways
@@ -50,7 +50,7 @@ Starts from: Storybook › sidebar
    story  Watchlist · Holdings  stories/watchlist.md
           Step 5 · Example Co is $48.12 on the watchlist this afternoon… nothing here offers to buy
    check  H16.5 · Watchlist, step 5  stories/checks.md
-          Watchlist prices are labelled indicative and never change an investment's value…
+          Watchlist prices are labelled indicative… there are no buy or sell prompts…
    
    $ node kit/ask.mjs section spendings-page
    No section "spendings-page". Closest: spending (Spending), home (Home & overview)
@@ -78,7 +78,7 @@ flowchart LR
 
 ## Code hygiene
 
-- Plain Node ES modules, no dependencies. The page and the command call the same functions, so they can't give different answers. Nothing is written beyond the storybook itself: no index file, no schema change, no migration. A kit without sections.md groups by epic as today.
+- Plain Node ES modules, no dependencies. The page and the command call the same functions, so they can't give different answers. Nothing is written beyond the storybook itself: no index file, no schema change, no migration. A kit without sections.md groups by epic as today. The storybook is shared, so a game's kit can use sections.md and gets the search; Kitflow-game's own instructions don't change.
 - Tests: tests/sections.test.mjs covers K14.1 to K14.5, K14.8, K14.10 and K14.11 on the Relay example (2 stories, no sections) and on a made-up kit of 180 stories in 14 sections. tests/smoke.test.mjs types real queries in a browser at 1280 and 390 wide (K14.6, K14.7, K14.9).
 
 ```
@@ -88,6 +88,7 @@ core/assets/ask.mjs          (NEW) node kit/ask.mjs <verb> <name>: sends each ve
 core/assets/validate.mjs     (changed) readSections(), the section: and icon: fields and their warnings
 core/assets/storybook.mjs    (changed) sidebar, home, the bar over a story, the search box
 core/assets/map.mjs          (changed) one lane per section, a Section filter next to Epic
+scripts/sync-core.mjs        (changed) copies the two new files into each plugin and kit, with the rest
 core/assets/build.mjs        (changed) reads the pages through readPages(), which ask.mjs uses too
 core/skills, story-interview (changed) asks for the section, proposes one, runs find before a brief is written
 story-anatomy.md, README.md  the sections.md format and the command
