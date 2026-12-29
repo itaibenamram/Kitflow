@@ -113,6 +113,25 @@ Outside Foundations, every figure is a part with a name:
 
 The kit page then says under each part how many stories use it, and lists at the top what needs attention: a part no story uses, a class stories draw that the kit doesn't explain, two parts that look alike, a part with no name. None of these fails the build.
 
+## Mark a part, so stories can place it
+
+A marked part is placed by name, and no story types its markup again. Mark a part when a story first needs it, not all of them at once. In its figure, put `<kit-part>` around one plain example and a `<kit-slot>` where a story's words go:
+
+```html
+<figure data-part="toast"><h3>Toast</h3>
+  <kit-part name="toast"><span class="toast"><svg class="i"><use href="#i-check"/></svg><kit-slot name="words">Link copied</kit-slot><span class="act"><kit-slot name="action" optional>Undo</kit-slot></span></span></kit-part>
+  <figcaption>…</figcaption></figure>
+```
+
+- `name` is the figure's `data-part`, and the class of the one element inside.
+- What a slot holds is the sample the kit page shows. The first slot takes what a story writes inside the tag, so make it the main words.
+- `optional` goes on a slot alone in its own element; a story that leaves it out loses that element.
+- `looks="primary ghost"` names the classes that make its variants. Show each on the page by placing the part: `<kit-part use="btn" is="primary">Save</kit-part>`.
+- A slot can hold markup. A list of rows is one slot, and each row can be a part of its own.
+- **Then move the stories that wait for approval.** The build names each one that still draws the part by hand; place it there in the same change. Approved stories stay as they are.
+
+Changing a marked part's markup changes every story for approval, and no approved one. Colors and sizes in `kit.css` change everywhere.
+
 ## Frames by platform
 
 | platform | Frame markup | Story steps |

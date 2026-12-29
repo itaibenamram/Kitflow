@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="screen">
-<meta name="kit:version" content="1">
+<meta name="kit:version" content="2">
 <title>Room</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -400,25 +400,25 @@ html .step>.frame.phone{order:-1}}
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
 </svg>
 
-<div class="kit-bar"><a class="kit-home" href="index.html#screen-room"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a><a href="kit.html"><b>Relay</b></a><span class="chip line">screen · v1</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
+<div class="kit-bar"><a class="kit-home" href="index.html#screen-room"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a><a href="kit.html"><b>Relay</b></a><span class="chip line">screen · v2</span><span class="grow"></span><span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span></div>
 <div class="page">
-  <div class="flow-head"><h1>Room</h1><span class="grow"></span><span class="chip line">v1</span></div>
+  <div class="flow-head"><h1>Room</h1><span class="grow"></span><span class="chip line">v2</span></div>
   <p class="lede xs mute">The app's screen as it is now. Stories start from it and draw only what they change: title, nav, top, messages, panel, over.</p>
   <div class="steps">
-<div class="frame window desktop" style="height:400px" data-screen="room@1">
+<div class="frame window desktop" style="height:400px" data-screen="room@2">
   <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="sm">wallet-api <span class="faint">/</span> <b>planning</b></span></div>
   <div class="app three" style="height:calc(100% - 36px)">
     <nav class="side"><div class="sbar-h">Rooms</div><div class="sr on"># planning</div><div class="sr"># export</div><div class="sr"># billing</div></nav>
     <div class="main"><div class="top"><h3>planning</h3><span class="grow"></span><span class="mono xs mute">$0.40 of $5 today</span></div>
       <div class="body"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></div>
     </div>
-    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row"><span class="av c5">E</span><div class="grow"><b>Eli</b> <span class="mute">planner</span><div class="spec-line">Harness B · <span class="mono">model-b</span></div></div></div><p class="xs mute">A planner can hand off work. It can't run commands or deliver.</p></aside>
+    <aside class="panel"><div class="tabs"><span class="tab on">Members <span class="n">1</span></span></div><div class="roster-row" data-kit-part="roster-row" data-kit-from="room@2"><span class="av c5 listen">E</span><div class="grow"><div><b>Eli</b> <span class="mute">planner</span></div><div class="spec-line">Harness B · <span class="mono">model-b</span></div></div><span class="st">listening</span></div><p class="xs mute">A planner can hand off work. It can't run commands or deliver.</p></aside>
   </div>
   
 </div>
   </div>
   <h2 class="sec-hd">Stories drawn with it</h2>
-  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-hand-off.html">Hand off from planning to a worker room</a></td><td>v1</td><td>for approval</td></tr></table>
+  <table class="tbl"><tr><th>Story</th><th>Drawn with</th><th>Status</th></tr><tr><td><a href="flow-hand-off.html">Hand off from planning to a worker room</a></td><td>v2</td><td>for approval</td></tr></table>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];

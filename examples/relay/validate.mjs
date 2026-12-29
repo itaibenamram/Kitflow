@@ -8,7 +8,7 @@ import { dirname, isAbsolute, join, basename, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
-import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, readApproved, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps } from "./screens.mjs";
+import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved, written in its brief. From there the build works out the rest
 // (storyState): in development → built, not proven → shipped. A change request on an approved or later story makes it
@@ -102,6 +102,27 @@ const items = (html = "") => all(/<li[^>]*>([\s\S]*?)<\/li>/gi, html).map((m) =>
 const rows = (tableHtml = "") =>
   all(/<tr[^>]*>([\s\S]*?)<\/tr>/gi, tableHtml).map((r) => all(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi, r[1]).map((c) => text(c[1])));
 
+function placedIn(html) {
+  const placed = new Map(), own = new Set();
+  for (const [tag] of html.matchAll(/<[a-z][^>]*>/gi)) {
+    const part = tag.match(/ data-kit-part="([^"]*)"/)?.[1], from = tag.match(/ data-kit-from="([^"]*)"/)?.[1] ?? "";
+    if (part) placed.set(`${part} ${from}`, [part, from]);
+    else own.add((tag.match(/\sclass="([^"]+)"/i) || [])[1]?.trim());
+  }
+  return { placed: [...placed.values()], own: [...own].filter(Boolean) };
+}
+
+// A page of src/ as finished HTML: screens, pieces and parts drawn in. An approved story draws the parts it was approved
+// with, everything else the kit's newest. from: { screens, kit }, read once with readScreens and readParts.
+export function drawPage(kitDir, name, { screens, kit }) {
+  const source = readFileSync(join(kitDir, "src", name), "utf8");
+  const slug = name.replace(/^flow-|\.html$/g, "");
+  const brief = /^flow-/.test(name) ? readBrief(kitDir, slug) : null;
+  const status = brief?.status ?? meta(source, "status");
+  const parts = SETTLED.includes(status) ? partsOfStory(kit, slug, brief?.version ?? meta(source, "version")) : kit.parts;
+  return { brief, ...expandScreens(source, screens, parts, kit.names) };
+}
+
 export function parseFlow(html) {
   const parts = html.split(/(<section[^>]*class="[^"]*\bstep\b[^"]*"[^>]*>)/i);
   const steps = parts
@@ -119,6 +140,10 @@ export function parseFlow(html) {
         screen: text(s),
         // The class of every element on the step's own screens, caption left out: what says which kit parts it uses.
         drawn: /\bdata-no-screen=/i.test(open) ? [] : [...new Set(all(/\sclass="([^"]+)"/gi, captionAt(s) < 0 ? s : s.slice(0, captionAt(s))).map((m) => m[1].trim()))],
+        // The kit's parts the step places by name: [name, the app screen it came with or ""]. And the class of every
+        // element that isn't one, so what is still drawn by hand can be told apart.
+        screens: [...new Set(all(/ data-screen="([^"]*)"/g, s).map((m) => m[1]))],
+        ...placedIn(/\bdata-no-screen=/i.test(open) ? "" : captionAt(s) < 0 ? s : s.slice(0, captionAt(s))),
         // A game screen flow: one .shot-frame per platform, each with the input the player uses there, built from
         // kit part screenshots (<img data-part="bag-grid">).
         frames: all(/<div\b([^>]*\bclass="[^"]*\bshot-frame\b[^"]*"[^>]*)>/gi, s).map((m, i, frames) => ({
@@ -292,7 +317,7 @@ const stepsIn = (html) => [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b
 const shortHash = (s, n) => createHash("sha256").update(s).digest("hex").slice(0, n);
 export function screensOf(html, { words = false } = {}) {
   const steps = stepsIn(html).map((s) => {
-    const step = s.replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
+    const step = unmarked(s).replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
     return words ? step : step.replace(/(<span\b[^>]*\bdata-check="[^"]*"[^>]*>(?:(?!<\/?span\b)[\s\S])*?)(?: · (?:not started|partly|done|proven|unproven|failed))? ?(?=<\/span>)/g, "$1 · not started");
   });
   return shortHash(steps.join("\n"), 8);
@@ -998,7 +1023,9 @@ export function validate(kitDir) {
   if (!pages.includes("kit.html") && !game) err("kit", "missing src/kit.html");
 
   // The app's full screens, which stories are drawn from.
-  const screens = readScreens(kitDir);
+  const kit = readParts(kitDir);
+  const screens = readScreens(kitDir, kit);
+  for (const m of new Set(kit.problems)) err("src/kit.html", m);
   const known = cssClasses(existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "");
   for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
   for (const p of thinBases(screens, { brief: kitBrief, lock: readApproved(kitDir) })) warn(p.file, p.message);
@@ -1010,7 +1037,7 @@ export function validate(kitDir) {
 
   for (const name of pages) {
     const f = `src/${name}`;
-    const { html: raw, errors: screenErrors, warnings: screenWarnings, uses } = expandScreens(readFileSync(join(srcDir, name), "utf8"), screens);
+    const { html: raw, errors: screenErrors, warnings: screenWarnings, uses, copies } = drawPage(kitDir, name, { screens, kit });
     for (const m of screenErrors) err(f, m);
     for (const m of screenWarnings) warn(f, m);
     const type = meta(raw, "type");
@@ -1105,6 +1132,7 @@ export function validate(kitDir) {
         if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
         if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
+        if (["draft", "for approval"].includes(brief?.status ?? flow.status)) for (const m of copies) err(f, m);
         // The base screens are brought up to date in the pull request that ships the code, so ask once every check is done.
         const shipping = ["in development", BUILT, "shipped"].includes(flow.status) && !story.toBuild.length;
         for (const m of screenDebts(uses, screens, { status: flow.status, settled, shipping, after: brief?.screens_after })) warn(shipping ? `stories/${slug}.brief.md` : f, m);

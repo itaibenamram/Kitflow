@@ -770,3 +770,38 @@ test("desktop: one switch turns every table from plain words to the schema, is r
     await page.reload();
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("kd-tech")), true, "remembered on the next page");
   }));
+
+// Relay with its hand-off story approved, and six older stories that typed the button out.
+const olderStories = (dir) => {
+  const at = (f) => join(dir, f), change = (f, from, to) => writeFileSync(at(f), readFileSync(at(f), "utf8").replace(from, to));
+  change("stories/hand-off.brief.md", /^status: .*$/m, "status: approved");
+  for (let i = 1; i <= 6; i++) {
+    writeFileSync(at(`src/flow-older-${i}.html`), readFileSync(at("src/flow-local-api.html"), "utf8").replace(/<kit-part use="btn"[^>]*>([\s\S]*?)<\/kit-part>/g, '<span class="btn">$1</span>').replace(/use="settings@1"/g, 'use="old-settings@1"').replace(/L6\./g, `L9${i}.`));
+    writeFileSync(at(`stories/older-${i}.brief.md`), readFileSync(at("stories/local-api.brief.md"), "utf8").replace("flow: local-api", `flow: older-${i}\nshort: Older ${i}`).replace(/^number: .*$/m, `number: 9${i}`).replace(/^status: .*$/m, "status: approved").replace(/L6\./g, `L9${i}.`));
+  }
+  writeFileSync(at("src/screens/old-settings.v1.html"), readFileSync(at("src/screens/settings.v1.html"), "utf8").replace(/<kit-part use="btn"[^>]*>([\s\S]*?)<\/kit-part>/g, '<span class="btn">$1</span>'));
+};
+for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]]) {
+  test(`${device}: the panel of a part placed by name says which stories a change reaches, which keep it, and which drew it by hand (K18.1)`, { skip }, () =>
+    open(viewport, async (page, url) => {
+      await page.goto(`${url}#kit~part-btn`);
+      await until(async () => (await place(page)).part, "Icon buttons and buttons");
+      const panel = page.locator("#sb-part");
+      assert.deepEqual(await panel.locator(".sb-reach .sb-uses-t b").allInnerTexts(), ["1 story changes with it", "1 approved story keeps today's btn", "6 older stories were drawn by hand"]);
+      assert.deepEqual(await panel.locator(".sb-reach").evaluateAll((gs) => gs.map((g) => g.innerText.includes("estimate"))), [false, false, true]);
+      const text = await panel.innerText();
+      assert.match(text, /Used in 8 stories, \d+ steps\s+If you change it:/);
+      assert.match(text, /No change to the kit's btn reaches them\./);
+      const rows = panel.locator(".sb-reach").last().locator(".sb-use");
+      const shown = () => rows.evaluateAll((rs) => rs.filter((r) => r.checkVisibility()).length);
+      assert.equal(await shown(), 3);
+      await panel.getByText("Show 3 more").click();
+      assert.equal(await shown(), 6);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      if (device === "phone") assert.deepEqual(await panel.locator("a, button, summary").evaluateAll((xs) => xs.filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent)), []);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/panel-${device}.png` });
+      const step = panel.locator(".sb-reach .s a").first(), href = await step.getAttribute("href");
+      await step.click();
+      await until(async () => (await place(page)).hash, href);
+    }, olderStories));
+}

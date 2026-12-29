@@ -3,6 +3,8 @@
 
 Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class="b">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.
 
+A part with a `<kit-part use="…">` line is placed in a story by that line, with your words in it, and never typed out: `node kit/ask.mjs part <name>` says which places and looks it has.
+
 ## Foundations
 
 - **Wordmark** (`brand-bar`): No logo yet: the wordmark sits next to an indigo orb. The gradient bar is for brand moments and for what is alive, never for a warning.
@@ -12,6 +14,7 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d �
 - **Type** (`mono`): System font only. Ids, models and money are mono, so they line up in lists.
   `.mute + .mono`
 - **Icon buttons and buttons** (`btn`): Icon buttons are 26px with the name in a tooltip. Only three word buttons exist: primary (one per screen), plain and ghost.
+  `<kit-part use="btn" is="primary">Cancel</kit-part>`
   `.row.wrap(span.ib(svg.i) ×6 + span.ib.bad(svg.i) + span.ib(svg.i)) + .row(span.btn.primary + span.btn + span.btn.ghost)`
 
 ## Controls
@@ -28,6 +31,7 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d �
 - **Agent state** (`av`): State lives on the orb: a green ring while it works, a soft ring while it listens, faded when off, a slow amber pulse only for a real stall, a dashed ring when you paused it. The words stay next to it.
   `.col.sm(.row(span.av.c1.run) + .row(span.av.c2.listen) + .row(span.av.c3.off) + .row(span.av.c4.stall) + .row(span.av.c5.pause))`
 - **Roster row** (`roster-row`): Roster row. On hover the status gives way to icon controls (second row shows hover).
+  `<kit-part use="roster-row" who="Ava" job="lead" harness="Harness A" model="model-a" status="running · 4m">…</kit-part>`
   `.roster-row(span.av.c1.run + .grow(div(span.mute) + .spec-line(span.mono)) + span.st) + .roster-row.hover(span.av.c2.listen + .grow(div(span.mute) + .spec-line(span.mono)) + span.st + span.ctl(span.ib(svg.i) ×2 + span.ib.bad(svg.i)))`
 
 ## Messages
@@ -63,6 +67,7 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d �
 - **Menu** (`menu`): Menus list actions with their shortcut; the destructive one is last, in red, after a divider.
   `.menu(.mi(span.kbd) + .mi.hi(span.kbd) + .ms + .mi.bad)`
 - **Toast** (`toast`): Toast: one line, an undo where it's safe, gone after 5 s.
+  `<kit-part use="toast" action="Undo">Ben added · reviews from the next track</kit-part>`
   `span.toast(svg.i + span.act)`
 
 ## Empty, error, loading

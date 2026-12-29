@@ -17,8 +17,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { expandScreens, readScreens } from "./screens.mjs";
-import { coversPhone, frontmatter, partlyReviewedAs, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
+import { expandScreens, readParts, readScreens } from "./screens.mjs";
+import { coversPhone, drawPage, frontmatter, partlyReviewedAs, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
 export const VIEWPORT = { width: 1600, height: 1000 };
@@ -66,7 +66,9 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
   const src = join(kitDir, "src", `flow-${slug}.html`);
-  const { html, uses } = expandScreens(readFileSync(existsSync(src) ? src : page, "utf8"), readScreens(kitDir));
+  const kit = readParts(kitDir);
+  const bases = readScreens(kitDir, kit);
+  const { html, uses } = existsSync(src) ? drawPage(kitDir, `flow-${slug}.html`, { screens: bases, kit }) : expandScreens(readFileSync(page, "utf8"), bases);
   const last = readDesignReviews(kitDir, slug).at(-1)?.screens;
   const drawn = (html.match(/<section\b[^>]*\bclass="[^"]*\bstep\b/gi) ?? []).length;
   const beyond = (only ?? []).filter((n) => n > drawn);
