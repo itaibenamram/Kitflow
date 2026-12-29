@@ -155,18 +155,18 @@ test("steps that pass the rules and show nothing real are named (K9.4)", (t) => 
   assert.match(says(step('<div class="frame phone" data-bare="same as the step before"><p>a card</p></div>')), /step 1: "same as the step before" is not a reason/);
   assert.equal(says(step(use()), step(sheet("<p>two</p>")), step("", ' data-no-screen="the two test runs that prove the screens above"')), "");
   const dir = relayCopy(t);
-  edit(dir, "src/flow-hand-off.html", '<kit-screen use="room@1"', '<kit-screen use="room@1"><kit-fill slot="over">goes here</kit-fill></kit-screen><kit-screen use="room@1"');
+  edit(dir, "src/flow-hand-off.html", '<kit-screen use="room@2"', '<kit-screen use="room@2"><kit-fill slot="over">goes here</kit-fill></kit-screen><kit-screen use="room@2"');
   assert.match(build(dir).out, /warn .*flow-hand-off\.html: step 1: the desktop frame says "goes here"/i);
   setStatus(dir, "hand-off", "approved");
   assert.doesNotMatch(build(dir).out, /goes here/, "an approved story is not judged again");
 });
 
 test("the three ways to cheat each fail the build, naming the step and the fix (K9.4)", (t) => {
-  const SCREEN = /<kit-screen use="room@1"[^>]*>[\s\S]*?<\/kit-screen>/;
+  const SCREEN = /<kit-screen use="room@2"[^>]*>[\s\S]*?<\/kit-screen>/;
   for (const [cheat, to, says] of [
     ["a frame with one label", '<div class="frame window desktop"><span class="chip">Export</span></div>', /flow-hand-off\.html: step 1: the desktop frame is not one of the app's full screens; draw it with <kit-screen use="…">/],
     ["no screen at all", "", /flow-hand-off\.html: step 1: shows no screen; draw one with <kit-screen use="…">/],
-    ["a made-up class", '<kit-screen use="room@1"><kit-fill slot="messages"><div class="made-up">x</div></kit-fill></kit-screen>', /flow-hand-off\.html: step 1: class "made-up" is not in kit\.css/],
+    ["a made-up class", '<kit-screen use="room@2"><kit-fill slot="messages"><div class="made-up">x</div></kit-fill></kit-screen>', /flow-hand-off\.html: step 1: class "made-up" is not in kit\.css/],
   ]) {
     const dir = relayCopy(t);
     edit(dir, "src/flow-hand-off.html", SCREEN, to);
@@ -210,10 +210,10 @@ test("the storybook lists each of the app's screens with its version and its sto
   const dir = relayCopy(t);
   assert.ok(build(dir).ok);
   const page = read(dir, "screen-room.html");
-  assert.match(page, /<h1>Room<\/h1>[\s\S]*v1/);
+  assert.match(page, /<h1>Room<\/h1>[\s\S]*v2/);
   assert.match(page, /class="app three"/);
-  assert.match(page, /<a href="flow-hand-off\.html">Hand off from planning to a worker room<\/a><\/td><td>v1<\/td><td>for approval/);
-  assert.match(read(dir, "index.html"), /href="#screen-room"[^>]*><span class="t">Room<\/span><span class="n">v1<\/span>/);
+  assert.match(page, /<a href="flow-hand-off\.html">Hand off from planning to a worker room<\/a><\/td><td>v2<\/td><td>for approval/);
+  assert.match(read(dir, "index.html"), /href="#screen-room"[^>]*><span class="t">Room<\/span><span class="n">v2<\/span>/);
 });
 
 test("an approved story keeps its screen, and one still for approval hears of a newer version (K9.7)", (t) => {
@@ -222,17 +222,17 @@ test("an approved story keeps its screen, and one still for approval hears of a 
   assert.ok(build(dir).ok);
   assert.ok(existsSync(join(dir, "src/screens/approved.json")));
   const before = read(dir, "flow-hand-off.html");
-  writeFileSync(join(dir, "src/screens/room.v2.html"), read(dir, "src/screens/room.v1.html").replace("Members", "People"));
+  writeFileSync(join(dir, "src/screens/room.v3.html"), read(dir, "src/screens/room.v2.html").replace("Members", "People"));
   let run = build(dir);
   assert.ok(run.ok, run.out);
   assert.equal(read(dir, "flow-hand-off.html"), before, "a new version leaves the approved page as it was");
   assert.doesNotMatch(run.out, /is newer/);
   setStatus(dir, "hand-off", "for approval");
-  assert.match(build(dir).out, /WARN.*flow-hand-off\.html: uses room@1, and room@2 is newer/i);
-  edit(dir, "src/screens/room.v1.html", "Members", "Crew");
+  assert.match(build(dir).out, /WARN.*flow-hand-off\.html: uses room@2, and room@3 is newer/i);
+  edit(dir, "src/screens/room.v2.html", "Members", "Crew");
   run = build(dir);
   assert.equal(run.ok, false);
-  assert.match(run.out, /room\.v1\.html: changed after a story drawn with it was approved; undo the edit and write the change as room\.v3\.html/);
+  assert.match(run.out, /room\.v2\.html: changed after a story drawn with it was approved; undo the edit and write the change as room\.v4\.html/);
 });
 
 test("an approved screen may gain a slot, never look different or move one (K9.7)", (t) => {
@@ -273,12 +273,12 @@ test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
   edit(dir, "kit.brief.md", /^tracker: .*$/m, (m) => `${m}\nproof: off`);
   assert.doesNotMatch(build(dir).out, /shipped with changes/, "nothing is built yet");
   edit(dir, "stories/checks.md", /\| (?:not started|partly) \| flow-hand-off \|/g, "| done | flow-hand-off |");
-  assert.match(build(dir).out, /stories\/hand-off\.brief\.md: shipped with changes to room@1; update the base \(room\.v2\.html\).*screens_after: \{ room: 2 \}/);
-  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nscreens_after: { room: 2 }");
-  assert.match(build(dir).out, /screens_after says room: 2, but src\/screens\/room\.v2\.html doesn't exist/);
-  cpSync(join(dir, "src/screens/room.v1.html"), join(dir, "src/screens/room.v2.html"));
+  assert.match(build(dir).out, /stories\/hand-off\.brief\.md: shipped with changes to room@2; update the base \(room\.v3\.html\).*screens_after: \{ room: 3 \}/);
+  edit(dir, "stories/hand-off.brief.md", /^version: 1$/m, "version: 1\nscreens_after: { room: 3 }");
+  assert.match(build(dir).out, /screens_after says room: 3, but src\/screens\/room\.v3\.html doesn't exist/);
+  cpSync(join(dir, "src/screens/room.v2.html"), join(dir, "src/screens/room.v3.html"));
   assert.doesNotMatch(build(dir).out, /screens_after|shipped with changes/);
-  edit(dir, "stories/hand-off.brief.md", "{ room: 2 }", "{ room: same }");
+  edit(dir, "stories/hand-off.brief.md", "{ room: 3 }", "{ room: same }");
   assert.doesNotMatch(build(dir).out, /screens_after|shipped with changes/);
 });
 
@@ -320,7 +320,7 @@ test("a base screen outside the app brings its reason into the caption of each s
 
 test("reading screens: the file name carries the name and the version", (t) => {
   const s = readScreens(relayCopy(t));
-  assert.deepEqual([...s.keys()], ["room@1", "settings@1"]);
+  assert.deepEqual([...s.keys()], ["room@1", "room@2", "settings@1"]);
   assert.equal(s.get("room@1").title, "Room");
 });
 

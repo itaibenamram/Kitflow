@@ -9,9 +9,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
-import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs";
+import { cssClasses, noteApproved, noteParts, readParts, readScreens, screenPage } from "./screens.mjs";
 import { readPage, srcPages } from "./pages.mjs";
-import { kitPage, partNameProblems, readKit, skeleton } from "./parts.mjs";
+import { kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
 import { modelNotes, refreshSchema } from "./model.mjs";
 import { pageData } from "./model-page.mjs";
@@ -125,13 +125,15 @@ fail.push(...reading.errors);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
 const names = storyNames();
-const screens = readScreens(here);
+const kitParts = readParts(here);
+const screens = readScreens(here, kitParts);
 const screenUsers = new Map(); // base screen name → the stories drawn with it
 const approvedScreens = [];
+const approvedParts = [];
 
 for (const name of srcPages(here)) {
   // Full screens and pieces first: from here on, everything reads the finished page. validate() reports what went wrong.
-  const { raw, uses } = readPage(here, name, { screens, record, word: checkWord });
+  const { raw, uses, parts: placed } = readPage(here, name, { screens, kit: kitParts, record, word: checkWord });
   if (!raw.includes("/*KIT_CSS*/") || !raw.includes("<!--KIT_ICONS-->")) { fail.push(`src/${name}: missing markers, not built`); continue; }
   let page = drawModels(raw).page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   if (!page.includes("kitflow-runtime")) page = withRuntime(page);
@@ -149,6 +151,7 @@ for (const name of srcPages(here)) {
     screenUsers.set(u.name, [...(screenUsers.get(u.name) ?? []), { slug, title: parseFlow(raw).title.replace(/^Flow\s*·\s*/, ""), status: meta(raw, "status"), version: u.version }]);
     if (SETTLED.includes(meta(raw, "status"))) approvedScreens.push(u);
   }
+  if (meta(raw, "type") === "flow" && SETTLED.includes(meta(raw, "status"))) approvedParts.push([name.replace(/^flow-|\.html$/g, ""), meta(raw, "version"), placed.get("") ?? new Map()]);
   if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
@@ -202,6 +205,7 @@ for (const base of new Set([...screens.values()].map((s) => s.name).filter(Boole
   console.log(`built ${name} from src/screens (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
 noteApproved(here, approvedScreens);
+noteParts(here, kitParts, approvedParts, screens);
 
 markPastVersions();
 
@@ -278,13 +282,13 @@ function registerChecks() {
 function partsList() {
   const file = join(here, "src", "kit.html");
   if (kitRender || !existsSync(file)) return "";
-  const kit = readFileSync(file, "utf8");
+  const kit = kitSource(here, readFileSync(file, "utf8"));
   const out = [];
   const { parts: all, sections } = readKit(kit);
   const shown = new Set(all.flatMap((p) => p.classes));
   for (const x of sections) {
     const mine = all.filter((p) => p.at > x.at && p.at < (sections[sections.indexOf(x) + 1]?.at ?? Infinity));
-    out.push("", `## ${x.title}`, "", ...mine.flatMap((p) => [`- ${p.key ? `**${p.name}** (\`${p.key}\`): ` : ""}${p.rule || "(no caption)"}`, `  \`${skeleton(p.body) || "tokens only"}\``]));
+    out.push("", `## ${x.title}`, "", ...mine.flatMap((p) => [`- ${p.key ? `**${p.name}** (\`${p.key}\`): ` : ""}${p.rule || "(no caption)"}`, ...(kitParts.parts.has(p.key) ? [`  \`${placeLine(kitParts.parts.get(p.key))}\``] : []), `  \`${skeleton(p.body) || "tokens only"}\``]));
   }
   // The other classes under the heading kit.css keeps them in, each once, where it comes first.
   const rest = [];
@@ -299,6 +303,7 @@ function partsList() {
     `# ${product}: the kit's parts`,
     "",
     "Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a class=\"b\">` holding a c and three d. A name that starts with a dot is a div. For a part's exact markup search `src/kit.html` for its class; for its CSS, `kit.css`.",
+    ...(kitParts.parts.size ? ["", 'A part with a `<kit-part use="…">` line is placed in a story by that line, with your words in it, and never typed out: `node kit/ask.mjs part <name>` says which places and looks it has.'] : []),
     ...out,
     "",
     "## Classes in kit.css that no figure shows",

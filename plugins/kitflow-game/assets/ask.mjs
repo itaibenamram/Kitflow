@@ -11,11 +11,12 @@ import { fileURLToPath } from "node:url";
 import { readPages } from "./pages.mjs";
 import { storybookData, storyIndex } from "./storybook.mjs";
 import { verbs as parts } from "./parts.mjs";
+import { verbs as screens } from "./screens.mjs";
 import { verbs as search } from "./search.mjs";
 import { verbs as model } from "./model.mjs";
 import { verbs as work } from "./work.mjs";
 
-const VERBS = { ...work, ...search, ...parts, ...model };
+const VERBS = { ...work, ...search, ...parts, ...screens, ...model };
 const LINES = 60;
 const kitDir = dirname(fileURLToPath(import.meta.url));
 // The kit may sit in any folder, so a command in an answer names it as the person asking would.

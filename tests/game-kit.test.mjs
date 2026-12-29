@@ -31,12 +31,16 @@ test("the example's Godot kit is what kit-gen writes from its brief today", asyn
 });
 
 test("the example kit builds valid, one figure per part in the scene", () => {
-  const r = build(join(gameExample, "kit"));
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /valid/);
-  const page = read(join(gameExample, "kit/kit.html"));
-  const parts = read(join(gameExample, "game/ui/kit/kit.tscn")).match(/^metadata\/kit_part = /gm).length;
-  assert.equal((page.match(/<figure class="part"/g) || []).length, parts);
+  const { dir, kit, ui } = example(); // a copy: other test files read the example's own pages at the same time
+  try {
+    const r = build(kit);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /valid/);
+    const parts = read(join(ui, "kit.tscn")).match(/^metadata\/kit_part = /gm).length;
+    assert.equal((read(join(kit, "kit.html")).match(/<figure class="part"/g) || []).length, parts);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("a part without kit_rule fails the build, naming the part", () => {
