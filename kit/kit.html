@@ -539,6 +539,31 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .frame.phone .palette .scope { gap: 10px 6px; } .frame.phone .palette .scope .fchip { position: relative; } .frame.phone .palette .scope .fchip::after { content: ""; position: absolute; inset: -5px 0; }
 .frame.phone a.up { position: relative; } .frame.phone a.up::after { content: ""; position: absolute; inset: -8px -12px -20px; }
 .drawer .side-head > .mix { width: 34px; }
+
+/* The kit inside the storybook: its sections under its row, the way back in the bar, and a part over the page. */
+.srow.sub { padding-left: 33px; min-height: 26px; }
+.srow.sub::before { content: none; }
+.back { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 26px; padding: 0 9px 0 6px; border: 1px solid var(--line2); border-radius: var(--r); color: var(--ink2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.frame.phone .back { height: 44px; border: 0; padding: 0 6px 0 0; color: var(--acc); }
+.frame.phone .drawer .srow.sub { min-height: 44px; }
+.part-panel { position: absolute; inset: 0 0 0 auto; width: 420px; z-index: 2; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line2); box-shadow: var(--sh); min-width: 0; }
+.part-panel > .hd { display: flex; align-items: center; gap: 8px; padding: 11px 12px 11px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.part-panel > .bd { display: grid; align-content: start; gap: 12px; padding: 14px 16px; flex: 1; overflow: hidden; }
+.part-panel > .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--sunk); }
+.part-live { display: grid; place-items: center; padding: 18px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.frame.phone .part-panel { inset: 0; width: auto; border: 0; padding-top: 34px; }
+.uses { display: grid; }
+.uses > .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
+.uses > .u { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; }
+.uses .u > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.uses .stepn { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.frame.phone .uses > .u { min-height: 44px; }
+.frame.phone .uses .stepn { min-width: 44px; height: 40px; }
+
+/* What needs attention in the kit: one line each, grouped by what is wrong, then the parts that reach the most. */
+.att-h { padding: 10px 14px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
+.att-h + .need { border-top: 0; }
+.need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -746,6 +771,16 @@ html .step>.frame.phone{order:-1}}
       </div>
       <figcaption><span class="new">new</span>With <b>sections</b>, stories sit under the part of the product they belong to. A section's head has its count and a <b>thin bar</b>: approved or shipped, being built, waiting on you. Its stories show their <b>icon, short name and number</b>; the strip still says the status. Color never marks the section itself.</figcaption>
     </figure>
+    <figure id="part-the-kit-s-own-sections-sit-under-its-row-while-the-kit-is" class="surface pad">
+      <div class="shell-side" style="border:0;border-radius:var(--r)">
+        <a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a>
+      </div>
+      <figcaption><span class="new">new</span> The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
+    </figure>
+    <figure id="part-the-way-back" class="surface pad">
+      <div class="row"><a class="back"><svg class="i sm"><use href="#i-arrow-left"/></svg>Buy plans</a><b>Sunup design kit</b></div>
+      <figcaption><span class="new">new</span> <b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
+    </figure>
   </div>
 
   <h2 id="search">Search</h2>
@@ -918,6 +953,14 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
     <figure id="part-a-toast-confirms-a-copy-and-nothing-else" class="surface pad">
       <span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link to H11.3 copied</span>
       <figcaption>A toast <b>confirms a copy and nothing else</b>, and leaves on its own.</figcaption>
+    </figure>
+    <figure id="part-a-panel-beside-the-page" class="surface pad full">
+      <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
+    </figure>
+    <figure id="part-what-a-page-needs-from-you" class="surface pad full">
+      <div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">2</span></div><div class="att-h">No story uses it</div><div class="need"><span class="nm">Monthly cash flow</span><span class="why">never drawn in a story</span><span class="grow"></span><span class="btn">Open</span></div><div class="att-h">Stories draw it, the kit doesn't explain it</div><div class="need"><span class="nm"><span class="cls">feed-day</span></span><span class="why">in 10 stories</span><span class="grow"></span><span class="btn">Show where</span></div></div>
+      <figcaption><span class="new">new</span> What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
     </figure>
   </div>
 

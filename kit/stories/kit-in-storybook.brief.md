@@ -53,7 +53,7 @@ Starts from: Storybook › sidebar › the kit
 - **Where it is used** is every step whose screens hold that class, screens shared between stories included. The next version's plan lets a story place a part by name, which makes the count exact; until then it reads as an estimate.
 - **Unused** and **no name yet** follow from that with no judgment.
 - **Drawn but not in the kit** is a class from `kit.css` that stories use and no figure shows. A class that always sits on a named part is a variant of it, not a finding.
-- **Look-alikes can't be decided by the build.** In the trial, shared markup found 7 pairs on Sunup, some of them the same part shown twice on purpose. So the build only suggests a pair, and the agent looks at both and proposes to merge them or records why they stay apart, once.
+- **Look-alikes can't be decided by the build.** In the trial, shared markup found 7 pairs on Sunup, some of them the same part shown twice on purpose. So the build only suggests a pair, and the agent looks at both and proposes to merge them or records why they stay apart, once, on the figure (`data-apart`).
 
 ## For agents
 
@@ -82,7 +82,11 @@ Starts from: Storybook › sidebar › the kit
 
 - Inside the storybook the kit already keeps the sidebar, in our test. The page with no way back is the kit opened as its own file, so both are fixed here.
 
+## Decided
+
+- D-36 A part no story uses never fails the build; it is a line under Needs attention, since a new kit has many before its first stories.
+- D-37 A kit page opened by itself shows a link to the storybook and never jumps there; agents and tests open the page alone.
+
 ## Open
 
-- Should an unused part fail the build? Proposed: no; it is a line under Needs attention, since a new kit has many before its first stories.
-- Should `kit.html` opened on its own jump straight into the storybook instead of showing a link? Proposed: no, a link; agents and tests open the page alone.
+- Approve this flow, or mark changes on it.

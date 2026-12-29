@@ -37,3 +37,5 @@
 | D-33 | The agent proposes the sections once, from the stories, and the owner corrects the list; after that a new story picks one of them at its interview | 2026-12-29 | flow-sections-and-search |
 | D-34 | A story without a section never fails the build: it shows under "Not yet placed" and the build warns | 2026-12-29 | flow-sections-and-search |
 | D-35 | "Being built" on home lists only stories in development; shipped ones stay in their section | 2026-12-29 | flow-sections-and-search |
+| D-36 | A part no story uses never fails the build; it is a line under Needs attention, since a new kit has many before its first stories | 2026-12-29 | flow-kit-in-storybook |
+| D-37 | A kit page opened by itself shows a link to the storybook and never jumps there; agents and tests open the page alone | 2026-12-29 | flow-kit-in-storybook |

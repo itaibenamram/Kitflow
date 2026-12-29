@@ -40,6 +40,10 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
   `.col(a.srow.s-ok(span.t) + a.srow.s-warn(span.t) + a.srow.s-acc(span.t) + a.srow(span.t) + a.srow.s-ok.on(span.t))`
 - newWith sections, stories sit under the part of the product they belong to. A section's head has its count and a thin bar: approved or shipped, being built, waiting on you. Its stories show their icon, short name and number; the strip still says the status. Color never marks the section itself.
   `.shell-side(.side-head(svg.i.sm + span.mix(i.ok + i.warn) + span.n) + a.srow.ic.s-warn(svg.i.sm + span.t + span.n) + a.srow.ic.s-ok.on(svg.i.sm + span.t + span.n) + .side-head(svg.i.sm + span.mix(i.ok + i.acc) + span.n) ×2)`
+- new The kit's own sections sit under its row while the kit is open, each with its number of parts. The one in view is marked, and the mark follows the page.
+  `.shell-side(a.srow.link.on(svg.i.sm + span.t + span.n) + a.srow.sub(span.t + span.n) ×2)`
+- new The way back. Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.
+  `.row(a.back(svg.i.sm))`
 
 ## Search
 
@@ -105,6 +109,10 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
   `.menu(.mi.hi(svg.i.sm) + .mi(svg.i.sm) ×2)`
 - A toast confirms a copy and nothing else, and leaves on its own.
   `span.toast(svg.i.sm)`
+- new A panel beside the page, never in its place: the thing itself, its rule, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.
+  `div(.part-panel(.hd(span.mono.xs.faint + span.grow + span.ib(svg.i)) + .bd(.part-live(span.toast(svg.i.sm)) + p.sm + .uses(.h + .u(span.strip.ok + span.t + a.stepn) + .u(span.strip.warn + span.t + a.stepn ×2))) + .ft(span.btn + span.grow + span.xs.mute(span.kbd))))`
+- new What a page needs from you, grouped by what is wrong, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.
+  `.fold(.fh(span.chip.warn) + .att-h + .need(span.nm + span.why + span.grow + span.btn) + .att-h + .need(span.nm(span.cls) + span.why + span.grow + span.btn))`
 
 ## Empty, error
 
@@ -132,7 +140,7 @@ Each part: its rule, then its markup as tags and classes, `a.b(c + d ×3)` = `<a
 - Foundations: `logo`
 - Controls: `strong` `danger` `block` `lbl` `err` `ph` `check-box` `switch` `tabs` `tab` `hot`
 - Data: `hover`
-- Overlays and feedback: `sheet` `hd` `bd` `scrim` `ms` `act`
+- Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `s` `e` `ln`
 - Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `up`

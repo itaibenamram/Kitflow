@@ -528,3 +528,28 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .frame.phone .palette .scope { gap: 10px 6px; } .frame.phone .palette .scope .fchip { position: relative; } .frame.phone .palette .scope .fchip::after { content: ""; position: absolute; inset: -5px 0; }
 .frame.phone a.up { position: relative; } .frame.phone a.up::after { content: ""; position: absolute; inset: -8px -12px -20px; }
 .drawer .side-head > .mix { width: 34px; }
+
+/* The kit inside the storybook: its sections under its row, the way back in the bar, and a part over the page. */
+.srow.sub { padding-left: 33px; min-height: 26px; }
+.srow.sub::before { content: none; }
+.back { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 26px; padding: 0 9px 0 6px; border: 1px solid var(--line2); border-radius: var(--r); color: var(--ink2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.frame.phone .back { height: 44px; border: 0; padding: 0 6px 0 0; color: var(--acc); }
+.frame.phone .drawer .srow.sub { min-height: 44px; }
+.part-panel { position: absolute; inset: 0 0 0 auto; width: 420px; z-index: 2; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line2); box-shadow: var(--sh); min-width: 0; }
+.part-panel > .hd { display: flex; align-items: center; gap: 8px; padding: 11px 12px 11px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.part-panel > .bd { display: grid; align-content: start; gap: 12px; padding: 14px 16px; flex: 1; overflow: hidden; }
+.part-panel > .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--sunk); }
+.part-live { display: grid; place-items: center; padding: 18px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.frame.phone .part-panel { inset: 0; width: auto; border: 0; padding-top: 34px; }
+.uses { display: grid; }
+.uses > .h { padding: 8px 0 2px; font-size: var(--fs-xs); color: var(--mute); }
+.uses > .u { display: flex; align-items: center; gap: 8px; min-height: 30px; min-width: 0; }
+.uses .u > .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.uses .stepn { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
+.frame.phone .uses > .u { min-height: 44px; }
+.frame.phone .uses .stepn { min-width: 44px; height: 40px; }
+
+/* What needs attention in the kit: one line each, grouped by what is wrong, then the parts that reach the most. */
+.att-h { padding: 10px 14px 2px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--mute); }
+.att-h + .need { border-top: 0; }
+.need .cls { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 400; }
