@@ -5,7 +5,7 @@ Status: in development · version 1 · preset delta
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#66](https://github.com/itaibenamram/kitflow/issues/66)
 
-Proof: 0 of 12 proven · 12 not started
+Proof: 12 of 12 proven
 
 ## Story
 
@@ -16,25 +16,25 @@ As a product owner, I come back to the kit because it answers what I keep asking
 Starts from: Storybook › sidebar › Design kit
 
 1. **Find your way around the kit.** Opening the kit unfolds its sections under its row, each with its number of parts. Picking one scrolls there; scrolling moves the mark. Stories stay where they were in the sidebar. Only on desktop: step 7 shows the same on a phone
-   - [ ] `K15.1` the kit's sections are under its row in the sidebar with their number of parts, the one in view is marked as the page scrolls, and each opens at its own address
+   - [x] `K15.1` the kit's sections are under its row in the sidebar with their number of parts, the one in view is marked as the page scrolls, and each opens at its own address
 2. **Go back to where you were.** Coming from a story, the bar starts with its name. It returns to the same story at the same line, and so does the browser's back. The map, checks, decisions and style have the same button. Only on desktop: step 7 shows the same on a phone
-   - [ ] `K15.2` coming from a story, the bar on the kit, the map, checks, decisions and style starts with a button named after that story, and it returns to the same place on that page; a story opened from a part has the same button, named after the part
-   - [ ] `K15.3` the browser's back returns from the kit to the story at the same place, with no reload of the page
+   - [x] `K15.2` coming from a story, the bar on the kit, the map, checks, decisions and style starts with a button named after that story, and it returns to the same place on that page; a story opened from a part has the same button, named after the part
+   - [x] `K15.3` the browser's back returns from the kit to the story at the same place, with no reload of the page
 3. **Look at a part without leaving the story.** Search finds kit parts by name. Enter opens the part beside the story: how it looks, its rule and where it is used. Esc closes it, and the story hasn't moved. A narrow window gives the panel the whole width. Only on desktop: step 7 shows the same on a phone
-   - [ ] `K15.4` a kit part picked in search opens in a panel over the page with the live part, its rule and Open in the kit, and Esc closes it with nothing under it moved
+   - [x] `K15.4` a kit part picked in search opens in a panel over the page with the live part, its rule and Open in the kit, and Esc closes it with nothing under it moved
 4. **See where a part is used.** The panel lists every story and step with the part, by section. A step number opens that story at that step, and "← Toast" in the bar returns here, with the list open. On the kit page the count under each part opens the same list. The count is an estimate until stories place parts by name, and it says so. Only on desktop: step 7 shows the same on a phone
-   - [ ] `K15.7` the panel lists every story and step whose screens have the part, by section, with the count, and says when the count is an estimate
-   - [ ] `K15.8` a step in the list opens that story at that step, each part on the kit page shows its count and opens the panel, and a kit part in search shows how many stories use it
+   - [x] `K15.7` the panel lists every story and step whose screens have the part, by section, with the count, and says when the count is an estimate
+   - [x] `K15.8` a step in the list opens that story at that step, each part on the kit page shows its count and opens the panel, and a kit part in search shows how many stories use it
 5. **See what in the kit needs attention.** The kit page starts with a short list, worked out from the stories by the build. Look-alikes are only suggested, since the same part can be shown twice on purpose. Under it are the parts whose change touches the most stories. A kit with nothing to fix says so in one line. Only on desktop: step 7 shows the same on a phone
-   - [ ] `K15.9` the kit page starts with what needs attention: parts no story uses, classes stories draw that no part explains with the most used first, parts that look alike, and parts with no name; with nothing to fix it says so in one line
-   - [ ] `K15.10` under it are the parts whose change reaches the most stories, and none of these lines ever fails the build
+   - [x] `K15.9` the kit page starts with what needs attention: parts no story uses, classes stories draw that no part explains with the most used first, parts that look alike, and parts with no name; with nothing to fix it says so in one line
+   - [x] `K15.10` under it are the parts whose change reaches the most stories, and none of these lines ever fails the build
 6. **Reach the storybook from a page opened by itself.** An agent hands over a file, or you open one from the folder. Its bar starts with Storybook, which opens the storybook on this same page: the kit, a story or a screen. The kit keeps its section links there, since that page has no sidebar. Inside the storybook the page has no bar of its own. Only on desktop: step 7 shows the same bar on a phone Not a full app screen: the kit's own file, opened outside the storybook Not a full app screen: a story's own file, opened outside the storybook
-   - [ ] `K15.5` a kit, story or screen page opened as its own file starts its bar with Storybook, a link that opens the storybook on that same page
+   - [x] `K15.5` a kit, story or screen page opened as its own file starts its bar with Storybook, a link that opens the storybook on that same page
 7. **Do the same on your phone.** The kit's sections are 44px rows in the drawer. A part fills the screen, with Close at the top. The way back is in the bar, right after the menu button. On a page opened by itself it comes first. Only on phone: steps 1 to 6 show the same moments on desktop Not a full app screen: the kit's own file, opened outside the storybook
-   - [ ] `K15.6` at 390px wide the drawer lists the kit's sections as 44px rows, the part panel fills the screen, the way back is in the bar, and nothing scrolls sideways
+   - [x] `K15.6` at 390px wide the drawer lists the kit's sections as 44px rows, the part panel fills the screen, the way back is in the bar, and nothing scrolls sideways
 8. **Let an agent ask before it draws.** Before drawing a control, an agent asks for the part and gets its rule, its markup and every step a change would touch. After drawing, attention shows what it added that the kit doesn't explain. Same functions as the page, so the same answers. The build says how many there are in one note, and none of them fails it. No screen here: the commands an agent runs in a terminal, and what they print
-   - [ ] `K15.11` node kit/ask.mjs part <name> prints the part's rule, its markup and each story and step that uses it, and an unknown name lists the closest ones and exits 1
-   - [ ] `K15.12` node kit/ask.mjs attention prints the same two lists as the kit page, each with what to do about it
+   - [x] `K15.11` node kit/ask.mjs part <name> prints the part's rule, its markup and each story and step that uses it, and an unknown name lists the closest ones and exits 1
+   - [x] `K15.12` node kit/ask.mjs attention prints the same two lists as the kit page, each with what to do about it
 
    ```
    $ node kit/ask.mjs part toast
@@ -124,14 +124,14 @@ tests/parts.test.mjs         (NEW) and tests/storybook.test.mjs, tests/smoke.tes
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K15.1 | The kit's sections in the sidebar | not started |
-| K15.2–K15.3 | The way back to the story, at the same place | not started |
-| K15.4 | A part over the story | not started |
-| K15.5 | The storybook from a page opened by itself | not started |
-| K15.6 | The same on a phone | not started |
-| K15.7–K15.8 | Where a part is used | not started |
-| K15.9–K15.10 | What needs attention, and what a change reaches | not started |
-| K15.11–K15.12 | The same answers for an agent | not started |
+| K15.1 | The kit's sections in the sidebar | proven |
+| K15.2–K15.3 | The way back to the story, at the same place | proven |
+| K15.4 | A part over the story | proven |
+| K15.5 | The storybook from a page opened by itself | proven |
+| K15.6 | The same on a phone | proven |
+| K15.7–K15.8 | Where a part is used | proven |
+| K15.9–K15.10 | What needs attention, and what a change reaches | proven |
+| K15.11–K15.12 | The same answers for an agent | proven |
 
 ## What changed
 
