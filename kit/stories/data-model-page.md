@@ -5,7 +5,7 @@ Status: in development · version 1 · preset blueprint
 
 Epic: [#62](https://github.com/itaibenamram/kitflow/issues/62) · Issues: [#63](https://github.com/itaibenamram/kitflow/issues/63)
 
-Proof: 0 of 16 proven · 16 unproven
+Proof: 16 of 16 proven
 
 ## Story
 
@@ -21,26 +21,26 @@ As a product owner, I see what the product knows, what drives what, and why each
 Starts from: Storybook › a story
 
 1. **See what data drives the story.** Right under the screens, a story shows the tables it uses, read from left to right: customers place orders, orders hold items, and a return is made of those. Three are new, one gets a field and five are used as they are. The color and icon say which part of the product a table belongs to. Your approval comes right after it. On a phone it is the same order in one column, further in the later it comes, and each table says what drives it.
-   - [ ] `K13.1` a story shows the tables it uses right under its screens and above the approval, left to right by what drives what, each marked new, changed or used as is, with the three counts (unproven)
-   - [ ] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways (unproven)
+   - [x] `K13.1` a story shows the tables it uses right under its screens and above the approval, left to right by what drives what, each marked new, changed or used as is, with the three counts
+   - [x] `K13.9` at 390px wide there is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways
 2. **See what one screen reads and fills in.** Each step lists the fields behind its screen, by table: two are only shown, four are filled in. "How many come back" is number 3 on the screen and in the list, and pointing at one lights the other. The Data switch above the screens, or the N key, takes the highlights off, as on the second phone, so you see the screen exactly as it will be in the product. It stays in view while you scroll, and the choice holds for every story and is remembered. The list sits beside the phone, because a real screen takes the whole width.
-   - [ ] `K13.3` a step lists the fields its screen shows or fills in, says which, and each row has the same number as its mark on the screen; one switch, or N, takes the marks off every screen and is remembered (unproven)
+   - [x] `K13.3` a step lists the fields its screen shows or fills in, says which, and each row has the same number as its mark on the screen; one switch, or N, takes the marks off every screen and is remembered
 3. **Ask why a table is here.** A click on Order items opens it over the story, which stays where it was. The panel says who asked for the table, what drives it, and everything that depends on it: 4 tables, 5 stories and 6 screens. That list is what to look at before changing it. The person came here from Returned items, so one press on "‹ Returned items" goes back; every name works that way, and closing the panel shows the story as it was. A table no story explains says so here.
-   - [ ] `K13.4` a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back (unproven)
-   - [ ] `K13.7` a table says which stories created, changed and use it, and the data model page lists the tables no story explains (unproven)
+   - [x] `K13.4` a table opens in a panel over the page without moving it, and says where it started, what drives it and what depends on it; every name opens in the same panel, with one press back
+   - [x] `K13.7` a table says which stories created, changed and use it, and the data model page lists the tables no story explains
 4. **Start with the whole product.** Data model sits in the sidebar with Home and Map. 84 tables start as six areas in plain words, each above what it feeds, so 300 tables would open on the same kind of page. The last row lists the 7 tables no story explains: old, or built without anyone asking.
-   - [ ] `K13.5` the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest (unproven)
+   - [x] `K13.5` the data model page starts with at most twelve areas, placed by what feeds what; an area with more than 30 tables shows the linked ones and folds the rest
 5. **Open one area.** Orders reads the same way as a story does, with the two tables from outside that drive it. The pointer is on Order items: its lines light back to Customers and Products and on to Stock moves in another area, and the rest fades. With 34 tables, the ones nothing depends on wait in a row below.
-   - [ ] `K13.2` pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks (unproven)
+   - [x] `K13.2` pointing at a table lights its lines back to the start and on to the end, and moving between tables never blinks
 6. **Find a table or a field.** The storybook has one search, and it knows the data too: "refund" finds the table, its amount, the story and the check. Enter opens the table over the story you are reading, as in step 3. Here the person followed "Check out on one page" from the panel: the line on top, or Back in the browser, returns to the same spot in the first story with the same table open.
-   - [ ] `K13.6` the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table (unproven)
+   - [x] `K13.6` the storybook's search finds a table or a field by its plain or real name and opens it over the current page; going to another story and back returns to the same scroll and the same open table
 7. **Switch to the technical view.** One switch turns the whole page from plain words to the schema: real names in the picture, and in the panel each column with its type, key and rule, where the code makes it, and what proves its links. SQL is one tab away. Until there is code, the panel shows only the planned side: the columns you approve. Once there is, the built side fills in from the code. Here quantity came out as a smaller number type and one column was added, and both stand out.
-   - [ ] `K13.13` one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place (unproven)
-   - [ ] `K13.8` a planned table shows planned columns and types; once built, planned and built types stand side by side and a column that came out different is marked (unproven)
+   - [x] `K13.13` one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
+   - [x] `K13.8` a planned table shows planned columns and types; once built, planned and built types stand side by side and a column that came out different is marked
 8. **An agent asks before it builds.** The same model as the pages, asked from a terminal. The first answer has every column this story needs, and only the names of the tables one link away. It ends with the next useful question: stock_moves, the one table this story changes. The second is what to read before changing a table: the same lists as the panel in step 3. The last three show the rules every answer follows: the result comes first, a long one says what it left out, a wrong name gets the closest ones, and a script gets the same content. No screen here: commands an agent runs in a terminal
-   - [ ] `K13.10` ask.mjs data prints a story's tables with their columns, what is planned or changed and the names one link away, and nothing else (unproven)
-   - [ ] `K13.14` ask.mjs table prints everything that depends on a table: tables, stories and screens, the same lists as the panel (unproven)
-   - [ ] `K13.16` every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with --json, and answers an unknown name with the closest ones and exit 1 (unproven)
+   - [x] `K13.10` ask.mjs data prints a story's tables with their columns, what is planned or changed and the names one link away, and nothing else
+   - [x] `K13.14` ask.mjs table prints everything that depends on a table: tables, stories and screens, the same lists as the panel
+   - [x] `K13.16` every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with --json, and answers an unknown name with the closest ones and exit 1
 
    ```
    $ node kit/ask.mjs data send-something-back
@@ -93,9 +93,9 @@ Starts from: Storybook › a story
    ```
 
 9. **An agent draws from the data, and checks it.** Fields come out as kit parts already tied to their columns, so the agent places them instead of writing them, and the numbers in step 2 appear by themselves. The build then compares the plan with the code, and says what to look at. It also moves old stories over: it draws the tables it finds, names the stories that need a look, and leaves the rest as they were. A store with no foreign keys, a game with only a save file and a product with no code yet all get the same page. No screen here: a command an agent runs in a terminal, and what the build prints
-   - [ ] `K13.15` ask.mjs fields prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand (unproven)
-   - [ ] `K13.11` an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both (unproven)
-   - [ ] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only (unproven)
+   - [x] `K13.15` ask.mjs fields prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand
+   - [x] `K13.11` an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
+   - [x] `K13.12` the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
 
    ```
    $ node kit/ask.mjs fields send-something-back 2
@@ -260,12 +260,12 @@ story-anatomy.md, the story skills (run the commands in place of reading migrati
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K13.1–K13.3 | The picture inside a story, its lines, and the fields of one screen | unproven |
-| K13.4 | The panel: where it started, what drives it, what depends on it | unproven |
-| K13.5–K13.7 | Areas, one area, search, and tables no story explains | unproven |
-| K13.8, K13.13 | The technical view, and planned against built | unproven |
-| K13.10, K13.14–K13.16 | The agent's commands: a story, a table, fields to draw, and how they answer | unproven |
-| K13.9, K13.11–K13.12 | The phone, old stories, and any kind of storage | unproven |
+| K13.1–K13.3 | The picture inside a story, its lines, and the fields of one screen | proven |
+| K13.4 | The panel: where it started, what drives it, what depends on it | proven |
+| K13.5–K13.7 | Areas, one area, search, and tables no story explains | proven |
+| K13.8, K13.13 | The technical view, and planned against built | proven |
+| K13.10, K13.14–K13.16 | The agent's commands: a story, a table, fields to draw, and how they answer | proven |
+| K13.9, K13.11–K13.12 | The phone, old stories, and any kind of storage | proven |
 
 ## Decided
 
