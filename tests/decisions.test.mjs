@@ -211,14 +211,14 @@ test("K21.6 a number that means two things fails the build with both texts; appr
   const dir = kit({ stories: { "share-room": share } });
   const r = build(dir);
   assert.equal(r.status, 1);
-  assert.match(r.out, /ERROR stories\/share-room\.brief\.md: D-12 means two things\n +here +“A shared room leaves out side messages between agents”\n +list +“Only the workspace owner revokes an API key” \(from api-keys\)\n +New decision\? Give it the next free number, D-14/);
+  assert.match(r.out, /ERROR stories\/share-room\.brief\.md: D-12 means two things\n +here +“A shared room leaves out side messages between agents”\n +list +“Only the workspace owner revokes an API key” \(from api-keys\)\n +New decision\? Give it its own number, D-14,/);
   const settled = decisionProblems(kit({ stories: { "share-room": { ...share, status: "approved" }, "name-room": { title: "Name", decided: ["D-77"] } } }));
   assert.deepEqual(settled.errors, []);
   assert.deepEqual(settled.notes, [
     "note  decisions: 1 approved story uses a number for something else: share-room (D-12). Its next version must not.",
     "note  decisions: 1 approved story cites a number that isn't in the list: name-room (D-77). Its next version must not.",
   ]);
-  assert.match(decisionProblems(kit({ stories: { "share-room": { ...share, decided: [], follows: ["D-77"] } } })).errors[0], /D-77 isn't in stories\/decisions\.md[\s\S]*next free number is D-14/);
+  assert.match(decisionProblems(kit({ stories: { "share-room": { ...share, decided: [], follows: ["D-77"] } } })).errors[0], /D-77 isn't in stories\/decisions\.md[\s\S]*D-14 is free/);
 });
 
 test("K21.6 rewording passes, in any script, and a note, an example or a drawn screen is never compared", () => {
@@ -233,6 +233,32 @@ test("K21.6 rewording passes, in any script, and a note, an example or a drawn s
   assert.equal(meansSomethingElse("Только владелец отзывает ключ", list), false, "two alphabets can't be compared");
   const dir = kit({ stories: { "share-room": { title: "Share", status: "for approval", follows: ["D-12: exports never hold private messages between workers"], decided: ["`D-99` is how a number is written", "D-4, D-8 hold"], story: "As a developer, I share a room. Another product's D-53 is only an example." } } });
   assert.deepEqual(decisionProblems(dir).errors, []);
+});
+
+test("K21.6 a number another story gave out is a question when only everyday words match; a story's own number isn't", () => {
+  const rows = [...ROWS, "| D-14 | A message field that changes in a room raises a notice for its team, and an owner picks which text counts | 2026-10-22 | flow-review-change | messages |"];
+  const says = "D-14: Files move with their room when the order changes; their names and every field stay as they are";
+  const other = decisionProblems(kit({ rows, stories: { "move-files": { title: "Move files", status: "for approval", decided: [says] } } }));
+  assert.deepEqual(other.errors, []);
+  assert.equal(other.warnings.length, 1, other.warnings.join("\n"));
+  assert.match(other.warnings[0], /D-14 may mean two things\n +here +“Files move[^\n]*\n +list +“A message field[^\n]*\(from review-change\)\n +The same decision\? Write only the number\. A new one\? Give it its own number and a row in stories\/decisions\.md; D-15 is free\./);
+  const approved = decisionProblems(kit({ rows, stories: { "move-files": { title: "Move files", status: "approved", decided: [says] } } }));
+  assert.deepEqual([approved.errors, approved.warnings], [[], []]);
+  const own = decisionProblems(kit({ rows: rows.map((r) => r.replace("flow-review-change | messages |", "flow-move-files | messages |")), stories: { "move-files": { title: "Move files", status: "for approval", decided: [says] } } }));
+  assert.deepEqual([own.errors, own.warnings], [[], []]);
+});
+
+test("K21.6 each new decision is offered a number of its own, and two stories that say the same share one", () => {
+  const story = (decided) => ({ title: "S", status: "for approval", decided });
+  const { errors } = decisionProblems(kit({ stories: {
+    "a-share": story(["D-12: A shared room leaves out side messages between agents", "D-4: Exports are kept for thirty days on the server"]),
+    "b-export": story(["D-12: Side messages between agents are left out of a shared room"]),
+    "c-print": story(["D-12: Printed pages always show the date in the corner"]),
+  } }));
+  const offered = Object.fromEntries(errors.map((e) => [`${e.match(/stories\/(\S+)\.brief/)[1]} ${e.match(/D-\d+/)[0]}`, e.match(/its own number, (D-\d+)/)[1]]));
+  assert.equal(errors.length, 4);
+  assert.equal(offered["a-share D-12"], offered["b-export D-12"]);
+  assert.deepEqual([...new Set(Object.values(offered))].sort(), ["D-14", "D-15", "D-16"]);
 });
 
 test("K21.3 a Follows line is read however it is written, and one that can't be is a warning", () => {
