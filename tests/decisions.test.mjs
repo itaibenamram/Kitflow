@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { decisionProblems, meansSomethingElse, readFollowing } from "../core/assets/decisions.mjs";
+import { decisionProblems, meansSomethingElse, readFollowing, stillFollowing } from "../core/assets/decisions.mjs";
 import { mechanicWithEarlier } from "../core/assets/story-page.mjs";
 import { ask, build, relayKit } from "./made-up-kit.mjs";
 
@@ -225,6 +225,7 @@ test("K21.6 rewording passes, in any script, and a note, an example or a drawn s
   const list = "Only a person changes a room's limit. An agent sees the limit and never sets it.";
   for (const same of ["People alone may change the limit of a room", "Limits are changed by a person, never by agents", "A person sets it", "Yes", "as proposed, approved by Dana on December 23", list]) assert.equal(meansSomethingElse(same, list), false, same);
   assert.equal(meansSomethingElse("Exports leave out private messages between workers", list), true);
+  assert.equal(meansSomethingElse("Approved exports leave out private messages", list), true);
   assert.equal(meansSomethingElse("רק בעל סביבת העבודה מבטל מפתח", "בעל סביבת עבודה הוא היחיד שיכול לבטל את המפתח"), false);
   assert.equal(meansSomethingElse("הודעות פרטיות אינן נכללות בייצוא החדר", "בעל סביבת עבודה הוא היחיד שיכול לבטל את המפתח"), true);
   assert.equal(meansSomethingElse("部屋の上限は人だけが変更できる", "上限を変更できるのは人だけ"), false);
@@ -238,7 +239,18 @@ test("K21.3 a Follows line is read however it is written, and one that can't be 
   const reads = (line) => { const c = readFollowing(kit({ stories: { "share-room": { title: "Share", status: "for approval", follows: [line] } } })).stories.get("share-room").cites.get("D-9"); return c && [c.changes, c.note]; };
   for (const line of ["changes D-9: lower it", "would change `D-9`: lower it", "changes: **D-9** lower it", "D-9 changes: lower it"]) assert.deepEqual(reads(line), [true, "lower it"], line);
   assert.deepEqual(reads("[D-9]"), [false, ""]);
+  assert.deepEqual(reads("D-9: changes: none"), [false, "changes: none"]);
+  assert.deepEqual(reads("D-8 / D-9"), [false, ""]);
   assert.match(decisionProblems(kit({ stories: { "share-room": { title: "Share", follows: ["lowers what D-9 set"] } } })).warnings[0], /## Follows can't read "lowers what D-9 set"/);
+});
+
+test("K21.4 an entry that says what replaced its decision has dealt with it, in the brief and on the page", () => {
+  for (const says of ["D-9 Only a person changes a room's limit (superseded by D-16)", "D-9 replaced by D-16"]) {
+    const dir = kit({ rows: replaced, stories: { "hand-over": { title: "Hand over", decided: [says] }, "watch-spend": { ...STORIES["watch-spend"], follows: ["D-16"] } } });
+    edit(dir, "src/flow-hand-off.html", (t) => t.replace('<section id="open">', `<section id="decided"><h2 class="sec-hd">Decided</h2><ol class="decided"><li>${says}</li></ol></section>\n<section id="open">`));
+    const { groups, waiting } = stillFollowing(readFollowing(dir));
+    assert.deepEqual([groups, waiting.size], [[], 0], says);
+  }
 });
 
 test("K21.4 a decision cited only on a story's page counts, and a bar in a row with an About column is still caught", () => {

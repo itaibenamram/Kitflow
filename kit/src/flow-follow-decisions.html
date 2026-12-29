@@ -76,34 +76,35 @@
 </kit-screen>
 <div class="cap"><span class="num">3</span><div><h3>See who still follows the old decision</h3><p>You said yes, so D-16 replaced D-9. Hand off still follows D-9, and waits for you until it follows D-16 or says in one line why nothing changes. Its approved screens stay as they are. Watch the spend, where D-9 was made, got its line when your answer was written down. When several stories follow the same old decision, they share one row that opens.</p><div class="checks"><span class="check" data-check="K21.4">K21.4 an approved story that follows a replaced decision and not the one that replaced it is listed under Needs you, with both numbers, until its brief cites the new one; several for one decision share a row, and a story already waiting says it on its own row</span></div></div></div>
 </section>
-<section class="step" data-no-screen="the question a writer or reviewer asks in a terminal, and the lines that change in their instructions">
+<section class="step" data-no-screen="the question anyone can ask in a terminal, and the lines that change in the instructions">
 <pre class="term">$ <b>node kit/ask.mjs decisions pause-before-overspending</b>
 3 decisions touch this story: it follows 2 and would change 1
 
 <span class="row-in" style="--in:15ch">changes  D-9   Only a person changes a room's limit. An agent sees the limit and never sets it.</span>
-<span class="row-in" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · here: agents may lower a limit</span>
+<span class="row-in mute" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · here: agents may lower a limit</span>
 <span class="row-in" style="--in:15ch">follows  D-8   A limit counts one room and starts again each month</span>
-<span class="row-in" style="--in:15ch">               about limits, spend · from watch-the-spend · followed by watch-the-spend</span>
+<span class="row-in mute" style="--in:15ch">               about limits, spend · from watch-the-spend · followed by watch-the-spend</span>
 <span class="row-in" style="--in:15ch">follows  D-4   The agent that takes over gets a summary, not the whole room</span>
-<span class="row-in" style="--in:15ch">               about messages, agents · from hand-off · followed by hand-off, export-a-room</span>
+<span class="row-in mute" style="--in:15ch">               about messages, agents · from hand-off · followed by hand-off, export-a-room</span>
 
 Not in the story yet, and may touch it: 1
 <span class="row-in" style="--in:15ch">look     D-13  An agent says in the room what it stopped doing, and why</span>
-<span class="row-in" style="--in:15ch">               about agents, messages · from review-a-change · followed by review-a-change · matches agents, messages</span>
+<span class="row-in mute" style="--in:15ch">               about agents, messages · from review-a-change · followed by review-a-change · matches agents, messages</span>
 
 Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all
 
-$ <b>node kit/ask.mjs decisions "agent spending limit"</b>          # before there is a story, by its words
+# before there is a story, by its words
+$ <b>node kit/ask.mjs decisions "agent spending limit"</b>
 4 decisions touch "agent spending limit"
 
 <span class="row-in" style="--in:6ch">D-9   Only a person changes a room's limit. An agent sees the limit and never sets it.</span>
-<span class="row-in" style="--in:6ch">      about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · pause-before-overspending would change it</span>
+<span class="row-in mute" style="--in:6ch">      about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · pause-before-overspending would change it</span>
 <span class="row-in" style="--in:6ch">D-8   A limit counts one room and starts again each month</span>
-<span class="row-in" style="--in:6ch">      about limits, spend · from watch-the-spend · followed by watch-the-spend, pause-before-overspending</span>
+<span class="row-in mute" style="--in:6ch">      about limits, spend · from watch-the-spend · followed by watch-the-spend, pause-before-overspending</span>
 <span class="row-in" style="--in:6ch">D-4   The agent that takes over gets a summary, not the whole room</span>
-<span class="row-in" style="--in:6ch">      about messages, agents · from hand-off · followed by hand-off, export-a-room, pause-before-overspending</span>
+<span class="row-in mute" style="--in:6ch">      about messages, agents · from hand-off · followed by hand-off, export-a-room, pause-before-overspending</span>
 <span class="row-in" style="--in:6ch">D-13  An agent says in the room what it stopped doing, and why</span>
-<span class="row-in" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span>
+<span class="row-in mute" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span>
 
 Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all</pre>
 <pre class="term"><b>kitflow:story-interview, before the brief</b>
@@ -114,7 +115,7 @@ Matched by words, and a decision can touch this in other words: node kit/ask.mjs
 
 <b>kitflow:story-revise, when an answer replaces a decision</b>
 <span class="row-in" style="--in:7ch">  new  Write (superseded by D-n) in the old row. In the brief of the story it came from, add - D-n: and what that means there, or reopen that story when its screens must change.</span></pre>
-<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. It goes by words, and says so. The writer and the reviewer hold a story against the whole list instead, and the reviewer quotes both sides of a disagreement.</p><div class="checks"><span class="check" data-check="K21.5">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written</span><span class="check" data-check="K21.7">K21.7 story-interview holds a request against the decisions already made and lists what the story follows or changes; the story reviewer holds the story against them, and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. It matches by words, so it can miss a decision written in other words, and it says so. So the writer and the reviewer hold a story against the whole list instead. The reviewer quotes both sides of a disagreement.</p><div class="checks"><span class="check" data-check="K21.5">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written</span><span class="check" data-check="K21.7">K21.7 story-interview holds a request against the decisions already made and lists what the story follows or changes; the story reviewer holds the story against them, and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced</span></div></div></div>
 </section>
 <section class="step" data-no-screen="what the build prints in a terminal">
 <pre class="term">$ <b>node kit/build.mjs</b>

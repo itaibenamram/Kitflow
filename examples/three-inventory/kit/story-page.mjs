@@ -353,7 +353,7 @@ export function arrangeBrief(page, { story, rows = [], model = null, icons = "",
 
 const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
 
-const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
 .sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
 .sp-earlier>summary::-webkit-details-marker{display:none}
 .sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}

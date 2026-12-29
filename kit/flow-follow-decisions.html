@@ -727,7 +727,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-c{margin:2px 0 0 15px;font-size:var(--fs-xs);color:var(--mute)}.sp-card:nth-child(n+10) .sp-c{margin-left:23px}
 .sp-you{max-width:860px;margin:14px 0 0}
 .sp-you h2{margin:0 0 8px;font-size:15px}
-.sp-earlier{max-width:860px;margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
 .sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
 .sp-earlier>summary::-webkit-details-marker{display:none}
 .sp-earlier>summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
@@ -827,7 +827,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
 <header class="sp-head">
 <h1>Write each story against the decisions already made</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/87" target="_blank" rel="noopener">#87</a></span><span class="sp-x">PR #88 open</span><span class="sp-x">Past versions <a href="history/flow-follow-decisions.v1.html" target="_blank" title="approved · The trial it asked for: &quot;If the trial shows no clear difference, … the lookup leaves the instructions&quot; (D-53), and it showed none">v1</a></span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, past versions, design review, 5 connected stories</button></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/87" target="_blank" rel="noopener">#87</a></span><span class="sp-x">PR #88 open</span><span class="sp-x">Past versions <a href="history/flow-follow-decisions.v1.html" target="_blank" title="approved · The trial it asked for: &quot;If the trial shows no clear difference, … the lookup leaves the instructions&quot; (D-53), and it showed none">v1</a></span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">4 fixed</span><span class="chip">0 deviations</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>step 4: each decision and the facts under it were one grey block, now the facts are muted</li><li>Step 4, phone: the note beside the second command broke across two lines after a gap, now it has its own line above the command</li><li>step 4: &quot;It goes by words, and says so&quot; now says what that means, it can miss a decision written in other words</li><li>step 4: the line under the caption said a writer or reviewer asks the question, now anyone can</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, past versions, design review, 5 connected stories</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-agent-commands.html">Agent commands</a></span><span class="sb-cn"><a href="flow-data-model-page.html">Data model</a></span><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-storybook-shell.html" title="a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one">Find any story by name in one calm storybook that scales</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-context-scout.html" title="the same goal, reached by the writer and reviewer who already run, without another agent">Context scout</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I answer a question once and every later story follows my answer, or tells me that it wants to change it. I never approve two stories that disagree without being told.</p>
@@ -835,7 +835,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <a class="sp-card" href="#step-1"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">1</span><b>Read a decision with what it touches</b></span><span class="sp-c">1 of 1 check proven</span></a>
 <a class="sp-card" href="#step-2"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">2</span><b>See what a new story follows or changes</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 <a class="sp-card" href="#step-3"><span class="sp-shot"></span><span class="sp-t"><span class="sp-n">3</span><b>See who still follows the old decision</b></span><span class="sp-c">1 of 1 check proven</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</span><span class="sp-t"><span class="sp-n">4</span><b>Ask which decisions touch a story</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the question anyone can ask in a terminal, and the lines that change in the instructions</span><span class="sp-t"><span class="sp-n">4</span><b>Ask which decisions touch a story</b></span><span class="sp-c">2 of 2 checks proven</span></a>
 <a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: what the build prints in a terminal</span><span class="sp-t"><span class="sp-n">5</span><b>Stop a number that means two things</b></span><span class="sp-c">1 of 1 check proven</span></a>
 </nav>
 <details class="sp-earlier" id="earlier"><summary><b>Earlier decisions</b><span>follows 2</span></summary>
@@ -927,34 +927,35 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
   </div>
 <div class="cap"><span class="num">3</span><div><h3>See who still follows the old decision</h3><p>You said yes, so D-16 replaced D-9. Hand off still follows D-9, and waits for you until it follows D-16 or says in one line why nothing changes. Its approved screens stay as they are. Watch the spend, where D-9 was made, got its line when your answer was written down. When several stories follow the same old decision, they share one row that opens.</p><div class="checks"><span class="check" data-check="K21.4" data-proof="proven" title="proven">K21.4 an approved story that follows a replaced decision and not the one that replaced it is listed under Needs you, with both numbers, until its brief cites the new one; several for one decision share a row, and a story already waiting says it on its own row · proven</span></div></div></div>
 </section>
-<section id="step-4" class="step" data-no-screen="the question a writer or reviewer asks in a terminal, and the lines that change in their instructions">
+<section id="step-4" class="step" data-no-screen="the question anyone can ask in a terminal, and the lines that change in the instructions">
 <pre class="term">$ <b>node kit/ask.mjs decisions pause-before-overspending</b>
 3 decisions touch this story: it follows 2 and would change 1
 
 <span class="row-in" style="--in:15ch">changes  D-9   Only a person changes a room's limit. An agent sees the limit and never sets it.</span>
-<span class="row-in" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · here: agents may lower a limit</span>
+<span class="row-in mute" style="--in:15ch">               about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · here: agents may lower a limit</span>
 <span class="row-in" style="--in:15ch">follows  D-8   A limit counts one room and starts again each month</span>
-<span class="row-in" style="--in:15ch">               about limits, spend · from watch-the-spend · followed by watch-the-spend</span>
+<span class="row-in mute" style="--in:15ch">               about limits, spend · from watch-the-spend · followed by watch-the-spend</span>
 <span class="row-in" style="--in:15ch">follows  D-4   The agent that takes over gets a summary, not the whole room</span>
-<span class="row-in" style="--in:15ch">               about messages, agents · from hand-off · followed by hand-off, export-a-room</span>
+<span class="row-in mute" style="--in:15ch">               about messages, agents · from hand-off · followed by hand-off, export-a-room</span>
 
 Not in the story yet, and may touch it: 1
 <span class="row-in" style="--in:15ch">look     D-13  An agent says in the room what it stopped doing, and why</span>
-<span class="row-in" style="--in:15ch">               about agents, messages · from review-a-change · followed by review-a-change · matches agents, messages</span>
+<span class="row-in mute" style="--in:15ch">               about agents, messages · from review-a-change · followed by review-a-change · matches agents, messages</span>
 
 Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all
 
-$ <b>node kit/ask.mjs decisions "agent spending limit"</b>          # before there is a story, by its words
+# before there is a story, by its words
+$ <b>node kit/ask.mjs decisions "agent spending limit"</b>
 4 decisions touch "agent spending limit"
 
 <span class="row-in" style="--in:6ch">D-9   Only a person changes a room's limit. An agent sees the limit and never sets it.</span>
-<span class="row-in" style="--in:6ch">      about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · pause-before-overspending would change it</span>
+<span class="row-in mute" style="--in:6ch">      about limits, agents · from watch-the-spend · followed by watch-the-spend, hand-off · pause-before-overspending would change it</span>
 <span class="row-in" style="--in:6ch">D-8   A limit counts one room and starts again each month</span>
-<span class="row-in" style="--in:6ch">      about limits, spend · from watch-the-spend · followed by watch-the-spend, pause-before-overspending</span>
+<span class="row-in mute" style="--in:6ch">      about limits, spend · from watch-the-spend · followed by watch-the-spend, pause-before-overspending</span>
 <span class="row-in" style="--in:6ch">D-4   The agent that takes over gets a summary, not the whole room</span>
-<span class="row-in" style="--in:6ch">      about messages, agents · from hand-off · followed by hand-off, export-a-room, pause-before-overspending</span>
+<span class="row-in mute" style="--in:6ch">      about messages, agents · from hand-off · followed by hand-off, export-a-room, pause-before-overspending</span>
 <span class="row-in" style="--in:6ch">D-13  An agent says in the room what it stopped doing, and why</span>
-<span class="row-in" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span>
+<span class="row-in mute" style="--in:6ch">      about agents, messages · from review-a-change · followed by review-a-change</span>
 
 Matched by words, and a decision can touch this in other words: node kit/ask.mjs decisions lists them all</pre>
 <pre class="term"><b>kitflow:story-interview, before the brief</b>
@@ -965,7 +966,7 @@ Matched by words, and a decision can touch this in other words: node kit/ask.mjs
 
 <b>kitflow:story-revise, when an answer replaces a decision</b>
 <span class="row-in" style="--in:7ch">  new  Write (superseded by D-n) in the old row. In the brief of the story it came from, add - D-n: and what that means there, or reopen that story when its screens must change.</span></pre>
-<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. It goes by words, and says so. The writer and the reviewer hold a story against the whole list instead, and the reviewer quotes both sides of a disagreement.</p><p class="xs mute kit-reason">No screen here: the question a writer or reviewer asks in a terminal, and the lines that change in their instructions</p><div class="checks"><span class="check" data-check="K21.5" data-proof="proven" title="proven">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written · proven</span><span class="check" data-check="K21.7" data-proof="proven" title="proven">K21.7 story-interview holds a request against the decisions already made and lists what the story follows or changes; the story reviewer holds the story against them, and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced · proven</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Ask which decisions touch a story</h3><p>One question, asked with a story's name, a table or any words. It lists what the story follows and changes, then other decisions that may touch it and why, so a reader judges them. The best match comes first, at most eight, with the rest one option away. It matches by words, so it can miss a decision written in other words, and it says so. So the writer and the reviewer hold a story against the whole list instead. The reviewer quotes both sides of a disagreement.</p><p class="xs mute kit-reason">No screen here: the question anyone can ask in a terminal, and the lines that change in the instructions</p><div class="checks"><span class="check" data-check="K21.5" data-proof="proven" title="proven">K21.5 ask.mjs decisions with a story, a table or words lists the decisions that touch it, best match first, each with what it is about, where it is from and who else follows it; a replaced one gives way to its replacement, and nothing is written · proven</span><span class="check" data-check="K21.7" data-proof="proven" title="proven">K21.7 story-interview holds a request against the decisions already made and lists what the story follows or changes; the story reviewer holds the story against them, and its checks against each other and its screens, quoting both sides; story-revise writes down what an answer replaced · proven</span></div></div></div>
 </section>
 <section id="step-5" class="step" data-no-screen="what the build prints in a terminal">
 <pre class="term">$ <b>node kit/build.mjs</b>

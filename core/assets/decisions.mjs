@@ -65,7 +65,7 @@ export function meansSomethingElse(here, list) {
   const [a, b] = [without(here), without(list)];
   const [x, y] = [wordsOf(a), wordsOf(b)].sort((p, q) => p.size - q.size);
   // A note about the decision, not its words.
-  if (x.size < 3 || /^(?:as proposed|approved|agreed|confirmed|replace[sd]|superseded)\b/i.test(a)) return false;
+  if (x.size < 3 || /^(?:as proposed|approved|agreed|confirmed|replaced|superseded)(?:$|[,.;:)]| (?:by|on|in|with|as)\b)/i.test(a)) return false;
   const [sa, sb] = [scripts(a), scripts(b)];
   if (![...sa].some((k) => sb.has(k))) return false;
   return [...x].filter((w) => has(y, w)).length / x.size < 0.2;
@@ -105,17 +105,18 @@ function readStory(kitDir, slug, links) {
   const listed = []; // the numbers a list item stands for, so an unknown one can be named
   for (const item of itemsUnder(brief, "Follows")) {
     const said = item.replace(/[`*[\]]/g, "").trim();
-    const m = said.match(/^((?:would\s+)?changes?\s*:?\s+)?((?:D-\d+)(?:\s*(?:,|and)\s*D-\d+)*)\s*[:.,;–—-]?\s*([\s\S]*)$/i);
+    const m = said.match(/^((?:would\s+)?changes?\s*:?\s+)?((?:D-\d+)(?:\s*(?:,|and|&|\/|–)\s*D-\d+)*)\s*([:.,;–—-]?)\s*([\s\S]*)$/i);
     if (!m) { if (/\bD-\d+/.test(said)) unread.push(said); continue; }
-    const late = m[1] ? null : m[3].match(/^changes\s*:\s*/i);
-    for (const id of m[2].match(ID)) { add(id, m[3].slice(late?.[0].length ?? 0).trim(), Boolean(m[1] || late)); listed.push(id); }
+    const late = m[1] || m[3] ? null : m[4].match(/^changes\s*:\s*/i);
+    for (const id of m[2].match(ID)) { add(id, m[4].slice(late?.[0].length ?? 0).trim(), Boolean(m[1] || late)); listed.push(id); }
   }
   const decided = itemsUnder(brief, "Decided");
-  for (const item of decided) for (const id of plain(item).replace(new RegExp(SUPERSEDED.source, "gi"), " ").match(ID) ?? []) add(id);
+  for (const item of decided) for (const id of plain(item).match(ID) ?? []) add(id);
   for (const l of links) for (const id of l.cites) if (/^D-/.test(id)) add(id, l.why);
   const entries = [...decided.map((x) => ({ ...entry(x), file: `stories/${slug}.brief.md` })), ...(flow?.decided ?? []).map((x) => ({ ...entry(x), file: `src/flow-${slug}.html` }))].filter((e) => e.id);
   // What the page says was decided counts too: older stories were decided there and not in the brief.
-  for (const e of entries) add(e.id);
+  // An entry that says what replaced its decision knows about the new one.
+  for (const e of entries) for (const id of [e.id, e.says.match(/\b(?:superseded|replaced) by (D-\d+)\b/i)?.[1]]) if (id) add(id);
   const open = flow ? flow.open : itemsUnder(brief, "Open");
   const head = frontmatter(file) ?? {};
   return { slug, title: String(head.title ?? "").trim() || flow?.title || slug, status: String(head.status ?? flow?.status ?? "draft").trim(), cites, listed: uniq([...listed, ...entries.map((e) => e.id)]), entries, unread, asked: new Set(open.flatMap((q) => plain(q).match(ID) ?? [])), page: Boolean(flow) };

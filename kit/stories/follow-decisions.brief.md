@@ -104,6 +104,7 @@ Twelve runs on two made-up products: every run found all 16 planted contradictio
 | v | date | STYLE | screens | fixed | deviations | for owner |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-29 | 3bc5ea2 | 3734142d e695:9172 d535:09bd 0c14:8b3b 7447:5f4d 24b8:a631 storybook@6=6aa1 | S6 step 2: "would change" was a badge in a list, now an amber dot and the word · Steps 1 and 2: headlines moved sideways between D-9 and D-12, now every number takes the same width (`kit.css`) · Step 2: the small screens' limit bar was blue past 80% while the text says amber, now amber; the same spend read 82% of both $40 and $36, now 91% of $36 · Steps 4 and 5, phone: wrapped terminal lines fell under the wrong column, now they line up | none | none |
+| 2 | 2026-12-29 | 3bc5ea2 | 535a363f e695:9172 d535:09bd 0c14:8b3b 7447:a89a 24b8:a631 storybook@6=6aa1 | Step 4: each decision and the facts under it were one grey block, now the facts are muted · Step 4, phone: the note beside the second command broke across two lines after a gap, now it has its own line above the command · Step 4: "It goes by words, and says so" now says what that means, it can miss a decision written in other words · Step 4: the line under the caption said a writer or reviewer asks the question, now anyone can | none | none |
 
 ## History
 
