@@ -27,7 +27,7 @@ Rules for a reader:
 
 ## SQL migrations
 
-A comment above a statement names the story: `-- story: check-out-on-one-page (J4.3)`. Two or more spaces after a column's comma start its note.
+A comment above a statement names the story: `-- story: check-out-on-one-page (J4.3)`. A comment on a column's line becomes its note. Whatever an `ALTER TABLE` says that the reader doesn't know is printed as `not read`; add it.
 
 ```js
 // kit/schema.mjs: reads db/migrations/*.sql in order.
@@ -40,48 +40,90 @@ const from = [["db/migrations", ".sql"]];
 const AREA = { customer: "customers", address: "customers", product: "catalog", payment: "payments", refund: "payments", stock: "delivery", parcel: "delivery" };
 const areaOf = (name) => AREA[Object.keys(AREA).find((k) => name.startsWith(k))] ?? "orders";
 const tables = new Map();
+const dropped = new Map(); // who made a table that was dropped, for one that is rebuilt and takes its name back
 
-function column(line) {
-  const [body, note = ""] = line.split(/\s*--\s*/);
-  const m = body.replace(/,\s*$/, "").trim().match(/^"?(\w+)"?\s+(.+)$/s);
-  if (!m || /^(primary|foreign|unique|check|constraint)$/i.test(m[1])) return null;
-  const rest = m[2];
-  const ref = rest.match(/references\s+"?(\w+)"?\s*(?:\((\w+)\))?/i);
+const NAME = String.raw`(?:"?\w+"?\.)?"?(\w+)"?`; // public.orders is orders
+const find = (text, re) => text.match(new RegExp(re.replace("NAME", () => NAME), "i"));
+
+// What stands between the commas, each with its comment. A comment after the comma belongs to the line it is on.
+function parts(text) {
+  const out = [{ sql: "", note: "" }];
+  let depth = 0;
+  for (const m of text.matchAll(/--([^\n]*)|'(?:[^']|'')*'|[\s\S]/g)) {
+    const now = out.at(-1);
+    if (m[1] !== undefined) { const its = now.sql.trim() || /\n/.test(now.sql) || out.length === 1 ? now : out.at(-2); its.note = `${its.note} ${m[1].trim()}`.trim(); continue; }
+    if (m[0] === "(") depth++;
+    if (m[0] === ")") depth--;
+    if (m[0] === "," && !depth) out.push({ sql: "", note: "" }); else now.sql += m[0];
+  }
+  return out.map((p) => ({ ...p, sql: p.sql.trim() })).filter((p) => p.sql);
+}
+
+const RULE = /^(primary|foreign|unique|check|constraint|exclude)\b/i;
+function column({ sql, note }) {
+  const [, name, rest] = sql.match(/^"?(\w+)"?\s*([\s\S]*)$/);
+  const ref = find(rest, String.raw`references\s+NAME\s*(?:\("?(\w+)"?\))?`);
   return {
-    name: m[1],
-    type: rest.match(/^[a-z]\w*(?: precision| varying)?(?:\s*\([^)]*\))?(?:\[\])?/i)[0],
+    name,
+    type: rest.match(/^(?!(?:not|null|primary|unique|default|references|check|constraint)\b)[a-z]\w*(?: precision| varying| with(?:out)? time zone)?(?:\s*\([^)]*\))?(?:\[\])?/i)?.[0] ?? "",
     null: !/not null|primary key/i.test(rest),
     key: /primary key/i.test(rest) ? "primary" : /\bunique\b/i.test(rest) ? "unique" : "",
     ref: ref ? `${ref[1]}.${ref[2] ?? "id"}` : "",
     default: rest.match(/default\s+('[^']*'|\w+(?:\(\))?)/i)?.[1] ?? "",
-    rule: rest.match(/check\s*\((.+)\)/i)?.[1] ?? "",
-    note: note.trim(),
+    rule: rest.match(/check\s*\((.+)\)/is)?.[1] ?? "",
+    note,
   };
+}
+// A rule on its own line: a key of one column belongs to that column.
+function rule(t, sql) {
+  const key = find(sql, String.raw`foreign key\s*\("?(\w+)"?\)\s*references\s+NAME\s*(?:\("?(\w+)"?\))?`);
+  const one = sql.match(/primary key\s*\("?(\w+)"?\)/i);
+  const c = t.columns.find((x) => x.name === (key ?? one)?.[1]);
+  if (c && key) c.ref = `${key[2]}.${key[3] ?? "id"}`;
+  else if (c) Object.assign(c, { key: "primary", null: false });
+  else t.rules.push(sql);
 }
 
 for (const { file, text } of sources(kitDir, ...from[0])) {
   // One statement at a time, with the comments right above it.
-  for (const m of text.matchAll(/((?:^--.*\n)*)^((?:create|alter|drop)\s+table[\s\S]*?);/gim)) {
+  for (const m of text.matchAll(/((?:^--.*\n)*)^[ \t]*((?:create|alter|drop)\s+table(?:'[^']*'|--.*|[^;])*);/gim)) {
     const at = `${file}:${text.slice(0, m.index + m[1].length).split("\n").length}`;
     const said = m[1].match(/story:\s*([\w-]+)(?:\s+\((\S+)\))?/i);
     const by = (did, columns) => ({ story: said?.[1] ?? null, check: said?.[2] ?? "", did, columns, at });
     const sql = m[2];
-    const name = sql.match(/table\s+(?:if (?:not )?exists\s+)?"?(\w+)/i)[1];
+    const [head, name] = find(sql, String.raw`^\w+\s+table\s+(?:if (?:not )?exists\s+)?(?:only\s+)?NAME`);
     if (/^create/i.test(sql)) {
-      const lines = sql.slice(sql.indexOf("(") + 1, sql.lastIndexOf(")")).split("\n").filter((l) => l.trim());
-      const columns = lines.map(column).filter(Boolean);
-      const rules = lines.map((l) => l.replace(/,\s*$/, "").trim()).filter((l) => /^(unique|check|constraint|primary key|foreign key)\b/i.test(l));
-      tables.set(name, { name, area: areaOf(name), at, sql: `${sql};`, columns, rules, by: [by("created", [])] });
-    } else if (/^drop/i.test(sql)) tables.delete(name);
-    else {
-      const t = tables.get(name);
-      const added = [...sql.matchAll(/add column\s+(?:if not exists\s+)?([^,;]+(?:\([^)]*\)[^,;]*)?)/gi)].map((x) => column(x[1])).filter(Boolean);
-      const to = sql.match(/rename to\s+"?(\w+)/i)?.[1];
-      if (!t) { console.log(`${at}: ${name} isn't created before this`); continue; }
-      t.columns.push(...added);
-      if (to) { tables.delete(name); tables.set(to, { ...t, name: to, area: areaOf(to), by: [...(tables.get(to)?.by ?? []), ...t.by] }); }
-      else { t.by.push(by("changed", added.map((c) => c.name))); t.sql += `\n\n${sql};`; }
+      const t = { name, area: areaOf(name), at, sql: `${sql};`, columns: [], rules: [], by: [by("created", [])] };
+      const lines = parts(sql.slice(sql.indexOf("(") + 1, sql.lastIndexOf(")")));
+      t.columns = lines.filter((l) => !RULE.test(l.sql)).map(column);
+      for (const l of lines) if (RULE.test(l.sql)) rule(t, l.sql);
+      tables.set(name, t);
+      continue;
     }
+    const t = tables.get(name);
+    if (!t) { console.log(`${at}: ${name} isn't created before this`); continue; }
+    if (/^drop/i.test(sql)) { dropped.set(name, t); tables.delete(name); continue; }
+    const touched = [];
+    let renamed = false;
+    for (const { sql: one, note } of parts(sql.slice(head.length))) {
+      const c = t.columns.find((x) => x.name === one.match(/^(?:drop|alter|rename)\s+(?:column\s+)?(?:if exists\s+)?"?(\w+)/i)?.[1]);
+      const to = one.match(/\bto\s+"?(\w+)"?$/i)?.[1], added = one.match(/^add\s+(?:column\s+)?(?:if not exists\s+)?([\s\S]+)$/i)?.[1];
+      if (/^rename to\b/i.test(one)) {
+        const old = dropped.get(to), news = t.columns.map((x) => x.name).filter((x) => !old?.columns.some((y) => y.name === x));
+        tables.delete(name);
+        tables.set(to, { ...t, name: to, area: areaOf(to), by: old ? [...old.by, { ...t.by[0], did: "changed", columns: news }] : t.by });
+        renamed = true;
+      } else if (added && RULE.test(added)) rule(t, added);
+      else if (added) { t.columns.push(column({ sql: added, note })); touched.push(t.columns.at(-1).name); }
+      else if (c && /^drop/i.test(one)) t.columns.splice(t.columns.indexOf(c), 1);
+      else if (c && /^rename/i.test(one) && to) { c.name = to; touched.push(to); }
+      else if (c && /\b(set|drop) not null$/i.test(one)) c.null = /drop not null$/i.test(one);
+      else if (c && /\bdrop default$/i.test(one)) c.default = "";
+      else if (c && /\bset default\b/i.test(one)) c.default = one.match(/set default\s+([\s\S]+)$/i)[1];
+      else if (c && /\btype\b/i.test(one)) c.type = one.match(/\btype\s+([\s\S]+?)(?:\s+using\b[\s\S]*)?$/i)[1];
+      else console.log(`${at}: not read: alter table ${name} ${one.split("\n")[0]}`);
+    }
+    if (!renamed) { t.by.push(by("changed", touched)); t.sql += `\n\n${sql};`; }
   }
 }
 

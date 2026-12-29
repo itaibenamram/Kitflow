@@ -68,23 +68,26 @@ Starts from: Storybook › a story
    4 tables, 5 stories and 6 marked screens depend on order_items
    
    started by   check-out-on-one-page (J4.3: the price paid stays the same when the product's price changes)
+   defined in   db/migrations/0014_order_items.sql:3
    driven by    orders (order_id) · products (product_id)
    tables       return_items.order_item_id, planned · invoice_lines.order_item_id · packed_items.order_item_id · reviews.order_item_id
    stories      check-out-on-one-page created it · add-a-gift-message added gift_wrap
                 buy-it-again, follow-a-parcel, send-something-back use it
    screens      send-something-back 1, 2 · check-out-on-one-page 1, 3 · buy-it-again 1 · follow-a-parcel 2
+   columns      id uuid pk · order_id uuid not null > orders · product_id uuid not null > products
+                quantity integer not null · price numeric(10,2) not null · name text · gift_wrap boolean
    ```
 
 
    ```
-   $ node kit/ask.mjs table orders | tail -1          # a long answer stops at about 60 lines
-   …14 more lines. --all shows them
+   $ node kit/ask.mjs table orders | tail -1   # a long answer stops at about 60 lines
+   2 more: add --all
    
    $ node kit/ask.mjs table order_item; echo "exit $?"   # a name that doesn't exist
    No table order_item. Closest: order_items, orders, order_discounts
    exit 1
    
-   $ node kit/ask.mjs table order_items --json | jq -c '.answer, .driven_by'   # the same content, for a script
+   $ node kit/ask.mjs table order_items --json | jq -c '.answer, [.driven_by[].table]'   # the same content, for a script
    "4 tables, 5 stories and 6 marked screens depend on order_items"
    ["orders","products"]
    ```

@@ -19,7 +19,7 @@ const TAGS = 10;
 // Layers by what drives what. A link that would run backwards keeps its own direction and only its arrow points back;
 // two tables that drive each other are one line with an arrow at both ends. A line that passes a layer gets a lane of
 // its own there, so it never runs behind a table that has nothing to do with it.
-export function place(ids, links, { size = 1, lane = 0.36, gap = 0.4 } = {}) {
+export function place(ids, links, { size = 1, lane = 0.36, gap = 0.4, most = Infinity } = {}) {
   const has = new Set(ids);
   const pairs = new Map();
   for (const l of links) {
@@ -50,6 +50,12 @@ export function place(ids, links, { size = 1, lane = 0.36, gap = 0.4 } = {}) {
     again = false;
     for (const e of edges) if (layer.get(e.b) <= layer.get(e.a)) { layer.set(e.b, layer.get(e.a) + 1); again = true; }
   }
+  // At most so many side by side: the ones that feed the least go a layer on, and take what they feed with them.
+  for (let k = 0; k <= Math.max(...layer.values()) && k < ids.length; k++) {
+    const row = ids.filter((n) => layer.get(n) === k).sort((a, b) => out.get(b).length - out.get(a).length);
+    for (const n of row.slice(most)) layer.set(n, k + 1);
+    if (row.length > most) for (let again = true; again;) { again = false; for (const e of edges) if (layer.get(e.b) <= layer.get(e.a)) { layer.set(e.b, layer.get(e.a) + 1); again = true; } }
+  }
   const depth = Math.max(0, ...layer.values()) + 1;
   const cols = Array.from({ length: depth }, () => []);
   for (const n of ids) cols[layer.get(n)].push(n);
@@ -76,8 +82,9 @@ export function place(ids, links, { size = 1, lane = 0.36, gap = 0.4 } = {}) {
   const crossings = (cs) => {
     const at = order(cs), where = new Map(cs.flatMap((c, k) => c.map((n) => [n, k])));
     let n = 0;
-    const by = Map.groupBy(segs, ([a]) => where.get(a));
-    for (const list of by.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if ((at.get(list[i][0]) - at.get(list[j][0])) * (at.get(list[i][1]) - at.get(list[j][1])) < 0) n++;
+    const by = cs.map(() => []);
+    for (const s of segs) by[where.get(s[0])].push(s);
+    for (const list of by) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if ((at.get(list[i][0]) - at.get(list[j][0])) * (at.get(list[i][1]) - at.get(list[j][1])) < 0) n++;
     return n;
   };
   let now = cols, best = cols, least = crossings(cols);
@@ -176,7 +183,7 @@ function chain(m, sq, nodes, links) {
 // ---- in a story ----
 
 const sayRole = (t, r, status) => {
-  if (r.role === "new") return `<b>${!t.built ? "new" : status === "shipped" ? "created here" : "built"}</b>`;
+  if (r.role === "new") return `<b>${status === "shipped" && t.built ? "created here" : t.built ? "new, built" : "new"}</b>`;
   if (r.role === "changed") return `<b>${r.columns.length ? `${count(r.columns.length, "field")} added` : "changed"}</b>`;
   return "used as is";
 };
@@ -196,7 +203,7 @@ export function storyData(m, story, icons) {
   const areas = [...new Set(rows.map((x) => x.t.area))].map((a) => m.areas.get(a));
   const alone = loose.map(({ t, r }) => (r.role === "as is" ? tag(t) : tag(t).replace(/<\/a>$/, ` ${sayRole(t, r, story.status)}</a>`)));
   return `<section class="kd kd-story" id="data">
-<div class="kd-head"><h2>What data drives this story</h2>${counts}${modeSwitch()}</div>
+<div class="kd-head"><h2>What data drives this story</h2>${modeSwitch()}<span class="kd-counts">${counts}</span></div>
 ${nodes.size ? chain(m, sq, nodes, inside) : ""}
 <div class="kd-key">${areas.map((a) => `<span>${sq(a)}${esc(a.name)}</span>`).join("")}</div>
 ${alone.length ? `<div class="kd-tags">${nodes.size ? `<span class="kd-say">Also uses, with no link to the others</span>` : ""}${folded(alone)}</div>` : ""}
@@ -241,10 +248,10 @@ export function dataViews(m, { product, icons }) {
 
   // The areas stand above what they feed. An area nothing is linked to stands in a row of its own at the end.
   const linked = ids.filter((id) => flows.some((f) => f.from === id || f.to === id)), alone = ids.filter((id) => !linked.includes(id));
-  const p = linked.length ? place(linked, flows, { size: 1, lane: 0.1, gap: 0.07 }) : null;
+  const p = linked.length ? place(linked, flows, { size: 1, lane: 0.1, gap: 0.07, most: 4 }) : null;
   const wide = p ? Math.max(p.span, 2.6) : 1, shift = p ? (wide - p.span) / 2 : 0;
   const H = 92, V = 46;
-  const card = (id, cls = "", style = "") => { const a = m.areas.get(id), n = size(id); return `<a class="kd-area kd-c${a.color}${cls}" data-n="${esc(id)}" href="#data/${esc(encodeURIComponent(id))}"${style ? ` style="${style}"` : ""}><span class="h">${sq(a, true)}<span class="nm">${esc(a.name)}</span><span class="n">${count(n, "table")}</span></span><span class="w">${esc(a.about)}</span><span class="by">${feeds(id).length ? `Feeds ${names(feeds(id))}` : "Feeds no other area"}</span></a>`; };
+  const card = (id, cls = "", style = "") => { const a = m.areas.get(id), n = size(id); return `<a class="kd-area kd-c${a.color}${cls}" data-n="${esc(id)}" href="#data/${esc(encodeURIComponent(id))}" title="${esc(a.name)}"${style ? ` style="${style}"` : ""}><span class="h">${sq(a, true)}<span class="nm">${esc(a.name)}</span><span class="n">${count(n, "table")}</span></span><span class="w">${esc(a.about)}</span><span class="by">${feeds(id).length ? `Feeds ${names(feeds(id))}` : "Feeds no other area"}</span></a>`; };
   const arrows = (id) => `${p.edges.some((e) => e.b === id && (!e.back || e.two)) ? " to" : ""}${p.edges.some((e) => e.a === id && (e.back || e.two)) ? " fro" : ""}`;
   const across = (v) => ((v + shift) / wide) * 1000;
   const high = p ? p.depth * H + (p.depth - 1) * V : 0;
@@ -301,8 +308,8 @@ export function pageData(m) {
     tables[t.name] = {
       name: t.name, plain: t.plain, about: t.about, area: t.area, built: !!t.built, at: t.at, madeAt: t.madeAt, sql: t.sql || "", rules: t.rules,
       origin: t.origin, paths: pathsTo(m, t.name), up: upOf(m, t.name).map((l) => link(l, l.from)), down: downOf(m, t.name).map((l) => link(l, l.to)),
-      stories: t.stories, screens: t.screens.map(({ slug, num, title }) => ({ slug, num, title })),
-      columns: t.columns.map(({ name, label, type, null: nil, key, ref, default: def, rule, note, planned, differs, built }) => ({ name, label, type, null: nil, key, ref, default: def, rule, note, built: !!built, ...(planned ? { planned } : {}), ...(differs ? { differs } : {}) })),
+      stories: t.stories, screens: t.screens.map(({ slug, num, title, id }) => ({ slug, num, title, id })),
+      columns: t.columns.map(({ name, label, type, null: nil, key, ref, default: def, rule, plannedRule, note, planned, differs, built }) => ({ name, label, type, null: nil, key, ref, default: def, rule: rule || (plannedRule ? `planned rule: ${plannedRule}` : ""), note, built: !!built, ...(planned ? { planned } : {}), ...(differs ? { differs } : {}) })),
     };
   }
   const stories = {};
@@ -324,7 +331,7 @@ function kdPanel(D, name, at) {
   const none = (s) => '<p class="kd-none">' + s + "</p>";
   const rows = (list) => '<div class="kd-dep">' + list.slice(0, 8).join("") + (list.length > 8 ? '<button type="button" data-kd-more>' + (list.length - 8) + " more</button>" + list.slice(8).map((r) => r.replace("<a ", '<a class="kd-hid" ')).join("") : "") + "</div>";
   const story = (s) => D.stories[s] || { name: s, tone: "" };
-  const go = (s, step) => 'href="' + (at.alone ? "flow-" + esc(s) + ".html" + (step ? "#step-" + esc(step) : "") : "#flow-" + esc(s)) + '" data-from-part' + (step ? ' data-step="' + esc(step) + '"' : "");
+  const go = (s, step, id) => 'href="' + (at.alone ? "flow-" + esc(s) + ".html" + (step ? "#" + esc(id || "step-" + step) : "") : "#flow-" + esc(s)) + '" data-from-part' + (step ? ' data-step="' + esc(step) + '"' : "");
   const mine = (a, b) => (b.slug === at.slug) - (a.slug === at.slug);
   const tabs = [["why", "Why it's here"], ["cols", tech ? "Columns " + t.columns.length : "What it holds " + t.columns.length]].concat(tech && t.sql ? [["sql", "SQL"]] : []);
   const tab = tabs.some((x) => x[0] === at.tab) ? at.tab : tabs[at.tab === "sql" ? 1 : 0][0];
@@ -332,14 +339,14 @@ function kdPanel(D, name, at) {
   if (tab === "why") {
     const o = t.origin;
     body = q("Where it started", "<p>" + (o ? "The story <a " + go(o.story) + ">" + esc(story(o.story).name) + "</a> " + (t.built ? "created" : "plans") + " it" + (o.check ? ' for check <span class="mono">' + esc(o.check) + "</span>" + (o.words ? ": " + esc(o.words.replace(/\.$/, "")) : "") : "") + "." : "No story says why it was made.") + (tech && t.madeAt ? '<br><span class="mono kd-say">' + esc(t.madeAt) + "</span>" : "") + "</p>")
-      + q("What drives it", t.paths.length ? t.paths.map((p) => '<div class="kd-path">' + p.map((x) => (x === name ? "<b>" + esc(call(t)) + "</b>" : tag(D.tables[x]))).join('<span aria-hidden="true">›</span>') + "</div>").join("") : t.up.length ? '<div class="kd-path">' + t.up.map((l) => tag(D.tables[l.t])).join("") + "</div>" : none("Nothing. It is a starting point."))
+      + q("What drives it", t.paths.length ? t.paths.map((p) => '<div class="kd-path">' + p.map((x) => (x === name ? "<b>" + esc(call(t)) + "</b>" : tag(D.tables[x]))).join('<span aria-hidden="true">›</span>') + "</div>").join("") + (t.up.length > t.paths.length ? '<div class="kd-path"><span class="kd-say">and also</span>' + t.up.filter((l) => !t.paths.some((p) => p[p.length - 2] === l.t)).map((l) => tag(D.tables[l.t])).join("") + "</div>" : "") : t.up.length ? '<div class="kd-path">' + t.up.map((l) => tag(D.tables[l.t])).join("") + "</div>" : none("Nothing. It is a starting point."))
       + q("What depends on it: " + (t.down.length ? n(t.down.length, "table") : "no table"), t.down.length ? rows(t.down.map((l) => { const x = D.tables[l.t]; return "<a " + link(x) + ">" + sq(D.areas[x.area]) + "<span>" + esc(call(x)) + '</span><span class="say' + (tech && l.columns.length ? " mono" : "") + '">' + esc([tech ? l.columns.join(", ") || l.how : l.how, x.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span></a>"; })) : "")
       + q(n(t.stories.length, "story", "stories"), t.stories.length ? rows([...t.stories].sort((a, b) => (a.role === "new" ? -1 : b.role === "new" ? 1 : 0) || mine(a, b)).map((s) => "<a " + go(s.slug) + '><span class="kd-tone ' + esc(story(s.slug).tone) + '"></span><span>' + esc(story(s.slug).name) + '</span><span class="say">' + (s.role === "new" ? (t.built ? "created it" : "plans it") : s.role === "changed" ? (s.columns.length ? "added " + (tech ? esc(s.columns.join(", ")) : n(s.columns.length, "field")) : "changed it") : s.slug === at.slug ? "this story uses it" : "uses it") + "</span></a>")) : none("No story explains this table."))
-      + q(t.screens.length ? n(t.screens.length, "screen") : "Screens", t.screens.length ? rows([...t.screens].sort(mine).map((s) => "<a " + go(s.slug, s.num) + '><span class="no">' + esc(s.num) + "</span><span>" + esc(s.title || "Step " + s.num) + '</span><span class="say">' + (s.slug === at.slug ? "this story" : esc(story(s.slug).name)) + "</span></a>")) : none(t.stories.length ? "No screen is marked with it yet, so this isn't known." : "None is marked with it."));
+      + q(t.screens.length ? n(t.screens.length, "screen") : "Screens", t.screens.length ? rows([...t.screens].sort(mine).map((s) => "<a " + go(s.slug, s.num, s.id) + '><span class="no">' + esc(s.num) + "</span><span>" + esc(s.title || "Step " + s.num) + '</span><span class="say">' + (s.slug === at.slug ? "this story" : esc(story(s.slug).name)) + "</span></a>")) : none(t.stories.length ? "No screen is marked with it yet, so this isn't known." : "None is marked with it."));
   } else if (tab === "sql") {
     body = '<pre class="kd-sql">' + esc(t.sql) + "</pre>";
   } else if (!tech) {
-    const kind = (c) => { const ref = c.ref && D.tables[c.ref] || c.ref && D.tables[c.ref.replace(/\.[^.]+$/, "")], y = c.type.toLowerCase(); return ref ? "one of " + ref.plain : /bool/.test(y) ? "yes or no" : /timestamp|datetime/.test(y) ? "date and time" : /date/.test(y) ? "date" : /\btime/.test(y) ? "time" : /uuid|objectid/.test(y) || c.key === "primary" ? "its own number" : /int|num|real|double|float|decimal|money|serial/.test(y) ? "number" : /json|\{|object/.test(y) ? "a few values together" : /\[\]|array/.test(y) ? "a list" : /bytea|blob/.test(y) ? "a file" : "text"; };
+    const kind = (c) => { const ref = c.ref && D.tables[c.ref] || c.ref && D.tables[c.ref.replace(/\.[^.]+$/, "")], y = c.type.toLowerCase(); return ref ? "one of " + ref.plain : /^bool/.test(y) ? "yes or no" : /^(timestamp|datetime)/.test(y) ? "date and time" : /^date/.test(y) ? "date" : /^time/.test(y) ? "time" : /^interval/.test(y) ? "a length of time" : /uuid|objectid/.test(y) || c.key === "primary" ? "its own number" : /^(tiny|small|medium|big)?(int|serial)|^(num|real|double|float|dec|money)/.test(y) ? "number" : /json|\{|object/.test(y) ? "a few values together" : /\[\]|array/.test(y) ? "a list" : /bytea|blob/.test(y) ? "a file" : "text"; };
     body = '<div class="kd-cols">' + t.columns.map((c) => '<div class="kd-col"><span class="n plain">' + esc(c.label) + '</span><span class="ty plain">' + esc(kind(c)) + "</span>" + (c.note || !c.built ? '<span class="x">' + esc([c.note, c.built ? "" : "planned"].filter(Boolean).join(" · ")) + "</span>" : "") + "</div>").join("") + "</div>";
   } else {
     const diff = t.columns.filter((c) => c.differs), two = t.built && t.columns.some((c) => c.planned);
@@ -433,7 +440,7 @@ export const MODEL_CSS = `
 .kd-c1,[data-kd-c="1"]{--h:light-dark(#257de0,#338ced)}.kd-c2,[data-kd-c="2"]{--h:light-dark(#f47230,#e76624)}.kd-c3,[data-kd-c="3"]{--h:light-dark(#00b894,#00a888)}.kd-c4,[data-kd-c="4"]{--h:light-dark(#6a4ce2,#9887ef)}.kd-c5,[data-kd-c="5"]{--h:light-dark(#ee7fac,#e24d8b)}.kd-c6,[data-kd-c="6"]{--h:light-dark(#008a17,#0aac23)}.kd-c7,[data-kd-c="7"]{--h:light-dark(#d99a00,#d28e05)}.kd-c8,[data-kd-c="8"]{--h:light-dark(#0e90b0,#22a7c7)}.kd-c9,[data-kd-c="9"]{--h:light-dark(#64748b,#8593a8)}
 .kd-r{display:none;font-family:var(--mono)}.kd-tech .kd-r{display:inline}.kd-tech .kd-p{display:none}
 .kd{display:grid;gap:14px;min-width:0}.kd[hidden]{display:none}.kd a,.kd-panel a{text-decoration:none}.kd-story{margin:26px 0 0;scroll-margin-top:calc(var(--sp-top,0px) + 12px)}
-.kd-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.kd-head h2{margin:0;padding:0;border:0;font-size:17px;line-height:1.3}.kd-head p{margin:2px 0 0;color:var(--mute);font-size:var(--fs-sm)}.kd-mode{flex:none;margin-left:auto}
+.kd-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.kd-head h2{margin:0;padding:0;border:0;font-size:17px;line-height:1.3}.kd-head p{margin:2px 0 0;color:var(--mute);font-size:var(--fs-sm)}.kd-mode{flex:none;margin-left:auto}.kd-counts{display:flex;flex-wrap:wrap;gap:2px 14px}@media (min-width:721px){.kd-story>.kd-head>.kd-mode{order:1}}
 .kd-count{color:var(--mute);font-size:var(--fs-sm)}.kd-count b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
 .kd-up{color:var(--acc);font-size:var(--fs-sm)}.kd-up::after{content:" ›";color:var(--mute)}
 .kd-sq{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:color-mix(in oklab,var(--h) 26%,var(--panel));color:var(--ink);font:600 11px/1 var(--font)}.kd-sq .i{width:11px;height:11px}.kd-sq.big{width:30px;height:30px;border-radius:9px;font-size:15px}.kd-sq.big .i{width:16px;height:16px}
@@ -480,7 +487,7 @@ export const MODEL_CSS = `
 .kd-col{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:7px 8px;margin:0 -8px;border-top:1px solid var(--line)}.two>.kd-col{grid-template-columns:minmax(0,1fr) 104px 104px}.kd-col:first-child{border-top:0}.kd-col>.n{font:600 12.5px var(--mono);overflow-wrap:break-word;min-width:0}.kd-col>.ty,.kd-col>.pl{font:12px var(--mono);color:var(--ink2);text-align:right;overflow-wrap:break-word;min-width:0}.kd-col>.plain{font-family:var(--font);font-size:var(--fs-sm)}.kd-col>.x{grid-column:1/-1;color:var(--mute);font-size:var(--fs-xs);overflow-wrap:break-word}.kd-colh>*{color:var(--mute)!important;font:var(--fs-xs) var(--font)!important}
 .kd-col.diff{background:var(--warnb)}.kd-col.diff>.x{color:var(--warn)}.kd-diff{padding:10px 12px;border-radius:var(--r);background:var(--warnb);font-size:var(--fs-sm)}
 .kd-sql{margin:0;font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:break-word}
-@media (max-width:720px){.kd-scroll,.kd-map,.kd-tog .kbd{display:none}.kd-list{display:grid}.kd-tag,.kd-more,.kd-f,.kd-fields>.h,.kd-dep>*,.kd-tabs button,.kd-back,.kd-up{min-height:44px}.kd-up{display:flex;align-items:center;gap:4px;width:100%}.kd-more{height:44px}.kd-mode button{min-height:44px;padding-inline:9px}.kd-story>.kd-head>h2{flex:1}.kd-story>.kd-head>.kd-count{order:2}.kd-story>.kd-head>.kd-mode{order:1}.kd-head>.kd-mode{margin-left:0}.kd-x{width:44px;height:44px}.sp-bar .kd-tog{height:44px}.kd-pt{gap:8px}.two>.kd-col{grid-template-columns:minmax(0,1fr) 84px 84px}
+@media (max-width:720px){.step:has(>.kd-screen)>.frame.phone{order:-3}.step:has(>.kd-screen)>.kd-screen{order:-2}.kd-scroll,.kd-map,.kd-tog .kbd{display:none}.kd-list{display:grid}.kd-tag,.kd-more,.kd-f,.kd-fields>.h,.kd-dep>*,.kd-tabs button,.kd-back,.kd-up{min-height:44px}.kd-up{display:flex;align-items:center;gap:4px;width:100%}.kd-more{height:44px}.kd-mode button{min-height:44px;padding-inline:9px}.kd-story>.kd-head{gap:6px 8px}.kd-story>.kd-head>h2{flex:1 1 0;font-size:16px}.kd-counts{flex:1 0 100%}.kd-head>.kd-mode{margin-left:0}.kd-x{width:44px;height:44px}.sp-bar .kd-tog{height:44px}.kd-pt{gap:8px}.two>.kd-col{grid-template-columns:minmax(0,1fr) 84px 84px}
 .kd-panel.kd-panel,.sb-stage>.kd-panel.kd-panel{position:fixed;z-index:40;inset:auto 0 0;width:auto;max-height:88dvh;border-radius:18px 18px 0 0}.kd-area .nm{white-space:normal}}
 @media print{.kd-tog,.kd-mode{display:none}}
 `;
@@ -496,7 +503,7 @@ const setMarks=v=>{marks=v;root.classList.toggle('kd-off',!v);if(tog)tog.setAttr
 const flip=()=>{setMarks(!marks);try{localStorage.setItem('kit-data-marks',marks?'on':'off')}catch{}if(inSb)up({kitMarks:marks})};
 if(tog){tog.addEventListener('click',flip);document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='n'||e.key==='N')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!(t.closest&&t.closest('input,textarea,select,[contenteditable]'))){e.preventDefault();flip()}})}
 let panel=null,trail=[],tab='why',last=null;
-const draw=()=>{const n=trail[trail.length-1],D=window.KIT_DATA;if(!D||!D.tables[n])return;panel.className='kd-panel kd-c'+D.areas[D.tables[n].area].color;panel.innerHTML=kdPanel(D,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:${JSON.stringify(slug)},alone:true})};
+const draw=()=>{const f=panel&&panel.contains(document.activeElement)&&document.activeElement.dataset,k=f&&(f.kdTab?'[data-kd-tab="'+f.kdTab+'"]':f.kdMode?'[data-kd-mode="'+f.kdMode+'"]':'');const n=trail[trail.length-1],D=window.KIT_DATA;if(!D||!D.tables[n])return;panel.className='kd-panel kd-c'+D.areas[D.tables[n].area].color;panel.innerHTML=kdPanel(D,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:${JSON.stringify(slug)},alone:true});const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})};
 const close=()=>{if(!panel||panel.hidden)return false;panel.hidden=true;trail=[];if(last)last.focus({preventScroll:true});return true};
 const show=(name,el)=>{const go=()=>{if(!panel){panel=document.createElement('aside');panel.tabIndex=-1;panel.setAttribute('aria-label','Table');document.body.append(panel);panel.addEventListener('click',e=>{if(e.target.closest('[data-part-close]'))close()})}
 if(!panel.contains(el)){trail=[];last=el;tab='why'}if(trail[trail.length-1]!==name)trail.push(name);panel.hidden=false;draw();panel.focus({preventScroll:true})};

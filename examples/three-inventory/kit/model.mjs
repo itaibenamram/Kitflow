@@ -53,7 +53,7 @@ export function parseColumn(line) {
   const take = (re) => { const m = rest.match(re); if (m) rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`.trim(); return m; };
   const label = take(/"([^"]*)"/)?.[1] ?? "";
   const rule = take(/\s*:\s+(.+)$/)?.[1] ?? "";
-  const ref = take(/\s>\s*([\w[\]]+(?:\.[\w[\]]+)*)/)?.[1] ?? "";
+  const ref = take(/\s>\s*([^\s,\"]+)/)?.[1] ?? "";
   const fallback = take(/\sdefault\s+('[^']*'|\S+)/i)?.[1] ?? "";
   const notNull = take(/\snot null\b/i);
   const canNull = !notNull && take(/\snull\b/i);
@@ -76,6 +76,7 @@ function parseArea(source, id, file) {
     if (!line || line.startsWith("<!--")) return;
     const head2 = line.match(/^##\s+(\S+)(?:\s+·\s+(.+))?$/);
     if (head2) { t = { name: head2[1].replace(/`/g, ""), plain: head2[2]?.trim() ?? "", about: "", area: id, at: where, plans: [], labels: [], by: [] }; plan = null; tables.push(t); return; }
+    if (line.startsWith(t ? "#" : "##")) { errors.push(`${where}: "${line.slice(0, 40)}" is no table heading; write "## real_name · Plain name"`); return; }
     if (!t) { if (!line.startsWith("#")) errors.push(`${where}: "${line.slice(0, 40)}" stands before any table; a table starts with "## name · Plain name"`); return; }
     const say = line.match(/^(New in|Changed in|Driven by):\s*(.+)$/i);
     if (say && /^driven/i.test(say[1])) {
@@ -110,14 +111,17 @@ function readAreas(kitDir) {
 export function briefFields(brief) {
   const part = (brief.split(/^## (?:Screens|Steps)[^\n]*$/m)[1] ?? "").split(/^## /m)[0];
   const steps = new Map();
+  steps.bad = [];
   for (const item of part.split(/\n(?=\d+\.\s)/)) {
     const num = item.match(/^\s*(\d+)\.\s/)?.[1];
     if (!num) continue;
     const fields = [];
     for (const m of item.matchAll(/^\s+(?:[-*]\s+)?(Shows|Fills in):\s*(.+)$/gim)) {
-      for (const one of m[2].split(/,\s+(?=`?[\w[\]]+(?:\.[\w[\]]+)+`?(?:\s|$|,))/)) {
-        const x = one.replace(/`/g, "").trim().match(/^([\w[\]]+(?:\.[\w[\]]+)*)\.(\w+)(?:\s+"([^"]*)")?(?:\s+(?:"([^"]*)"|(.+)))?$/);
-        if (x) fields.push({ table: x[1], column: x[2], label: x[3] ?? "", value: x[4] ?? x[5] ?? "", fills: /^fills/i.test(m[1]) });
+      for (const one of m[2].split(/,\s+(?=`?(?!\d)[^\s,.`"]+(?:(?:\.[^\s,.`"]+)+`?(?:\s|$|,)|`?\s+"))/)) {
+        const x = one.replace(/`/g, "").trim().match(/^((?!\d)[^\s,."]+(?:\.[^\s,."]+)*)\.([^\s,."]+)(?:\s+"([^"]*)")?(?:\s+(?:"([^"]*)"|(.+)))?$/);
+        // A value in quotes is all a screen shows; a bare one stands after its label.
+        if (x) fields.push({ table: x[1], column: x[2], label: x[3] ?? "", value: x[4] ?? x[5] ?? "", whole: x[4] !== undefined, fills: /^fills/i.test(m[1]) });
+        else steps.bad.push({ num, words: one.trim() });
       }
     }
     if (fields.length) steps.set(num, fields);
@@ -150,11 +154,16 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Real names in a story's own words. A name with an underscore can't be anything else; a plain word such as "orders"
 // counts only where it stands alone as code.
-function namedIn(sourceHtml, brief, names) {
+function namedIn(sourceHtml, brief, tables) {
   const all = `${unesc(sourceHtml)}\n${brief}`;
   const alone = new Set([...sourceHtml.matchAll(/<(?:code|span class="mono"|b class="mono")>([^<]+)</gi), ...brief.matchAll(/`([^`\n]+)`/g)].map((m) => unesc(m[1]).trim()));
   const words = new Set(all.match(/[\w]+(?:\[\])?/g));
-  return names.filter((n) => (n.includes("_") || n.endsWith("[]") ? words.has(n) || (n.includes(".") && new RegExp(`(?<![\\w.])${reEsc(n)}(?!\\w)`).test(all)) : alone.has(n) || [...alone].some((a) => a.startsWith(`${n}.`) && /^[\w.]+$/.test(a))));
+  // `orders.total` names a table only when total is a column of it: orders.ts is a file.
+  return [...tables.values()].filter(({ name: n, columns }) => {
+    if (alone.has(n) || columns.some((c) => alone.has(`${n}.${c.name}`))) return true;
+    if (!n.includes("_") && !n.endsWith("[]")) return false;
+    return /^\w+(?:\[\])?$/.test(n) ? words.has(n) : new RegExp(`(?<![\\p{L}\\p{N}_.-])${reEsc(n)}(?![\\p{L}\\p{N}_-])`, "u").test(all);
+  }).map((t) => t.name);
 }
 
 // ---- types ----
@@ -184,7 +193,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
   const blank = (name, over) => ({ name, plain: "", about: "", area: "", at: "", sql: "", kind: "table", columns: [], rules: [], changes: [], ...over });
   for (const t of schema?.tables ?? []) {
     if (tables.has(t.name)) { errors.push(`${SCHEMA}: table ${t.name} is there twice; the reader should end with one`); continue; }
-    tables.set(t.name, blank(t.name, { ...t, built: true, columns: (t.columns ?? []).map((c) => ({ key: "", ref: "", default: "", rule: "", note: "", label: "", null: null, ...c, built: true })), rules: t.rules ?? [], changes: [] }));
+    tables.set(t.name, blank(t.name, { ...t, built: true, columns: (t.columns ?? []).map((c) => ({ key: "", ref: "", default: "", rule: "", note: "", label: "", null: null, ...c, type: c.type ?? "", built: true })), rules: t.rules ?? [], changes: [] }));
     for (const b of t.by ?? []) {
       const story = b.story == null || b.story === "" ? null : slugOf(b.story);
       if (b.story != null && b.story !== "" && !story) warnings.push(`${b.at || SCHEMA}: ${t.name} names story ${b.story}, which this kit doesn't have`);
@@ -218,14 +227,15 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
       change.did = p.did;
       change.check ||= p.check;
       if (p.did === "changed") for (const c of p.columns) if (!change.columns.includes(c.name)) change.columns.push(c.name);
+      // Of two plans for one column the later one counts.
       const settledBuilt = built && (p.did === "created" || bySlug.get(story).status === "shipped");
       for (const c of p.columns) {
         const now = t.columns.find((x) => x.name === c.name);
-        if (now?.built) {
-          now.label ||= c.label; now.planned = c.type; now.plannedBy = story;
-          if (!sameType(c.type, now.type)) now.differs = `planned ${c.type}, built ${now.type}`;
-          if (c.ref && !now.ref) now.ref = c.ref;
-        } else if (!now) t.columns.push({ ...c, note: "", built: false, planned: c.type, plannedBy: story, ...(settledBuilt ? { differs: `planned ${c.type}, not built` } : {}) });
+        if (now?.built) Object.assign(now, { label: now.label || c.label, planned: c.type, plan: c, plannedBy: story });
+        else {
+          const col = { ...c, note: "", built: false, planned: c.type, plannedBy: story, ...(settledBuilt ? { differs: `planned ${c.type}, not built` } : {}) };
+          if (now) t.columns[t.columns.indexOf(now)] = col; else t.columns.push(col);
+        }
       }
       // A table this story made: a column it has and the plan doesn't, unless another story brought it.
       if (p.did === "created" && built && p.columns.length) for (const c of t.columns) {
@@ -238,12 +248,32 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     }
   }
 
+  // Planned beside built. Only what the plan says is held against the code, and a store with no keys isn't asked for one.
+  const tableOf = (ref) => (tables.has(ref) ? ref : splitColumn(ref)[0]);
+  const keys = (schema?.tables ?? []).some((t) => (t.columns ?? []).some((c) => c.ref));
   for (const t of tables.values()) for (const c of t.columns) {
-    if (!c.ref) continue;
-    const to = tables.has(c.ref) ? c.ref : splitColumn(c.ref)[0];
-    if (!tables.has(to)) { (c.built ? warnings : errors).push(`${t.at}: ${t.name}.${c.name} points to ${c.ref}, which is neither planned nor built${near(to, [...tables.keys()])}`); continue; }
+    const p = c.plan;
+    if (!p) continue;
+    const plain = (v) => String(v).toLowerCase().replace(/^\((.*)\)$/, "$1").replace(/::[\w ]+$/, "").replace(/^'(.*)'$/, "$1");
+    const off = [];
+    if (!sameType(p.type, c.type)) off.push(`planned ${p.type}, built ${c.type || "with no type"}`);
+    if (p.null !== null && c.null !== null && p.null !== c.null) off.push(p.null ? "planned null, built not null" : "planned not null, built null");
+    if (p.key && p.key !== c.key) off.push(`planned ${p.key === "primary" ? "as the primary key" : "unique"}, built ${c.key === "primary" ? "as the primary key" : c.key || "without"}`);
+    if (p.default && plain(p.default) !== plain(c.default)) off.push(`planned default ${p.default}, built ${c.default ? `default ${c.default}` : "with none"}`);
+    if (p.ref && c.ref && tableOf(p.ref) !== tableOf(c.ref)) off.push(`planned to point to ${tableOf(p.ref)}, built to ${tableOf(c.ref)}`);
+    if (p.ref && !c.ref) { c.plannedRef = p.ref; if (keys) off.push(`planned to point to ${tableOf(p.ref)}, built without a key`); }
+    if (p.rule && !c.rule) c.plannedRule = p.rule;
+    if (off.length) c.differs = off.join("; ");
+    delete c.plan;
+  }
+
+  for (const t of tables.values()) for (const c of t.columns) {
+    const ref = c.ref || c.plannedRef;
+    if (!ref) continue;
+    const to = tableOf(ref);
+    if (!tables.has(to)) { (c.built ? warnings : errors).push(`${t.at}: ${t.name}.${c.name} points to ${ref}, which is neither planned nor built${near(to, [...tables.keys()])}`); continue; }
     c.refTable = to;
-    addLink(to, t.name, "", c.built ? "foreign key" : "planned foreign key", c.name);
+    addLink(to, t.name, "", c.built && c.ref ? "foreign key" : "planned foreign key", c.name);
   }
   for (const l of schema?.links ?? []) {
     const lost = [l.from, l.to].find((x) => !tables.has(x));
@@ -269,7 +299,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     // What a table made for it points to is behind it too: a refund needs the payment it gives back.
     for (const n of [...mine.keys()]) for (const c of tables.get(n).columns) if (c.refTable && (tables.get(n).changes.some((x) => x.story === s.slug && x.did === "created") || c.plannedBy === s.slug)) add(c.refTable, "its table points to it");
     const words = brief.replace(/^---\n[\s\S]*?\n---/, "").replace(/^## Design review[\s\S]*?(?=^## |$(?![\s\S]))/m, "");
-    for (const n of namedIn(raw, words, names)) add(n, "named in it");
+    for (const n of namedIn(raw, words, tables)) add(n, "named in it");
     // A code word one letter off a table's name (return for returns): the author meant the table, or the plan has it wrong.
     const look = [...new Set(codeWords(raw, words))].filter((w) => !tables.has(w) && !columnNames.has(w)).map((w) => [w, names.find((n) => oneOff(w, n))]).filter(([w, n]) => n && !mine.has(n) && w);
     if (SETTLED.includes(s.status)) for (const [w, n] of look) warnings.push(`${s.slug}: ${w} is neither planned nor built. Did you mean ${n}?`);
@@ -282,6 +312,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
       for (const l of d.links) { const a = real.get(l.from), b = real.get(l.to); if (a && b && !links.some((x) => (x.from === b && x.to === a) || (x.from === a && x.to === b))) addLink(a, b, l.label, `the diagram in ${s.name || s.title}`); }
     }
     const lines = briefFields(brief);
+    for (const b of lines.bad) wrong.push(`${s.slug}, step ${b.num} of the brief: "${b.words.slice(0, 50)}" names no column; write table.column "Label" value`);
     const not = new Set();
     let written = false;
     const name = (n, where) => {
@@ -376,20 +407,20 @@ function near(name, options) {
 export const upOf = (m, t) => m.links.filter((l) => l.to === t);
 export const downOf = (m, t) => m.links.filter((l) => l.from === t);
 
-// Each way from a starting point down to a table, shortest names first; a table met twice ends the way.
+// Each way from a starting point down to a table, for the first few tables right before it; a table met twice ends the way. The panel names the rest.
 export function pathsTo(m, t, max = 4) {
-  const out = [];
-  const go = (n, path) => {
-    if (out.length >= 40) return;
-    const up = upOf(m, n).filter((l) => !path.includes(l.from));
-    if (!up.length) { if (path.length > 1) out.push(path); return; }
-    for (const l of up) go(l.from, [l.from, ...path]);
-  };
-  go(t, [t]);
   // One way for each table right before it, the longest: it names the most of what comes first.
-  const best = new Map();
-  for (const p of out) if (!best.has(p.at(-2)) || best.get(p.at(-2)).length < p.length) best.set(p.at(-2), p);
-  return [...best.values()].slice(0, max);
+  return upOf(m, t).slice(0, max).map((l) => {
+    let best = [l.from, t], left = 200;
+    const go = (n, path) => {
+      if (left-- < 0) return;
+      const up = upOf(m, n).filter((x) => !path.includes(x.from));
+      if (!up.length && path.length > best.length) best = path;
+      for (const x of up) go(x.from, [x.from, ...path]);
+    };
+    go(l.from, best);
+    return best;
+  });
 }
 
 // ---- what the build prints ----
@@ -415,7 +446,7 @@ export function modelNotes(m) {
 
 const columnLine = (c) => [c.name, c.type, c.key === "primary" ? "pk" : c.key === "unique" ? "unique" : "", c.null === true ? "null" : c.null === false && c.key !== "primary" ? "not null" : "", c.ref ? `> ${c.refTable ?? c.ref}` : ""].filter(Boolean).join(" ");
 const noModel = { ok: false, answer: "This kit has no data model yet. An agent writes kit/schema.mjs, which reads the code's schema (references/schema-reader.md), or plans tables in kit/src/model/<area>.md" };
-const roleWord = (r, t) => (r.role === "new" ? (t.built ? "new" : "planned") : r.role === "changed" ? "changed" : "as is");
+const roleWord = (r, t) => (r.role === "new" ? (t.built ? "built" : "planned") : r.role === "changed" ? "changed" : "as is");
 
 // Lines no wider than a terminal: pieces joined by " · ", the next line indented to where the first began.
 function wrap(first, pieces, width = 118) {
@@ -434,7 +465,8 @@ function storyFor(m, args) {
   const same = (a) => String(a ?? "").toLowerCase() === name.toLowerCase();
   const s = all.find((x) => same(x.slug) || same(x.num) || same(x.name) || same(x.title));
   if (s) return { s };
-  return { miss: { ok: false, answer: name ? `No story ${name}. Closest: ${closest(name, all.map((x) => ({ slug: x.slug, names: [x.slug, x.title] }))).map((x) => x.slug).join(", ")}` : "Name a story: node kit/ask.mjs data <story>", json: { error: "unknown story", name } } };
+  const like = name ? closest(name, all.map((x) => ({ slug: x.slug, names: [x.slug, x.title] }))).map((x) => x.slug) : [];
+  return { miss: { ok: false, answer: name ? `No story ${name}. Closest: ${like.join(", ")}` : "Name a story: node kit/ask.mjs data <story>", json: { error: "unknown story", name, closest: like } } };
 }
 
 export const verbs = {
@@ -447,7 +479,7 @@ export const verbs = {
       if (miss) return miss;
       const u = m.used.get(s.slug);
       if (!u) return { ok: true, answer: `${s.slug} names no table`, json: { story: s.slug, tables: [], near: [] } };
-      const rank = { planned: 0, new: 0, changed: 1, "as is": 2 };
+      const rank = { planned: 0, built: 0, changed: 1, "as is": 2 };
       const rows = [...u.roles].map(([n, r]) => ({ t: m.tables.get(n), r, word: roleWord(r, m.tables.get(n)) })).sort((a, b) => rank[a.word] - rank[b.word]);
       const n = (w) => rows.filter((x) => x.word === w).length;
       const width = Math.max(...rows.map((x) => x.t.name.length));
@@ -456,7 +488,7 @@ export const verbs = {
       const cols = (x, only) => x.t.columns.filter((c) => (x.word !== "changed" ? true : only === x.r.columns.includes(c.name))).map((c) => `${only ? "+ " : ""}${columnLine(c)}${c.differs ? ` (${c.differs})` : !c.built && x.word === "as is" ? " (planned)" : ""}`);
       return {
         ok: true,
-        answer: `${count(rows.length, "table")}: ${[["planned"], ["new"], ["changed"], ["as is", "used as is"]].filter(([w]) => n(w)).map(([w, l = w]) => `${n(w)} ${l}`).join(", ")}`,
+        answer: `${count(rows.length, "table")}: ${[["planned"], ["built", "new and built"], ["changed"], ["as is", "used as is"]].filter(([w]) => n(w)).map(([w, l = w]) => `${n(w)} ${l}`).join(", ")}`,
         rows: rows.map((x) => {
           const head = `${x.t.name.padEnd(width)}  ${x.word.padEnd(7)}  `;
           if (x.word !== "changed" || !x.r.columns.length) return wrap(head, cols(x, false).length ? cols(x, false) : x.t.columns.map(columnLine));
@@ -476,12 +508,13 @@ export const verbs = {
       const name = args.join(" ").trim();
       const all = [...m.tables.values()];
       const t = m.tables.get(name) ?? all.find((x) => [x.name, x.plain].some((k) => k.toLowerCase() === name.toLowerCase()));
-      if (!t) return { ok: false, answer: name ? `No table ${name}. Closest: ${closest(name, all.map((x) => ({ name: x.name, names: [x.name, x.plain] }))).map((x) => x.name).join(", ")}` : "Name a table: node kit/ask.mjs table <name>", json: { error: "unknown table", name } };
+      const like = t || !name ? [] : closest(name, all.map((x) => ({ name: x.name, names: [x.name, x.plain] }))).map((x) => x.name);
+      if (!t) return { ok: false, answer: name ? `No table ${name}. Closest: ${like.join(", ")}` : "Name a table: node kit/ask.mjs table <name>", json: { error: "unknown table", name, closest: like } };
       const up = upOf(m, t.name), down = downOf(m, t.name);
       const label = (l, x) => `${x}${l.columns.length ? ` (${l.columns.join(", ")})` : l.how ? ` (${l.how})` : ""}`;
-      const row = (head, pieces) => (pieces.length ? [wrap(head.padEnd(12), pieces)] : []);
+      const row = (head, pieces) => (pieces.length ? wrap(head.padEnd(12), pieces).map((line) => [line]) : []);
       const did = (r) => t.stories.filter((x) => x.role === r);
-      const screens = Object.entries(Object.groupBy(t.screens, (x) => x.slug)).map(([slug, xs]) => `${slug} ${xs.map((x) => x.num).join(", ")}`);
+      const screens = [...new Set(t.screens.map((x) => x.slug))].map((slug) => `${slug} ${t.screens.filter((x) => x.slug === slug).map((x) => x.num).join(", ")}`);
       return {
         ok: true,
         answer: `${[count(down.length, "table"), count(t.stories.length, "story", "stories"), count(t.screens.length, "marked screen")].join(", ").replace(/, ([^,]+)$/, " and $1")} depend on ${t.name}`,
@@ -519,7 +552,7 @@ export const verbs = {
       const markup = fields.map((f) => {
         const col = `data-col="${f.table}.${f.column}"`;
         const label = f.label || m.tables.get(f.table).columns.find((c) => c.name === f.column).label;
-        if (!f.fills) return `<span${has("chip") ? ' class="chip line"' : ""} ${col}>${h([label, f.value].filter(Boolean).join(" "))}</span>`;
+        if (!f.fills) return `<span${has("chip") ? ' class="chip line"' : ""} ${col}>${h((f.whole ? [f.value] : [label, f.value]).filter(Boolean).join(" "))}</span>`;
         return has("field") && has("input") ? `<div class="field" ${col}><span class="lbl">${h(label)}</span><span class="input">${h(f.value)}</span></div>` : `<label ${col}>${h(label)} <span>${h(f.value)}</span></label>`;
       });
       const shows = fields.filter((f) => !f.fills).length;
@@ -534,7 +567,7 @@ export const verbs = {
   },
 };
 
-const columnJson = (c) => ({ name: c.name, type: c.type, null: c.null, key: c.key || null, ref: c.ref || null, default: c.default || null, rule: c.rule || null, label: c.label, built: !!c.built, ...(c.differs ? { differs: c.differs } : {}) });
+const columnJson = (c) => ({ name: c.name, type: c.type, null: c.null, key: c.key || null, ref: c.ref || null, default: c.default || null, rule: c.rule || c.plannedRule || null, label: c.label, built: !!c.built, ...(c.differs ? { differs: c.differs } : {}) });
 
 // The brief's text for each story, as loadModel wants them.
 export const modelStories = (kitDir, stories, rawOf) => stories.map((s) => {

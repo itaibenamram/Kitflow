@@ -627,6 +627,8 @@ test("desktop: search finds a table by its plain or real name and a field, opens
       await panel.locator("h3", { hasText: title }).waitFor();
       assert.equal(await (await frameOf(page)).evaluate(() => scrollY), top, "the story stays where it was");
     }
+    assert.equal(await panel.locator('[data-kd-tab="cols"]').getAttribute("aria-selected"), "true", "a field opens on the columns");
+    await panel.locator('[data-kd-tab="why"]').click();
     await panel.locator('[data-table="payments"]').first().click();
     await panel.locator("h3", { hasText: "Payments" }).waitFor();
     await panel.locator('a[href*="check-out-on-one-page"]').first().click();
@@ -696,6 +698,9 @@ test("desktop: a table opens over the page without moving it, every name opens i
     await panel.locator("[data-kd-back]").click();
     await page.waitForTimeout(150);
     assert.equal(await title.textContent(), "Returned items");
+    // The same table twice on the way: each press goes back to the one the button names.
+    for (const [t, name] of [["order_items", "Order items"], ["return_items", "Returned items"]]) { await panel.locator(`[data-table="${t}"]`).first().click(); await panel.locator("h3", { hasText: name }).waitFor(); }
+    for (const name of ["Order items", "Returned items"]) { assert.match(await panel.locator("[data-kd-back]").textContent(), new RegExp(name)); await panel.locator("[data-kd-back]").click(); await panel.locator("h3", { hasText: name }).waitFor(); }
     assert.deepEqual(await place(), before);
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "hidden" });

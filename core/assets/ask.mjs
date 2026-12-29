@@ -35,7 +35,7 @@ if (!Object.hasOwn(VERBS, name)) stop(`No verb "${name}".\n\n${help()}`);
 
 const data = storybookData(storyIndex(kitDir, readPages(kitDir)));
 const out = VERBS[name].run(args, { data, kitDir, flags });
-if (flags.json) console.log(JSON.stringify(out.json ?? { error: out.answer }, null, 2));
+if (flags.json) console.log(JSON.stringify(Array.isArray(out.json) ? out.json : { answer: out.answer, ...(out.json ?? { error: out.answer }), ...(out.next ? { next: out.next } : {}) }, null, 2));
 else {
   const rows = out.rows ?? [];
   let shown = 0, used = 1;

@@ -648,7 +648,7 @@ function drawTable(top){const b=panel.querySelector('.kd-pb'),y=b&&!top?b.scroll
   panel.innerHTML=kdPanel(KD,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:here.slug});
   if(same&&y)panel.querySelector('.kd-pb').scrollTop=y;
   const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})}
-const openTable=name=>{if(!KD||!KD.tables[name])return;if(panel.hidden){tab='why';trail=[]}location.hash=here.hash+'~t:'+encodeURIComponent(name)};
+const openTable=(name,el)=>{if(!KD||!KD.tables[name])return;if(panel.hidden){tab='why';trail=[]}if(el&&el.dataset&&el.dataset.field)tab='cols';location.hash=here.hash+'~t:'+encodeURIComponent(name)};
 const wire=kdWire({open:openTable,onMode:v=>{frames.forEach(f=>post(f.el,{kitMode:v}));if(here.part&&tableOf(here.part))drawTable()},onTab:t=>{tab=t;drawTable(true)},onBack:()=>history.back()});
 function showPart(id){
   const p=id&&partOf(id),table=p&&tableOf(id);
@@ -658,7 +658,10 @@ function showPart(id){
   panel.setAttribute('aria-label',table?'Table':'Kit part');
   if(table){
     live=null;
-    if(trail[trail.length-2]===table.name)trail.pop();else if(trail[trail.length-1]!==table.name)trail.push(table.name);
+    // The way here is kept with the browser's own history, so its back and the panel's always agree.
+    const st=history.state||{};
+    if(st.trail&&st.trail[st.trail.length-1]===table.name)trail=st.trail;
+    else{if(trail[trail.length-1]!==table.name)trail=trail.concat(table.name);history.replaceState({...st,trail},'')}
     drawTable();
     if(panel.hidden){panel.hidden=false;panel.focus({preventScroll:true})}
     return;
@@ -861,7 +864,7 @@ function show(){
   const named=x=>x.slug?nameOf(bySlug[x.slug]):'';
   const from=back?back.from:st&&st.n?st.from:(s||r!==was.r)&&(fromPart||was.part&&tableOf(was.part))?{hash:was.hash+'~'+encodeURIComponent(fromPart||was.part),name:partOf(fromPart||was.part).name,n:was.n,from:was.from}:was.n&&was.r===r&&r!=='data'?was.from:r==='data'&&was.r==='data'?was.from:!PAGES.includes(r)?null:was.slug?{hash:was.hash,name:named(was),n:was.n,from:was.from}:PAGES.includes(was.r)?was.from:null;
   here={n,hash:location.hash.split('~')[0]||'#home',r,slug:s?s.slug:'',from:trim(from,4),framed:!!page};
-  history.replaceState({n,from:here.from},'');
+  history.replaceState({n,from:here.from,...(part&&st&&st.trail?{trail:st.trail}:{})},'');
   goingBack=fromPart=null;again=false;
   document.body.classList.toggle('sb-kit',!!kit);
   route=page?'page':r;

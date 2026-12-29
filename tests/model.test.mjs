@@ -29,7 +29,8 @@ const NEW = "send-something-back";
 test("a story shows its tables under the screens and above the approval, from what drives to what is driven (K13.1)", () => {
   const html = block(page);
   assert.ok(html, "the story has its data");
-  assert.ok(page.lastIndexOf('class="step"', page.indexOf(html)) < 0 || page.indexOf(html) > 0);
+  const strip = page.search(/<\w+ class="sp-strip/);
+  assert.ok(strip > 0 && strip < page.indexOf(html) && page.indexOf(html) < page.search(/class="step"/), "between the strip of screens and the full ones");
   assert.ok(page.indexOf(html) < page.indexOf('id="open"'), "it stands above the approval");
   assert.match(html, /<b>3<\/b> new[\s\S]*<b>1<\/b> changed[\s\S]*<b>3<\/b> used as is/);
   const left = Object.fromEntries([...html.matchAll(/data-n="(\w+)"[^>]*style="[^"]*left:([\d.]+)%/g)].map((m) => [m[1], Number(m[2])]));
@@ -46,9 +47,10 @@ test("a line that passes a column gets a lane of its own, and two tables that dr
   assert.equal(p.edges.filter((e) => new Set([e.a, e.b, "c", "d"]).size === 2).length, 1);
   assert.ok(p.edges.some((e) => e.two));
   const long = p.edges.find((e) => e.a === "a" && e.b === "c");
-  const passed = [...p.pos].filter(([n]) => n !== "b" && p.layer.get(n) === p.layer.get("b"));
-  assert.ok(long, "the long line is there");
-  for (const [, v] of passed) assert.ok(Math.abs(v - p.pos.get("b")) >= 0.5, "nothing passes behind b");
+  assert.equal(long.via.length, p.layer.get("c") - 1, "a place in every layer it passes");
+  for (const v of long.via) assert.ok(Math.abs(p.pos.get(v) - p.pos.get("b")) >= 0.5, "nothing passes behind b");
+  const wide = place(["hub", ..."abcdefghijk"], [..."abcdefghijk"].map((to) => ({ from: "hub", to })), { most: 4 });
+  assert.ok(wide.layers.every((c) => c.length <= 4), "a wide layer goes on in the next");
 });
 
 test("a step lists the fields it shows or fills in, numbered as on the screen, with one switch (K13.3)", () => {
@@ -125,6 +127,51 @@ test("a planned table shows its plan, and once it is built every column that cam
   assert.equal(cols.reason.differs, undefined);
   assert.match(builtOut, /differs {2}return_items\.quantity: planned integer, built smallint/);
   assert.match(builtOut, /\bvalid\b/, "a difference is no error");
+
+  const dir = keep(shop({ built: true }));
+  put(dir, "db/migrations/0003_returns.sql", read(dir, "db/migrations/0003_returns.sql").replace("order_item_id uuid NOT NULL REFERENCES order_items(id)", "order_item_id uuid"));
+  const out = build(dir);
+  assert.match(out, /differs {2}return_items\.order_item_id: planned not null, built null; planned to point to order_items, built without a key/);
+  assert.deepEqual(model(dir).tables.return_items.up.find((l) => l.t === "order_items").proof, ["planned foreign key"], "a plan never passes for a key in the code");
+  assert.match(model(dir).tables.return_items.columns.find((c) => c.name === "reason").rule, /^planned rule: one of fit/);
+
+  // The later of two plans for a column counts.
+  put(dir, "kit/src/model/orders.md", read(dir, "kit/src/model/orders.md").replace("## import_errors", "Changed in: add-a-gift-message (J5.1)\n- quantity smallint\n\n## import_errors"));
+  assert.doesNotMatch(build(dir), /return_items\.quantity: planned/);
+});
+
+test("the SQL reader ends with today's schema, keeps who made a rebuilt table, and says what it can't read", () => {
+  const dir = keep(shop());
+  put(dir, "db/migrations/0004_more.sql", `-- story: size-guide
+CREATE TABLE public.sizes (id int primary key, product_id uuid, "label" text default 'a, b', FOREIGN KEY (product_id) REFERENCES public.products(id));
+ALTER TABLE sizes RENAME COLUMN label TO title, ADD COLUMN cm numeric(5, 1) NOT NULL, ALTER COLUMN title SET NOT NULL;
+ALTER TABLE sizes DROP COLUMN cm;
+ALTER TABLE sizes ENABLE ROW LEVEL SECURITY;
+
+-- story: add-a-gift-message
+CREATE TABLE sizes_new (id int primary key, product_id uuid references products(id), title text not null, note text);
+DROP TABLE sizes;
+ALTER TABLE sizes_new RENAME TO sizes;
+`);
+  assert.match(run(dir, "schema.mjs").out, /0004_more\.sql:5: not read: alter table sizes ENABLE ROW LEVEL SECURITY/);
+  build(dir);
+  const { tables } = model(dir), t = tables.sizes;
+  assert.ok(!tables.public && !tables.sizes_new);
+  assert.deepEqual(t.columns.map((c) => c.name), ["id", "product_id", "title", "note"]);
+  assert.deepEqual(t.up.map((l) => l.t), ["products"]);
+  assert.equal(t.origin.story, "size-guide");
+  assert.deepEqual(t.stories.map((x) => [x.slug, x.role, x.columns]), [["size-guide", "new", []], ["add-a-gift-message", "changed", ["note"]]]);
+});
+
+test("a file's name is no table, and a heading or a field line that can't be read is said", () => {
+  const dir = keep(shop());
+  put(dir, "kit/src/flow-size-guide.html", read(dir, "kit/src/flow-size-guide.html").replace("A table of sizes.", "In <code>orders.ts</code>."));
+  put(dir, "kit/src/model/catalog.md", `${read(dir, "kit/src/model/catalog.md")}\n## later - Later things\n- x int\n`);
+  put(dir, `kit/stories/${NEW}.brief.md`, read(dir, `kit/stories/${NEW}.brief.md`).replace("Shows: ", 'Shows: orders "x", '));
+  const out = build(dir, { ok: false });
+  assert.match(out, /built as before: size-guide/);
+  assert.match(out, /ERROR src\/model\/catalog\.md:\d+: "## later - Later things" is no table heading/);
+  assert.match(out, /step 2 of the brief: "orders "x"" names no column/);
 });
 
 test("an old story gets its picture with no edit, and one that names no table is built as before (K13.11)", () => {
@@ -221,6 +268,7 @@ test("ask table prints everything that depends on a table, the same lists as the
   assert.match(stdout, /started by +check-out-on-one-page \(J4\.3/);
   assert.match(stdout, /driven by +orders \(order_id\) · products \(product_id\)/);
   const json = JSON.parse(ask(planned, "table", "Order items", "--json").stdout);
+  assert.equal(json.answer, lines[0]);
   assert.deepEqual(json.tables.map((x) => x.table), t.down.map((l) => l.t));
   assert.deepEqual(json.stories.map((x) => x.slug), t.stories.map((x) => x.slug));
   assert.deepEqual(json.screens.map((x) => [x.story, x.step]), t.screens.map((x) => [x.slug, x.num]));
@@ -249,6 +297,7 @@ test("every answer only reads, stops at about 60 lines, says the same as JSON, a
   const miss = ask(planned, "table", "order_item");
   assert.equal(miss.status, 1);
   assert.match(miss.stdout + miss.stderr, /No table order_item\. Closest: order_items/);
+  assert.deepEqual(JSON.parse(ask(planned, "table", "order_item", "--json").stdout).closest[0], "order_items");
   const missed = ask(planned, "data", "send-back");
   assert.equal(missed.status, 1);
   assert.match(missed.stdout + missed.stderr, new RegExp(`Closest: .*${NEW}`));
