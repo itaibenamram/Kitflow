@@ -11,13 +11,13 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 
 ## Steps
 
-**Before step 1:** the kit must be approved and built (`kit/src/kit.html` exists), and this story must be new. No kit, or a brief or page for it already? Follow the **/story** command's list, which says which skill takes it.
+**Before step 1:** when `kit/ask.mjs` is missing, update the kit's scripts as **kitflow:story-build** step 4 says. Then: the kit must be approved and built (`kit/src/kit.html` exists), and this story must be new. No kit, or a brief or page for it already? Follow the **/story** command's list (`../../commands/story.md`), which says which skill takes it.
 
 1. **Read first.**
    - `kit/kit.brief.md`: platform, `check_prefix`, approver, house rules, and `tracker`.
    - **Tracker on:** get the issue before anything else. No issue, no story: if the user has none, ask for the number, or offer to wait until they file one. Find the epic it belongs to (the issue's parent, or ask) and its row in `kit/stories/epics.md`; add the row if the epic is new (format in **kitflow:story-build**'s story-anatomy.md, Registries). Read the issue with `gh` or `glab`, as a source; when they are missing or can't read it, ask the user for its text and its epic; the build itself never calls the tracker.
    - The kit's parts in `kit/parts.md` (the class names in `kit/kit.css` when that file is missing), `kit/STYLE.md` if there is one (screens you propose follow it), and the app's screens in `kit/src/screens/`, which steps start from.
-   - The existing `kit/src/flow-*.html` files. The new flow number is the count plus one.
+   - The names of the existing `kit/src/flow-*.html` files: the new flow number is the highest one there, or in the `number:` of a brief in `kit/stories/`, plus one. Open only the ones the searches below point at, at most three.
    - `kit/stories/checks.md` and `decisions.md`. Use the next free `D-` number. Never reuse one.
    - Anything the user pointed at.
    - Stories that already say the same: `node kit/ask.mjs find <two or three words of the request>`, and again with another word for it. A hit is a story to build on, link to or revise.
@@ -45,7 +45,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 flow: export-room            # slug: page is kit/src/flow-export-room.html
 title: Export a room to markdown
 short: Room export           # optional: a short name for tight columns in the storybook; the title is the fallback
-number: 9                    # existing flows + 1
+number: 9                    # highest existing number + 1
 preset: ux                   # ux | blueprint | delta
 roles: [developer]
 sources: [what the user said, files read]

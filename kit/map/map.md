@@ -31,7 +31,7 @@
     As a product owner, I come back to the kit because it answers what I keep asking: where is this part used, what does a change to it touch, and what in the kit needs me.
 16  Point Kitflow at your SQL files or Drizzle, and the data model stays true (ready-made-readers) · shipped · Story to product
     As a coding agent, I write one line in the kit's settings that says where the schema is, and the build reads it from then on.
-17  Ask what is left, and get it in one answer (agent-commands) · in development · Story to product
+17  Ask what is left, and get it in one answer (agent-commands) · shipped · Story to product
     As a product owner, I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first.
 
 # Links: from → type → to (cites): why

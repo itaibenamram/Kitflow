@@ -11,7 +11,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
 
 ## Steps
 
-1. **Scan.** Open the theme and tokens file, then every shared component and the 2–3 busiest pages. For each part in the kit, find its counterpart in the code.
+1. **Scan.** Open the theme and tokens file, then the shared components and the 2–3 busiest pages. More than 30 shared components? Take the 30 that match a kit part or are used most, and name what you left out in the section's first line and at the hand-over. For each part in the kit, find its counterpart in the code.
 2. **Sort each finding into one kind:**
    - **Drift:** the code contradicts its own tokens or anything in the approved `kit.brief.md`, e.g. a blue button when the brand color is green.
    - **Proposal:** the kit picked something the code and the user never settled, e.g. dropping card shadows. A value you proposed in the brief that differs from the code is a proposal too, unless the playback named the difference and the user approved it.
@@ -38,7 +38,7 @@ The audit compares the code with the kit and writes a `drift` section into `kit/
    - Add one side-by-side figure for each high-impact drift: today on the left, the kit on the right.
    - A raw color is allowed **only** between `<!-- drift:start -->` and `<!-- drift:end -->`, to show what the code does today.
    - Proposals show the user's answer and its `D-` number in the Kit column.
-5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, report the error instead of the counts. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
+5. **Build** with `node kit/build.mjs` until it prints `valid`; if it can't, or the same error is still there, or has come back, after three tries, report the error instead of the counts. Return the counts per kind and the top three fixes: kit-build puts them in its hand-over. When run on its own (from `/kit`), tell the user directly.
 
 ## Quick reference
 

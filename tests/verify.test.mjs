@@ -84,6 +84,7 @@ const approve = (dir, prs = "") => {
   edit(dir, "src/flow-local-api.html", 'content="in development"', 'content="approved"');
   edit(dir, "stories/local-api.brief.md", /^status: .*\n(?:prs: .*\n)?/m, `status: approved\n${prs && `prs: ${prs}\n`}`);
 };
+const approve2 = (dir, prs) => edit(dir, "stories/local-api.brief.md", /^status: .*\n(?:prs: .*\n)?/m, `status: approved\nprs: ${prs}\n`);
 const story = (dir) => data(dir).stories.find((x) => x.slug === "local-api");
 const home = (dir) => view(readFileSync(join(dir, "index.html"), "utf8"), "home");
 
@@ -253,6 +254,7 @@ test("under require, a check marked done and not proven fails the build before t
 
 test("under require, a story that merged before the rule, or names no pull request, only warns (K2.7)", () => {
   const { dir } = provenKit();
+  setChecks(dir, { "L6.5": ["done"] }, { six: false }); // not proven; a failed check never only warns
   // Merged at 08:00 UTC, written in another time zone: dates are compared as times, never as text.
   commit(dir, "Merge pull request #5 from relay/local-api", "2026-01-02T10:00:00+02:00");
   proof(dir, "require");
@@ -273,6 +275,29 @@ test("under require, a story that merged before the rule, or names no pull reque
   r = build(dir);
   assert.equal(r.status, 0, out(r));
   assert.match(out(r), /^warn {2}local-api: 2 checks[\s\S]*It names no pull request, so this only warns\./m);
+  // "prs: none" is an answer, not a gap: nothing will merge later, so it is held now.
+  edit(dir, "stories/local-api.brief.md", "status: approved", "status: approved\nprs: none");
+  r = build(dir);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /^ERROR local-api: 2 checks are marked done and not proven/m);
+  rmSync(dir, { recursive: true });
+});
+
+test("a failed check always stops a build under require, whatever git can't see", () => {
+  const { dir } = provenKit();
+  proof(dir, "require");
+  setChecks(dir, { "L6.2": ["done", "shots/L6.3.png", PASS] }, { six: false });
+  const fails = (why) => { const r = build(dir); assert.equal(r.status, 1, `${why}: ${out(r)}`); assert.doesNotMatch(out(r), /so this only warns/, why); };
+  fails("no pull request merged yet");
+  commit(dir, "Merge pull request #5 from relay/local-api", "2026-01-02T10:00:00Z");
+  fails("merged before the rule");
+  approve(dir);
+  fails("names no pull request");
+  approve2(dir, "none");
+  fails("prs: none");
+  approve2(dir, "[5]");
+  rmSync(join(dir, ".git"), { recursive: true });
+  fails("no git");
   rmSync(dir, { recursive: true });
 });
 
