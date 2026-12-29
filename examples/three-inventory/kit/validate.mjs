@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkModel, parseModel } from "./erd.mjs";
 import { checkLinks, readLinks } from "./map.mjs";
 import { decisionProblems } from "./decisions.mjs";
+import { adapterErrors, loadAdapters, pageSource, projectChecks } from "./adapters.mjs";
 import { lookProblems } from "./look.mjs";
 import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
@@ -83,7 +84,7 @@ export function hasOutsideLink(html, allowedHref) {
         for (const [, url] of value.matchAll(/([^,\s]\S*)(?:(?<!,)\s+[^,]*)?/g)) {
           if (isOutsideUrl(url.replace(/,+$/, ""))) return true;
         }
-      } else if (isOutsideUrl(value) && !(key === "href" && allowedHref?.test(value))) return true;
+      } else if (isOutsideUrl(value) && !(key === "href" && allowedHref?.test(value, name))) return true;
     }
     // These elements hold text. Only <style> text can contain a CSS reference.
     if (/^(style|script|title|textarea|iframe|xmp|noembed|noframes)$/.test(name)) {
@@ -118,7 +119,7 @@ function placedIn(html) {
 // A page of src/ as finished HTML: screens, pieces and parts drawn in. An approved story draws the parts it was approved
 // with, everything else the kit's newest. from: { screens, kit }, read once with readScreens and readParts.
 export function drawPage(kitDir, name, { screens, kit }) {
-  const source = readFileSync(join(kitDir, "src", name), "utf8");
+  const source = pageSource(kitDir, name);
   const slug = name.replace(/^flow-|\.html$/g, "");
   const brief = /^flow-/.test(name) ? readBrief(kitDir, slug) : null;
   const status = brief?.status ?? meta(source, "status");
@@ -443,6 +444,16 @@ export function readSchemaSetting(kitDir) {
   const path = v[kind].replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, "");
   if (isAbsolute(path) || path.split("/").includes("..")) return { error: `schema: "${v[kind]}" must be a path inside the project` };
   return { kind, path, ...(existsSync(join(kitDir, "..", path)) ? {} : { error: `schema: there is no ${path} in the project` }) };
+}
+
+// The outside addresses a page may link to: outside_links: [https://…] in kit.brief.md, each whole and exact. Only a
+// link a person presses (<a href>) counts: a page still loads nothing from outside.
+export function readOutsideLinks(kitDir) {
+  const v = frontmatter(join(kitDir, "kit.brief.md"))?.outside_links;
+  const links = v === undefined || v === "" ? [] : Array.isArray(v) ? v : null;
+  const bad = links ? links.find((l) => { try { return !/^https?:$/.test(new URL(l).protocol); } catch { return true; } }) : v;
+  const errors = bad === undefined ? [] : [`outside_links needs whole addresses in brackets: outside_links: [https://example.com/page]${links ? `; "${bad}" is none` : ""}`];
+  return { errors, test: (url, tag) => tag === "a" && !errors.length && links.includes(url) };
 }
 
 // The project's own pages in the sidebar: pages: { Release plan: plan.html } in kit.brief.md, each a file in the kit's
@@ -1044,6 +1055,8 @@ export function validate(kitDir) {
   if (tracker?.error) err("kit.brief.md", tracker.error);
   const schema = existsSync(join(kitDir, "schema.mjs")) ? null : readSchemaSetting(kitDir);
   if (schema?.error) err("kit.brief.md", schema.error);
+  const outside = readOutsideLinks(kitDir);
+  outside.errors.forEach((m) => err("kit.brief.md", m));
   const own = readOwnPages(kitDir);
   own.errors.forEach((m) => err("kit.brief.md", m));
   own.missing.forEach((m) => warn("kit.brief.md", m));
@@ -1090,7 +1103,7 @@ export function validate(kitDir) {
   for (const p of [...baseProblems(screens, { known, brief: kitBrief }), ...approvedProblems(screens, readApproved(kitDir))]) err(p.file, p.message);
   for (const p of thinBases(screens, { brief: kitBrief, lock: readApproved(kitDir) })) warn(p.file, p.message);
   for (const s of screens.values()) {
-    if (hasOutsideLink(s.source)) err(`src/screens/${s.file}`, "outside link found; pages must be self-contained");
+    if (hasOutsideLink(s.source, outside)) err(`src/screens/${s.file}`, "outside link found; pages must be self-contained");
     for (const c of lintColors(s.source)) err(`src/screens/${s.file}`, `raw color (${c}); use a token`);
   }
   const drawnBefore = [];
@@ -1103,7 +1116,7 @@ export function validate(kitDir) {
     const type = meta(raw, "type");
     for (const marker of ["/*KIT_CSS*/", "<!--KIT_ICONS-->"]) if (!raw.includes(marker)) err(f, `missing marker ${marker}`);
     if (!["kit", "flow", "screen"].includes(type)) err(f, 'needs <meta name="kit:type" content="kit|flow|screen">');
-    if (hasOutsideLink(raw)) err(f, "outside link found; pages must be self-contained");
+    if (hasOutsideLink(raw, outside)) err(f, "outside link found; pages must be self-contained");
     if (/<link[^>]+stylesheet|<script[^>]+src=/i.test(raw)) err(f, "external stylesheet or script; use kit.css only");
     for (const c of lintColors(raw)) err(f, `raw color outside kit.css (${c}); use a token, or wrap a drift sample in <!-- drift:start --> … <!-- drift:end -->`);
     const blank = unknownNames(raw, names, { page: true });
@@ -1132,7 +1145,8 @@ export function validate(kitDir) {
       if ((flow.version !== undefined || !brief) && (!Number.isInteger(version) || version < 1)) err(f, "kit:version must be a whole number (1, 2, …)");
       if (flow.preset === "mechanic") { if (!flow.story) err(f, 'a mechanic opens with the rule in one sentence (<p class="story">)'); }
       else if (!/^As an? /i.test(flow.story)) err(f, 'story (<p class="story">) must start with "As a" or "As an"');
-      if (flow.steps.length < 3 || flow.steps.length > 9) err(f, `${flow.steps.length} steps; a story has 3–9`);
+      if (!flow.steps.length) err(f, "no steps; a story has 3–9");
+      else if (flow.steps.length < 3 || flow.steps.length > 9) warn(f, `${flow.steps.length} step${flow.steps.length === 1 ? "" : "s"}; a story has 3–9, ${flow.steps.length > 9 ? "so it can be read in one go: split it in two" : "so it shows what comes before and after"}`);
       flow.steps.forEach((s, i) => {
         if (!s.num) err(f, `step ${i + 1} has no caption number (.cap .num)`);
         if (!s.text) err(f, `step ${i + 1} caption has no <p> saying what happens`);
@@ -1332,6 +1346,7 @@ export function validate(kitDir) {
     notes.push(...found.notes);
   }
   if (drawnBefore.length) notes.push(`screens: ${drawnBefore.length === 1 ? "1 story was" : `${drawnBefore.length} stories were`} approved before every step had to show a full screen: ${drawnBefore.join(", ")}. The next version of each must.`);
+  errors.push(...adapterErrors(kitDir));
   return { errors, warnings, notes };
 }
 
@@ -1523,15 +1538,17 @@ if (isMain && process.argv[2] === "--record") {
   process.exit(1);
 } else if (isMain) {
   const kitDir = dirname(script);
-  const result = validate(kitDir);
-  const done = () => { report(result); process.exit(result.errors.length ? 1 : 0); };
-  // The data model's own problems need every story read, which model.mjs does with functions of this file; so not awaited.
-  if (["map/schema.json", "src/model"].some((f) => existsSync(join(kitDir, f))) && existsSync(join(kitDir, "model.mjs"))) {
-    Promise.all([import("./pages.mjs"), import("./storybook.mjs")]).then(([{ readPages }, { storyIndex }]) => {
-      const { model } = storyIndex(kitDir, readPages(kitDir));
-      result.errors.push(...(model?.errors ?? []));
-      result.warnings.push(...(model?.warnings ?? []));
-      done();
-    });
-  } else done();
+  // The data model's own problems and the project's checks need every story read, which other files do with functions of
+  // this one; so not awaited here.
+  loadAdapters(kitDir).then(async (own) => {
+    const result = validate(kitDir);
+    if (own.check || (["map/schema.json", "src/model"].some((f) => existsSync(join(kitDir, f))) && existsSync(join(kitDir, "model.mjs")))) {
+      const [{ readPages }, { storyIndex }] = await Promise.all([import("./pages.mjs"), import("./storybook.mjs")]);
+      const pages = readPages(kitDir), index = storyIndex(kitDir, pages), said = await projectChecks(kitDir, index, pages);
+      result.errors.push(...(index.model?.errors ?? []), ...said.errors);
+      result.warnings.push(...(index.model?.warnings ?? []), ...said.warnings);
+    }
+    report(result);
+    process.exit(result.errors.length ? 1 : 0);
+  });
 }

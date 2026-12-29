@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
+import { loadAdapters, pageSource, projectChecks } from "./adapters.mjs";
+import { frontmatter, hasOutsideLink, issueList, meta, parseFlow, proofCounts, readChecks, readHistory, readOutsideLinks, readProofs, readTracker, refuseUnknownOptions, report, SETTLED, stylePath, text, validate } from "./validate.mjs";
 import { briefOnly, briefSource, renderStorybook, splitDecision, storyIndex, storyNumber } from "./storybook.mjs";
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, noteApproved, noteParts, readParts, readScreens, screenPage } from "./screens.mjs";
@@ -22,6 +23,9 @@ import { decisionWords, earlierDecisions } from "./decisions.mjs";
 import { arrange, arrangeBrief, mechanicWithEarlier, reviewRow } from "./story-page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+// The project's own part first (adapters.mjs): when it can't be loaded, nothing is written.
+const unloaded = (await loadAdapters(here)).errors;
+if (unloaded.length) { report({ errors: unloaded, warnings: [] }); process.exit(1); }
 refuseUnknownOptions(process.argv.slice(2), ["--adopt-history", "--start-look"]);
 if (process.argv.includes("--start-look")) {
   try { console.log(startLook(here, process.argv[process.argv.indexOf("--start-look") + 1])); } catch (e) { stop([e.message]); }
@@ -110,6 +114,9 @@ const issueUrl = tracker?.url ?? null;
 // With the tracker on, the only outside links a page may hold are its own issue links.
 const ownIssueLink = issueUrl ? new RegExp(`^${issueUrl("\u0000").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\u0000", "\\d+")}$`) : null;
 
+const listed = readOutsideLinks(here);
+const mayLink = { test: (url, tag) => Boolean(ownIssueLink?.test(url)) || listed.test(url, tag) };
+
 // proof: off | show | require in kit.brief.md (missing means show). Under show and require each check chip on a
 // page takes its proof state, and the markdown twin ticks a check only when it is proven.
 const record = readProofs(here);
@@ -152,7 +159,7 @@ for (const name of srcPages(here)) {
   if (meta(raw, "type") === "flow") page = withProof(withIssues(page, raw));
   if (kitRender?.renderPage) { const r = kitRender.renderPage(page, { here, name }); page = r.page; fail.push(...(r.errors ?? [])); }
   page = withNames(page, names);
-  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
+  if (hasOutsideLink(page, mayLink)) { fail.push(`src/${name}: outside link, not built`); continue; }
   if (meta(raw, "type") === "flow") stories.push({ name, raw, page });
   else if (name === "kit.html") kitHtml = page;
   else writeFileSync(join(here, name), page);
@@ -178,7 +185,7 @@ if (kitRender) {
     let page = out.page.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
     if (!page.includes("kitflow-runtime")) page = withRuntime(page);
     if (!page.includes("kitflow-embed")) page = withWayHome(page.replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), "kit.html");
-    if (hasOutsideLink(page, ownIssueLink)) fail.push("kit.html: outside link, not built");
+    if (hasOutsideLink(page, mayLink)) fail.push("kit.html: outside link, not built");
     else {
       kitHtml = page;
       built.push({ name: "kit.html", raw: out.page });
@@ -196,7 +203,7 @@ for (const slug of briefOnly(here)) {
   const raw = briefSource(here, slug, { kitTitle: product });
   let page = raw.replace("/*KIT_CSS*/", () => briefLook(cssClasses(look.css)) + css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   page = withNames(withIssues(withWayHome(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name), raw), names);
-  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
+  if (hasOutsideLink(page, mayLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
   stories.push({ name, raw, page });
   built.push({ name, raw });
   console.log(`built ${name} from the brief (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
@@ -209,7 +216,7 @@ for (const base of new Set([...screens.values()].map((s) => s.name).filter(Boole
   const raw = screenPage(screens, base, screenUsers.get(base) ?? [], { kitTitle: product });
   let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   page = withWayHome(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name);
-  if (hasOutsideLink(page, ownIssueLink)) { fail.push(`src/screens/${base}: outside link, not built`); continue; }
+  if (hasOutsideLink(page, mayLink)) { fail.push(`src/screens/${base}: outside link, not built`); continue; }
   writeFileSync(join(here, name), page);
   built.push({ name, raw });
   console.log(`built ${name} from src/screens (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
@@ -254,6 +261,9 @@ if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built pa
 const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
+const said = await projectChecks(here, index, built);
+result.errors.push(...said.errors);
+result.warnings.push(...said.warnings);
 if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...reading.warnings, ...index.model.warnings.filter((w) => !(reading.errors.length + reading.warnings.length) || !/ changed since the data model was read/.test(w))); }
 for (const line of [...look.lines, ...reading.lines, ...modelNotes(model)]) console.log(line);
 if (!kitRender && index.kit?.said?.notes.length) result.notes = [...(result.notes ?? []), ...index.kit.said.notes];
@@ -276,7 +286,7 @@ function registerChecks() {
     const briefFile = join(here, "stories", `${slug}.brief.md`);
     if (!existsSync(briefFile)) continue;
     const named = new Set(readFileSync(briefFile, "utf8").match(/\b[A-Z]+\d+\.\d+\b/g));
-    for (const c of parseFlow(readFileSync(join(here, "src", name), "utf8")).steps.flatMap((s) => s.checks)) {
+    for (const c of parseFlow(pageSource(here, name)).steps.flatMap((s) => s.checks)) {
       if (have.has(c.id) || !named.has(c.id)) continue;
       const words = c.label.replace(new RegExp(`^${c.id.replace(".", "\\.")}\\s*`), "").replace(/\s*·\s*(?:not started|partly|done)\s*$/, "").trim();
       if (!words) continue;
@@ -363,7 +373,7 @@ function adoptHistory() {
     const briefFile = join(here, "stories", `${slug}.brief.md`);
     if (!existsSync(briefFile)) continue;
     const have = new Set(readHistory(here, slug).map((h) => h.version));
-    const current = existsSync(join(here, "src", `flow-${slug}.html`)) ? parseFlow(readFileSync(join(here, "src", `flow-${slug}.html`), "utf8")) : null;
+    const current = existsSync(join(here, "src", `flow-${slug}.html`)) ? parseFlow(pageSource(here, `flow-${slug}.html`)) : null;
     const rows = versions.filter((v) => !have.has(v)).sort((a, b) => a - b).map((v) => {
       const file = join(dir, `flow-${slug}.v${v}.html`);
       const page = readFileSync(file, "utf8");
@@ -394,7 +404,7 @@ function withWayHome(page, name) {
 function storyNames() {
   const out = new Map();
   for (const name of readdirSync(join(here, "src")).filter((n) => /^flow-.+\.html$/.test(n))) {
-    const raw = readFileSync(join(here, "src", name), "utf8");
+    const raw = pageSource(here, name);
     if (meta(raw, "type") !== "flow") continue;
     const num = storyNumber(here, name.replace(/^flow-/, "").replace(/\.html$/, ""), raw);
     const title = parseFlow(raw).title.replace(/^Flow\s*·\s*/, "");

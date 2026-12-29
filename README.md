@@ -41,12 +41,13 @@ kit/
   kit.brief.md         the approved answers every later step reads
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
-  build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
+  build.mjs  validate.mjs  adapters.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
   pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  look.mjs  kit-tokens.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
   ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, screen, look, data, table, fields)
   fonts/               the app's font files, when the kit is linked to its font; a kit with fonts of its own keeps them here too
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
+  project.mjs          optional, yours: changes a page before Kitflow reads it, and adds your own checks
   schema.mjs           optional, yours: reads a schema that the schema: line can't
   src/model/<area>.md  optional: plain names for tables, and the tables stories plan
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
@@ -74,6 +75,19 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 **What is left.** `node kit/ask.mjs next` lists every story with something left, by what has to happen: fix a failed check, prove a done one, build, or wait for the owner. `node kit/ask.mjs next <story>` lists that story's checks left and why each isn't proven. The status and counts are the storybook's own. It needs no issue tracker, no pull requests and no git; where there is git, it knows merges made on GitHub, GitLab, Bitbucket and Azure DevOps.
 
 **Your own pages in the sidebar.** `pages: { Release plan: plan.html, Review: review.html }` in `kit/kit.brief.md` lists pages your project writes into the kit's folder itself. They stand under More pages and open inside the storybook. The build only links to them: it never writes, checks or changes them, and it warns when one isn't there.
+
+**Your own part in the build.** A project that needs something extra writes `kit/project.mjs` and keeps Kitflow's scripts as they are:
+
+```js
+// The page Kitflow reads in place of the file, for markup you fill in yourself. Not called for the kit page.
+export function page(source, { name, slug, type }) { return source; }
+// Your own checks, printed with Kitflow's. They add errors and warnings, and can't take one away.
+export function check({ pages, stories, checks, decisions, tables }) { return { errors: [], warnings: [] }; }
+```
+
+Both are optional. The build, the checks, `ask.mjs` and the screenshots all read a page through `page`, and what it returns has to pass every rule. `check` may be async. Its facts are plain: `pages` `{ name, html }`, `stories` `{ slug, title, number, status, version, steps: [{ number, title, checks }] }`, `checks` `{ id, check, status, story }`, `decisions` `{ id, decision, story }`, `tables` `{ name, built, columns }`. An update never touches the file, and a mistake in it stops the build with its name. Something that has to run before or after the build goes in your own command around `node kit/build.mjs`.
+
+**Links to outside.** Pages are self-contained, so a link to another site fails the build. `outside_links: [https://example.com/tool]` in `kit/kit.brief.md` lists the exact addresses a page may link to. Images, styles and scripts from outside always fail.
 
 **The kit answers questions.** Name each part of `kit/src/kit.html` once, `<figure data-part="toast"><h3>Toast</h3>`, and the build works out which steps draw it. The kit page then shows "Used in 14 stories" under each part and starts with what needs attention: parts no story uses, classes stories draw that the kit doesn't explain, parts that look alike, parts with no name. It never fails a build. A part opens beside the page you are reading, so you keep your place, and the kit, map and rules pages have a way back to the story you came from. Agents ask the same with `node kit/ask.mjs part <name>` and `node kit/ask.mjs attention`. A web kit's count goes by the part's class, so it is an estimate, until the part is placed by name; a game kit's is exact.
 

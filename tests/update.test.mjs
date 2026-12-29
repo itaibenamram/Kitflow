@@ -69,7 +69,6 @@ test("a look changes nothing, and apply brings every script, rebuilds and can be
 
   const done = update(dir, "--apply");
   assert.equal(done.status, 0, done.out);
-  assert.equal(done.status, 0, done.out);
   assert.match(done.out, /The build is valid/);
   assert.deepEqual(scripts(dir), plugin);
   assert.equal(git(dir, "status", "--porcelain", "--", "kit/kit.css", "kit/kit.brief.md", "kit/src"), "", "the project's own files stay");
@@ -169,13 +168,31 @@ test("Kitflow's scripts in a folder of their own are found and updated, and the 
   assert.match(look.out, /lint\.json: add .*ask\.mjs/);
   assert.doesNotMatch(look.out, /about\.html|changed in this project/);
   const done = update(dir, "--apply");
-  assert.equal(done.status, 0, done.out);
   assert.equal(done.status, 0, `${done.status} ${done.out}`);
   assert.deepEqual(KIT_SCRIPTS.map((n) => contentId(read(dir, `kit/vendor/kitflow/${n}`))), plugin);
   assert.equal(git(dir, "status", "--porcelain", "--", "kit/build.mjs", "kit/storybook.mjs", "kit/validate.mjs"), "");
   assert.match(update(dir).out, /^Up to date: kit\/vendor\/kitflow is on/);
   assert.equal(spawnSync("sh", ["-c", done.out.match(/^To undo: (.*)$/m)[1]], { cwd: dir }).status, 0);
   assert.equal(git(dir, "status", "--porcelain"), "");
+});
+
+test("a look tries the update on a copy and names the errors it would bring, and the project stays as it is", withHistory, (t) => {
+  const dir = oldShop(t, { edit: (d) => {
+    put(d, "kit/kit.brief.md", read(d, "kit/kit.brief.md").replace("proof: off", "proof: require"));
+    story(d, "order", { number: 1, title: "Order a lamp", steps: [{ title: "Pick it", text: "Pick a lamp.", check: "R1.1", screen: "<p>Lamps</p>" }] });
+    put(d, "kit/stories/checks.md", "| ID | Check | Status | Flow |\n|---|---|---|---|\n| R1.1 | it works | not started | flow-order |\n");
+  } });
+  // Not committed: the copy has it too.
+  put(dir, "kit/stories/checks.md", `${read(dir, "kit/stories/checks.md")}| R1.9 | lost | not started | flow-order |\n`);
+  const was = git(dir, "status", "--porcelain");
+  const look = update(dir);
+  assert.equal(look.status, 0, look.out);
+  assert.match(look.out, /Tried on a copy: \d+ new errors?, \d+ new warnings?/);
+  assert.match(look.out.split("New errors:")[1]?.split("\n\n")[0] ?? "", /no step shows R1\.9/, look.out);
+  assert.equal(git(dir, "status", "--porcelain"), was);
+
+  rmSync(join(dir, ".git"), { recursive: true });
+  assert.match(update(dir).out, /Not tried on a copy \(the project isn't in git/);
 });
 
 test("a storybook.mjs of the project's own is an unknown version, not an ancient one, and edited scripts are not called the update's errors", withHistory, (t) => {
