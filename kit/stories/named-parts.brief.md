@@ -14,7 +14,8 @@ stores_data: no
 epic: 35
 section: pages
 issues: [75]
-status: for approval
+status: approved
+prs: [76]
 version: 1
 ---
 
@@ -77,10 +78,13 @@ Starts from: Storybook › Design kit › Toast
 - Before this ships, Sonnet and Haiku each draw the same new story with and without named parts. If the screens aren't closer to the kit, or get worse, we stop and tell you.
 - On an approved story, the older part is marked only in the part's panel, not on the story's page.
 
+## Decided
+
+- D-50 A part the kit has marked fails the build when a story waiting for approval copies it by hand, unless the step gives a reason.
+
 ## Open
 
-- Approve this story, or tell me what to change.
-- Should a part copied by hand fail the build in stories that wait for your approval? Proposed: yes, for parts the kit has marked, unless the step gives a reason. A warning is easier to ignore, and copies are how screens drift from the kit.
+- Approved.
 
 ## Design review
 

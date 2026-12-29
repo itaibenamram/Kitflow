@@ -88,5 +88,19 @@
       "title": "ac0bbda3d192",
       "tools": "c4b70ccfef11"
     }
+  },
+  "storybook@6": {
+    "look": "6aa17f29a5ad",
+    "slots": {
+      "group": "412fe5498606",
+      "more": "27288b28bd65",
+      "nav": "74b37dcb65c1",
+      "needs": "8b16481c20d9",
+      "over": "465c6f7db926",
+      "page": "87c39437a76f",
+      "stories": "150b79eed807",
+      "title": "59c94c686024",
+      "tools": "26a3b5dd120f"
+    }
   }
 }
