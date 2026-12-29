@@ -2,7 +2,7 @@
 // in a real browser, and the storybook's sidebar, which can be dragged wider or narrower.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, rmSync } from "node:fs";
+import { readdirSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -170,4 +170,11 @@ test("text keeps off the window's edges and nothing scrolls sideways, in briefs 
       await tab.close();
     }
   }
+});
+
+test("a style file that is gone by the time the build looks at it doesn't stop the build", (t) => {
+  const dir = made(t);
+  symlinkSync(join(dir, "gone.css"), join(dir, "app.css"));
+  const r = run(dir, "build.mjs");
+  assert.equal(r.status, 0, r.out);
 });

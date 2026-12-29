@@ -660,8 +660,10 @@ function findStyle(kitDir) {
       if (left-- < 0) return;
       const at = join(dir, n.name);
       if (n.isDirectory()) { if (depth < 6 && !/^(\.|node_modules$|dist$|build$|out$|coverage$|vendor$|public$|static$|tests?$|fixtures$|examples$)/.test(n.name)) walk(at, depth + 1); }
-      else if (n.name.endsWith(".css") && !n.name.endsWith(".min.css") && statSync(at).size < 1e6) {
-        const values = [...readApp([{ css: readFileSync(at, "utf8") }]).values.entries()];
+      else if (n.name.endsWith(".css") && !n.name.endsWith(".min.css")) {
+        let css = ""; // a file that can't be read, or is gone by now, is no reason to stop a build for a hint
+        try { if (statSync(at).size < 1e6) css = readFileSync(at, "utf8"); } catch { continue; }
+        const values = [...readApp([{ css }]).values.entries()];
         if (values.length >= 3 && values.some(([k, v]) => v.light && (kindOf(k, v.light) === "color" || BARE.test(v.light)))) found.push(at);
       }
     }
