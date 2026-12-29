@@ -977,6 +977,9 @@ document.addEventListener('click',e=>{
   const el=e.target;
   if(el.closest('[data-find]')){openPal();return}
   if(el.closest('[data-close]')){e.preventDefault();closePal();return}
+  // A hit that is open already changes no address, so nothing else would close the search.
+  const same=el.closest('a.sb-hit');
+  if(same&&same.getAttribute('href')===location.hash&&(same.dataset.table||!Object.keys(same.dataset).length)){e.preventDefault();closePal();return}
   const sc=el.closest('[data-scope]');
   if(sc){scope=sc.dataset.scope;find();q.focus();return}
   const hg=el.closest('[data-hg]');

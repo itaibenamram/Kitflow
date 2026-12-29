@@ -256,6 +256,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
   const names = [...tables.keys()];
   const plainOf = new Map();
   for (const t of tables.values()) for (const k of [t.name, t.plain || readable(t.name)]) plainOf.set(k.toLowerCase(), plainOf.has(k.toLowerCase()) && plainOf.get(k.toLowerCase()) !== t.name ? null : t.name);
+  const columnNames = new Set([...tables.values()].flatMap((t) => t.columns.map((c) => c.name)));
   const used = new Map();
   const report = [];
   for (const s of stories) {
@@ -269,6 +270,9 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     for (const n of [...mine.keys()]) for (const c of tables.get(n).columns) if (c.refTable && (tables.get(n).changes.some((x) => x.story === s.slug && x.did === "created") || c.plannedBy === s.slug)) add(c.refTable, "its table points to it");
     const words = brief.replace(/^---\n[\s\S]*?\n---/, "").replace(/^## Design review[\s\S]*?(?=^## |$(?![\s\S]))/m, "");
     for (const n of namedIn(raw, words, names)) add(n, "named in it");
+    // A code word one letter off a table's name (return for returns): the author meant the table, or the plan has it wrong.
+    const look = [...new Set(codeWords(raw, words))].filter((w) => !tables.has(w) && !columnNames.has(w)).map((w) => [w, names.find((n) => oneOff(w, n))]).filter(([w, n]) => n && !mine.has(n) && w);
+    if (SETTLED.includes(s.status)) for (const [w, n] of look) warnings.push(`${s.slug}: ${w} is neither planned nor built. Did you mean ${n}?`);
     const drawn = [];
     for (const m of raw.matchAll(/<pre[^>]*class="[^"]*\bmodel\b[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi)) {
       const d = parseModel(m[1]);
@@ -320,7 +324,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     }
     // The hand-drawn diagram goes once the real tables say all it did.
     if (roles.size) used.set(s.slug, { roles, steps, lines, replaces: written || (drawn.length > 0 && drawn.every(Boolean)) });
-    report.push({ slug: s.slug, status: s.status, tables: roles.size, written, page: opens.length > 0 });
+    report.push({ slug: s.slug, status: s.status, tables: roles.size, look: look.length > 0, written, page: opens.length > 0 });
   }
 
   // Areas: a file each, then the reader's, then the ones tables name. Past twelve, the smallest go into one.
@@ -360,6 +364,10 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
   return { tables, areas, links: shown ? links : [], used, stories: bySlug, unnamed, report, errors, warnings, from: (schema?.from ?? []).map((f) => f.dir), readable: !!schema };
 }
 
+// Singular and plural of the same word, as English writes them.
+const oneOff = (a, b) => { const [s, l] = a.length < b.length ? [a, b] : [b, a]; return s.length > 3 && (l === `${s}s` || l === `${s}es` || (s.endsWith("y") && l === `${s.slice(0, -1)}ies`)); };
+const codeWords = (raw, words) => [...raw.matchAll(/<code[^>]*>\s*([a-z][a-z0-9_]*)\s*<\/code>/g), ...words.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]);
+
 function near(name, options) {
   const [best] = closest(name, options.map((o) => ({ o, names: [o] })), 1);
   return best ? `. Did you mean ${best.o}?` : "";
@@ -389,14 +397,16 @@ export function pathsTo(m, t, max = 4) {
 export function modelNotes(m) {
   if (!m || m.empty) return [];
   const planned = [...m.tables.values()].filter((t) => !t.built).length, built = m.tables.size - planned;
-  const out = [`data model: ${built ? `${count(built, "table")}${planned ? ` and ${planned} planned` : ""}, ${count(m.areas.size, "area")}, read from ${m.from.join(", ")}` : `${count(planned, "planned table")}, no code to read yet`}`];
+  const kinds = new Set([...m.tables.values()].filter((t) => t.built).map((t) => t.kind));
+  const declared = built && m.links.length && !m.links.some((l) => l.proof.includes("foreign key"));
+  const out = [`data model: ${built ? `${count(built, kinds.size === 1 ? [...kinds][0] : "table")}${planned ? ` and ${planned} planned` : ""}, ${count(m.areas.size, "area")}, read from ${m.from.join(", ")}${declared ? "; links declared by the reader" : ""}` : `${count(planned, "planned table")}, no code to read yet`}`];
   for (const t of m.tables.values()) for (const c of t.columns) if (c.differs) out.push(`differs  ${t.name}.${c.name}: ${c.differs}`);
   if (m.unnamed.length) out.push(`no plain name yet: ${m.unnamed.slice(0, 12).join(", ")}${m.unnamed.length > 12 ? ` and ${m.unnamed.length - 12} more` : ""}`);
   const old = m.report.filter((r) => r.page && SETTLED.includes(r.status) && !r.written);
   if (old.length) {
     const by = (f) => old.filter(f).map((r) => r.slug);
     out.push(`${count(old.length, "story", "stories")} with nothing marked by hand, none edited`);
-    for (const [what, slugs] of [["show their data", by((r) => r.tables)], ["built as before", by((r) => !r.tables)]]) if (slugs.length) out.push(`  ${String(slugs.length).padStart(3)} ${what}: ${slugs.join(", ")}`);
+    for (const [what, slugs] of [["show their data", by((r) => r.tables && !r.look)], ["need a look", by((r) => r.look)], ["built as before", by((r) => !r.tables && !r.look)]]) if (slugs.length) out.push(`  ${String(slugs.length).padStart(3)} ${what}: ${slugs.join(", ")}`);
   }
   return out;
 }

@@ -1,6 +1,7 @@
 // The storybook in a real browser: the Relay example at 1280×800 and on a 390×844 phone (story K1).
 // Needs Playwright; where it isn't installed, these are skipped rather than failed.
 import { build as buildKit, madeUpKit } from "./made-up-kit.mjs";
+import { run, shop } from "./made-up-shop.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -567,5 +568,95 @@ test("phone: the drawer has the kit's sections as 44px rows, a part fills the sc
       await page.goto(url.replace("index.html", f));
       assert.equal(await sideways(), 0, f);
       assert.ok((await page.$eval(".kit-home", (a) => a.getBoundingClientRect().height)) >= 44);
+    }
+  }));
+
+// ---- the data model, in a made-up shop's storybook ----
+
+async function openShop(viewport, fn) {
+  const dir = shop();
+  assert.equal(run(dir, "schema.mjs").status, 0);
+  const b = run(dir, "build.mjs");
+  assert.equal(b.status, 0, b.out);
+  const browser = await chromium.launch(), errors = [];
+  try {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", (e) => errors.push(e.message));
+    const url = pathToFileURL(join(dir, "kit/index.html")).href;
+    await page.goto(`${url}#flow-send-something-back`);
+    await fn(page, url, await frameOf(page));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(dir, { recursive: true });
+  }
+}
+const sideways = (f) => f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test("desktop: pointing at a table lights its lines back to the start and on to the end, and moving on never blinks (K13.2)", { skip }, () =>
+  openShop({ width: 1280, height: 900 }, async (page, url, frame) => {
+    const at = (n) => frame.locator(`.kd-chain .kd-node[data-n="${n}"]`);
+    await at("order_items").scrollIntoViewIfNeeded();
+    // Every time the picture goes dark is written down, so a blink between two tables can't hide.
+    await frame.evaluate(() => { const box = document.querySelector(".kd-chain"); window.dark = 0; new MutationObserver(() => { if (window.on && !box.classList.contains("lit")) window.dark++; if (box.classList.contains("lit")) window.on = true; }).observe(box, { attributes: true, attributeFilter: ["class"] }); });
+    await at("order_items").hover();
+    const hit = () => frame.evaluate(() => [...document.querySelectorAll(".kd-chain .kd-node.hit")].map((x) => x.dataset.n).sort());
+    assert.deepEqual(await hit(), ["order_items", "orders", "return_items", "stock_moves"]);
+    const boxes = [await at("order_items").boundingBox(), await at("return_items").boundingBox()];
+    const mid = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+    await page.mouse.move(...mid(boxes[0]));
+    await page.mouse.move(...mid(boxes[1]), { steps: 25 });
+    assert.ok((await hit()).includes("returns"));
+    assert.equal(await frame.evaluate(() => window.dark), 0);
+    assert.deepEqual([await at("order_items").boundingBox(), await at("return_items").boundingBox()], boxes, "nothing moves");
+  }));
+
+test("desktop: search finds a table by its plain or real name and a field, opens it over the page, and going to another story and back keeps the place and the table (K13.6)", { skip }, () =>
+  openShop({ width: 1280, height: 900 }, async (page, url, frame) => {
+    await frame.evaluate(() => document.querySelector("#data").scrollIntoView());
+    await page.waitForTimeout(150);
+    const top = await frame.evaluate(() => scrollY);
+    assert.ok(top > 0);
+    const panel = page.locator("#sb-part .kd-panel, .kd-panel").first();
+    for (const [words, title, key] of [["returned items", "Returned items"], ["return_items", "Returned items"], ["money back to", "Refunds", "ArrowDown"]]) {
+      await page.locator("body").press("/");
+      await page.keyboard.type(words);
+      await page.waitForTimeout(100);
+      if (key) await page.keyboard.press(key);
+      await page.keyboard.press("Enter");
+      await panel.locator("h3", { hasText: title }).waitFor();
+      assert.equal(await (await frameOf(page)).evaluate(() => scrollY), top, "the story stays where it was");
+    }
+    await panel.locator('[data-table="payments"]').first().click();
+    await panel.locator("h3", { hasText: "Payments" }).waitFor();
+    await panel.locator('a[href*="check-out-on-one-page"]').first().click();
+    await page.waitForFunction(() => location.hash.includes("check-out-on-one-page"));
+    await page.goBack();
+    await page.waitForFunction(() => location.hash.includes("send-something-back"));
+    await panel.locator("h3", { hasText: "Payments" }).waitFor();
+    await page.waitForTimeout(300);
+    assert.ok(Math.abs((await (await frameOf(page, "send-something-back.html")).evaluate(() => scrollY)) - top) < 2, "back at the same place");
+  }));
+
+test("phone: the data is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways (K13.9)", { skip }, () =>
+  openShop({ width: 390, height: 844 }, async (page, url, frame) => {
+    const small = (f, box) => f.evaluate((sel) => [...document.querySelectorAll(`${sel} a, ${sel} button`)].filter((x) => x.checkVisibility() && !x.closest("p") && x.getBoundingClientRect().height < 43.5).map((x) => `${x.className} ${x.textContent.trim()} ${Math.round(x.getBoundingClientRect().height)}`), box);
+    const rows = await frame.evaluate(() => [...document.querySelectorAll("#data .kd-list [data-n]")].filter((x) => x.checkVisibility()).map((x) => x.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+    assert.ok(rows.length >= 7 && rows.every((r, i) => !i || r[0] >= rows[i - 1][1] - 0.5), "each table is under the one before it");
+    assert.equal(await sideways(frame), 0);
+    assert.deepEqual(await small(frame, "#data"), []);
+    assert.deepEqual(await small(frame, ".kd-screen"), []);
+    await frame.locator('.kd-list [data-n="order_items"]').click();
+    const sheet = page.locator(".kd-panel");
+    await sheet.waitFor();
+    await page.waitForTimeout(300);
+    const box = await sheet.boundingBox();
+    assert.ok(box.x <= 1 && box.width >= 388, "it is as wide as the phone");
+    assert.deepEqual(await small(page.mainFrame(), ".kd-panel"), []);
+    for (const h of ["#data", "#data/orders"]) {
+      await page.goto(`${url}${h}`);
+      await page.waitForTimeout(200);
+      assert.equal(await sideways(page), 0, h);
+      assert.deepEqual(await small(page.mainFrame(), ".kd-view:not([hidden])"), [], h);
     }
   }));

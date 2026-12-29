@@ -113,6 +113,7 @@ const lineOf = (words) => {
 
 const tables = files.flatMap(({ file, text }) => [...text.matchAll(/\/\*\* collection: (\w+) \*\/\s*export type \w+ = \{([\s\S]*?)\n\};/g)].map((m) => ({
   name: m[1],
+  kind: "collection",
   area: "notes",
   at: `${file}:${text.slice(0, m.index).split("\n").length}`,
   sql: m[0],
