@@ -19,6 +19,8 @@ kit/
   parts.mjs           copied from the plugin, don't edit (the kit's parts by name)
   search.mjs          copied from the plugin, don't edit (the storybook's search)
   model.mjs           copied from the plugin, don't edit (the data model: tables, links, which story made what)
+  read-sql.mjs        copied from the plugin, don't edit (reads the schema from SQL files)
+  read-drizzle.mjs    copied from the plugin, don't edit (reads it through the project's own Drizzle)
   model-page.mjs      copied from the plugin, don't edit (draws the data model)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan

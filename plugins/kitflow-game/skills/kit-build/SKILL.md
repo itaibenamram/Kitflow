@@ -20,7 +20,7 @@ The page contract (families, part ids, metadata, what each part shows) is in [ki
 1. **Copy the scripts** into `kit_dir` (default `kit/`). The plugin root is two folders above this skill.
    ```bash
    P=<plugin root>; mkdir -p kit/src kit/stories
-   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" "$P/assets/pages.mjs" "$P/assets/parts.mjs" "$P/assets/search.mjs" "$P/assets/model.mjs" "$P/assets/model-page.mjs" "$P/assets/ask.mjs" kit/
+   cp "$P/assets/build.mjs" "$P/assets/validate.mjs" "$P/assets/storybook.mjs" "$P/assets/erd.mjs" "$P/assets/screens.mjs" "$P/assets/map.mjs" "$P/assets/story-page.mjs" "$P/assets/pages.mjs" "$P/assets/parts.mjs" "$P/assets/search.mjs" "$P/assets/model.mjs" "$P/assets/model-page.mjs" "$P/assets/read-sql.mjs" "$P/assets/read-drizzle.mjs" "$P/assets/ask.mjs" kit/
    cp "$P/assets/kit-render.mjs" "$P/assets/capture.mjs" "$P/assets/drift.mjs" "$P/assets/engine.mjs" kit/
    E=godot; mkdir -p kit/engines/$E   # the brief's engine: godot or three
    cp "$P/assets/engines/$E/engine.mjs" "$P/assets/engines/$E/drift.mjs" kit/engines/$E/

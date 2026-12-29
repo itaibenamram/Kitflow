@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:epic" content="62">
+<meta name="kit:issues" content="70">
+<title>Flow · Point Kitflow at your SQL files or Drizzle, and the data model stays true</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>Kitflow storybook</b></a><span class="chip line">kit v1.9 · flow 16</span>
+  <span class="grow"></span>
+  <span class="seg"><button data-width-set="1280">1280</button><button data-width-set="full">Full</button></span>
+  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Point Kitflow at your SQL files or Drizzle, and the data model stays true</h1><span class="grow"></span><span class="chip">kit v1.9 · flow 16</span></div>
+  <p class="story"><b>As a coding agent,</b> I write one line in the kit's settings that says where the schema is, and the build reads it from then on. I write no script for a project on SQL files or Drizzle, and nobody has to remember to read again after a change. <b>As a product owner,</b> I open the data model and it matches the code of that build, or it tells me why it can't.</p>
+  <ul class="roles"><li><b>Coding agent</b> writes the line, and sees after each change what differs from the plan</li><li><b>Product owner</b> opens a data model that matches the code</li></ul>
+  <p class="lede xs mute">No new screen: the data model page stays as it is. The project in the samples is made up.</p>
+
+<div class="ops" id="decisions">
+  <div class="ops-tile"><div class="k">Where it is set</div><div class="v">One line in kit.brief.md, beside the kit's other settings</div></div>
+  <div class="ops-tile"><div class="k">How Drizzle is read</div><div class="v">Its own tool prints the SQL; no database is contacted</div></div>
+  <div class="ops-tile"><div class="k">When it reads again</div><div class="v">At the next build after a watched file changed</div></div>
+  <div class="ops-tile"><div class="k">An unusual project</div><div class="v">Its own script wins, and can use the ready-made reader</div></div>
+</div>
+
+<section class="module" id="contract">
+<h2 class="sec-hd">Contract</h2>
+<table class="tbl">
+<tr><th>In kit.brief.md</th><th>What the build does</th></tr>
+<tr><td class="mono">schema: { sql: db/migrations }</td><td>Reads every .sql file in the folder, in the order of their numbers</td></tr>
+<tr><td class="mono">schema: { sql: db/schema.sql }</td><td>Reads one file that holds the whole schema</td></tr>
+<tr><td class="mono">schema: { drizzle: drizzle.config.ts }</td><td>Runs the project's own <span class="mono">drizzle-kit export</span> and reads the SQL it prints</td></tr>
+<tr><td class="mono">schema: off</td><td>Reads nothing, proposes nothing</td></tr>
+<tr><td>no line</td><td>Proposes one when the project has SQL migrations or a Drizzle config</td></tr>
+</table>
+<p>Both readers write the same <span class="mono">kit/map/schema.json</span> as before, so the pages, search and <span class="mono">ask.mjs</span> don't change.</p>
+<p>Drizzle is read through its own tool because reading the TypeScript as text breaks on helpers and imports, and the saved snapshots changed format in 1.0. The printed SQL is the same idea in both versions.</p>
+</section>
+
+<section class="module" id="edges">
+<h2 class="sec-hd">Edge cases</h2>
+<table class="tbl">
+<tr><th>When</th><th>Then</th></tr>
+<tr><td>A table made by a query, or by SQL put together as text</td><td>Listed as not read, with its file and line; nothing is guessed</td></tr>
+<tr><td>A migration has an undo half</td><td>The undo half is left out</td></tr>
+<tr><td>The path is wrong</td><td>The build fails and names the path</td></tr>
+<tr><td>Drizzle's packages aren't installed</td><td>A warning when there is a last read; an error when there is none</td></tr>
+<tr><td>The schema's paths are worked out by code in the Drizzle config</td><td>Every script of the project is watched</td></tr>
+<tr><td>Two sources in one project</td><td>Its own script</td></tr>
+</table>
+</section>
+
+<section class="module" id="code-hygiene">
+<h2 class="sec-hd">Code hygiene</h2>
+<p>Plain Node ES modules and no new package. One SQL reader serves both settings, and a project's own script can call it.</p>
+<pre class="code">core/assets/read-sql.mjs           NEW      SQL statements to today's tables, and what it could not read
+core/assets/read-drizzle.mjs       NEW      runs the project's drizzle-kit export, hands the SQL on, finds each table's line
+core/assets/model.mjs              changed  picks the reader, watches its files, proposes the line
+core/assets/validate.mjs           changed  checks the setting
+core/assets/build.mjs              changed  a read that failed says so once
+core/references/schema-reader.md   changed  the setting first; the long SQL example is gone, the reader took its place
+scripts/sync-core.mjs              changed  copies the two readers into each kit
+kit-build, kit-interview, kit-anatomy.md, README.md   changed  write the line in place of a script
+tests/readers.test.mjs             NEW      with Drizzle's two printed outputs in tests/fixtures/drizzle
+tests/made-up-shop.mjs             changed  the made-up shop uses the line</pre>
+<p>Migration: none. A project with its own <span class="mono">kit/schema.mjs</span> keeps working.</p>
+<p>Tests: <span class="mono">tests/readers.test.mjs</span> proves K16.1 to K16.9 with no network.</p>
+</section>
+
+<section class="module" id="left-out">
+<h2 class="sec-hd">Left out</h2>
+<ul><li>A live database. Nothing connects to one.</li><li>Prisma and other tools as settings of their own. A tool that keeps SQL migrations works with <span class="mono">sql:</span> already; one that doesn't uses a script.</li><li>Games, which stay as they are.</li></ul>
+</section>
+
+<div class="steps">
+<section class="step" data-from="A project with a kit, and a schema in SQL files or Drizzle" data-no-screen="the settings file, and the build an agent runs">
+<div class="surface pad col"><pre class="code">$ node kit/build.mjs
+note  this project has a schema: write "schema: { sql: db/migrations }" in kit.brief.md and the storybook shows
+      its data model ("schema: off" ends this note)
+
+# kit/kit.brief.md, one of the two
+schema: { sql: db/migrations }
+schema: { drizzle: drizzle.config.ts }
+
+$ node kit/build.mjs
+9 tables read from db/migrations, written to kit/map/schema.json
+data model: 9 tables and 1 planned, 5 areas, read from db/migrations</pre></div>
+<div class="cap"><span class="num">1</span><div><h3>One line in the settings</h3><p>When a project has SQL migrations or a Drizzle config and the kit has no line, the build proposes the line and reads nothing. Once it is there, the first build finds the tables and prints how many. <span class="mono">schema: off</span> ends the note.</p><div class="checks"><span class="check" data-check="K16.1">K16.1 with one line in the settings and no script, the build draws the data model from SQL files or from Drizzle</span><span class="check" data-check="K16.2">K16.2 a kit with neither the line nor a reader gets the line proposed when the project has SQL migrations or a Drizzle config, and nothing is read until it is added</span></div></div></div>
+</section>
+
+<section class="step" data-no-screen="the files the build reads, and its output">
+<div class="surface pad col"><pre class="code">-- db/migrations/0003_returns.sql
+CREATE TYPE return_reason AS ENUM ('too small', 'damaged');
+-- Something a customer is sending back
+-- story: send-something-back (J12.1)
+CREATE TABLE returns (
+  id uuid PRIMARY KEY,
+  order_id uuid NOT NULL REFERENCES orders(id),  -- the order it came from
+  reason return_reason NOT NULL
+);
+CREATE TABLE best_sellers AS SELECT * FROM order_items;</pre><pre class="code">returns
+  id        uuid           not null  key primary
+  order_id  uuid           not null  &gt; orders.id   the order it came from
+  reason    return_reason  not null                one of too small, damaged
+
+db/migrations/0003_returns.sql:10: not read: CREATE TABLE best_sellers AS SELECT * FROM order_items (its columns come from a query)</pre></div>
+<div class="cap"><span class="num">2</span><div><h3>SQL files</h3><p>A folder of migrations, or one file that holds the whole schema. The build works out today's tables from PostgreSQL, MySQL and SQLite, and lists each statement it could not read.</p><div class="checks"><span class="check" data-check="K16.3">K16.3 the SQL reader gives today's tables from Postgres, MySQL and SQLite files: types, enums, keys, links, defaults and rules</span><span class="check" data-check="K16.4">K16.4 every table statement that can't be read is listed with its file and line, and nothing is guessed</span></div></div></div>
+</section>
+
+<section class="step" data-no-screen="the files the build reads, and its output">
+<div class="surface pad col"><pre class="code">// src/db/schema.ts
+// Something a customer is sending back
+// story: send-something-back (J12.1)
+export const returns = pgTable("returns", {
+  id: uuid().primaryKey(),
+  orderId: uuid("order_id").notNull().references(() =&gt; orders.id), // the order it came from
+});</pre><pre class="code">$ node kit/build.mjs
+9 tables read from drizzle.config.ts, src/db/schema.ts, written to kit/map/schema.json
+
+$ node kit/ask.mjs table returns
+defined in   src/db/schema.ts:4</pre></div>
+<div class="cap"><span class="num">3</span><div><h3>Drizzle</h3><p>The build asks the project's own Drizzle to print today's schema and reads that. It works on 0.31 and 1.0, contacts no database, and each table still points to its line in the TypeScript file.</p><div class="checks"><span class="check" data-check="K16.5">K16.5 the same Drizzle schema gives the same tables on 0.31 and on 1.0</span><span class="check" data-check="K16.6">K16.6 reading Drizzle works with no database address set, and each table names its line in the TypeScript file</span></div></div></div>
+</section>
+
+<section class="step" data-no-screen="the build after the schema changed">
+<div class="surface pad col"><pre class="code">$ node kit/build.mjs
+db/migrations changed, so the data model was read again:
+9 tables read from db/migrations, written to kit/map/schema.json
+differs  return_items.quantity: planned integer, built smallint
+differs  return_items.received_at: built, not planned
+
+$ node kit/build.mjs          # Drizzle, and the schema has an error
+ERROR the data model still shows the last read: drizzle-kit export: bad thing in schema (src/db/schema.ts:21)
+
+$ node kit/build.mjs          # Drizzle, before npm install
+warn  the data model still shows the last read: drizzle-kit isn't installed here</pre></div>
+<div class="cap"><span class="num">4</span><div><h3>The schema changes</h3><p>The build watches the SQL files, or the TypeScript files behind Drizzle and what they import. After a change it reads again and lists each column that differs from the plan. When it can't read, the last good read stays: a schema with an error fails the build, and a checkout without its packages gets a warning.</p><div class="checks"><span class="check" data-check="K16.7">K16.7 a change in a watched file is read by the next build with no other command, and a column that differs from the plan is listed</span><span class="check" data-check="K16.8">K16.8 when Drizzle isn't installed or its schema has an error, the build says so in one line and keeps the last good read</span></div></div></div>
+</section>
+
+<section class="step" data-no-screen="a script an agent writes for one project">
+<div class="surface pad col"><pre class="code">// kit/schema.mjs: the SQL files, and one link no key declares.
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { sources, writeSchema } from "./model.mjs";
+import { readSql } from "./read-sql.mjs";
+
+const kitDir = dirname(fileURLToPath(import.meta.url));
+const from = [["db/migrations", ".sql"]];
+const { tables, missed } = readSql(sources(kitDir, ...from[0]));
+for (const m of missed) console.log(`${m.at}: not read: ${m.what}`);
+writeSchema(kitDir, { from, tables, links: [{ from: "products", to: "import_errors",
+  how: "is read from the old file", why: "src/import.ts:12" }] });</pre></div>
+<div class="cap"><span class="num">5</span><div><h3>An unusual project</h3><p>A project's own <span class="mono">kit/schema.mjs</span> wins over the line. It can start from the ready-made reader and add what no file declares.</p><div class="checks"><span class="check" data-check="K16.9">K16.9 a project's own kit/schema.mjs wins over the setting, and can call the ready-made reader and add links</span></div></div></div>
+</section>
+</div>
+
+<h2 class="sec-hd">What it needs</h2>
+<table class="needs"><tr><th>Check</th><th>What the agent gets</th><th>How it works now</th><th>Today</th></tr>
+<tr><td>K16.1</td><td>With one line in the settings and no script, the build draws the data model from SQL files or from Drizzle</td><td>A script of about 100 lines, written for each project</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.2</td><td>A kit with neither the line nor a reader gets the line proposed when the project has SQL migrations or a Drizzle config, and nothing is read until it is added</td><td>Nothing is proposed</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.3</td><td>The SQL reader gives today's tables from Postgres, MySQL and SQLite files: types, enums, keys, links, defaults and rules</td><td>A worked example to copy, with gaps: enums, named keys, backticks</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.4</td><td>Every table statement that can't be read is listed with its file and line, and nothing is guessed</td><td>The same, for what the example knows</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.5</td><td>The same Drizzle schema gives the same tables on 0.31 and on 1.0</td><td>No reader for Drizzle</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.6</td><td>Reading Drizzle works with no database address set, and each table names its line in the TypeScript file</td><td>No reader for Drizzle</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.7</td><td>A change in a watched file is read by the next build with no other command, and a column that differs from the plan is listed</td><td>Works for the files a script names</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.8</td><td>When Drizzle isn't installed or its schema has an error, the build says so in one line and keeps the last good read</td><td>No reader for Drizzle</td><td><span class="chip">not started</span></td></tr>
+<tr><td>K16.9</td><td>A project's own kit/schema.mjs wins over the setting, and can call the ready-made reader and add links</td><td>The script is the only way</td><td><span class="chip">not started</span></td></tr></table>
+
+<section id="decided"><h2 class="sec-hd">Decided</h2><ul><li><b>D-46</b> The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database</li></ul></section>
+</div>
+</body>
+</html>
