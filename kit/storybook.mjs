@@ -609,7 +609,7 @@ const post=(el,m)=>{try{el.contentWindow.postMessage(m,'*')}catch{}},toFrame=m=>
 // The last three pages stay loaded, so going back to one shows it as it was: its place, its opened rows.
 const frames=[{el:frame,file:'',used:0}];
 let used=0;
-const ready=f=>f.el.addEventListener('load',()=>{if(!f.file)return;post(f.el,{kitScheme:scheme});if(width)post(f.el,{kitWidth:width});if(f.y)post(f.el,{kitY:f.y});f.y=0});
+const ready=f=>f.el.addEventListener('load',()=>{if(!f.file)return;post(f.el,{kitScheme:scheme});if(here.part&&tableOf(here.part))post(f.el,{kitShown:tableOf(here.part).name});if(width)post(f.el,{kitWidth:width});if(f.y)post(f.el,{kitY:f.y});f.y=0});
 ready(frames[0]);
 const curFile=()=>frames.find(f=>f.el===frame).file;
 function openFile(file,hash,y){
@@ -652,6 +652,7 @@ const openTable=(name,el)=>{if(!KD||!KD.tables[name])return;if(panel.hidden){tab
 const wire=kdWire({open:openTable,onMode:v=>{frames.forEach(f=>post(f.el,{kitMode:v}));if(here.part&&tableOf(here.part))drawTable()},onTab:t=>{tab=t;drawTable(true)},onBack:()=>history.back()});
 function showPart(id){
   const p=id&&partOf(id),table=p&&tableOf(id);
+  wire.mark(table?table.name:'');frames.forEach(f=>post(f.el,{kitShown:table?table.name:''}));
   here.part=p?id:'';
   if(!p){panel.hidden=true;panel.innerHTML='';live=null;trail=[];return}
   panel.className=table?'sb-part kd-panel kd-c'+KD.areas[table.area].color:'sb-part';

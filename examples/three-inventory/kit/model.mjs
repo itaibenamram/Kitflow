@@ -8,15 +8,16 @@
 // loadModel() joins the three with the stories, compares planned with built, and refuses a link that has no proof.
 // model-page.mjs draws what it returns. Owns the verbs data, table and fields of ask.mjs.
 // Nothing here connects to a database or reads the app's code. Copied from the plugin, don't edit.
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parseModel } from "./erd.mjs";
 import { closest } from "./search.mjs";
 import { readBrief, SETTLED, text } from "./validate.mjs";
 
 export const AREAS_MAX = 12;
-const SCHEMA = "map/schema.json";
+const SCHEMA = "map/schema.json", READER = "schema.mjs";
 const WORDS = "src/model";
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
@@ -36,13 +37,46 @@ export function sources(kitDir, dir, ...endings) {
 
 const print = (files) => createHash("sha1").update(files.map((f) => `${f.file}\n${f.text.replace(/\r\n/g, "\n")}`).join("\n")).digest("hex").slice(0, 12);
 
-// Writes kit/map/schema.json. from: [[dir, ...endings]] as given to sources(), so the build can say when they changed.
+const readerPrint = (kitDir) => (existsSync(join(kitDir, READER)) ? print([{ file: READER, text: readFileSync(join(kitDir, READER), "utf8") }]) : "");
+const readSchema = (kitDir) => JSON.parse(readFileSync(join(kitDir, SCHEMA), "utf8"));
+
+// What changed since kit/map/schema.json was written: the folders it was read from, and the reader itself.
+function changedSince(kitDir, schema) {
+  const dirs = (schema?.from ?? []).filter((f) => print(sources(kitDir, f.dir, ...f.endings)) !== f.print).map((f) => f.dir);
+  const own = readerPrint(kitDir);
+  return own && schema?.reader !== own ? [...dirs, `kit/${READER}`] : dirs;
+}
+
+// Writes kit/map/schema.json. from: [[dir, ...endings]] as given to sources(), so the build knows when they changed.
+// The file is replaced in one move, and never by an empty one: a reader that suddenly finds nothing has lost its way.
 export function writeSchema(kitDir, { from, areas = [], tables, links = [] }) {
   const seen = from.map(([dir, ...endings]) => ({ dir, endings, print: print(sources(kitDir, dir, ...endings)) }));
-  const file = join(kitDir, SCHEMA);
+  const file = join(kitDir, SCHEMA), draft = `${file}.${process.pid}`;
+  let had = 0;
+  try { had = readSchema(kitDir).tables.length; } catch { /* the first read, or a file nobody can read */ }
+  if (had && !tables.length) throw new Error(`no table found in ${seen.map((f) => f.dir).join(", ")}, where the last read found ${had}; if that is right, delete kit/${SCHEMA}`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify({ from: seen, areas, tables, links }, null, 1)}\n`);
+  writeFileSync(draft, `${JSON.stringify({ from: seen, reader: readerPrint(kitDir), areas, tables, links }, null, 1)}\n`);
+  renameSync(draft, file);
   console.log(`${count(tables.length, "table")} read from ${seen.map((f) => f.dir).join(", ")}, written to kit/${SCHEMA}`);
+}
+
+// The build's first step: runs the project's reader when what it reads, or the reader itself, changed since the last
+// time. Returns what to print and what went wrong; after a failure the last good read stays as it was.
+export function refreshSchema(kitDir) {
+  const out = { lines: [], errors: [] };
+  if (!existsSync(join(kitDir, READER))) return out;
+  let changed = [];
+  try { changed = changedSince(kitDir, readSchema(kitDir)); if (!changed.length) return out; } catch { /* not read yet, or not readable: read it now */ }
+  const r = spawnSync(process.execPath, [join(kitDir, READER)], { cwd: join(kitDir, ".."), encoding: "utf8", timeout: 60000 });
+  for (const n of existsSync(join(kitDir, "map")) ? readdirSync(join(kitDir, "map")) : []) if (n === `schema.json.${r.pid}`) rmSync(join(kitDir, "map", n));
+  const said = (s) => (s ?? "").split("\n").map((l) => l.trimEnd()).filter(Boolean);
+  if (r.status === 0) out.lines.push(...(changed.length ? [`${changed.join(", ")} changed, so the data model was read again:`] : []), ...said(r.stdout), ...said(r.stderr));
+  else {
+    const all = said(r.stderr), why = r.error?.code === "ETIMEDOUT" ? "it ran for more than a minute" : all.find((l) => /^\S*Error\b/.test(l)) ?? all.at(-1) ?? `it ended with ${r.status ?? r.signal}`;
+    out.errors.push(`kit/${READER} failed, so the data model ${existsSync(join(kitDir, SCHEMA)) ? "still shows the last read" : "was not read"}: ${why.replace(/^Error: /, "")}. Run node kit/${READER} to see where`);
+  }
+  return out;
 }
 
 // ---- src/model/<area>.md ----
@@ -181,7 +215,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
   const errors = areaFiles.flatMap((a) => a.errors), warnings = [];
   let schema = null;
   if (existsSync(file)) {
-    try { schema = JSON.parse(readFileSync(file, "utf8")); } catch (e) { errors.push(`${SCHEMA}: not readable JSON (${e.message}); run node kit/schema.mjs`); }
+    try { schema = readSchema(kitDir); } catch (e) { errors.push(`${SCHEMA}: not readable JSON (${e.message}); run node kit/schema.mjs`); }
   }
   if (!schema && !areaFiles.some((a) => a.tables.length)) return errors.length ? { empty: true, errors, warnings } : null;
   const bySlug = new Map(stories.map((s) => [s.slug, s]));
@@ -390,9 +424,9 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     t.madeAt = t.changes.find((c) => c.did === "created")?.at || t.at;
   }
   const shown = (schema?.links ?? []).length + links.length;
-  const stale = (schema?.from ?? []).filter((f) => print(sources(kitDir, f.dir, ...f.endings)) !== f.print).map((f) => f.dir);
-  if (stale.length) warnings.push(`${stale.join(", ")} changed since the data model was read: run node kit/schema.mjs`);
-  return { tables, areas, links: shown ? links : [], used, stories: bySlug, unnamed, report, errors, warnings, from: (schema?.from ?? []).map((f) => f.dir), readable: !!schema };
+  const stale = schema ? changedSince(kitDir, schema) : [];
+  if (stale.length) warnings.push(`${stale.join(", ")} changed since the data model was read: run node kit/build.mjs, which reads it again`);
+  return { stale, tables, areas, links: shown ? links : [], used, stories: bySlug, unnamed, report, errors, warnings, from: (schema?.from ?? []).map((f) => f.dir), readable: !!schema };
 }
 
 // Singular and plural of the same word, as English writes them.
@@ -566,6 +600,15 @@ export const verbs = {
     },
   },
 };
+
+// An answer from before the last change to the schema says so, and sends the agent to the build first.
+for (const v of Object.values(verbs)) {
+  const run = v.run;
+  v.run = (args, kit) => {
+    const out = run(args, kit), stale = kit.data.model?.stale ?? [];
+    return stale.length ? { ...out, next: `node kit/build.mjs, then ask again: ${stale.join(", ")} changed since this was read` } : out;
+  };
+}
 
 const columnJson = (c) => ({ name: c.name, type: c.type, null: c.null, key: c.key || null, ref: c.ref || null, default: c.default || null, rule: c.rule || c.plannedRule || null, label: c.label, built: !!c.built, ...(c.differs ? { differs: c.differs } : {}) });
 

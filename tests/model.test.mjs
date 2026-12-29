@@ -212,11 +212,35 @@ test("a name that is neither planned nor built stops an open story, says the clo
   assert.doesNotMatch(out, /ERROR.*product is/);
 });
 
-test("the build says when the code changed since it was read", () => {
+test("the build reads the schema again when its files or the reader changed, and keeps the last read when that fails", () => {
   const dir = keep(shop());
-  build(dir);
+  const first = build(dir, { read: false });
+  assert.match(first, /7 tables read from db\/migrations/, "the first build reads by itself");
+  assert.doesNotMatch(build(dir, { read: false }), /read again|tables read/, "nothing changed, nothing read");
   put(dir, "db/migrations/0009_more.sql", "CREATE TABLE extra (id uuid PRIMARY KEY);\n");
-  assert.match(build(dir, { read: false }), /db\/migrations changed since the data model was read: run node kit\/schema\.mjs/);
+  assert.match(run(dir, "validate.mjs").out, /warn.*db\/migrations changed since the data model was read: run node kit\/build\.mjs/, "the check for CI writes nothing");
+  assert.equal(ask(dir, "table", "orders").lines.at(-1), "Next: node kit/build.mjs, then ask again: db/migrations changed since this was read");
+  const again = build(dir, { read: false });
+  assert.match(again, /db\/migrations changed, so the data model was read again:\n8 tables read/);
+  assert.doesNotMatch(again, /changed since/);
+  assert.ok(model(dir).tables.extra);
+
+  const script = read(dir, "kit/schema.mjs"), last = read(dir, "kit/map/schema.json");
+  put(dir, "kit/schema.mjs", `${script}\n// edited\n`);
+  assert.match(build(dir, { read: false }), /kit\/schema\.mjs changed, so the data model was read again/);
+  const kept = read(dir, "kit/map/schema.json");
+  assert.deepEqual(JSON.parse(kept).tables, JSON.parse(last).tables);
+
+  put(dir, "kit/schema.mjs", `throw new Error("cannot read line 3");\n`);
+  assert.match(build(dir, { read: false, ok: false }), /ERROR.*kit\/schema\.mjs failed, so the data model still shows the last read: cannot read line 3\. Run node kit\/schema\.mjs to see where/);
+  assert.equal(read(dir, "kit/map/schema.json"), kept);
+  assert.ok(model(dir).tables.extra, "the pages keep the last read");
+
+  put(dir, "kit/schema.mjs", `${script}\n// edited\n`);
+  rmSync(join(dir, "db/migrations"), { recursive: true });
+  assert.match(build(dir, { read: false, ok: false }), /no table found in db\/migrations, where the last read found 8/);
+  assert.equal(read(dir, "kit/map/schema.json"), kept);
+  assert.deepEqual(readdirSync(join(dir, "kit/map")).filter((n) => n.startsWith("schema")), ["schema.json"], "no half-written file");
 });
 
 test("the same page comes from SQL, a store with no foreign keys, a game's save file, or plans alone (K13.12)", () => {

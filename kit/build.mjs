@@ -13,7 +13,7 @@ import { cssClasses, noteApproved, readScreens, screenPage } from "./screens.mjs
 import { readPage, srcPages } from "./pages.mjs";
 import { kitPage, partNameProblems, readKit, skeleton } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
-import { modelNotes } from "./model.mjs";
+import { modelNotes, refreshSchema } from "./model.mjs";
 import { pageData } from "./model-page.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
@@ -120,6 +120,9 @@ let kitHtml = ""; // written after the stories are read: it says where each part
 const checkRows = readChecks(here);
 const facts = proof?.facts ?? gitFacts(here);
 const checkWord = (id) => (checkRows.has(id) ? proof?.proofs.get(id)?.state ?? checkRows.get(id).status : undefined);
+// The schema first, so that every page and every check below stands on today's tables.
+const reading = refreshSchema(here);
+fail.push(...reading.errors);
 mkdirSync(join(here, "stories"), { recursive: true });
 registerChecks();
 const names = storyNames();
@@ -236,7 +239,7 @@ const result = validate(here);
 result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
 if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...index.model.warnings); }
-for (const line of modelNotes(model)) console.log(line);
+for (const line of [...reading.lines, ...modelNotes(model)]) console.log(line);
 if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);
 process.exit(result.errors.length ? 1 : 0);

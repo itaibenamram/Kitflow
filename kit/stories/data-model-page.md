@@ -218,11 +218,12 @@ flowchart LR
 | --- | --- |
 | No reader yet | Only planned tables show, and the page says so |
 | A table rebuilt under a temporary name | Shown once, under its real name |
+| A column came out different, and you read in the simple view | The panel says how many did, and that the technical view shows how |
 | A column renamed after the plan | Planned and built both show until the story is revised |
 | Two tables that drive each other | One line with an arrow at both ends |
 | An area with more than 30 tables | The linked ones show; the rest fold into one row |
 | A story opened alone, away from the storybook | Its own tables open; names further away are text, not links |
-| The code changed since the last read | The build says which files, and to run the reader |
+| The code changed since the last read | The build reads it again by itself. If the reader fails, the build says why and keeps the last good read |
 
 ## Code hygiene
 

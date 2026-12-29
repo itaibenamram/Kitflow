@@ -1,6 +1,6 @@
 # The schema reader
 
-Kitflow doesn't know databases. Each project has one small script, `kit/schema.mjs`, that reads the schema from the code and writes `kit/map/schema.json`. An agent writes it once, and runs it again when the schema changes: `node kit/schema.mjs && node kit/build.mjs`. The build says when the files it read have changed since.
+Kitflow doesn't know databases. Each project has one small script, `kit/schema.mjs`, that reads the schema from the code and writes `kit/map/schema.json`. An agent writes it once. After that `node kit/build.mjs` runs it by itself whenever the files it reads, or the reader, changed since the last time, so nobody has to remember. When the reader fails, the build says why and keeps the last good read. `validate.mjs`, for CI, only reads: it warns that the committed copy is behind.
 
 The reader never connects to a database and never runs the app. It reads files.
 
@@ -23,7 +23,7 @@ Rules for a reader:
 - **End with today's schema.** Migrations run in order: an added column joins its table, a dropped table goes, a table rebuilt under a temporary name appears once, under its real name.
 - **Areas** come from what the project already has: a database schema, a folder or a name's first word. At most twelve.
 - **Stories:** most projects name the story, check or decision in a comment or a file name. Read that; it answers where a table started.
-- **Keep it short.** If the tool can print its own schema (`prisma`, `drizzle-kit`, `sqlite3 .schema`), save that print in the repo and read it.
+- **Keep it short.** If the tool can print its own schema (`prisma`, `drizzle-kit`, `sqlite3 .schema`), save that print in the repo and read it. The build sees changes in the print, not in the source it came from, so make the print again when that changes.
 
 ## SQL migrations
 

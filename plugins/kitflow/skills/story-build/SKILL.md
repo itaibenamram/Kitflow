@@ -65,7 +65,7 @@ The agent that implements an approved story moves it along, in the brief only (t
 - **A story built across several PRs.** Keep it `in development` and add each PR to `prs` as it opens. While it is in development the gate holds only checks marked done (a check whose Evidence names a `PR #N` that hasn't merged waits for it); checks left `not started` or `partly` are still to build. Never move a story back to `approved` to get past the gate: that hides what already shipped.
 - **Bring the app's screens up to date in the same pull request,** once every check is done (the build asks). For each base screen the story changed, write the screen as it is now in the next version (`room.v2.html`), and say so in the brief: `screens_after: { room: 2 }`, or `{ room: same }` when only the story's example content differed. The next story starts from it.
 - **Shipped marks itself.** Before the merge, bring each check's status in `checks.md` up to date and prove it. Once every PR in `prs` has merged and every check is done, the next build shows the story as `shipped`; the brief can stay `in development`. Never open a pull request to say so.
-- **When the schema changes,** run `node kit/schema.mjs` before the build. It puts what was built beside what the story planned and prints each column that `differs`: change the code, or reopen the story.
+- **When the schema changes,** run the build. It reads the schema again by itself, puts what was built beside what the story planned and prints each column that `differs`: change the code, or reopen the story.
 - If the code has to differ from the story, stop and reopen the story (**kitflow:story-revise**, step 3a) before shipping something the story doesn't say.
 
 ## Quick reference

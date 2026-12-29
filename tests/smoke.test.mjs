@@ -638,11 +638,17 @@ test("desktop: search finds a table by its plain or real name and a field, opens
     await panel.locator("h3", { hasText: "Payments" }).waitFor();
     await page.waitForTimeout(300);
     assert.ok(Math.abs((await (await frameOf(page, "send-something-back.html")).evaluate(() => scrollY)) - top) < 2, "back at the same place");
+    const open = async () => (await frameOf(page, "send-something-back.html")).evaluate(() => [...document.querySelectorAll(".kd-chain .open")].map((x) => x.dataset.n));
+    assert.deepEqual(await open(), ["payments"], "the open table is outlined in the story");
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
+    await page.waitForTimeout(150);
+    assert.deepEqual(await open(), []);
   }));
 
 test("phone: the data is one column, a table opens as a sheet, every control is 44px tall and nothing scrolls sideways (K13.9)", { skip }, () =>
   openShop({ width: 390, height: 844 }, async (page, url, frame) => {
-    const small = (f, box) => f.evaluate((sel) => [...document.querySelectorAll(`${sel} a, ${sel} button`)].filter((x) => x.checkVisibility() && !x.closest("p") && x.getBoundingClientRect().height < 43.5).map((x) => `${x.className} ${x.textContent.trim()} ${Math.round(x.getBoundingClientRect().height)}`), box);
+    const small = (f, box) => f.evaluate((sel) => [...document.querySelectorAll(`${sel} a, ${sel} button`)].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height < 43.5).map((x) => `${x.className} ${x.textContent.trim()} ${Math.round(x.getBoundingClientRect().height)}`), box);
     const rows = await frame.evaluate(() => [...document.querySelectorAll("#data .kd-list [data-n]")].filter((x) => x.checkVisibility()).map((x) => x.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
     assert.ok(rows.length >= 7 && rows.every((r, i) => !i || r[0] >= rows[i - 1][1] - 0.5), "each table is under the one before it");
     assert.equal(await sideways(frame), 0);
