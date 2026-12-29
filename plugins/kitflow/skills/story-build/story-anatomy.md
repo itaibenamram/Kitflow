@@ -132,7 +132,7 @@ A story approved before this rule is counted in one line and its next version mu
 
 Two modules are required, and the build checks them:
 
-- **`data-model`** when the brief says `stores_data: yes`: a diagram (see Data model below).
+- **`data-model`** when the brief says `stores_data: yes` and no step names its tables: a diagram (see Data model below).
 - **`code-hygiene`** on every blueprint and delta: where the code lives and the rules it follows (the repo's `AGENTS.md` or `CLAUDE.md`), every file it adds, changes or removes (`NEW`, `REMOVED`, one line on each), the migration when it stores data (or "no schema change"), and the tests that prove the checks. The build fails when it names no files or says nothing about tests. Older titles ("Files touched", "File layout", "Implementation areas") still count; use `id="code-hygiene"` for new pages.
 
 An approved flow written before these rules gets a warning, and its next version must pass.
@@ -150,7 +150,15 @@ Create a missing file with its heading (`# Checks`, `# Decisions` or `# Epics`) 
 
 ## Data model
 
-The data model is always a diagram, never indented text or a schema in `pre.code`. Write it as things and links in `<pre class="model">`, and the build draws it as an SVG (`.erd`) and puts a Mermaid diagram in the markdown twin. A Data model section with text in it fails the build.
+**In a kit with a data model** (`kit/map/schema.json`, or planned tables in `kit/src/model/`), a story names what is behind its screens and the build draws the rest: the picture under the strip, a numbered list beside each screen, and a panel for each table.
+
+- `data-tables="returns, return_items"` on a step: the tables behind it. `!orders` takes one away that the build found by mistake.
+- `data-col="return_items.quantity"` on the element that shows or fills in a column. Each gets its number by itself.
+- `<section class="module" id="data-model" data-tables="…">` names tables no step shows. Its hand-drawn diagram goes once the build finds every table in it.
+- A name that is neither planned nor built fails an open story, with the closest name; in an approved one it only warns.
+- Tables the story adds are written in `kit/src/model/<area>.md` (`../../references/schema-reader.md`, Plain names and areas), never on the page.
+
+**In a kit without one,** the data model is a diagram, never indented text or a schema in `pre.code`. Write it as things and links in `<pre class="model">`, and the build draws it as an SVG (`.erd`) and puts a Mermaid diagram in the markdown twin. A Data model section with text in it fails the build.
 
 ```html
 <section class="module" id="data-model">

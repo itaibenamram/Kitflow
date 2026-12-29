@@ -16,7 +16,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.32.0";
+export const KITFLOW_VERSION = "0.33.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -644,7 +644,7 @@ const partOf=id=>tableOf(id)?{id,name:tableOf(id).plain}:D.parts.find(p=>p.id===
 // press back, or the browser's, returns to the one before.
 let trail=[],tab='why';
 function drawTable(top){const b=panel.querySelector('.kd-pb'),y=b&&!top?b.scrollTop:0,n=trail[trail.length-1],f=panel.contains(document.activeElement)&&document.activeElement,k=f&&(f.dataset.kdTab?'[data-kd-tab="'+f.dataset.kdTab+'"]':f.dataset.kdMode?'[data-kd-mode="'+f.dataset.kdMode+'"]':'');
-  const same=panel.dataset.table===n;panel.dataset.table=n;
+  const same=panel.dataset.open===n;panel.dataset.open=n;
   panel.innerHTML=kdPanel(KD,n,{tab,tech:wire.tech(),back:trail[trail.length-2],slug:here.slug});
   if(same&&y)panel.querySelector('.kd-pb').scrollTop=y;
   const to=k&&panel.querySelector(k);if(to)to.focus({preventScroll:true});else if(f)panel.focus({preventScroll:true})}
@@ -968,6 +968,7 @@ document.addEventListener('keydown',e=>{
   if(t&&t.matches&&t.matches('[data-fold-head][role="button"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(t.closest('[data-fold]'));return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();openPal()}
+  else if((e.key==='n'||e.key==='N')&&route==='page')toFrame({kitFlip:true});
   else if(e.key==='['){e.preventDefault();fold(!document.body.classList.contains('sb-folded'))}
   else if(e.key==='Escape'&&closePart())e.preventDefault();
   else if(e.key==='Escape'){if(document.body.classList.contains('sb-nav'))closeNav();else if(route==='map'&&picked)location.hash='#map'}

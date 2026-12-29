@@ -502,7 +502,7 @@ const show=(name,el)=>{const go=()=>{if(!panel){panel=document.createElement('as
 if(!panel.contains(el)){trail=[];last=el;tab='why'}if(trail[trail.length-1]!==name)trail.push(name);panel.hidden=false;draw();panel.focus({preventScroll:true})};
 if(window.KIT_DATA)go();else{const s=document.createElement('script');s.src='data-model.js';s.onload=go;document.head.append(s)}};
 const wire=kdWire({open:(n,el)=>inSb?up({kitTable:n}):show(n,el),onMode:v=>inSb?up({kitMode:v}):panel&&!panel.hidden&&draw(),onTab:t=>{tab=t;draw()},onBack:()=>{trail.pop();draw()}});
-addEventListener('message',e=>{const d=e.data||{};if(d.kitMode)wire.mode(d.kitMode==='tech'?'tech':'simple');if(typeof d.kitMarks==='boolean')setMarks(d.kitMarks)});
+addEventListener('message',e=>{const d=e.data||{};if(d.kitMode)wire.mode(d.kitMode==='tech'?'tech':'simple');if(typeof d.kitMarks==='boolean')setMarks(d.kitMarks);if(d.kitFlip&&tog)flip()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&close())e.preventDefault()});
 })();
 </script>`;

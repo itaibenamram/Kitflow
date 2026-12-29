@@ -87,15 +87,15 @@ Each part: its name, its rule, then its markup as tags and classes, `a.b(c + d Ã
 
 ## Data model
 
-- The chain: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.
+- **What drives what** (`dm-chain`): The chain: tables read left to right by what drives what. Color says which area a table belongs to and nothing else, and the area's icon always stands with it. The table pointed at lights its lines both ways and the rest fades. On a phone the same order is a list, and each table says what drives it.
   `.col(.dm-head(span.dm-count Ã—2) + .dm-chain.dm-c5.lit(svg.dm-lines + a.dm-node.dm-1.hit(span.t(span.dm-sq.dm-1(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.hit(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-3.to.on(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by) + a.dm-node.dm-5(span.t(span.dm-sq.dm-5(svg.i.sm) + span.nm) + span.by)) + .dm-list(a.dm-node.dm-3(span.t(span.dm-sq.dm-3(svg.i.sm) + span.nm) + span.by)))`
-- An area is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.
+- **Area** (`dm-area`): An area is a plain name, a sentence and a count. Areas stand above what they feed, at most twelve on the page.
   `.dm-map(a.dm-area.dm-1(span.h(span.dm-sq.dm-1.big(svg.i.sm) + span.n) + span.w) + a.dm-area.dm-3.to(span.h(span.dm-sq.dm-3.big(svg.i.sm) + span.n) + span.w + span.by) + a.dm-area.dm-6.mid(span.h(span.dm-sq.dm-6.big(svg.i.sm) + span.n) + span.w))`
-- The panel opens over the page and never moves it. On a phone it is a sheet from the bottom.
+- **Table panel** (`dm-panel`): The panel opens over the page and never moves it. On a phone it is a sheet from the bottom.
   `div(.dm-panel.dm-3(.dm-ph(.row(span.dm-sq.dm-3.big(svg.i.sm) + div(span.mono.xs.mute) + span.grow + span.ib(svg.i)) + .dm-tabs(span.on)) + .dm-pb(.dm-q(.dm-path(a.dm-tag.dm-3(span.dm-sq.dm-3(svg.i.sm)))) + .dm-q(.dm-dep(a(span.dm-sq.dm-5(svg.i.sm) + span.say) + a(span.no))))))`
-- Fields: the number on the row is the number on the screen. No lines between them.
+- **Fields of a screen** (`dm-fields`): Fields: the number on the row is the number on the screen. No lines between them.
   `.dm-two(.dm-shot.ph(.pad(.dm-pin.dm-3.on(span.input + span.dm-num))) + .dm-fields.dm-3(.h(span.dm-sq.dm-3(svg.i.sm) + span.new.r) + .dm-f.on(span.mono + span.dm-num)))`
-- A column in the technical view. Amber means it came out different from what you approved.
+- **Column** (`dm-col`): A column in the technical view. Amber means it came out different from what you approved.
   `div(.dm-col(span.n + span.ty + span.x) + .dm-col.diff(span.n + span.ty + span.x))`
 
 ## Checks and decisions

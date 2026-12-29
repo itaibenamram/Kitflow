@@ -795,6 +795,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 4 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/30" target="_blank" rel="noopener">#30</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 1 connected story</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span></div>
 </header>
+
   <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset blueprint · for product owner, coding agent · stores data: no.</p>
 <h2 class="sec-hd">Story</h2>
 <p class="story">As a product owner asking for a new story, I hear before I approve it which earlier stories it builds on, changes or contradicts, with a quoted line from each as the reason. As a coding agent writing the brief, I get those links handed to me by a fresh agent that didn't see my reasoning, and I write them only once the owner approves.</p>
@@ -856,7 +857,7 @@ const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
 const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
-[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
 copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
 hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
 root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});

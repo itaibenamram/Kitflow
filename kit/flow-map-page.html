@@ -1059,7 +1059,7 @@ const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
 const shot=f.classList.contains('shot-frame'),w=shot?Math.max(f.scrollWidth,1):isPhone?406:1280,hold=document.createElement('div'),copy=f.cloneNode(true);
-[copy,...all('*',copy)].forEach(e=>['id','name','data-check','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
+[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','tabindex'].forEach(a=>e.removeAttribute(a)));
 copy.style.width=w+'px';copy.style.maxWidth='none';copy.style.margin='0';copy.style.zoom='1';copy.style.border='0';copy.style.borderRadius='0';copy.style.boxShadow='none';
 hold.style.width=w+'px';hold.inert=true;hold.setAttribute('aria-hidden','true');hold.append(copy);
 root.classList.add('sp-on');box.replaceChildren(hold);const k=box.clientWidth/w;hold.style.transform='scale('+k+')';sizes.push({isPhone,h:copy.offsetHeight*k})});

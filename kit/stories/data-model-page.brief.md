@@ -23,12 +23,17 @@ sources:
   - A trial in Sunup's own storybook (2026-12-28), all 36 stories built with the data model inside; 22 got their data picture, 14 name no table and stayed as they were. It showed that lines from fields to a table don't fit real screens, that a closed row near the bottom of a story is never seen, and that a page must not carry the whole model
   - Itai (2026-12-28), "add it to the brief in pr64. then draw the real story and screens for me to approve", on the list of use cases
   - Itai (2026-12-28), on leaving the rename and remove simulation and the schema picture in a PR for later, "I agree with your recommendation. don't plan it only for Sunup - this is a tool used to develop any web system/game"
+  - Itai (2026-12-29), on the trial in Sunup, "it had some inconsistencies - but the idea is correct. I approve it. review rounds by opus 5.6"
   - Itai (2026-12-28) on the drawing, "I love the highlights of which data derives which components, we just need to ensure its toggleable" and "This needs to be agent natives. Meaning we want agents to want to use it more than users. So outputs by scripts, tools, reusable stuff"
 depends_on: [flow-map-page, flow-connected-stories, flow-visual-story-page, flow-verified-checks]
 stores_data: yes
 epic: 62
 issues: [63]
-status: for approval
+status: in development
+prs: [64]
+section: pages
+icon: copy
+screens_after: { storybook: 5, story: 4 }
 version: 1
 ---
 
@@ -48,7 +53,7 @@ The product drawn is made up: an online shop with 84 tables, and its story "Send
 4. **The whole product.** "Data model" in the sidebar starts with areas, not tables: a few cards in plain words, top down, with arrows to the areas they feed. The last row lists the tables no story explains. (K13.5)
 5. **Inside an area.** Its tables read the same way, with the tables outside it that drive them. Pointing at a table follows its lines to the start and to the end. (K13.2)
 6. **Find a table or a field.** The storybook's one search finds it by its plain or its real name and opens it over the page you are on. Going to another story and back returns to the same scroll, step and open table. (K13.6)
-7. **Technical.** The same panel with columns, types, null, keys, defaults, rules, the SQL, the code that reads and writes, and what proves each link. A planned table shows its planned columns; once the code has it, built stands beside planned and any difference is marked. The switch is remembered and keeps your place. (K13.8, K13.13)
+7. **Technical.** The same panel with columns, types, null, keys, defaults, rules, the SQL, where the code makes it, and what proves each link. A planned table shows its planned columns; once the code has it, built stands beside planned and any difference is marked. The switch is remembered and keeps your place. (K13.8, K13.13)
 8. **An agent asks before it builds.** Not a screen: the commands that print one story's tables, and everything that depends on one table. (K13.10, K13.14, K13.16)
 9. **An agent draws from the data, and checks it.** Not a screen: a step's fields as kit parts already tied to their columns, and the build, which checks plan against code and moves old stories over. A store with no foreign keys, a game with a save file and a product with no code get the same page. (K13.15, K13.11, K13.12)
 
@@ -69,7 +74,7 @@ Every screen has its phone version: one column in the same order, a table opens 
 - K13.11 an old story gets its data picture with no change to its source; one where no table is found is built exactly as before, and the build lists both
 - K13.12 the same page is drawn from a SQL schema, from a store with no foreign keys and from a game's save file; a product with none of them shows planned tables only
 - K13.13 one switch turns every table on the page from plain words to columns, types, keys and rules, is remembered, and keeps the place
-- K13.14 `ask.mjs table` prints everything that depends on a table: tables, stories, screens and files, the same lists as the panel
+- K13.14 `ask.mjs table` prints everything that depends on a table: tables, stories and screens, the same lists as the panel
 - K13.15 `ask.mjs fields` prints a step's fields as kit markup already tied to their columns, and the step's numbers and list come from it with nothing marked by hand
 - K13.16 every answer only reads, puts the result first, stops at about 60 lines and says how many are left out, has the same content with `--json`, and answers an unknown name with the closest ones and exit 1
 
@@ -84,8 +89,8 @@ Every screen has its phone version: one column in the same order, a table opens 
 
 ## Code hygiene
 
-- Added: `core/assets/model.mjs` (reads the schema file, finds a story's tables, compares planned with built, draws the chain, the panel and the page), `core/assets/ask.mjs` (one door for every question; the answers here come from `model.mjs`), `core/references/schema-reader.md` (how an agent writes the project's reader, with three worked ones: SQL migrations, a store with no foreign keys, a save file), `tests/model.test.mjs`, a schema for the Relay example.
-- Changed: `core/assets/build.mjs`, `core/assets/storybook.mjs` (the page, the sidebar row, search entries, back to where you were), `core/assets/story-page.mjs` (the block under the strip, the list in each step), `core/assets/validate.mjs`, `scripts/sync-core.mjs`, `story-anatomy.md`, the story skills (run the commands in place of reading migrations, name the tables, never redraw them), kit-build (writes the reader), `agents/story-reviewer.md`, `README.md`.
+- Added: `core/assets/model.mjs` (reads the schema file, finds a story's tables, compares planned with built), `core/assets/model-page.mjs` (draws the chain, the panel and the page), `core/references/schema-reader.md` (how an agent writes the project's reader, with three worked ones: SQL migrations, a store with no foreign keys, a save file), `tests/model.test.mjs`, `tests/made-up-shop.mjs` (a made-up shop that runs the reference's own readers; the Relay example has no code to read, so it keeps its hand-drawn diagram).
+- Changed: `core/assets/build.mjs`, `core/assets/ask.mjs` (three more verbs), `core/assets/search.mjs` (tables and fields), `core/assets/storybook.mjs` (the page, the sidebar row, search entries, back to where you were), `core/assets/story-page.mjs` (the block under the strip, the list in each step), `core/assets/validate.mjs`, `scripts/sync-core.mjs`, `story-anatomy.md`, the story skills (run the commands in place of reading migrations, name the tables, never redraw them), kit-build (writes the reader), `agents/story-reviewer.md`, `README.md`.
 - Kept as it is: `core/assets/erd.mjs`. A story with a hand-drawn diagram keeps it until its tables are found.
 - Tests: `tests/model.test.mjs` (K13.1, K13.3 to K13.5, K13.7, K13.8, K13.10 to K13.16) and `tests/smoke.test.mjs` at 1280 and 390 wide (K13.2, K13.6, K13.9).
 - Migration: none. No new package, no server; the pages open offline.
@@ -107,6 +112,7 @@ Every screen has its phone version: one column in the same order, a table opens 
 ## Left out
 
 - Later: trying a rename or a removal and seeing what it would hit; the schema change of a pull request as a picture with the story that asked for it.
+- Later: which files of code read or write a table. The approved drawing had them; left out of this version on 2026-12-29 as the coordinator's pick, not Itai's decision, because finding them is unreliable across languages. A later story can bring them back.
 - Later: how data moves and who writes it; private fields and who can see them; a column's history; cleaning up tables with no story and no use.
 - Lines from a field on a screen to its column. Real screens are too tall for them; the numbers do the job.
 - Made-up example rows. Someone would have to keep them true.
@@ -118,12 +124,16 @@ Every screen has its phone version: one column in the same order, a table opens 
 - The page is on once a kit has a schema file or a planned table; there is no new setting.
 - A table with no plain name shows its real name made readable, `order_items` as "Order items".
 
+## Decided
+
+- D-38: One command for all of Kitflow, `node kit/ask.mjs` and a verb; each module brings its own
+- D-39: The agent proposes plain names, one-line sentences and areas once, the owner checks them once, and the build lists tables added since with no name
+- D-40: A planned column that isn't in the code, or came out different, never fails the build; it shows on the column and in the build's list
+- D-41: Games get only the written example of a save file's reader, since the game bundle is frozen
+
 ## Open
 
-- One command for all of Kitflow? Proposed: `node kit/ask.mjs <verb> <name>`. This story adds data, table and fields; the other stories add theirs to the same command.
-- Who writes the plain names, the one-line sentences and the areas? Proposed: the agent proposes them once, you check them once, and the build lists tables added since with none.
-- Should a shipped story fail the build when a planned column isn't in the code? Proposed: no, the difference shows on the column and in the build's list.
-- Should the reader for games ship now? Proposed: only the written example of a save file, since the game bundle is frozen.
+None.
 
 ## Design review
 

@@ -61,6 +61,20 @@
       "title": "8495c46c17db"
     }
   },
+  "storybook@3": {
+    "look": "a5c292b02537",
+    "slots": {
+      "group": "eb1af7eda830",
+      "more": "3485916bc9d9",
+      "nav": "6003aa055e53",
+      "needs": "df07d64f788e",
+      "over": "f0d65158a959",
+      "page": "c30e25c0e16b",
+      "stories": "e758f2dc2654",
+      "title": "9ddcc8949331",
+      "tools": "90d97ebcd542"
+    }
+  },
   "storybook@4": {
     "look": "2033468c1ee4",
     "slots": {

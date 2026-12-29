@@ -23,7 +23,7 @@ const skip = !chromium && "playwright is not installed";
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   cpSync(join(root, "examples/relay"), dir, { recursive: true });
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -659,4 +659,64 @@ test("phone: the data is one column, a table opens as a sheet, every control is 
       assert.equal(await sideways(page), 0, h);
       assert.deepEqual(await small(page.mainFrame(), ".kd-view:not([hidden])"), [], h);
     }
+  }));
+
+test("desktop: one switch, or N, takes the marks off every screen and is remembered (K13.3)", { skip }, () =>
+  openShop({ width: 1280, height: 900 }, async (page, url, frame) => {
+    const marks = async (f) => f.evaluate(() => { const x = document.querySelector(".sp-steps [data-kd-n]"); const c = getComputedStyle(x, "::before"); return !document.documentElement.classList.contains("kd-off") && c.content !== "none" && c.display !== "none"; });
+    await frame.locator("#step-2").scrollIntoViewIfNeeded();
+    assert.equal(await marks(frame), true);
+    await page.locator("body").press("n");
+    await page.waitForTimeout(100);
+    assert.equal(await marks(frame), false, "N in the storybook");
+    await page.reload();
+    frame = await frameOf(page);
+    assert.equal(await marks(frame), false, "remembered");
+    const at = await frame.evaluate(() => scrollY);
+    await frame.locator(".kd-tog").first().click();
+    assert.equal(await marks(frame), true, "the switch");
+    assert.equal(await frame.evaluate(() => scrollY), at);
+    // A row and its mark light together.
+    await frame.locator('[data-kd-row="3"]').hover();
+    assert.deepEqual(await frame.evaluate(() => [...document.querySelectorAll(".kd-on")].map((x) => x.dataset.kdN || x.dataset.kdRow)).then((x) => [...new Set(x)]), ["3"]);
+  }));
+
+test("desktop: a table opens over the page without moving it, every name opens in the same panel, with one press back (K13.4)", { skip }, () =>
+  openShop({ width: 1280, height: 900 }, async (page, url, frame) => {
+    await frame.evaluate(() => document.querySelector("#data").scrollIntoView());
+    const place = () => frame.evaluate(() => [scrollY, document.querySelector("#data").getBoundingClientRect().width]);
+    const before = await place();
+    await frame.locator('.kd-chain [data-n="return_items"]').click();
+    const panel = page.locator(".kd-panel"), title = panel.locator("h3").first();
+    await panel.locator("h3", { hasText: "Returned items" }).waitFor();
+    for (const words of ["Where it started", "What drives it", "What depends on it"]) assert.ok(await panel.getByText(words).first().isVisible(), words);
+    await panel.locator('[data-table="stock_moves"]').first().click();
+    await panel.locator("h3", { hasText: "Stock moves" }).waitFor();
+    assert.equal(await panel.count(), 1);
+    await panel.locator("[data-kd-back]").click();
+    await page.waitForTimeout(150);
+    assert.equal(await title.textContent(), "Returned items");
+    assert.deepEqual(await place(), before);
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
+    assert.deepEqual(await place(), before);
+  }));
+
+test("desktop: one switch turns every table from plain words to the schema, is remembered, and keeps the place (K13.13)", { skip }, () =>
+  openShop({ width: 1280, height: 900 }, async (page, url, frame) => {
+    await frame.evaluate(() => document.querySelector("#data").scrollIntoView());
+    const at = await frame.evaluate(() => scrollY), node = () => frame.locator('.kd-chain [data-n="return_items"]').innerText();
+    assert.match(await node(), /Returned items/);
+    await frame.locator("#data [data-kd-mode=tech]").click();
+    assert.match(await node(), /return_items/);
+    assert.equal(await frame.evaluate(() => scrollY), at);
+    await frame.locator('.kd-chain [data-n="return_items"]').click();
+    const panel = page.locator(".kd-panel");
+    await panel.locator('[data-kd-tab="cols"]').click();
+    const text = await panel.innerText();
+    for (const words of ["return_items", "integer", "points to order_items", "above 0"]) assert.ok(text.includes(words), words);
+    await page.goto(`${url}#data`);
+    await page.waitForTimeout(150);
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains("kd-tech")), true, "remembered on the next page");
   }));
