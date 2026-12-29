@@ -26,7 +26,7 @@ export function project() {
   put(kit, "kit.brief.md", read(kit, "kit.brief.md").replace(/^(product|tracker|proof):.*$/gm, (l, k) => (k === "product" ? "product: Juniper & Co\nproof: off\ndesigner: off" : "")));
   return dir;
 }
-export const run = (dir, script, ...args) => { const r = spawnSync(process.execPath, [join(dir, "kit", script), ...args], { encoding: "utf8" }); return { ...r, out: `${r.stdout}${r.stderr}` }; };
+export const run = (dir, script, ...args) => { const r = spawnSync(process.execPath, [join(dir, "kit", script), ...args], { cwd: dir, encoding: "utf8" }); return { ...r, out: `${r.stdout}${r.stderr}` }; };
 
 export const step = ({ n, title, text, check, screen, tables = "" }) => `<section class="step"${n === 1 ? ' data-from="Orders"' : ""}${tables ? ` data-tables="${tables}"` : ""}>
 <div class="frame desktop" data-bare="a made-up shop"><div class="pad col">${screen}</div></div>

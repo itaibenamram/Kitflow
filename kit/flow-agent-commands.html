@@ -7,12 +7,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="flow">
-<meta name="kit:status" content="for approval">
-<meta name="kit:version" content="1">
+<meta name="kit:status" content="in development">
+<meta name="kit:version" content="2">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:epic" content="62">
 <meta name="kit:issues" content="71">
-<title>Flow · Ask what a story needs, or what is left, and get it in one answer</title>
+<title>Flow · Ask what is left, and get it in one answer</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -209,6 +209,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .check { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); border: 1px solid var(--line2); color: var(--mute); white-space: nowrap; }
 .needs { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+html .page .needs .chip { white-space: nowrap; }
 .needs th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .needs td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
 .needs tr:last-child td { border-bottom: 0; }
@@ -411,6 +412,7 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 
 /* Terminal sample: what an agent run prints. */
 .term { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--sunk); border: 1px solid var(--line); font: var(--fs-xs)/1.6 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow-x: auto; }
+.term .row-in { display: inline-block; width: 100%; box-sizing: border-box; padding-left: var(--in); text-indent: calc(-1 * var(--in)); overflow-wrap: anywhere; vertical-align: top; }
 .term b { color: var(--ink); font-weight: 600; }
 .term .ok { color: var(--ok); } .term .warn { color: var(--warn); } .term .bad { color: var(--bad); }
 
@@ -673,6 +675,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:437px){html .page .frame.phone{zoom:.88}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 <style>/* kitflow-story */
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
@@ -794,181 +797,64 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 </div>
 <div class="page">
 <header class="sp-head">
-<h1>Ask what a story needs, or what is left, and get it in one answer</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 10 proven · 10 not started</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/71" target="_blank" rel="noopener">#71</a></span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, design review, 4 connected stories</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a><a class="sb-cite" href="flow-verified-checks.html#check-K2.14">K2.14</a></span><span class="sb-cn"><a href="flow-sections-and-search.html">Sections and search</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-data-model-page.html" title="story is the one answer that isn't cut at about 60 lines">Data model</a><a class="sb-cite" href="flow-data-model-page.html#check-K13.16">K13.16</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-storybook-shell.html" title="its home shows the owner the same list">Find any story by name in one calm storybook that scales</a></span></span></div>
+<h1>Ask what is left, and get it in one answer</h1>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone acc" aria-hidden="true"></i><b>In development</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>7 of 7 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/62" target="_blank" rel="noopener">Story to product</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/71" target="_blank" rel="noopener">#71</a></span><span class="sp-x">PR #72 open</span><span class="sp-x">Past versions <a href="history/flow-agent-commands.v1.html" target="_blank" title="approved · The trial it asked for: &quot;The story question stays only if agents read less with it than with the story's own page and nothing gets worse&quot; (D-48), and it didn't">v1</a></span><span class="sp-x"><details class="sp-review"><summary><span class="chip">Designer</span><span class="chip">5 fixed</span><span class="chip">0 deviations</span><span class="chip line mono">STYLE @3bc5ea2</span></summary><div class="sp-review-in"><b>Fixed</b><ul><li>Steps 1 to 4 phone: wrapped terminal rows fell back to the left edge, now they stay under their column</li><li>step 4: hard line breaks inside sentences are gone</li><li>S4 checks table: &quot;not started&quot; still wrapped on the phone, now one line</li><li>step 2: proven checks are written as the command prints them, L3.1 to L3.3</li><li>trial: shorter column names, so the table reads on a phone, and a note that totals are added before rounding</li></ul></div></details></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, past versions, design review, 3 connected stories</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-verified-checks.html">Trust that every check was really verified</a><a class="sb-cite" href="flow-verified-checks.html#check-K2.14">K2.14</a></span><span class="sb-cn"><a href="flow-sections-and-search.html">Sections and search</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-storybook-shell.html" title="its home shows the owner the same list">Find any story by name in one calm storybook that scales</a></span></span></div>
 </header>
-<p class="story"><b>As a product owner,</b> I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first. <b>As a coding agent,</b> I ask one question before I build and get all of that story and nothing else: its screens and checks, what it leans on, the files and the tests. When I come back halfway, what is proven folds away and what is left stands out.</p>
+<p class="story"><b>As a product owner,</b> I ask any agent "what's left?" and hear the same answer the storybook shows, without it reading every file first. <b>As a coding agent,</b> I ask one question when I pick up a story or prove it, and hear which checks are left, on which screen, and why.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
-<a class="sp-card" href="#step-1"><span class="sp-shot none">No screen: the story question and its whole answer, in a terminal</span><span class="sp-t"><span class="sp-n">1</span><b>Ask for everything one story needs</b></span><span class="sp-c">2 checks</span></a>
-<a class="sp-card" href="#step-2"><span class="sp-shot none">No screen: the story question asked again halfway, in a terminal</span><span class="sp-t"><span class="sp-n">2</span><b>Come back halfway</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-3"><span class="sp-shot none">No screen: the story question before approval and after shipping, in a terminal</span><span class="sp-t"><span class="sp-n">3</span><b>Hear when not to build</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the next question for every story, in a terminal</span><span class="sp-t"><span class="sp-n">4</span><b>Ask what is left in the whole product</b></span><span class="sp-c">3 checks</span></a>
-<a class="sp-card" href="#step-5"><span class="sp-shot none">No screen: the next question for one story, in a terminal</span><span class="sp-t"><span class="sp-n">5</span><b>Ask what is left in one story</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-6"><span class="sp-shot none">No screen: a wrong name, a script and a game's kit, in a terminal</span><span class="sp-t"><span class="sp-n">6</span><b>Ask from anywhere</b></span><span class="sp-c">1 check</span></a>
-<a class="sp-card" href="#step-7"><span class="sp-shot none">No screen: the lines that change in the agents' instructions</span><span class="sp-t"><span class="sp-n">7</span><b>Have agents ask by themselves</b></span><span class="sp-c">1 check</span></a>
+<a class="sp-card" href="#step-1"><span class="sp-shot none">No screen: the next question for every story, in a terminal</span><span class="sp-t"><span class="sp-n">1</span><b>Ask what is left in the whole product</b></span><span class="sp-c">3 of 3 checks proven</span></a>
+<a class="sp-card" href="#step-2"><span class="sp-shot none">No screen: the next question for one story, in a terminal</span><span class="sp-t"><span class="sp-n">2</span><b>Ask what is left in one story</b></span><span class="sp-c">1 of 1 check proven</span></a>
+<a class="sp-card" href="#step-3"><span class="sp-shot none">No screen: a wrong name, a script and a game's kit, in a terminal</span><span class="sp-t"><span class="sp-n">3</span><b>Ask from anywhere</b></span><span class="sp-c">2 of 2 checks proven</span></a>
+<a class="sp-card" href="#step-4"><span class="sp-shot none">No screen: the lines that change in the agents' instructions</span><span class="sp-t"><span class="sp-n">4</span><b>Have agents ask by themselves</b></span><span class="sp-c">1 of 1 check proven</span></a>
 </nav>
-<section class="sp-you" id="open">
-<h2>For you</h2>
-<ol class="open-q"><li>Approve this story, or mark changes on it.</li><li>Should the story question be the only one whose answer is never cut at about 60 lines? It changes a rule of the data model story (K13.16). Proposed: Yes. A cut answer hides checks, and the agent asks again anyway.</li><li>If agents do as well by reading the story's own page, should the story question go, and only next (what is left) stay? Proposed: Yes. The page is one file and costs nothing to keep.</li></ol>
-</section>
 <div class="sp-steps">
-<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="Ask for everything one story needs">1</a><a href="#step-2" title="Come back halfway">2</a><a href="#step-3" title="Hear when not to build">3</a><a href="#step-4" title="Ask what is left in the whole product">4</a><a href="#step-5" title="Ask what is left in one story">5</a><a href="#step-6" title="Ask from anywhere">6</a><a href="#step-7" title="Have agents ask by themselves">7</a></nav>
+<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a><a href="#step-1" title="Ask what is left in the whole product">1</a><a href="#step-2" title="Ask what is left in one story">2</a><a href="#step-3" title="Ask from anywhere">3</a><a href="#step-4" title="Have agents ask by themselves">4</a></nav>
 <div class="steps">
 
-<section id="step-1" class="step" data-from="a terminal, in a project with a Kitflow kit" data-no-screen="the story question and its whole answer, in a terminal">
-<pre class="term">$ <b>node kit/ask.mjs story local-api</b>
-Read room status from scripts with a personal API key (6): approved, no code yet. 5 of 5 checks left, all to build
-
-As a developer, I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and
-what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can
-turn the whole API off in one switch.
-
-Screens    from Settings › API keys. To see them: kit/flow-local-api.html
-1  Your keys. Settings has an API keys page listing your keys by label, with the first characters only, when each
-   expires and when it was last used. A key expiring within a week is amber.
-   build  L6.1  keys list shows label, prefix, expiry and last use
-2  Make a key. A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.
-   build  L6.2  key expiry defaults to 30 days, at most 90
-3  See it once. The full key shows once, with Copy. Relay keeps only its hash.
-   build  L6.3  the secret is shown once; only its hash is stored
-4  The owner's switch. The workspace owner sees every key. Revoke asks for a short reason, which the key's owner
-   sees. The owner can also switch the API off; scripts then get 403 api_off.
-   build  L6.5  the workspace owner revokes any key with a reason
-   build  L6.6  one switch turns the API off (403 api_off)
-
-Leans on
-   D-7    A check is built only when a test whose title names it passes (first-launch)
-   L1.13  several rooms on one repo (open-room, built, not proven)
-
-Architecture
-   The API lives in the app process and listens on loopback only, so nothing is reachable from the network. It
-   shares the store the windows read from, so the numbers match what you see.
-
-Data model
-   API key    label, a hash of the secret, expiry, last use, revoke note · reads only; at most 90 days
-   Workspace  the API switch · off means every key gets 403
-   Room       what the windows already show · the API reads the same store, so the numbers match
-
-Data and contract
-   GET /v1/rooms                 rooms you're in, with live state
-   GET /v1/rooms/:id/items       work items, tracks, checks
-   GET /v1/spend?month=2026-11   spend by room and agent
-   GET /v1/me                    the key's owner and expiry
-   401 key_invalid · 401 key_expired · 403 api_off · 429 slow_down
-
-   api_keys: id text pk · owner_id text &gt; people · label text · hash text · expires_at time · revoked_at time null
-             revoke_note text null · last_used time null
-
-Independent review
-   The store has no read-only view; the API must go through one so a bug can't write.
-   Spend totals are computed in the window code; move them to the store so the API and the window agree.
-
-What you haven't thought of
-   Laptop sleeps mid-request: scripts get a closed connection, not a wrong number; document the retry.
-   Month boundary: spend for the current month is "so far"; the response says partial: true.
-   Another app on port 7777: Relay picks the next free port and shows it on the API keys page.
-
-Code hygiene
-   One home for each number, no second copy of spend.
-   Tests: one per check, named for it; a revoked or expired key gets 401; every route runs against a read-only store.
-   app/api/server.ts                  NEW  loopback server, key check, rate limit
-   app/api/routes/*.ts                NEW  one file per endpoint, thin
-   store/read-view.ts                 NEW  the read-only view the API uses
-   store/spend.ts                          spend totals, now shared with the window (moved, not copied)
-   store/migrations/014_api_keys.sql  NEW  adds api_keys and workspaces.api_on; additive only
-   ui/settings/api-keys/              NEW  list, new key sheet, reveal sheet
-
-Left out
-   Keys that can write. A key limited to some rooms.
-
-Next: when the code starts, add its pull request to prs in kit/stories/local-api.brief.md</pre>
-<div class="cap"><span class="num">1</span><div><h3>Ask for everything one story needs</h3><p>The first line says where the story stands and how much is left. Under it is all a builder needs and nothing about other stories: each screen in words with its checks, the decisions and checks it leans on in their own words, then the builder's parts and the tests. This one runs past the 60 lines where other answers stop, and it is still never cut: a check that got cut is a check nobody builds.</p><div class="checks"><span class="check" data-check="K17.1">K17.1 ask.mjs story prints one story whole and in one answer: where it stands, each screen with its checks, what it leans on in its own words, every one of the builder's parts, and what is left out · not started</span><span class="check" data-check="K17.2">K17.2 an answer to story is never cut short; every other answer still stops at about 60 lines · not started</span></div></div></div>
-</section>
-<section id="step-2" class="step" data-no-screen="the story question asked again halfway, in a terminal">
-<pre class="term">$ <b>node kit/ask.mjs story local-api</b>
-Read room status from scripts with a personal API key (6): in development, PR #31 open. 3 of 5 checks left: 1 to
-prove, 2 to build
-
-As a developer, I make a personal key in Settings and use it from my own scripts to read what my rooms are doing and
-what they cost, without opening Relay. The key only reads, it expires, and I see it once. The workspace owner can
-turn the whole API off in one switch.
-
-Screens    from Settings › API keys. To see them: kit/flow-local-api.html
-1  Your keys                <span class="ok">proven</span>  L6.1
-2  Make a key               <span class="ok">proven</span>  L6.2
-3  See it once. The full key shows once, with Copy. Relay keeps only its hash.
-   prove  L6.3  the secret is shown once; only its hash is stored
-                ui/settings/api-keys/reveal.test.ts has no test named "L6.3 shows the key once"
-4  The owner's switch. The workspace owner sees every key. Revoke asks for a short reason, which the key's owner
-   sees. The owner can also switch the API off; scripts then get 403 api_off.
-   build  L6.5  the workspace owner revokes any key with a reason
-   build  L6.6  one switch turns the API off (403 api_off)
-
-[…]  shortened in this drawing: the same parts as in step 1, from Leans on to Left out
-
-2 proven screens are folded: add --all
-Next: write the test for L6.3 and run kitflow:verify local-api, then build L6.5</pre>
-<div class="cap"><span class="num">2</span><div><h3>Come back halfway</h3><p>The same question, two checks later. Proven screens fold to one line, so what is left stands out, and a check that isn't proven says why. The rules, files and tests stay, because they hold until the last check.</p><div class="checks"><span class="check" data-check="K17.3">K17.3 screens with every check proven fold to one line and open with --all; each other check says build, prove or fix, and an unproven or failed one says why · not started</span></div></div></div>
-</section>
-<section id="step-3" class="step" data-no-screen="the story question before approval and after shipping, in a terminal">
-<pre class="term">$ <b>node kit/ask.mjs story watch-the-spend</b>
-See what each room costs before the month ends (5): for approval, so no code yet. 2 questions are open
-
-Open
-   Count a room's cost from the day it opened, or from the first of the month? Proposed: the first of the month.
-   Warn at 80% of the budget? Proposed: yes, once.
-
-Next: the owner answers and approves. To read the story: kit/stories/watch-the-spend.md
-
-$ <b>node kit/ask.mjs story first-launch</b>
-Open Relay for the first time (2): shipped, PR #12 merged. Nothing is left: all 7 checks are proven
-
-Next: node kit/ask.mjs next</pre>
-<div class="cap"><span class="num">3</span><div><h3>Hear when not to build</h3><p>A story that waits for its owner says so on the first line and shows only the open questions, so no agent starts on something nobody approved. A finished one says nothing is left.</p><div class="checks"><span class="check" data-check="K17.4">K17.4 a story that isn't approved says no code yet and shows its open questions; a shipped one says nothing is left · not started</span></div></div></div>
-</section>
-<section id="step-4" class="step" data-no-screen="the next question for every story, in a terminal">
+<section id="step-1" class="step" data-from="a terminal, in a project with a Kitflow kit" data-no-screen="the next question for every story, in a terminal">
 <pre class="term">$ <b>node kit/ask.mjs next</b>
-7 of 8 stories have something left: 1 check to fix, 2 to prove, 13 to build, and 2 stories wait for their owner
+7 of 8 stories have something left: 1 check to fix, 2 to prove, 13 to build, 2 stories wait for the owner
 
-<span class="bad">fix</span>    review-a-change   in development, PR #27 open   L3.4 failed on 2026-12-20
-prove  open-room         built, not proven             L1.13
-build  local-api         in development, PR #31 open   L6.5, L6.6; to prove: L6.3; builds on open-room
-build  name-your-rooms   in development, PR #9 merged  L7.2; its pull request merged, so look in the code first
-build  hand-off          approved, no code yet         L4.1 to L4.10; builds on open-room
-owner  watch-the-spend   for approval                  2 open questions
-owner  search-the-rooms  for approval                  a brief, no screens yet
+<span class="row-in" style="--in:7ch"><span class="bad">fix</span>    review-a-change   in development, PR #27 open      L3.4</span>
+<span class="row-in" style="--in:7ch">prove  open-room         built, not proven, PR #8 merged  L1.13</span>
+<span class="row-in" style="--in:7ch">build  local-api         in development, PR #31 open      L6.5, L6.6; to prove: L6.3; builds on open-room</span>
+<span class="row-in" style="--in:7ch">build  name-your-rooms   in development, PR #9 merged     L7.2; its pull requests merged, so look in the code first</span>
+<span class="row-in" style="--in:7ch">build  hand-off          approved, no pull request named  L4.1 to L4.10; builds on open-room</span>
+<span class="row-in" style="--in:7ch">owner  watch-the-spend   for approval                     2 open questions</span>
+<span class="row-in" style="--in:7ch">owner  search-the-rooms  for approval                     a brief, no screens yet</span>
 
 Next: node kit/ask.mjs next review-a-change
 
 $ <b>node kit/ask.mjs next</b>          # once everything is done
-Nothing is left: all 8 stories are shipped, and all 52 checks are proven</pre>
-<div class="cap"><span class="num">4</span><div><h3>Ask what is left in the whole product</h3><p>One line for each story with something left, by what has to happen: fix, prove, build, or wait for the owner. Nearly finished work comes first, then work already started. A story with several kinds of work is listed once: under fix if a check failed, else under build if one isn't built yet. The list doesn't guess what matters most to you, but it names an unfinished story another one builds on. When a story's pull requests all merged and some checks were never marked, the line says to look in the code first, so nobody builds it twice. The storybook's home reads the same status and counts.</p><div class="checks"><span class="check" data-check="K17.5">K17.5 ask.mjs next lists each story with something left once, in the order fix, prove, build started, build not started, owner, with its checks and any unfinished story it builds on; a failed check puts it under fix, else one to build under build, else prove; when its pull requests all merged and checks were never marked, it says to look in the code first · not started</span><span class="check" data-check="K17.6">K17.6 owner is every story that waits for approval, is a draft, or was changed or reopened, a brief with no screens included; with nothing left, next says so in one line · not started</span><span class="check" data-check="K17.7">K17.7 a story's status and its number of checks left are the same in both answers, on its page and on the storybook's home · not started</span></div></div></div>
+Nothing is left: all 8 stories are shipped</pre>
+<div class="cap"><span class="num">1</span><div><h3>Ask what is left in the whole product</h3><p>One line for each story with something left, by what has to happen: fix, prove, build, or wait for the owner. Nearly finished work comes first, then work already started. A story with several kinds of work is listed once: under fix if a check failed, else under build if one isn't built yet. The list doesn't guess what matters most to you, but it names an unfinished story another one builds on. When a story's pull requests all merged and some checks were never marked, the line says to look in the code first, so nobody builds it twice. The storybook's home reads the same status and counts.</p><div class="checks"><span class="check" data-check="K17.5" data-proof="proven" title="proven">K17.5 ask.mjs next lists each story with something left once, in the order fix, prove, build started, build not started, owner, with its checks and any unfinished story it builds on; a failed check puts it under fix, else one to build under build, else prove; when its pull requests all merged and checks were never marked, it says to look in the code first · proven</span><span class="check" data-check="K17.6" data-proof="proven" title="proven">K17.6 owner is every story that waits for approval, is a draft, or was changed or reopened, a brief with no screens included, and every proven story that waits for its merge; with nothing left, next says so in one line · proven</span><span class="check" data-check="K17.7" data-proof="proven" title="proven">K17.7 a story's status and its number of checks left are the same in next, in next &lt;story&gt;, on its page and on the storybook's home · proven</span></div></div></div>
 </section>
-<section id="step-5" class="step" data-no-screen="the next question for one story, in a terminal">
+<section id="step-2" class="step" data-no-screen="the next question for one story, in a terminal">
 <pre class="term">$ <b>node kit/ask.mjs next local-api</b>
 3 of 5 checks left: 1 to prove, 2 to build. In development, PR #31 open
 
-prove  L6.3  step 3  the secret is shown once; only its hash is stored
-                     ui/settings/api-keys/reveal.test.ts has no test named "L6.3 shows the key once"
-build  L6.5  step 4  the workspace owner revokes any key with a reason
-build  L6.6  step 4  one switch turns the API off (403 api_off)
-<span class="ok">proven</span> L6.1, L6.2
+<span class="row-in" style="--in:21ch">prove  L6.3  step 3  the secret is shown once; only its hash is stored</span>
+<span class="row-in" style="--in:21ch">                     ui/settings/api-keys/reveal.test.ts has no test named "L6.3 shows the key once"</span>
+<span class="row-in" style="--in:21ch">build  L6.5  step 4  the workspace owner revokes any key with a reason</span>
+<span class="row-in" style="--in:21ch">build  L6.6  step 4  one switch turns the API off (403 api_off)</span>
+<span class="row-in" style="--in:7ch"><span class="ok">proven</span> L6.1, L6.2</span>
 
-Next: write the test for L6.3 and run kitflow:verify local-api, then build L6.5
+Next: find or write the test for L6.3, then prove it with kitflow:verify local-api; then build L6.5. The whole story:
+kit/stories/local-api.md
 
 $ <b>node kit/ask.mjs next review-a-change</b>
 1 of 6 checks left: 1 to fix. In development, PR #27 open
 
-<span class="bad">fix</span>    L3.4  step 3  a comment stays on its line when the file changes
-                     failed on 2026-12-20: tests/review.test.ts › L3.4 a comment stays on its line
-<span class="ok">proven</span> L3.1, L3.2, L3.3, L3.5, L3.6
+<span class="row-in" style="--in:21ch"><span class="bad">fix</span>    L3.4  step 3  a comment stays on its line when the file changes</span>
+<span class="row-in" style="--in:21ch">                     failed on 2026-12-20: tests/review.test.ts › L3.4 a comment stays on its line</span>
+<span class="row-in" style="--in:7ch"><span class="ok">proven</span> L3.1 to L3.3, L3.5, L3.6</span>
 
 Next: fix L3.4, then run it again with kitflow:verify review-a-change</pre>
-<div class="cap"><span class="num">5</span><div><h3>Ask what is left in one story</h3><p>Each check left, with the screen it is on, its words, and why it isn't proven. This is all an agent needs to prove a story, so it no longer opens the brief, the page and the list of checks to find out.</p><div class="checks"><span class="check" data-check="K17.8">K17.8 ask.mjs next &lt;story&gt; lists each check left with its step, its words and the reason, names the proven ones, and ends with what to do · not started</span></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>Ask what is left in one story</h3><p>Each check left, with the screen it is on, its words, and why it isn't proven. This is all an agent needs to prove a story, so it no longer opens the brief, the page and the list of checks to find out. To build, the last line points to the story's own page.</p><div class="checks"><span class="check" data-check="K17.8" data-proof="proven" title="proven">K17.8 ask.mjs next &lt;story&gt; lists each check left with its step, its words and the reason, names the proven ones, and ends with what to do and, when there is code to build, where the whole story is · proven</span></div></div></div>
 </section>
-<section id="step-6" class="step" data-no-screen="a wrong name, a script and a game's kit, in a terminal">
-<pre class="term">$ <b>node kit/ask.mjs story local-apy; echo "exit $?"</b>
+<section id="step-3" class="step" data-no-screen="a wrong name, a script and a game's kit, in a terminal">
+<pre class="term">$ <b>node kit/ask.mjs next local-apy; echo "exit $?"</b>
 No story "local-apy". Closest: local-api, review-a-change, open-room
 exit 1
 
@@ -979,84 +865,97 @@ $ <b>node kit/ask.mjs next local-api --json | jq -c '.answer, [.checks[] | selec
 $ <b>node kit/ask.mjs next</b>          # in a game's kit, the same question
 1 of 3 stories has something left: 2 checks to build
 
-build  inventory-rules   in development, no pull requests   G1.4, G1.6
+<span class="row-in" style="--in:7ch">build  inventory-rules  in development, no pull requests  G1.4, G1.6</span>
 
-Next: node kit/ask.mjs next inventory-rules</pre>
-<div class="cap"><span class="num">6</span><div><h3>Ask from anywhere</h3><p>A wrong name gets the closest ones, a script gets the same answer as data, and a game's kit answers the same questions. The commands only read: starting, building and recording proof stay as they are.</p><div class="checks"><span class="check" data-check="K17.9">K17.9 both answers only read, have the same content with --json, answer an unknown name with the closest ones and exit 1, and work in a web kit and in a game's kit · not started</span></div></div></div>
+Next: node kit/ask.mjs next inventory-rules
+
+$ <b>node "docs/design system/ask.mjs" next</b>          # the kit in another folder, code on GitLab
+1 of 2 stories has something left: 2 checks to build
+
+<span class="row-in" style="--in:7ch">build  local-api  in development, PR !31 open  L6.5, L6.6</span>
+
+Next: node "docs/design system/ask.mjs" next local-api</pre>
+<div class="cap"><span class="num">3</span><div><h3>Ask from anywhere</h3><p>A wrong name gets the closest ones, a script gets the same answer as data, and a game's kit answers the same question. Nothing is assumed about the project: not its folders, its names, its tracker, or where its code is hosted. The command only reads: starting, building and recording proof stay as they are.</p><div class="checks"><span class="check" data-check="K17.9" data-proof="proven" title="proven">K17.9 next only reads, has the same content with --json, answers an unknown name with the closest ones and exit 1, and works in a web kit and in a game's kit · proven</span><span class="check" data-check="K17.11" data-proof="proven" title="proven">K17.11 next works in any project: any kit folder, any check prefix, no issue tracker, no pull requests, no git, and merges written by GitHub, GitLab, Bitbucket or Azure DevOps · proven</span></div></div></div>
 </section>
-<section id="step-7" class="step" data-no-screen="the lines that change in the agents' instructions">
+<section id="step-4" class="step" data-no-screen="the lines that change in the agents' instructions">
 <pre class="term"><b>kitflow:verify, step 1</b>
-  was  Read. The story's brief kit/stories/&lt;slug&gt;.brief.md, its page kit/src/flow-&lt;slug&gt;.html, and its rows in
-       kit/stories/checks.md (the Flow column is flow-&lt;slug&gt;).
-  now  Ask. node kit/ask.mjs next &lt;slug&gt; lists each check left, the screen it is on and why it isn't proven.
+<span class="row-in" style="--in:7ch">  was  Read. The story's brief kit/stories/&lt;slug&gt;.brief.md, its page kit/src/flow-&lt;slug&gt;.html, and its rows in kit/stories/checks.md (the Flow column is flow-&lt;slug&gt;).</span>
+<span class="row-in" style="--in:7ch">  now  Ask. node kit/ask.mjs next &lt;slug&gt; lists each check left, its step and why it isn't proven.</span>
 
 <b>kitflow:story-build, when the code is built</b>
-  was  (nothing says what to read, so an agent opens the brief, the page and the lists)
-  now  Start from node kit/ask.mjs story &lt;slug&gt;: everything this story needs. Ask again after a break.
+<span class="row-in" style="--in:7ch">  was  (nothing says what to read, so an agent opens the brief, the page and the lists)</span>
+<span class="row-in" style="--in:7ch">  now  Start from the story's page, kit/stories/&lt;slug&gt;.md: it holds everything this story needs, in words. After a break, node kit/ask.mjs next &lt;slug&gt; says what is left.</span>
 
 <b>/story, with no text</b>
-  was  Name the stories that are waiting (a brief with no page, a page for approval), and ask which one, or what the new
-       story's person does.
-  now  Name the stories node kit/ask.mjs next marks owner, and ask which one, or what the new story's person does.</pre>
-<div class="cap"><span class="num">7</span><div><h3>Have agents ask by themselves</h3><p>A command nobody runs saves nothing, so the instructions ask at the three moments it helps: before the code, before proving, and when you type /story with nothing after it. The text these questions replace goes in the same pull request. This is the version the trial tests, and it changes with what we learn.</p><div class="checks"><span class="check" data-check="K17.10">K17.10 verify, story-build and /story ask these questions, and the text and file reading they replace are gone · not started</span></div></div></div>
+<span class="row-in" style="--in:7ch">  was  Name the stories that are waiting (a brief with no page, a page for approval), and ask which one, or what the new story's person does.</span>
+<span class="row-in" style="--in:7ch">  now  Name the stories node kit/ask.mjs next marks owner, and ask which one, or what the new story's person does.</span></pre>
+<div class="cap"><span class="num">4</span><div><h3>Have agents ask by themselves</h3><p>A command nobody runs saves nothing, so the instructions ask at the moments it helps: after a break, before proving, and when you type /story with nothing after it. Before the code they name the story's own page, which the build already writes and which did as well in the trial. The text these replace is gone.</p><div class="checks"><span class="check" data-check="K17.10" data-proof="proven" title="proven">K17.10 verify and /story ask next, story-build starts from the story's own page and asks next after a break, and the text and file reading they replace are gone · proven</span></div></div></div>
 </section>
 </div>
 </div>
 <section id="changed">
-<h2 class="sec-hd">What changes</h2>
-<table class="tbl"><tr><th>Was</th><th>Now</th><th>Why</th></tr><tr><td>To start on a story, an agent opens its brief, its page and the lists of checks and decisions</td><td>It asks story &lt;name&gt;</td><td>Kitflow's data model story is 3,000 words. The files that hold it are 21,800</td></tr><tr><td>To prove a story, an agent reads its brief, its page and its rows in checks.md</td><td>It asks next &lt;story&gt;</td><td>All it needs is the checks left and why</td></tr><tr><td>Nobody can ask an agent what is left without it opening every brief</td><td>It asks next</td><td>The storybook's home knows, but an agent doesn't open pages</td></tr></table>
+<h2 class="sec-hd">What changed in version 2</h2>
+<table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr><tr><td>Nothing said about other projects</td><td>next works in any project: any kit folder or check prefix, with or without a tracker, pull requests or git, and merges by GitHub, GitLab, Bitbucket or Azure DevOps (K17.11)</td><td>Itai: "approved it just need to be repo agnostic" (#71)</td></tr><tr><td>Two questions, story and next (K17.1 to K17.4)</td><td>One question, next. K17.1 to K17.4 are dropped</td><td>The trial: "The story question stays only if agents read less with it than with the story's own page and nothing gets worse" (D-48, #71)</td></tr><tr><td>The code starts from story &lt;name&gt;</td><td>It starts from kit/stories/&lt;story&gt;.md, the page the build already writes</td><td>It did as well in the trial, with nothing new to keep</td></tr><tr><td>next &lt;story&gt; ends with what to do</td><td>It also says where the whole story is</td><td>An agent that asks what is left still needs the story to build it</td></tr></table>
+</section>
+<section id="decided">
+<h2 class="sec-hd">Decided</h2>
+<ol class="decided">
+<li><b>D-48</b> The story question stays only if agents read less with it than with the story's own page and nothing gets worse; else only next stays.</li>
+<li><b>D-49</b> The trial dropped the story question, so code starts from the story's own page, kit/stories/&lt;story&gt;.md. Replaces D-47.</li>
+</ol>
 </section>
 <section id="left-out">
 <h2 class="sec-hd">Left out</h2>
-<ul><li>A search through the app's code. Both questions read only Kitflow's own files and which pull requests git shows as merged.</li><li>A priority, an estimate or an assignee. That is a task manager, and Kitflow isn't one.</li><li>The screens as pictures or markup. The answer says where the page is. The question screen comes with named kit parts.</li><li>Anything new in the storybook. Its home already shows this to you.</li></ul>
+<ul><li>A search through the app's code. It reads only Kitflow's own files and which pull requests git shows as merged.</li><li>A priority, an estimate or an assignee. That is a task manager, and Kitflow isn't one.</li><li>A question that prints one whole story. The trial dropped it: the story's own page does the job.</li><li>Anything new in the storybook. Its home already shows this to you.</li></ul>
 </section>
 <section class="sp-builders" id="builders">
 <h2 class="sec-hd">For builders</h2>
 <details class="sp-row"><summary><b>Roles</b><span>2 roles</span></summary>
-<div class="sp-in"><ul class="roles"><li><b>Coding agent</b> asks before it builds, when it comes back, and before it proves.</li><li><b>Product owner</b> asks an agent what is left, in chat.</li></ul></div>
+<div class="sp-in"><ul class="roles"><li><b>Coding agent</b> asks when it comes back to a story, and before it proves one.</li><li><b>Product owner</b> asks an agent what is left, in chat.</li></ul></div>
 </details>
 <details class="sp-row"><summary><b>Key decisions</b><span>4 choices</span></summary>
 <div class="sp-in"><div class="ops" id="decisions">
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>Two questions</div><div class="v">story: everything one story needs. next: what is left</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-list"/></svg>One question</div><div class="v">next: what is left, in all stories or in one</div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-check"/></svg>One truth</div><div class="v">The storybook's own functions, so both say the same</div></div>
     <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-eye"/></svg>Only reads</div><div class="v">No index, no database, nothing to keep up to date</div></div>
-    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-clock"/></svg>On trial</div><div class="v">Each stays only if agents read less and build as well</div></div>
+    <div class="ops-tile"><div class="k"><svg class="i sm"><use href="#i-clock"/></svg>Tried first</div><div class="v">12 runs, two models. A second question didn't earn its place</div></div>
   </div></div>
 </details>
-<details class="sp-row"><summary><b>The trial that decides</b></summary>
+<details class="sp-row"><summary><b>What the trial showed</b></summary>
 <div class="sp-in"><section class="module" id="trial">
-<p>A rough version, run on three of Kitflow's own stories, shows what an agent would read, in words. Most of the saving comes from not reading whole files. The story's own page, which the build already writes, saves almost as much before any code exists. The new answer pulls ahead once part of the story is proven.</p>
-<table class="tbl" style="margin:10px 0 18px"><tr><th>Story</th><th class="num" style="white-space:normal">The files that hold it</th><th class="num" style="white-space:normal">Its own page</th><th class="num" style="white-space:normal">The story question, nothing proven</th><th class="num" style="white-space:normal">The story question, every screen proven</th></tr><tr><td>Data model</td><td class="num">21,816</td><td class="num">3,455</td><td class="num">3,051</td><td class="num">1,240</td></tr><tr><td>Verified checks</td><td class="num">16,741</td><td class="num">3,542</td><td class="num">2,034</td><td class="num">1,270</td></tr><tr><td>Kit in the storybook</td><td class="num">19,012</td><td class="num">2,341</td><td class="num">1,900</td><td class="num">690</td></tr></table>
-<p>So the trial has three ways, not two. Sonnet and Haiku each build one new story and finish one half-built story, in each way:</p>
-<table class="tbl" style="margin:10px 0 18px"><tr><th>Way</th><th>What the agent is told</th></tr><tr><td>Today</td><td>The instructions as they are</td></tr><tr><td>The story's own page</td><td>One line changes: read kit/stories/&lt;story&gt;.md, the page the build already writes</td></tr><tr><td>The new questions</td><td>story and next</td></tr></table>
-<p>We compare the words read, the checks proven, and anything built wrong or missed. A question stays only if agents read less with it than with the story's own page, and nothing gets worse. The results go in the pull request before you merge.</p>
+<p>Version 1 had a second question, story &lt;name&gt;, that printed everything one story needs. It could stay only if agents read less with it than with the story's own page, and nothing got worse. Sonnet and Haiku each built a new story in a web app and finished a half-built one in a game, in three ways. That is 12 runs, one of each kind, so small differences mean little.</p>
+<table class="tbl" style="margin:10px 0 18px"><tr><th>Thousand tokens</th><th class="num" style="white-space:normal">Today</th><th class="num" style="white-space:normal">Story page</th><th class="num" style="white-space:normal">Two questions</th></tr><tr><td>Web app, new story, Sonnet</td><td class="num">122</td><td class="num">114</td><td class="num">117</td></tr><tr><td>Web app, new story, Haiku</td><td class="num">141</td><td class="num">141</td><td class="num">124</td></tr><tr><td>Game, half-built story, Sonnet</td><td class="num">106</td><td class="num">104</td><td class="num">100</td></tr><tr><td>Game, half-built story, Haiku</td><td class="num">126</td><td class="num">121</td><td class="num">118</td></tr><tr><td><b>All four</b></td><td class="num"><b>495</b></td><td class="num"><b>481</b></td><td class="num"><b>459</b></td></tr></table>
+<ul><li>All 12 runs proved every check.</li><li>The story question used 5% less in all, but more in one of the four runs. Agents still opened the story's files after asking.</li><li>One run with it, Haiku on the web app, left out the request limit and the rule for a port that is taken. Both were in the answer it got, but no check covers them, so its checks still passed. With the story's own page, the same model built both.</li></ul>
+<p>So the story question is dropped, as D-48 says, and the instructions name the story's own page instead. We counted all tokens, not only words read, because the runs don't report those apart. Totals are added before rounding.</p>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>Code hygiene</b><span>9 files</span></summary>
+<details class="sp-row"><summary><b>Code hygiene</b><span>11 files</span></summary>
 <div class="sp-in"><section class="module" id="code-hygiene">
-<p>Plain Node, no dependencies, nothing stored and no migration. What is left of a story comes from storyState() and the checks' proof, which the pages and the build already use; work.mjs only puts it in words. Old kits get both questions with the kit's other scripts, and no story has to change.</p>
-<pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/work.mjs          (NEW) the verbs story and next: what is left of a story, and its answer in words
-core/assets/ask.mjs           (changed) sends story and next there; a verb can say its answer is never cut
+<p>Plain Node, no dependencies, nothing stored and no migration. What is left of a story comes from storyState() and the checks' proof, which the pages and the build already use; work.mjs only puts it in words. Old kits get the question with the kit's other scripts, and no story has to change.</p>
+<pre class="code" style="margin:10px 0 14px;white-space:pre-wrap">core/assets/work.mjs          (NEW) the verb next: what is left, in words
+core/assets/ask.mjs           (changed) sends next there, and names the kit's real folder in its answers
+core/assets/storybook.mjs     (changed) hands over which checks are left to fix, prove and build
+core/assets/validate.mjs      (changed) knows merges by GitLab, Bitbucket and Azure DevOps too, and !31 in prs
 scripts/sync-core.mjs         (changed) work.mjs joins the kit's scripts, in both plugins and the examples
 kit-build, story-build,       (changed) work.mjs in their lists of scripts to copy, and in the tests that copy them
 kit-anatomy.md, README.md
+README.md                     (changed) what next answers, beside the other questions
 core/skills/verify            (changed) step 1 asks next &lt;story&gt; in place of reading three files
-story-build, both plugins     (changed) the code starts from story &lt;name&gt;
+story-build, both plugins     (changed) the code starts from the story's own page
 /story, both plugins          (changed) with no text, it asks next for the stories that wait
-README.md                     (changed) the two questions, beside the others
-tests/work.test.mjs           (NEW) K17.1 to K17.9, on Relay, on a story halfway and on the game example
-tests/skills.test.mjs         (changed) K17.10</pre>
-<p>Tests: one per check, named for it. K17.7 compares both answers with the story's page and the storybook's home on the same kit.</p>
+tests/work.test.mjs           (NEW) K17.5 to K17.9 and K17.11, on Relay, on a story halfway and on the game examples
+tests/instructions.test.mjs   (changed) K17.10</pre>
+<p>Tests: one per check, named for it. K17.7 compares the answers with the story's page and the storybook's home on the same kit.</p>
 </section></div>
 </details>
-<details class="sp-row"><summary><b>What the screens need</b><span>4 rows</span></summary>
+<details class="sp-row"><summary><b>What the screens need</b><span>3 rows</span></summary>
 <div class="sp-in"><table class="needs">
 <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-<tr><td class="mono" style="white-space:nowrap">K17.1–K17.4</td><td>What one story needs, at the start, halfway, and when not to build</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.5–K17.8</td><td>What is left, in all stories and in one</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.9</td><td>A wrong name, a script, a game</td><td><span class="chip">not started</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.10</td><td>The instructions that use them, after the trial</td><td><span class="chip">not started</span></td></tr>
+<tr><td class="mono" style="white-space:nowrap">K17.5–K17.8</td><td>What is left, in all stories and in one</td><td><span class="chip ok">proven</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.9, K17.11</td><td>A wrong name, a script, a game, any project</td><td><span class="chip ok">proven</span></td></tr><tr><td class="mono" style="white-space:nowrap">K17.10</td><td>The instructions that use it</td><td><span class="chip ok">proven</span></td></tr>
 </table></div>
 </details>
 <details class="sp-row"><summary><b>Notes</b></summary>
-<div class="sp-in"><p class="lede xs mute">Drawn with Relay, the example that ships with Kitflow. Its API key story is real; the other stories, what it leans on, what it leaves out and all progress are made up.</p></div>
+<div class="sp-in"><p class="lede xs mute">Drawn with Relay, the example that ships with Kitflow. Its API key and hand-off stories are real; the other stories and all progress are made up.</p></div>
 </details>
 </section>
 </div>
