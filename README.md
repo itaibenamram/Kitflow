@@ -39,7 +39,7 @@ kit/
   STYLE.md             the rulebook: numbered rules every story follows, each citing the comment it came from
   kit.css  icons.svg   the kit's look (base + your product's parts)
   build.mjs  validate.mjs  storybook.mjs  erd.mjs  screens.mjs  map.mjs  story-page.mjs
-  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  look.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
+  pages.mjs  parts.mjs  search.mjs  model.mjs  model-page.mjs  look.mjs  kit-tokens.mjs  read-sql.mjs  read-drizzle.mjs  work.mjs
   ask.mjs              the same answers from a terminal, for agents: node kit/ask.mjs help (next, find, section, part, attention, screen, look, data, table, fields)
   fonts/               the app's font files, when the kit is linked to its font; a kit with fonts of its own keeps them here too
   src/kit.html         kit source        → kit/kit.html
@@ -112,7 +112,7 @@ The repo is one marketplace with two plugins: `plugins/kitflow/` (web) and `plug
 
 | Part | Role |
 |---|---|
-| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `look.mjs` (the app's look), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
+| `core/assets/` | `build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs` (data model diagrams), `screens.mjs` (full screens), `map.mjs` (links between stories), `search.mjs` (the search), `model.mjs` and `model-page.mjs` (the data model), `read-sql.mjs` and `read-drizzle.mjs` (the schema), `look.mjs` (the app's look), `kit-tokens.mjs` (stand-ins for values a kit names its own way), `parts.mjs` (where a kit part is used and what needs attention), `work.mjs` (what is left to do), `ask.mjs` (answers from a terminal): the build, the rules, the storybook; `kit.base.css` and `icons.base.svg`, the look of every page |
 | `core/skills/story-revise` | Feedback edits a story in place until it is approved, then becomes version N+1; changed and decided sections |
 | `core/skills/verify` | On request: runs each check's test or screenshot and records the proof in `checks.md` |
 | `core/references/` | Tool names per harness, the approval gate every interview ends with, the `STYLE.md` template, and how to write a project's schema reader |
@@ -205,7 +205,7 @@ Kitflow (UI kit and user stories in kit/) is a plugin from github.com/itaibenamr
 
 ### What stays in the project
 
-Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `look.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
+Only the kit. `kit/build.mjs`, `validate.mjs`, `storybook.mjs`, `erd.mjs`, `screens.mjs`, `map.mjs`, `story-page.mjs`, `pages.mjs`, `parts.mjs`, `search.mjs`, `model.mjs`, `model-page.mjs`, `look.mjs`, `kit-tokens.mjs`, `read-sql.mjs`, `read-drizzle.mjs`, `work.mjs` and `ask.mjs` are copied in on purpose, so `node kit/build.mjs` runs in CI and for anyone without the plugin. Nobody edits them. `/kit` and `/story` copy them again when the plugin is newer, and the storybook's top bar names the version they came from.
 
 ## Develop Kitflow
 

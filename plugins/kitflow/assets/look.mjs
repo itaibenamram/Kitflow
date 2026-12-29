@@ -63,7 +63,7 @@ const quiet = (css) => css.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*
 
 // Every declaration in order: { ctx: the rules and at-rules around it, prop, value, at, to }, and every at-rule
 // without a block. at and to are the value's place in the file.
-function declarations(css) {
+export function declarations(css) {
   const s = quiet(css), out = [], bare = [];
   const walk = (i, end, ctx) => {
     let from = i, colon = -1;

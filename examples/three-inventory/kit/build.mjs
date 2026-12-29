@@ -16,6 +16,7 @@ import { kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton } fr
 import { writeMap } from "./map.mjs";
 import { modelNotes, refreshSchema } from "./model.mjs";
 import { drawLook, startLook } from "./look.mjs";
+import { standIns } from "./kit-tokens.mjs";
 import { pageData } from "./model-page.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
@@ -27,7 +28,7 @@ if (process.argv.includes("--start-look")) {
 // The app's look first: a link that no longer holds stops the build before a page is drawn, so none shows an old value.
 const look = drawLook(here);
 if (look.errors.length) stop(look.errors);
-const css = look.css;
+const css = standIns(look.css).css + look.css;
 const icons = readFileSync(join(here, "icons.svg"), "utf8");
 const logo = existsSync(join(here, "logo.svg")) ? readFileSync(join(here, "logo.svg"), "utf8") : "";
 
@@ -305,7 +306,7 @@ function partsList() {
   }
   // The other classes under the heading kit.css keeps them in, each once, where it comes first.
   const rest = [];
-  for (const block of css.split(/(?=\/\* =====)/)) {
+  for (const block of look.css.split(/(?=\/\* =====)/)) {
     const mine = [...cssClasses(block)].filter((c) => !shown.has(c));
     mine.forEach((c) => shown.add(c));
     if (mine.length) rest.push(`- ${block.match(/^\/\* =+\s*(.*?)\s*=+/)?.[1] || "Other"}: ${mine.map((c) => `\`${c}\``).join(" ")}`);
