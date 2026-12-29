@@ -84,6 +84,7 @@ const approve = (dir, prs = "") => {
   edit(dir, "src/flow-local-api.html", 'content="in development"', 'content="approved"');
   edit(dir, "stories/local-api.brief.md", /^status: .*\n(?:prs: .*\n)?/m, `status: approved\n${prs && `prs: ${prs}\n`}`);
 };
+const approve2 = (dir, prs) => edit(dir, "stories/local-api.brief.md", /^status: .*\n(?:prs: .*\n)?/m, `status: approved\nprs: ${prs}\n`);
 const story = (dir) => data(dir).stories.find((x) => x.slug === "local-api");
 const home = (dir) => view(readFileSync(join(dir, "index.html"), "utf8"), "home");
 
@@ -253,6 +254,7 @@ test("under require, a check marked done and not proven fails the build before t
 
 test("under require, a story that merged before the rule, or names no pull request, only warns (K2.7)", () => {
   const { dir } = provenKit();
+  setChecks(dir, { "L6.5": ["done"] }, { six: false }); // not proven; a failed check never only warns
   // Merged at 08:00 UTC, written in another time zone: dates are compared as times, never as text.
   commit(dir, "Merge pull request #5 from relay/local-api", "2026-01-02T10:00:00+02:00");
   proof(dir, "require");
@@ -273,6 +275,29 @@ test("under require, a story that merged before the rule, or names no pull reque
   r = build(dir);
   assert.equal(r.status, 0, out(r));
   assert.match(out(r), /^warn {2}local-api: 2 checks[\s\S]*It names no pull request, so this only warns\./m);
+  // "prs: none" is an answer, not a gap: nothing will merge later, so it is held now.
+  edit(dir, "stories/local-api.brief.md", "status: approved", "status: approved\nprs: none");
+  r = build(dir);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /^ERROR local-api: 2 checks are marked done and not proven/m);
+  rmSync(dir, { recursive: true });
+});
+
+test("a failed check always stops a build under require, whatever git can't see", () => {
+  const { dir } = provenKit();
+  proof(dir, "require");
+  setChecks(dir, { "L6.2": ["done", "shots/L6.3.png", PASS] }, { six: false });
+  const fails = (why) => { const r = build(dir); assert.equal(r.status, 1, `${why}: ${out(r)}`); assert.doesNotMatch(out(r), /so this only warns/, why); };
+  fails("no pull request merged yet");
+  commit(dir, "Merge pull request #5 from relay/local-api", "2026-01-02T10:00:00Z");
+  fails("merged before the rule");
+  approve(dir);
+  fails("names no pull request");
+  approve2(dir, "none");
+  fails("prs: none");
+  approve2(dir, "[5]");
+  rmSync(join(dir, ".git"), { recursive: true });
+  fails("no git");
   rmSync(dir, { recursive: true });
 });
 
@@ -464,14 +489,14 @@ test("in a clone without its history, proof reads the same, named pull requests 
   git(tmpdir(), "clone", "-q", "--depth", "1", pathToFileURL(src).href, dir);
   r = build(dir);
   assert.equal(r.status, 0, out(r));
-  assert.deepEqual(out(r).split("\n").filter((l) => /history/.test(l)), ["warn  this clone has no history, so merges can't be seen. Named pull requests are taken as merged, and unproven checks only warn. Fetch with fetch-depth: 0 to check both."]);
+  assert.deepEqual(out(r).split("\n").filter((l) => /history/.test(l)), ["warn  this clone has no history, so merges can't be seen. Named pull requests are taken as merged. Fetch with fetch-depth: 0 to check them."]);
   assert.equal(data(dir).checks.find((x) => x.id === "L6.1").state, "proven");
   assert.equal(story(dir).status, "shipped");
-  // An unproven check reads unproven there too, and only warns.
+  // An unproven check reads unproven there too, and require stops the build: it can't see enough to excuse a story.
   setChecks(dir, { "L6.2": ["done"] }, { six: false });
   r = build(dir);
-  assert.equal(r.status, 0, out(r));
-  assert.match(out(r), /^warn {2}local-api: 1 check is marked done and not proven:/m);
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /^ERROR local-api: 1 check is marked done and not proven:[\s\S]*Merges can't be seen here[^\n]*fetch-depth: 0/m);
   assert.equal(story(dir).status, "built, not proven");
   rmSync(src, { recursive: true });
   rmSync(dir, { recursive: true });

@@ -17,7 +17,11 @@ let dir = dirname(file);
 while (dir !== dirname(dir) && !isKit(dir)) dir = dirname(dir);
 if (!isKit(dir)) process.exit(0);
 
-const run = spawnSync(process.execPath, [join(dir, 'build.mjs')], { encoding: 'utf8' });
+const run = spawnSync(process.execPath, [join(dir, 'build.mjs')], { encoding: 'utf8', timeout: 120000 });
+if (run.error?.code === 'ETIMEDOUT') {
+  process.stderr.write(`kitflow: the build in ${dir} ran for two minutes and was stopped, so the pages may be out of date. Run node build.mjs there once to see where it stops; don't repeat the edit.\n`);
+  process.exit(2);
+}
 if (run.status !== 0) {
   process.stderr.write(`kitflow: build failed in ${dir}\n${run.stdout}${run.stderr}`);
   process.exit(2);

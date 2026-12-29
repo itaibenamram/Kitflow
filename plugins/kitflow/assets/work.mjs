@@ -40,6 +40,8 @@ function idRange(ids) {
 const ofStory = (story) => [...new Set(story.steps.flatMap((x) => x.checks))];
 const leftOf = (story) => KINDS.flatMap((k) => story.left[k]);
 const kindOf = (story, id) => KINDS.find((k) => story.left[k].includes(id)) ?? "proven";
+// With proof: off nobody ran anything, so a check is done, never proven.
+const proved = (index) => (index.proof === "off" ? "done" : "proven");
 const settled = (story) => SETTLED.includes(story.status);
 const counts = (left) => list(KINDS.map((k) => left[k].length && `${left[k].length} to ${k}`));
 const stands = (story, prs = story.prWords) => list([story.status === "approved" ? "approved, no pull request named" : story.status || "draft", prs, story.status === "in development" && !story.prs.length && !story.noPr && "no pull requests"]);
@@ -79,23 +81,23 @@ function checksOf(story, index) {
 }
 
 // Everything proven and still not shipped: what is missing isn't a check.
-const lastThing = (story, file) =>
-  story.asksPr ? `every check is proven: name the pull request in prs in ${file}, or prs: none`
-  : story.openPrs.length ? "every check is proven: merge the pull request"
+const lastThing = (story, file, good) =>
+  story.asksPr ? `every check is ${good}: name the pull request in prs in ${file}, or prs: none`
+  : story.openPrs.length ? `every check is ${good}: merge the pull request`
   : "";
 
-function amount(story) {
+function amount(story, good) {
   const total = ofStory(story).length, left = leftOf(story).length;
   if (story.brief) return `${story.status === "approved" ? "its screens aren't drawn yet" : "a brief, no screens yet"}`;
   if (!total) return "it has no checks";
   if (left) return `${left} of ${s(total, "check")} left: ${counts(story.left)}`;
-  return total === 1 ? "its one check is proven" : `all ${total} checks are proven`;
+  return total === 1 ? `its one check is ${good}` : `all ${total} checks are ${good}`;
 }
 
 // Where to read a story whole: the page the build writes, or its brief until its screens are drawn.
 const page = (story, at) => `${under(at, "stories")}/${story.slug}${story.brief ? ".brief" : ""}.md`;
 
-function whatToDo(story, checks, at) {
+function whatToDo(story, checks, at, good) {
   const file = `${under(at, "stories")}/${story.slug}.brief.md`;
   const whole = `The whole story: ${page(story, at)}`;
   const verify = `${verifySkill()} ${story.slug}`;
@@ -108,7 +110,7 @@ function whatToDo(story, checks, at) {
   }
   if (build.length && maybeBuilt(story)) return `look in the code first: its pull requests merged, so ${idRange(build)} may be built and never marked. ${whole}`;
   if (build.length) return story.prs.length || story.noPr === false ? `build ${build[0]}. ${whole}` : `when the code starts, add its pull request to prs in ${file} (prs: none without pull requests). ${whole}`;
-  return lastThing(story, file);
+  return lastThing(story, file, good);
 }
 
 // The stories with something left, each once, under what has to happen first. Started work comes before new work.
@@ -125,8 +127,8 @@ function nextRows(index) {
     else if (story.brief) add(3, "build", "its screens aren't drawn yet");
     else if (build.length) add(story.status === "approved" ? 3 : 2, "build", idRange(build), ...rest("build"), maybeBuilt(story) ? "its pull requests merged, so look in the code first" : "");
     else if (prove.length) add(1, "prove", idRange(prove));
-    else if (story.asksPr) add(1, "prove", "every check is proven, and prs names no pull request");
-    else if (story.openPrs.length && ofStory(story).length) add(4, "owner", "every check is proven, so it waits for the merge");
+    else if (story.asksPr) add(1, "prove", `every check is ${proved(index)}, and prs names no pull request`);
+    else if (story.openPrs.length && ofStory(story).length) add(4, "owner", `every check is ${proved(index)}, so it waits for the merge`);
   }
   return out.sort((a, b) => a.rank - b.rank);
 }
@@ -135,7 +137,9 @@ function allAnswer(index) {
   const rows = nextRows(index), total = index.stories.length;
   if (!total) return { ok: true, answer: "This kit has no stories yet", json: { stories: [] } };
   const checks = new Set(index.stories.flatMap(ofStory)).size;
-  if (!rows.length) return { ok: true, answer: total === 1 ? `Nothing is left: the one story is shipped` : `Nothing is left: all ${total} stories are shipped`, json: { stories: [], total, checks } };
+  // Without git's history a named pull request is taken as merged, so "shipped" is not known.
+  const unsure = index.mergesUnseen && index.stories.some((x) => (x.prs ?? []).length) ? "\n\nMerges can't be seen in this clone, so named pull requests are taken as merged: check that they are" : "";
+  if (!rows.length) return { ok: true, answer: (total === 1 ? `Nothing is left: the one story is shipped` : `Nothing is left: all ${total} stories are shipped`) + unsure, json: { stories: [], total, checks } };
   const sum = (k) => rows.reduce((n, r) => n + (settled(r.story) ? r.story.left[k].length : 0), 0);
   const draw = rows.filter((r) => r.kind === "build" && r.story.brief).length, owner = rows.filter((r) => r.kind === "owner").length;
   const nums = KINDS.map((k) => [k, sum(k)]).filter(([, n]) => n).map(([k, n], i) => `${i ? n : s(n, "check")} to ${k}`);
@@ -162,13 +166,13 @@ function oneAnswer(story, { index, at }) {
   const pad = " ".repeat(7 + id + 2 + 5 + step + 2);
   return {
     ok: true,
-    answer: `${capital(amount(story))}. ${capital(stands(story))}`,
+    answer: `${capital(amount(story, proved(index)))}. ${capital(stands(story))}`,
     rows: [
       ...left.map((c) => [...fill(`${c.left.padEnd(7)}${c.id.padEnd(id)}  step ${String(c.step).padEnd(step)}  `, c.check), ...(c.left !== "build" && c.why ? fill(pad, c.why) : [])]),
-      ...(left.length && proven.length ? [[`proven ${idRange(proven)}`]] : []),
+      ...(left.length && proven.length ? [[`${proved(index).padEnd(6)} ${idRange(proven)}`]] : []),
     ],
     json,
-    next: story.status === "shipped" ? "node kit/ask.mjs next" : whatToDo(story, checks, at),
+    next: story.status === "shipped" ? "node kit/ask.mjs next" : whatToDo(story, checks, at, proved(index)),
   };
 }
 

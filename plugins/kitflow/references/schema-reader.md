@@ -35,14 +35,14 @@ const kitDir = dirname(fileURLToPath(import.meta.url));
 const from = [["db/migrations", ".sql"]];
 const { tables, missed } = readSql(sources(kitDir, ...from[0]));
 for (const m of missed) console.log(`${m.at}: not read: ${m.what}`);
-writeSchema(kitDir, { from, tables, links: [{ from: "products", to: "import_errors", how: "is read from the old file", why: "src/import.ts:12" }] });
+writeSchema(kitDir, { from, tables, missed, links: [{ from: "products", to: "import_errors", how: "is read from the old file", why: "src/import.ts:12" }] });
 ```
 
 `readDrizzle(kitDir, "drizzle.config.ts")` from `./read-drizzle.mjs` gives `{ from, tables, missed }` in the same way.
 
 ## What it writes
 
-`writeSchema(kitDir, { from, areas, tables, links })` from `kit/model.mjs` writes the file and notes what was read.
+`writeSchema(kitDir, { from, areas, tables, links, missed })` from `kit/model.mjs` writes the file and notes what was read.
 
 | Part | What it holds |
 |---|---|

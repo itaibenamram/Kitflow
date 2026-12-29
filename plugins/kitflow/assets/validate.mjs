@@ -252,6 +252,7 @@ export function readHistory(kitDir, slug) {
 
 // A brief's "## Design review" table: one row per Designer review, newest last.
 //   | v | date | STYLE | screens | fixed | deviations | for owner |
+// unseen: the screens cell starts with that word, so the review read the markup and nobody saw the screens drawn.
 // screens is what shots.mjs printed (reviewedAs below); reviews before 0.29 hold only its first word.
 // A row without the screens cell reads as a review of no known screens, so it never counts for today's.
 export function readDesignReviews(kitDir, slug) {
@@ -264,7 +265,7 @@ export function readDesignReviews(kitDir, slug) {
     .map(cells)
     .filter((c) => c.length >= 8 && /^v?\d+$/i.test(c[1]))
     .map((c) => (c.length >= 9 ? c : [...c.slice(0, 4), "", ...c.slice(4)]))
-    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], screens: none(c[4]), fixed: none(c[5]), deviations: none(c[6]), forOwner: none(c[7]) }));
+    .map((c) => ({ version: Number(c[1].replace(/^v/i, "")), date: c[2], style: c[3], screens: none(c[4]).replace(/^unseen\s+/i, ""), unseen: /^unseen\b/i.test(c[4].trim()), fixed: none(c[5]), deviations: none(c[6]), forOwner: none(c[7]) }));
 }
 
 // One item per entry of a design review's fixed, deviations or for-owner cell. Entries are joined by " · " and start
@@ -541,7 +542,7 @@ export function gitFacts(kitDir) {
 export const unseen = (facts) => facts.shallow || facts.top === null;
 const isMerged = (facts, n) => unseen(facts) || facts.merged.has(n);
 
-// The proof of one check: failed when its last run failed; proven when it passed and all its evidence is there; a
+// The proof of one check: failed when its last run failed; proven when it is done, it passed and all its evidence is there; a
 // check marked done with neither is unproven. Any other keeps its own status (not started, partly).
 export function proofOf(row, { kitDir, facts, slug }) {
   const evidence = parseEvidence(row.evidence).map((e) => ({ ...e, ...evidenceFound(e, kitDir, facts) }));
@@ -555,7 +556,8 @@ export function proofOf(row, { kitDir, facts, slug }) {
     : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> by <who>`
     : !verified ? `not verified yet; run ${verifySkill()} ${slug ?? "<story>"}`
     : "";
-  if (!why) return { ...base, state: "proven", why: "" };
+  // A check set back to "not started" or "partly" has changed since its last pass, so that pass is no proof of it.
+  if (!why && row.status === "done") return { ...base, state: "proven", why: "" };
   return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, why: "" };
 }
 
@@ -569,8 +571,9 @@ function evidenceFound(e, kitDir, facts) {
   // A test is named as written, or as a function: "stacks merge up to 20" is test_stacks_merge_up_to_20().
   if (e.kind !== "test") return { ok: true };
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
-  const written = (src) => src.includes(e.name) || src.includes(`${func}(`);
-  // A name in a comment is not a test. Without the brief's own command (verify: { <engine>: ... }), which may
+  const live = (src) => src.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)|\b(?:test|it|describe)\.(?:skip|todo)\(|\bx(?:it|test|describe)\(/.test(l)).join("\n");
+  const written = (src) => live(src).includes(e.name) || live(src).includes(`${func}(`);
+  // A name in a comment, or on a test that is switched off, is not a test. Without the brief's own command (verify: { <engine>: ... }), which may
   // name tests some other way, only the function counts.
   const inGd = (src) => (typeof brief.verify === "object" ? written(src.replace(/^[ \t]*#.*$/gm, "")) : [...src.matchAll(/^[ \t]*func\s+(test_\w+)\s*\(/gm)].some((m) => m[1] === func));
   const named = /\.gd$/i.test(e.file) ? inGd : written;
@@ -617,7 +620,7 @@ export function storyState({ status, prs: named, ids, checks, proofs, facts }) {
   const toBuild = ids.filter((id) => !built(id) && state(id) !== "failed");
   const held = ids.filter((id) => state(id) === "failed" || (state(id) === "unproven" && !waitsOnPr(id)));
   const allGood = ids.every(good);
-  const out = { status, merged, openPrs, toBuild, held, asksPr: false, lenient: lenient({ prs, merged, openPrs, facts }) };
+  const out = { status, merged, openPrs, toBuild, held, asksPr: false, lenient: lenient({ prs, named, merged, openPrs, facts }) };
   if (!SETTLED.includes(status) || !ids.length) return out;
   if (!ids.every(built)) return { ...out, status: status === "approved" && !prs.length && !noPrs(named) ? "approved" : "in development" };
   if (openPrs.length) return { ...out, status: "in development" };
@@ -626,9 +629,13 @@ export function storyState({ status, prs: named, ids, checks, proofs, facts }) {
   return { ...out, status: "shipped" };
 }
 
-function lenient({ prs, merged, openPrs, facts }) {
+// Never asked of a failed check: a test that ran and failed is no gap in the record.
+function lenient({ prs, named, merged, openPrs, facts }) {
+  // "prs: none" is an answer: nothing will merge later, so the checks are held now.
+  if (noPrs(named)) return "";
   if (!prs.length) return "It names no pull request, so this only warns.";
-  if (unseen(facts)) return "Merges can't be seen here, so this only warns.";
+  // A strict gate that can't see enough to excuse a story excuses none.
+  if (unseen(facts)) return "";
   // Git dates carry their own time zone, so they are compared as times, never as text.
   const last = Math.max(...merged.map((n) => Date.parse(facts.merged.get(n))));
   return !openPrs.length && facts.requireSince && last < Date.parse(facts.requireSince) ? "It merged before proof: require, so this only warns; its next version must pass." : "";
@@ -1086,6 +1093,7 @@ export function validate(kitDir) {
           const now = last && sinceReview(raw, uses, last.screens);
           const waiting = flow.status === "for approval";
           const steps = (list) => `step${list.length === 1 ? "" : "s"} ${list.join(", ")}`;
+          if (now?.same && last.unseen) warn(b, `v${last.version}'s design review had no pictures, so nobody has seen these screens drawn; run the Designer again where Playwright works, or say so to the owner`);
           if (now?.known ? now.same : !waiting) { /* reviewed as it is, or settled before reviews named their steps */ }
           else if (!last || (!now.known && last.version !== version)) warn(b, `v${version} is for approval with no design review; run the Designer on it before the owner sees it (designer: off in kit.brief.md skips it)`);
           else if (!now.known) { if (!now.same) warn(b, `v${version}'s screens changed after its design review; run the Designer on it again before the owner sees it`); }
@@ -1192,20 +1200,22 @@ export function validate(kitDir) {
       if (settled && story.merged.length && !story.openPrs.length && story.toBuild.length && !unseen(facts)) mergedToBuild.push(`${slug} (${prWords(story, facts)} · ${story.toBuild.length} to build)`);
       if (story.status === BUILT) builtNotProven.push(`${slug}${story.merged.length ? ` (${prWords(story, facts)})` : ""}`);
       if (level === "require" && story.held.length) {
+        const failing = story.held.some((id) => record.proofs.get(id).state === "failed");
         const done = story.held.every((id) => checks.get(id).status === "done");
         const say = [
           `${slug}: ${story.held.length === 1 ? "1 check is" : `${story.held.length} checks are`} ${done ? "marked done and " : ""}not proven:`,
           ...story.held.map((id) => `  ${id}  ${record.proofs.get(id).why}`),
           `Fix them and run ${verifySkill()} ${slug}.`,
           story.toBuild.length ? `Still to build: ${story.toBuild.join(", ")}.` : "",
-          story.lenient,
+          failing ? "" : story.lenient,
+          prList(brief?.prs).length && unseen(facts) ? `Merges can't be seen here, so no story is excused for having merged before proof: require.${facts.top ? " Check out with fetch-depth: 0." : ""}` : "",
         ].filter(Boolean).join("\n    ");
-        if (story.lenient) warnings.push(say);
+        if (story.lenient && !failing) warnings.push(say);
         else errors.push(say);
       }
     }
   }
-  if (proof && namesPrs && unseen(facts)) warnings.unshift(`${facts.top ? "this clone has no history" : "there is no git history here"}, so merges can't be seen. Named pull requests are taken as merged, and unproven checks only warn.${facts.top ? " Fetch with fetch-depth: 0 to check both." : ""}`);
+  if (namesPrs && unseen(facts)) warnings.unshift(`${facts.top ? "this clone has no history" : "there is no git history here"}, so merges can't be seen. Named pull requests are taken as merged.${facts.top ? " Fetch with fetch-depth: 0 to check them." : ""}`);
   if (mergedToBuild.length) notes.push(`merged, with checks still to build: ${mergedToBuild.join(", ")}.\n       Record the checks that are done, or add the next pull request to prs.`);
   if (proof) {
     const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
@@ -1241,15 +1251,15 @@ export function report({ errors, warnings, notes = [] }) {
 // Writes one check's Evidence and Verified cells, and marks it done on a pass: what the verify skill and an agent
 // that builds a story call after running a check's evidence. A failed run leaves the status as it is.
 // Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
-// as empty). A pass needs evidence that is there: a named file, or a test in its file. A pull request number may
-// stand beside it, never alone.
+// as empty). A pass needs a test or a screenshot that is there. A pull request number or another file may stand
+// beside it, never alone.
 export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10) } = {}) {
   if (!["pass", "fail"].includes(result)) throw new Error(`result must be pass or fail, not "${result}"`);
   const file = join(kitDir, "stories", "checks.md");
   if (!existsSync(file)) throw new Error("stories/checks.md is missing");
   if (result === "pass") {
     const items = parseEvidence(evidence).filter((e) => e.kind !== "pr");
-    if (!items.length) throw new Error(`${id}: a pass names its evidence, a test or a screenshot; nothing was recorded`);
+    if (!items.some((e) => ["test", "shot"].includes(e.kind))) throw new Error(`${id}: a pass names its evidence, a test or a screenshot; nothing was recorded`);
     const facts = gitFacts(kitDir);
     const bad = items.map((e) => evidenceFound(e, kitDir, facts)).find((e) => !e.ok);
     if (bad) throw new Error(`${id}: ${bad.why}; nothing was recorded`);
