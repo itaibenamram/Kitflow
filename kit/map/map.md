@@ -37,8 +37,10 @@
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
-21  Write each story against the decisions already made (follow-decisions) · in development · Story to product
+21  Write each story against the decisions already made (follow-decisions) · shipped · Story to product
     As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
+22  Link each kit part to its code (parts-in-code) · for approval · Story to product
+    As a coding agent, I know which component draws each part of a story before I write any code, so I reuse it and don't build a second one.
 
 # Links: from → type → to (cites): why
 agent-commands → builds on → verified-checks (K2.14)
@@ -65,6 +67,10 @@ map-page → builds on → connected-stories
 named-parts → builds on → reusable-screens (D-24, D-25)
 named-parts → builds on → kit-in-storybook (K15.7, K15.11)
 named-parts → changes → kit-in-storybook: the part panel groups its stories, its count is exact for placed parts, and `ask part` gives a line to paste in place of the markup for a marked part (K15.7, K15.11)
+parts-in-code → builds on → kit-in-storybook (K15.11)
+parts-in-code → builds on → named-parts (K18.2)
+parts-in-code → builds on → agent-commands (D-49)
+parts-in-code → changes → kit-in-storybook: the part's panel and `ask part` name the component
 ready-made-readers → builds on → data-model-page (K13.8, K13.12)
 reusable-screens → builds on → storybook-shell
 sections-and-search → builds on → storybook-shell
