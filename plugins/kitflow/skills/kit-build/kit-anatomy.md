@@ -117,6 +117,17 @@ Outside Foundations, every figure is a part with a name:
 
 The kit page then says under each part how many stories use it, and lists at the top what needs attention: a part no story uses, a class stories draw that the kit doesn't explain, two parts that look alike, a part with no name. None of these fails the build.
 
+## Link a part to its component
+
+`data-code="src/ui/toast.tsx#Toast"` on the figure names the component that draws the part in the app, so the next story reuses it:
+
+- The path starts at the project's root, the folder the kit is in. `../../packages/ui/toast.tsx#Toast` reaches a shared folder in the same repository.
+- After `#` comes a name that is in that file: a component, or a class in a style file (`styles/buttons.css#btn`). A file that is one component needs none (`src/ui/Toast.vue`).
+- Several components: a comma between them. One from an installed package: `package:@acme/ui#Button`, which nothing checks.
+- Link only what you opened and know draws the part. A foundation (a color, an icon) needs a link only when the app has a component for it.
+
+Every build looks for the file and the name. A component that moved gives a warning, never an error: find it and correct the link. A link under a folder that isn't beside the kit isn't checked, so a kit copied without its app stays quiet.
+
 ## Mark a part, so stories can place it
 
 A marked part is placed by name, and no story types its markup again. Mark a part when a story first needs it, not all of them at once. In its figure, put `<kit-part>` around one plain example and a `<kit-slot>` where a story's words go:

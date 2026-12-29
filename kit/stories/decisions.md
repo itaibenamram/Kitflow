@@ -55,3 +55,5 @@
 | D-51 | A difference between the kit and the app doesn't stop the build; it stays listed until the owner says which one is right | 2026-12-29 | flow-shared-look |
 | D-52 | A decision number that means two things fails the build for a story not yet approved; approved stories get one summary line | 2026-12-29 | flow-follow-decisions |
 | D-53 | If the trial shows no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions | 2026-12-29 | flow-follow-decisions |
+| D-54 | A linked component that is gone gives a warning and doesn't stop the build | 2026-12-29 | flow-parts-in-code |
+| D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |

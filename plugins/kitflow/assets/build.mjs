@@ -12,7 +12,7 @@ import { briefOnly, briefSource, renderStorybook, splitDecision, storyIndex, sto
 import { drawModels, mermaid } from "./erd.mjs";
 import { cssClasses, noteApproved, noteParts, readParts, readScreens, screenPage } from "./screens.mjs";
 import { readPage, srcPages } from "./pages.mjs";
-import { kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton } from "./parts.mjs";
+import { codeText, kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton, storyParts } from "./parts.mjs";
 import { writeMap } from "./map.mjs";
 import { modelNotes, refreshSchema } from "./model.mjs";
 import { drawLook, startLook } from "./look.mjs";
@@ -62,7 +62,7 @@ document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('cli
 if(inSb){document.documentElement.classList.add('in-storybook');
 const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
 const one=P.has('part')&&document.getElementById(P.get('part'));
-if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used').forEach(x=>x.remove());
+if(P.has('part')){if(one){one.querySelectorAll(':scope > h3:first-child,:scope > figcaption,:scope > .kit-used,:scope > .kit-code').forEach(x=>x.remove());
 for(let n=one;n!==document.body;n=n.parentElement){for(const x of n.parentElement.children)if(x!==n&&!x.matches('script,style')&&!(x.matches('svg')&&n.parentElement===document.body))x.style.setProperty('display','none','important');if(n!==one)n.style.cssText='display:block;margin:0;padding:0;border:0;max-width:none;width:auto;background:none'}
 one.style.cssText+=';margin:0;padding:0;border:0;box-shadow:none;background:none;width:auto;min-width:0';
 const fit=()=>{one.style.zoom=1;const w=one.scrollWidth,z=Math.min(1,innerWidth/w);one.style.zoom=Math.max(.35,z);up({kitPartH:Math.ceil(one.getBoundingClientRect().height)})};fit();addEventListener('resize',fit)}
@@ -163,7 +163,6 @@ for (const name of srcPages(here)) {
     if (SETTLED.includes(meta(raw, "status"))) approvedScreens.push(u);
   }
   if (meta(raw, "type") === "flow" && SETTLED.includes(meta(raw, "status"))) approvedParts.push([name.replace(/^flow-|\.html$/g, ""), meta(raw, "version"), placed.get("") ?? new Map()]);
-  if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${basename(name, ".html").replace(/^flow-/, "")}.md`), twin(raw, name));
   console.log(`built ${name} (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
 }
 
@@ -224,7 +223,7 @@ const index = storyIndex(here, built, { dates: gitDates(), styleCommit: styleCom
 if (kitHtml) {
   const names = new Map(index.stories.map((s) => [s.slug, s.short || s.title]));
   writeFileSync(join(here, "kit.html"), index.kit ? kitPage(kitHtml, index.kit, (slug) => names.get(slug) ?? slug) : kitHtml);
-  if (!kitRender) kitWarnings.push(...partNameProblems(readKit(kitHtml)));
+  if (!kitRender) kitWarnings.push(...partNameProblems(readKit(kitHtml)), ...(index.kit?.said?.warnings ?? []));
 }
 // Story pages last: their header holds facts that need every story read first. A game mechanic keeps its own order,
 // because its rule and its numbers are what the owner reads.
@@ -234,7 +233,9 @@ const model = index.model && !index.model.empty ? index.model : null;
 for (const { name, raw, page } of stories) {
   const story = index.stories.find((s) => s.file === name);
   const states = new Map(index.checks.map((c) => [c.id, c.state]));
-  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons, earlier: earlierDecisions(index.following, story.slug).map((d) => ({ ...d, ...splitDecision(d.says), story: nameOf.get(d.from) })) };
+  const parts = kitRender ? [] : storyParts(index.kit, story.slug);
+  if (meta(raw, "type") === "flow") writeFileSync(join(here, "stories", `${story.slug}.md`), twin(raw, name, parts));
+  const opts = { story, raw, state: (id) => states.get(id) ?? "not started", facts: [{ what: "design review", html: reviewRow(story.review) }], model, icons, earlier: earlierDecisions(index.following, story.slug).map((d) => ({ ...d, ...splitDecision(d.says), story: nameOf.get(d.from) })), parts };
   const done = meta(raw, "preset") === "mechanic" ? { page: mechanicWithEarlier(page, opts) } : meta(raw, "type") === "brief" ? { page: arrangeBrief(page, opts) } : arrange(page, opts);
   if (done.problem) layout.push(`src/${name}: ${done.problem}`);
   writeFileSync(join(here, name), done.page);
@@ -255,6 +256,7 @@ result.errors.unshift(...fail);
 result.warnings.unshift(...kitWarnings, ...layout);
 if (index.model) { result.errors.push(...index.model.errors); result.warnings.push(...reading.warnings, ...index.model.warnings.filter((w) => !(reading.errors.length + reading.warnings.length) || !/ changed since the data model was read/.test(w))); }
 for (const line of [...look.lines, ...reading.lines, ...modelNotes(model)]) console.log(line);
+if (!kitRender && index.kit?.said?.notes.length) result.notes = [...(result.notes ?? []), ...index.kit.said.notes];
 if (index.kit?.findings.length) result.notes = [...(result.notes ?? []), `note  the kit has ${index.kit.findings.length} thing${index.kit.findings.length === 1 ? " that needs" : "s that need"} attention: node kit/ask.mjs attention`];
 report(result);
 process.exit(result.errors.length ? 1 : 0);
@@ -465,7 +467,7 @@ function withProof(page) {
   return marked === page ? page : marked.replace(/<\/head>/i, `${PROOF_CSS}\n</head>`);
 }
 
-function twin(raw, name) {
+function twin(raw, name, parts = []) {
   const f = parseFlow(raw);
   const checks = readChecks(here);
   const out = [
@@ -489,6 +491,7 @@ function twin(raw, name) {
     for (const c of s.checks) out.push(`   - [${(proof ? proof.proofs.get(c.id)?.state === "proven" : checks.get(c.id)?.status === "done") ? "x" : " "}] \`${c.id}\` ${checks.get(c.id)?.check ?? c.label}${proof && ["unproven", "failed"].includes(proof.proofs.get(c.id)?.state) ? ` (${proof.proofs.get(c.id).state})` : ""}`);
     for (const c of s.code) out.push("", fence(c, "   "), "");
   }
+  if (parts.length) out.push("", "## Kit parts in the code", "", "Reuse the component a part names. None linked? Look in the code before you build one, then link it.", "", table([["Kit part", "Component", "Steps"], ...parts.map((p) => [`${p.name} (\`${p.key}\`)`, p.code.length ? p.code.map((c) => codeText(c, "`")).join(", ") : "none linked", `${p.steps.join(", ")}${p.estimate ? " (estimate)" : ""}`])]));
   for (const m of f.modules) {
     out.push("", `## ${m.title}`, "", ...m.points.map((p) => `- ${p}`));
     for (const src of m.models) out.push(mermaid(src));
