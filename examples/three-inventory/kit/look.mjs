@@ -57,7 +57,7 @@ function split(s, test) {
   return [...out, s.slice(from)].map((x) => x.trim());
 }
 const commas = (s) => split(s, (c) => c === ",");
-const words = (s) => split(s, (c) => /\s/.test(c)).filter(Boolean);
+export const words = (s) => split(s, (c) => /\s/.test(c)).filter(Boolean);
 // Comments become spaces, so every position still fits; a string that looks like one stays.
 const quiet = (css) => css.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?(?:\*\/|$)/g, (x) => (x.startsWith("/*") ? x.replace(/[^\n]/g, " ") : x));
 

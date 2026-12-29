@@ -16,7 +16,7 @@ import { kitPage, kitSource, partNameProblems, placeLine, readKit, skeleton } fr
 import { writeMap } from "./map.mjs";
 import { modelNotes, refreshSchema } from "./model.mjs";
 import { drawLook, startLook } from "./look.mjs";
-import { standIns } from "./kit-tokens.mjs";
+import { briefLook, pageBox, standIns } from "./kit-tokens.mjs";
 import { pageData } from "./model-page.mjs";
 import { arrange, arrangeBrief, reviewRow } from "./story-page.mjs";
 
@@ -101,7 +101,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>`;
 
 function withRuntime(page) {
-  return page.replace(/<\/head>/i, `${PHONE_CSS}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${RUNTIME}\n${close}`);
+  return page.replace(/<\/head>/i, () => `${pageBox(page)}${PHONE_CSS}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${RUNTIME}\n${close}`);
 }
 
 const tracker = readTracker(here);
@@ -193,7 +193,7 @@ const product = String(frontmatter(join(here, "kit.brief.md"))?.product ?? "").t
 for (const slug of briefOnly(here)) {
   const name = `flow-${slug}.html`;
   const raw = briefSource(here, slug, { kitTitle: product });
-  let page = raw.replace("/*KIT_CSS*/", () => css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
+  let page = raw.replace("/*KIT_CSS*/", () => briefLook(cssClasses(look.css)) + css).replace("<!--KIT_ICONS-->", () => icons).replaceAll("<!--KIT_LOGO-->", () => logo);
   page = withNames(withIssues(withWayHome(withRuntime(page).replace(/<head[^>]*>/i, (h) => `${h}\n${EMBED}`), name), raw), names);
   if (hasOutsideLink(page, ownIssueLink)) { fail.push(`stories/${slug}.brief.md: outside link, not built`); continue; }
   stories.push({ name, raw, page });

@@ -8,7 +8,8 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { put, read, run, shop } from "./made-up-shop.mjs";
 import { root } from "./plugin-paths.mjs";
-import { KIT_TOKENS, standIns, unknownNames } from "../core/assets/kit-tokens.mjs";
+import { cssClasses } from "../core/assets/screens.mjs";
+import { briefLook, KIT_TOKENS, pageBox, standIns, unknownNames } from "../core/assets/kit-tokens.mjs";
 
 let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch { chromium = null; }
@@ -125,4 +126,48 @@ test("the storybook's sidebar is dragged wider or narrower, by mouse or keys, an
   assert.equal(await width(), 248);
   await tab.setViewportSize({ width: 390, height: 844 });
   assert.equal(await tab.locator("#sb-grip").isVisible(), false);
+});
+
+test("a kit's own side padding is kept, and only a page without one gets it", () => {
+  const box = (css, open = '<div class="page">') => pageBox(`<style>${css}</style>${open}`);
+  for (const kept of [".page { padding: 32px 24px 80px; }", "main, body > .page { padding-inline: 5vw }", ":root{--gap:2rem} @layer base { :where(.page) { padding: 0 var(--gap); } }", ".page{padding:0 max(24px, calc((100% - 70rem) / 2))}", ".page{padding-left:20px;padding-right:20px}"])
+    assert.equal(box(kept), "", kept);
+  for (const lost of ["", ".page{padding:0}", ".page{padding:40px 0}", ".page{padding:24px} .page{padding:0}", "main.page{padding:24px}", ".page.wide{padding:24px}", ".app .page{padding:24px}", ".page h1{padding:24px}", "@media (min-width:900px){.page{padding:24px}}", ".page{padding:var(--gone)}"])
+    assert.match(box(lost), /body>\.page\{[^}]*padding:32px 24px 80px;[^}]*max-width:1240px/, lost);
+  assert.equal(box("main.page{padding:24px}", '<main class="page">'), "");
+  assert.doesNotMatch(box(".page{max-width:1500px}"), /max-width/, "the kit's own width stays");
+  assert.equal(pageBox("<p>no page box</p>"), "");
+});
+
+test("a brief's page has a look for each class the kit lacks, and nothing for the ones it has", () => {
+  assert.equal(briefLook(cssClasses(read(root, "core/assets/kit.base.css"))), "");
+  assert.match(briefLook(new Set(["lede"])), /\.sec-hd\{/);
+  assert.doesNotMatch(briefLook(new Set(["lede"])), /\.lede\{/);
+});
+
+test("text keeps off the window's edges and nothing scrolls sideways, in briefs and drawn stories, whatever the kit's .page is", browserOnly, async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const kits = { "no .page": "", "the product's own .page": ".page { display: grid; width: 100vw; max-width: none; padding: 0; }", "main.page only": "main.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px; }", "a reset": "* { margin: 0; padding: 0; }" };
+  for (const [kit, rule] of Object.entries(kits)) {
+    const dir = made(t);
+    // Without the kit's page layout, and one story back to a brief.
+    put(dir, "kit/kit.css", `${read(dir, "kit/kit.css").replace(/^\.(page|lede|flow-head|sec-hd)\b.*$/gm, "")}\n${rule}\n`);
+    const brief = "flow-check-out-on-one-page.html";
+    rmSync(join(dir, "kit/src", brief));
+    const built = run(dir, "build.mjs");
+    assert.match(built.out, new RegExp(`built ${brief} from the brief`), built.out);
+    for (const file of readdirSync(join(dir, "kit")).filter((n) => /^(flow-.*|kit)\.html$/.test(n))) for (const width of [1400, 1000, 390]) for (const from of ["", "?sb"]) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      await tab.goto(url(dir, file) + from);
+      const seen = await tab.evaluate(() => {
+        const r = document.documentElement, b = document.querySelector("body>.page").getBoundingClientRect(), s = getComputedStyle(document.querySelector("body>.page"));
+        return { left: b.left + parseFloat(s.paddingLeft), right: r.clientWidth - b.right + parseFloat(s.paddingRight), sideways: r.scrollWidth - r.clientWidth };
+      });
+      const where = `${kit}, ${file}${from}, ${width}px: ${JSON.stringify(seen)}`;
+      assert.ok(seen.left >= 16 && seen.right >= 16, where);
+      if (file !== "kit.html") assert.ok(seen.sideways <= 0, where);
+      await tab.close();
+    }
+  }
 });

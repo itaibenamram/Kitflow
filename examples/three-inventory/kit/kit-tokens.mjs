@@ -3,7 +3,7 @@
 // none of these names, and a browser draws an unknown name as nothing: a drawer with no background. So the build gives
 // each missing name a stand-in, made from what the kit does have, and says which ones are missing.
 // It also finds the same slip in what an agent wrote: a var(--name) that nothing defines.
-import { declarations } from "./look.mjs";
+import { declarations, words } from "./look.mjs";
 import { closest } from "./search.mjs";
 
 const mix = (color, percent) => `color-mix(in oklab, var(${color}) ${percent}%, var(--panel))`;
@@ -48,6 +48,52 @@ export function standIns(kitCss) {
     return COLORS[n] ? color(COLORS[n]) : MADE[n];
   };
   return { css: `/* Stand-ins for the names this kit doesn't set (kit-tokens.mjs). */\n@layer kitflow-stand-ins { :where(:root) { ${missing.map((n) => `${n}: ${value(n)};`).join(" ")} } }\n`, missing };
+}
+
+// The box around a page, <div class="page">, keeps its text off the window's edges, and Kitflow's own rows reach a few
+// pixels into that space. A kit without a .page rule, or with one of its product's own that has no side padding, left
+// the text at the edge and the page scrolling sideways. The kit's own side padding stays; without one the page gets this.
+const flat = (sel) => sel.trim().replace(/:(?:where|is)\(([^()]*)\)/g, "$1").replace(/^(?:(?:html|body)[\s>]+)+/, "");
+const noSpace = (v) => !v || /^[+-]?0*\.?0*(?:[a-z]+|%)?$/i.test(v);
+export function pageBox(page) {
+  const open = page.match(/<(div|main)\b[^>]*class="((?:[^"]*\s)?page(?:\s[^"]*)?)"[^>]*>/i);
+  if (!open) return "";
+  const own = open[2].split(/\s+/), styles = [...page.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
+  const isBox = (sel) => { const m = flat(sel).match(/^(\w*)((?:\.[\w-]+)+)$/); return !!m && (!m[1] || m[1] === open[1].toLowerCase()) && m[2].slice(1).split(".").every((c) => own.includes(c)); };
+  const known = namesSet(styles), side = {};
+  let width = "";
+  for (const { ctx, prop, value } of declarations(styles).decls) {
+    if (!ctx.length || !ctx.slice(0, -1).every((c) => /^@layer\b/.test(c)) || !ctx.at(-1).split(",").some(isBox)) continue;
+    if (prop === "max-width" || prop === "width") width = /^(?:none|auto|100%|100vw)$/.test(value) ? "" : value;
+    const lost = [...value.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].some((m) => !known.has(m[1]));
+    const v = lost ? [] : words(value.replace(/\s*!important$/, ""));
+    if (prop === "padding") { side.right = v[1] ?? v[0]; side.left = v[3] ?? side.right; }
+    else if (prop === "padding-inline") { side.left = v[0]; side.right = v[1] ?? v[0]; }
+    else if (/^padding-(?:left|inline-start)$/.test(prop)) side.left = v[0];
+    else if (/^padding-(?:right|inline-end)$/.test(prop)) side.right = v[0];
+  }
+  if (!noSpace(side.left) && !noSpace(side.right)) return "";
+  return `<style>/* kitflow-page */body>.page{box-sizing:border-box;padding:32px 24px 80px${width ? "" : ";display:block;width:auto;max-width:1240px;margin:0 auto"}}</style>`;
+}
+
+// What a brief's page is written with. Kitflow writes that page, so each of these classes that the kit doesn't have
+// gets its look here, in front of kit.css.
+const BRIEF_LOOK = {
+  "kit-bar": ".kit-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:9px 24px;background:var(--bg);border-bottom:1px solid var(--line)}",
+  grow: ".grow{flex:1}",
+  chip: ".chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border:1px solid var(--line2);border-radius:10px;color:var(--mute);font-size:var(--fs-xs);white-space:nowrap}",
+  seg: '.seg{display:inline-flex;padding:2px;border-radius:var(--r);background:var(--sunk)}.seg>*{padding:3px 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--mute);font:inherit;font-size:var(--fs-sm);cursor:pointer}.seg>[aria-pressed="true"]{background:var(--panel);color:var(--ink)}',
+  lede: ".lede{max-width:820px;margin:14px 0 0}",
+  xs: ".xs{font-size:var(--fs-xs)}",
+  mute: ".mute{color:var(--mute)}",
+  mono: ".mono{font-family:var(--mono);font-size:.92em}",
+  story: ".story{max-width:860px;margin:12px 0 6px}",
+  "sec-hd": ".sec-hd{margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:19px}",
+  tbl: ".tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tbl th{color:var(--mute);font-weight:500}",
+};
+export function briefLook(classes) {
+  const lacks = Object.keys(BRIEF_LOOK).filter((c) => !classes.has(c));
+  return lacks.length ? `/* Stand-ins for the classes this kit doesn't have (kit-tokens.mjs). */\n${lacks.map((c) => BRIEF_LOOK[c]).join("\n")}\n` : "";
 }
 
 const SET = /(?<![\w-])(--[\w-]+)\s*:|@property\s+(--[\w-]+)/g;
