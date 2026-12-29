@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parseModel } from "./erd.mjs";
+import { captionAt } from "./screens.mjs";
 import { closest } from "./search.mjs";
 import { readBrief, SETTLED, text } from "./validate.mjs";
 
@@ -360,8 +361,9 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
     const opens = [...raw.matchAll(STEP)];
     const steps = opens.map((m, i) => {
       const html = raw.slice(m.index, opens[i + 1]?.index ?? raw.length).split(/<\/section>/i)[0];
-      const num = text(html.match(/class="num"[^>]*>([\s\S]*?)<\//i)?.[1] ?? "") || String(i + 1);
-      const title = text(html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1] ?? "");
+      const cap = html.slice(Math.max(0, captionAt(html))); // a screen can have headings and numbers of its own
+      const num = text(cap.match(/class="num"[^>]*>([\s\S]*?)<\//i)?.[1] ?? "") || String(i + 1);
+      const title = text(cap.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1] ?? "");
       const plan = lines.get(num);
       const step = { num, title, id: attr(m[0], "id") || `step-${i + 1}`, tables: [], fields: [] };
       for (const n of list(attr(m[0], "data-tables"))) { written = true; if (name(n, `step ${num}`)) step.tables.push(n); }

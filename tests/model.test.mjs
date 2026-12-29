@@ -70,7 +70,7 @@ test("a table knows where it started, what drives it and what depends on it (K13
   assert.deepEqual(t.up.map((l) => l.t).sort(), ["order_items", "returns"]);
   assert.deepEqual(t.down.map((l) => l.t), ["stock_moves"]);
   assert.ok(t.paths.every((p) => p.at(-1) === "return_items" && !model(planned).tables[p[0]].up.length), "each way starts at a starting point");
-  assert.deepEqual(t.screens.map((s) => s.num), ["2"]);
+  assert.deepEqual(t.screens.map((s) => [s.num, s.title]), [["2", "Say how many and why"]], "a step is called by its caption, not by a heading or a number on its screen");
 });
 
 test("a table says who created, changed and uses it, and the page lists what no story explains (K13.7)", () => {
