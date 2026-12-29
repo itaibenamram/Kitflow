@@ -8,8 +8,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { expandScreens, readScreens } from "../core/assets/screens.mjs";
-import { coversPhone, readDesignReviews, reviewedAs, screensOf, sinceReview } from "../core/assets/validate.mjs";
+import { readParts, readScreens } from "../core/assets/screens.mjs";
+import { drawPage, coversPhone, readDesignReviews, reviewedAs, screensOf, sinceReview } from "../core/assets/validate.mjs";
 import { frameName, shoot } from "../core/assets/shots.mjs";
 import { root, webAssets, WEB_KIT_FILES } from "./plugin-paths.mjs";
 
@@ -50,11 +50,13 @@ test("both plugins carry the Designer, and the story skills start it", () => {
   }
 });
 
+const handOff = (dir) => drawPage(dir, "flow-hand-off.html", { screens: readScreens(dir), kit: readParts(dir) });
+
 test("readDesignReviews reads one row per review, with none as empty", () => {
   const r = readDesignReviews(join(root, "examples/relay"), "hand-off");
   assert.equal(r.length, 1);
   assert.deepEqual({ version: r[0].version, style: r[0].style }, { version: 1, style: "fbdb371" });
-  assert.equal(r[0].screens, screensOf(expandScreens(readFileSync(join(root, "examples/relay/src/flow-hand-off.html"), "utf8"), readScreens(join(root, "examples/relay"))).html));
+  assert.equal(r[0].screens, screensOf(handOff(join(root, "examples/relay")).html));
   assert.match(r[0].fixed, /remove icon/);
   assert.equal(readDesignReviews(join(root, "examples/relay"), "local-api")[0].deviations, "");
   assert.match(r[0].forOwner, /Cancel and Not now/);
@@ -116,7 +118,7 @@ test("changing a shared base screen makes the design review of each story drawn 
   const dir = relayCopy();
   try {
     assert.doesNotMatch(run(dir).out, /design review/);
-    edit(join(dir, "src/screens/room.v1.html"), "Members", "People");
+    edit(join(dir, "src/screens/room.v2.html"), "Members", "People");
     const { out } = run(dir);
     assert.match(out, /hand-off\.brief\.md: v1's screens changed after its design review/);
     assert.doesNotMatch(out, /local-api\.brief\.md: v1's screens changed/, "a story that doesn't use the screen keeps its review");
@@ -142,7 +144,7 @@ test("shots.mjs names frames by platform and skips cleanly without Playwright", 
   assert.equal(frameName("shot-frame", 2), "3");
   const r = await shoot(join(root, "examples/relay"), "hand-off", { playwright: null });
   assert.match(r.skipped, /Playwright is not installed/);
-  assert.match(r.screens, /^[0-9a-f]{8}( [0-9a-f]{4}:[0-9a-f]{4}){5} room@1=[0-9a-f]{4}$/, "the fingerprint needs no browser");
+  assert.match(r.screens, /^[0-9a-f]{8}( [0-9a-f]{4}:[0-9a-f]{4}){5} room@2=[0-9a-f]{4}$/, "the fingerprint needs no browser");
   await assert.rejects(shoot(join(root, "examples/relay"), "no-such-story", { playwright: null }), /not found/);
 });
 
@@ -163,7 +165,7 @@ test("shots.mjs shows what a frame cuts off, and names steps with no phone frame
   const dir = relayCopy();
   try {
     edit(join(dir, "src/flow-hand-off.html"), ' height-desktop="520"', "");
-    edit(join(dir, "src/screens/room.v1.html"), 'style="height:400px"', 'style="height:200px"');
+    edit(join(dir, "src/screens/room.v2.html"), 'style="height:400px"', 'style="height:200px"');
     assert.ok(run(dir, "build.mjs").ok);
     edit(join(dir, "kit.brief.md"), /^platform: .*$/m, "platform: responsive");
     const r = await shoot(dir, "hand-off", { playwright });
@@ -180,7 +182,7 @@ test("shots.mjs shows what a frame cuts off, and names steps with no phone frame
 // The hand-off story, reviewed as it is now by a review that names its steps.
 function reviewedCopy() {
   const dir = relayCopy();
-  const screens = () => { const { html, uses } = expandScreens(readFileSync(join(dir, "src/flow-hand-off.html"), "utf8"), readScreens(dir)); return { html, uses }; };
+  const screens = () => { const { html, uses } = handOff(dir); return { html, uses }; };
   const { html, uses } = screens();
   edit(join(dir, "stories/hand-off.brief.md"), /\| 1 \| (\S+) \| (\w+) \| \w+ \|/, `| 1 | $1 | $2 | ${reviewedAs(html, uses)} |`);
   return { dir, page: join(dir, "src/flow-hand-off.html"), brief: join(dir, "stories/hand-off.brief.md"), screens, reviewed: reviewedAs(html, uses) };
@@ -216,12 +218,12 @@ test("a new step, and a base screen that looks different, ask for a fresh review
     assert.match(run(dir).out, /warn .*step \d is new since the design review; have a fresh story reviewer and Designer/);
 
     writeFileSync(page, before);
-    edit(join(dir, "src/screens/room.v1.html"), "Members", "People");
+    edit(join(dir, "src/screens/room.v2.html"), "Members", "People");
     now = screens();
     since = sinceReview(now.html, now.uses, reviewed);
-    assert.deepEqual(since.screens, ["room@1"]);
+    assert.deepEqual(since.screens, ["room@2"]);
     assert.ok(since.fresh.length > 1, "every step drawn on it");
-    assert.match(run(dir).out, /steps [\d, ]+ are new since the design review \(room@1 is new or looks different\)/);
+    assert.match(run(dir).out, /steps [\d, ]+ are new since the design review \(room@2 is new or looks different\)/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

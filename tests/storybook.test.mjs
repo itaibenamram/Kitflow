@@ -707,7 +707,7 @@ test("a rule bent in a story's newest design review says so and opens to each st
     assert.deepEqual([...bent.matchAll(/data-rule-id="(S\d+)"/g)].map((m) => m[1]).slice(0, 2), ["S5", "S6"]);
     // A newer review that bends nothing: only the newest review counts.
     const brief = join(dir, "stories/hand-off.brief.md");
-    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-22 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-23 | fbdb371 | $2 | none | none | none |\n"));
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-29 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-30 | fbdb371 | $2 | none | none | none |\n"));
     style = view(storybookHtml(dir), "style");
     assert.doesNotMatch(style, /bent in/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -733,7 +733,7 @@ test("the Designer's question rides on the story's Needs you line, and leaves wi
     assert.match(line(home), /<span class="sb-why">waits for your approval · v1 · Designer asks: Cancel and Not now both close the sheet, but only Not now drops the handoff\. Keep both, or leave Not now on the card only\?<\/span>/);
     assert.match(home, /Waiting on you<\/span><span class="v">2</, "a story still waits once");
     const brief = join(dir, "stories/hand-off.brief.md");
-    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-22 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-23 | fbdb371 | $2 | none | none | none |\n"));
+    writeFileSync(brief, readFileSync(brief, "utf8").replace(/(\| 1 \| 2026-12-29 \| fbdb371 \| (\w+) \|[^\n]*\n)/, "$1| 1 | 2026-12-30 | fbdb371 | $2 | none | none | none |\n"));
     home = view(storybookHtml(dir), "home");
     assert.doesNotMatch(line(home), /Designer asks/);
   } finally { rmSync(dir, { recursive: true, force: true }); }

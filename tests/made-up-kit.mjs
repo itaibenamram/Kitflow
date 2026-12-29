@@ -1,6 +1,6 @@
 // A made-up product for the storybook's bigger cases: the Relay example plus N stories that are only briefs, in
 // SECTIONS sections, with a word only one story says. Nothing here comes from a real product.
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -19,6 +19,17 @@ export function relayKit(prepare) {
   for (const f of KIT_SCRIPTS) cpSync(join(root, "core/assets", f), join(dir, f));
   prepare?.(dir);
   return dir;
+}
+
+// Relay as an older kit: no part marked, and the same screens typed out.
+export function takeMarksOff(dir) {
+  for (const f of ["src", "src/screens"].flatMap((d) => readdirSync(join(dir, d)).filter((n) => n.endsWith(".html")).map((n) => join(dir, d, n)))) {
+    writeFileSync(f, readFileSync(f, "utf8")
+      .replace(/<kit-part use="roster-row"[\s\S]*?<\/kit-fill><\/kit-part>/g, '<div class="roster-row">Eli</div>')
+      .replace(/<kit-part use="btn"(?: is="(\w+)")?>([\s\S]*?)<\/kit-part>/g, (_, is, words) => `<span class="btn${is ? ` ${is}` : ""}">${words}</span>`)
+      .replace(/<\/?kit-part\b[^>]*>/g, "")
+      .replace(/<\/?kit-slot\b[^>]*>/g, (tag) => (f.endsWith("kit.html") ? "" : tag)));
+  }
 }
 
 export function build(dir) {

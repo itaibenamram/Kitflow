@@ -65,7 +65,7 @@
         <span class="ib bad" title="Remove"><svg class="i"><use href="#i-trash"/></svg></span>
         <span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span>
       </div>
-      <div class="row" style="margin-top:10px"><span class="btn primary">Add to room</span><span class="btn">Cancel</span><span class="btn ghost">Skip</span></div>
+      <div class="row" style="margin-top:10px"><kit-part use="btn" is="primary">Add to room</kit-part><kit-part name="btn" looks="primary ghost dis"><span class="btn"><kit-slot name="words">Cancel</kit-slot></span></kit-part><kit-part use="btn" is="ghost">Skip</kit-part></div>
       <figcaption>Icon buttons are 26px with the name in a tooltip. <b>Only three word buttons exist</b>: primary (one per screen), plain and ghost.</figcaption>
     </figure>
   </div>
@@ -111,8 +111,8 @@
     </figure>
     <figure data-part="roster-row" class="surface" style="padding:4px">
       <h3>Roster row</h3>
-      <div class="roster-row"><span class="av c1 run">A</span><div class="grow"><div><b>Ava</b> <span class="mute">lead</span></div><div class="spec-line">Harness A · <span class="mono">model-a</span> · high</div></div><span class="st">running · 4m</span></div>
-      <div class="roster-row hover"><span class="av c2 listen">B</span><div class="grow"><div><b>Ben</b> <span class="mute">reviewer</span></div><div class="spec-line">Harness B · <span class="mono">model-b</span> · high</div></div><span class="st">listening</span><span class="ctl"><span class="ib" title="Stop"><svg class="i"><use href="#i-stop"/></svg></span><span class="ib" title="Restart"><svg class="i"><use href="#i-refresh"/></svg></span><span class="ib bad" title="Remove from room"><svg class="i"><use href="#i-trash"/></svg></span></span></div>
+      <kit-part name="roster-row" looks="hover"><div class="roster-row"><kit-slot name="orb"><span class="av c1 run">A</span></kit-slot><div class="grow"><div><b><kit-slot name="who">Ava</kit-slot></b> <span class="mute"><kit-slot name="job">lead</kit-slot></span></div><div class="spec-line"><kit-slot name="harness">Harness A</kit-slot> · <span class="mono"><kit-slot name="model">model-a</kit-slot></span> · <kit-slot name="effort">high</kit-slot></div></div><span class="st"><kit-slot name="status">running · 4m</kit-slot></span><span class="ctl"><kit-slot name="controls" optional><span class="ib" title="Stop"><svg class="i"><use href="#i-stop"/></svg></span></kit-slot></span></div></kit-part>
+      <kit-part use="roster-row" is="hover" who="Ben" job="reviewer" harness="Harness B" model="model-b" effort="high" status="listening"><kit-fill slot="orb"><span class="av c2 listen">B</span></kit-fill><kit-fill slot="controls"><span class="ib" title="Stop"><svg class="i"><use href="#i-stop"/></svg></span><span class="ib" title="Restart"><svg class="i"><use href="#i-refresh"/></svg></span><span class="ib bad" title="Remove from room"><svg class="i"><use href="#i-trash"/></svg></span></kit-fill></kit-part>
       <figcaption style="padding:0 8px 6px">Roster row. <b>On hover the status gives way to icon controls</b> (second row shows hover).</figcaption>
     </figure>
   </div>
@@ -209,7 +209,7 @@
     </figure>
     <figure data-part="toast">
       <h3>Toast</h3>
-      <span class="toast"><svg class="i"><use href="#i-check"/></svg>Ben added · reviews from the next track<span class="act">Undo</span></span>
+      <kit-part name="toast"><span class="toast"><svg class="i"><use href="#i-check"/></svg><kit-slot name="words">Ben added · reviews from the next track</kit-slot><span class="act"><kit-slot name="action" optional>Undo</kit-slot></span></span></kit-part>
       <figcaption>Toast: one line, <b>an undo where it's safe</b>, gone after 5 s.</figcaption>
     </figure>
   </div>

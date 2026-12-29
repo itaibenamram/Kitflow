@@ -1,6 +1,6 @@
 {
   "name": "kitflow",
-  "version": "0.36.2",
+  "version": "0.37.0",
   "description": "Interview your product into a one-file HTML UI kit, then turn the kit into user stories: screen-by-screen HTML pages with a markdown twin for tickets. In Claude Code and Cursor, a hook rebuilds the kit after each edit in its src/ folder by running the project's own kit/build.mjs.",
   "author": { "name": "itaibe" },
   "license": "MIT",

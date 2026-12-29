@@ -6,8 +6,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { connections, connectionsHtml, openConflict, readLinks, mapHtml, statusWord } from "./map.mjs";
-import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProofs, readSections, readStyle, readTracker, registryProblems, sinceReview, storyState, text, unseen } from "./validate.mjs";
+import { BUILT, frontmatter, issueList, noPrs, prList, prWords, meta, parseFlow, problemText, proofCounts, readBrief, readDecisions, readDesigner, readDesignReviews, readDeviations, readEpics, readHistory, readProofs, readSections, readStyle, readTracker, registryProblems, SETTLED, sinceReview, storyState, text, unseen } from "./validate.mjs";
 import { ESTIMATE, kitUse, PAGE_PARTS } from "./parts.mjs";
+import { readApproved, readParts } from "./screens.mjs";
 import { KINDS, PAGE_SEARCH } from "./search.mjs";
 import { loadModel, modelStories } from "./model.mjs";
 import { dataViews, MODEL_CSS, PAGE_MODEL, pageData } from "./model-page.mjs";
@@ -16,7 +17,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.36.2";
+export const KITFLOW_VERSION = "0.37.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -29,14 +30,14 @@ const kitflowTag = (id) => `<span${id ? ` id="${id}"` : ""} class="sb-kitflow" t
 // styleCommit is the short sha of STYLE.md's last commit, when build.mjs could read it from git.
 export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleCommit = null } = {}) {
   const kitPage = built.find((p) => p.name === "kit.html");
-  const flows = built.filter((p) => meta(p.raw, "type") === "flow").map((p) => ({ slug: p.name.replace(/^flow-|\.html$/g, ""), steps: parseFlow(p.raw).steps }));
+  const flows = built.filter((p) => meta(p.raw, "type") === "flow").map((p) => ({ slug: p.name.replace(/^flow-|\.html$/g, ""), settled: SETTLED.includes(meta(p.raw, "status")), steps: parseFlow(p.raw).steps }));
   const kit = kitPage
     ? {
         title: text((kitPage.raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]).replace(/\s*·\s*v[\d.]+$/, "") || "Kit",
         version: meta(kitPage.raw, "version") ?? "",
         // Problems the kit page itself names (a game kit's capture: a tap target too small, a part under the notch).
         // The parts, where each is used, and what in the kit needs attention (parts.mjs).
-        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : ""),
+        ...kitUse(kitPage.raw, flows, existsSync(join(kitDir, "kit.css")) ? readFileSync(join(kitDir, "kit.css"), "utf8") : "", { marked: readParts(kitDir).parts, locked: readApproved(kitDir) }),
         ...((needs) => (needs.length ? { needs } : {}))([...kitPage.raw.matchAll(/<li\b[^>]*\bdata-kit-need="([^"]*)"/g)].map((m) => text(m[1]))),
       }
     : null;
@@ -63,7 +64,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
       const isBrief = meta(raw, "type") === "brief";
       const f = parseFlow(raw);
       const slug = name.replace(/^flow-/, "").replace(/\.html$/, "");
-      const steps = f.steps.map((s) => ({ num: s.num, title: s.title, checks: [...new Set(s.checks.map((c) => c.id))] }));
+      const steps = f.steps.map((s) => ({ num: s.num, title: s.title, screens: s.screens, placed: s.placed, checks: [...new Set(s.checks.map((c) => c.id))] }));
       const ids = [...new Set(steps.flatMap((s) => s.checks))];
       const brief = readBrief(kitDir, slug) ?? {};
       f.status ??= brief.status;
@@ -334,7 +335,7 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-part-h { display: flex; align-items: center; gap: 8px; flex: none; padding: 9px 10px 9px 16px; border-bottom: 1px solid var(--line); }
 .sb-part-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-part-h button { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; }
-.sb-part-b { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 12px; padding: 14px 16px; }
+.sb-part-b { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 14px 16px; }
 .sb-part-b p { margin: 0; font-size: var(--fs-sm); color: var(--ink2); }
 .sb-live { padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
 .sb-live iframe { display: block; width: 100%; height: 60px; border: 0; background: none; }
@@ -345,6 +346,8 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-use > .s { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60%; }
 .sb-use .s a { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--sunk); color: var(--acc); font-family: var(--mono); font-size: var(--fs-xs); }
 .sb-use .s a:hover { background: var(--selb); }
+.sb-reach { display: grid; grid-template-columns: minmax(0, 1fr); } .sb-reach + .sb-reach { margin-top: 12px; }
+.sb-reach summary { padding: 6px 0; font-size: var(--fs-sm); color: var(--acc); cursor: pointer; }
 .sb-part-f { display: flex; align-items: center; gap: 8px; flex: none; padding: 9px 16px; border-top: 1px solid var(--line); background: var(--sunk); font-size: var(--fs-xs); color: var(--mute); }
 .sb-part-f span:last-child { margin-left: auto; }
 .sb-scrim { display: none; }
@@ -590,7 +593,7 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
   .sb-back { height: 44px; max-width: 45%; border: 0; padding: 0 4px 0 0; color: var(--acc); } .sb-back:hover { background: none; color: var(--acc); }
   .sb-part { position: fixed; inset: 0; z-index: 40; width: auto; border: 0; }
   .sb-part-h button { width: 44px; height: 44px; }
-  .sb-use { min-height: 44px; } .sb-use .s a { min-width: 44px; height: 40px; }
+  .sb-use { min-height: 44px; } .sb-reach summary { min-height: 44px; box-sizing: border-box; padding-top: 12px; } .sb-use .s a { min-width: 44px; height: 40px; }
   .sb-part-f .btn { height: 44px; } .sb-part-f .esc, .sb-part-f:not(:has(.btn)) { display: none; }
   .sb-map-desk { display: none; }
   .sb-map-phone { display: block; }
@@ -676,12 +679,17 @@ function showPart(id){
     return;
   }
   const n=useCount(p.uses),steps=u=>u.steps.map(x=>'<a href="#flow-'+esc(u.story.slug)+'" data-step="'+esc(x)+'" data-from-part title="Open step '+esc(x)+'">'+esc(x)+'</a>').join('');
+  const row=u=>'<div class="sb-use">'+strip(u.story.tone)+'<span class="t" title="'+esc(u.story.title)+'">'+esc(nameOf(u.story))+'</span><span class="s">'+steps(u)+'</span></div>';
+  const guess='<span class="xs mute" title="'+D.estimate+'">estimate</span>';
+  // A part placed by name says what a change to it does to each story; the others only list who draws them.
+  const reach=g=>{const rows=g.uses.map(([slug,steps])=>({story:D.stories.find(s=>s.slug===slug),steps})).filter(u=>u.story).map(row),few=rows.length>4?3:rows.length;
+    return '<div class="sb-reach"><div class="sb-uses-t"><b>'+esc(g.title)+'</b>'+(g.estimate?guess:'')+'</div>'+(g.note?'<p class="xs mute">'+esc(g.note)+'</p>':'')+'<div class="sb-uses">'+rows.slice(0,few).join('')+(rows.length>few?'<details><summary>Show '+(rows.length-few)+' more</summary>'+rows.slice(few).join('')+'</details>':'')+'</div></div>'};
   const like=(p.like||[]).map(partOf).filter(Boolean).map(x=>'<a href="'+esc(here.hash+'~'+encodeURIComponent(x.id))+'">'+esc(x.name)+'</a>').join(', ');
   panel.innerHTML='<div class="sb-part-h"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(p.key?'<span class="mono xs faint">'+esc(p.key)+'</span>':'')+'<button class="ib" type="button" data-part-close aria-label="Close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button></div>'
     +'<div class="sb-part-b">'+(p.cls?'<p>A class from kit.css that stories draw and no part of the kit explains.</p>':'<div class="sb-live"></div>'+(p.rule?'<p>'+esc(p.rule)+'</p>':''))+(like?'<p>Looks like '+like+'</p>':'')
-    +'<div><div class="sb-uses-t"><b>'+(p.key||p.cls?p.uses.length?'Used in '+useText(p.uses):'No story uses it':'No name yet')+'</b>'+(p.uses.length&&!p.exact?'<span class="xs mute" title="'+D.estimate+'">estimate</span>':'')+'</div>'
+    +'<div><div class="sb-uses-t"><b>'+(p.key||p.cls?p.uses.length?'Used in '+useText(p.uses):'No story uses it':'No name yet')+'</b>'+(p.uses.length&&!p.exact&&!p.groups?guess:'')+'</div>'+(p.groups&&p.uses.length?'<p>If you change it:</p>':'')
     +(p.key||p.cls?'':'<p>Its uses can be counted once its figure says which class is the part.</p>')
-    +'<div class="sb-uses">'+usesBySection(p.uses,D).map(g=>'<div class="h">'+esc(g.title)+'</div>'+g.list.map(u=>'<div class="sb-use">'+strip(u.story.tone)+'<span class="t" title="'+esc(u.story.title)+'">'+esc(nameOf(u.story))+'</span><span class="s">'+steps(u)+'</span></div>').join('')).join('')+'</div></div></div>'
+    +(p.groups?'</div>'+(p.uses.length?'<div>'+p.groups.map(reach).join('')+'</div>':'')+'</div>':'<div class="sb-uses">'+usesBySection(p.uses,D).map(g=>'<div class="h">'+esc(g.title)+'</div>'+g.list.map(row).join('')).join('')+'</div></div></div>')
     +'<div class="sb-part-f">'+(here.r!=='kit'&&!p.cls?'<a class="btn" href="#kit-'+esc(encodeURIComponent(p.id))+'">Open in the kit</a>':'')+'<span class="esc"><span class="kbd">esc</span> '+(here.slug?'back to the story':'close')+'</span></div>';
   live=null;
   if(!p.cls){live=document.createElement('iframe');live.title=p.name;live.src='kit.html?sb&scheme='+encodeURIComponent(scheme)+'&part='+encodeURIComponent(p.id);panel.querySelector('.sb-live').append(live)}

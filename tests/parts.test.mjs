@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { kitUse, partNameProblems, readKit, usesBySection } from "../core/assets/parts.mjs";
-import { ask, build, relayKit } from "./made-up-kit.mjs";
+import { ask, build, relayKit, takeMarksOff } from "./made-up-kit.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (dir, f) => readFileSync(join(dir, f), "utf8");
@@ -94,7 +94,7 @@ test("under it are the parts whose change reaches the most stories, and nothing 
   const html = read(relay, "kit.html");
   assert.match(words(html.split('id="kit-reach"')[1].split("<h2")[0]), new RegExp(`A change here reaches the most ${reach[0].name} ${reach[0].stories} stor`));
   // Every part unnamed, as in a kit from before this story: it builds, and says so in a note.
-  const old = relayKit((dir) => edit(dir, "src/kit.html", (s) => s.replace(/ data-part="[^"]*"/g, "").replace(/\n *<h3>[^<]*<\/h3>/g, "")));
+  const old = relayKit((dir) => { takeMarksOff(dir); edit(dir, "kit.brief.md", (s) => s.replace(/\n---/, "\ndesigner: off\n---")); edit(dir, "src/kit.html", (s) => s.replace(/ data-part="[^"]*"/g, "").replace(/\n *<h3>[^<]*<\/h3>/g, "")); });
   try {
     const run = build(old);
     assert.equal(run.status, 0, run.out);
@@ -111,8 +111,8 @@ test("ask part prints the rule, the markup and every story and step; an unknown 
   assert.equal(r.status, 0);
   const line = read(relay, "src/kit.html").split("\n").findIndex((l) => l.includes('data-part="wi"')) + 1;
   const wi = json(relay, "part", "wi");
-  assert.match(r.stdout, /^Work card \(wi\) is used in \d+ stor(?:y|ies), \d+ steps?, by its class \(an estimate\)\. Work and decisions\n\nRule {4}\S.*\nMarkup {2}\.wi\(\.hd\(/);
-  assert.match(r.stdout, new RegExp(`kit/src/kit\\.html, line ${line}\n`));
+  assert.match(r.stdout, /^Work card \(wi\) is used in \d+ stor(?:y|ies), \d+ steps?, by its class \(an estimate\)\. Work and decisions\n\nPlace {4}not yet: .*\nMarkup {3}\.wi\(\.hd\(.*\nRule {5}\S/);
+  assert.match(r.stdout, new RegExp(`kit/src/kit\\.html, line ${line}, and`));
   for (const u of wi.uses) assert.ok(r.stdout.includes(`${u.name} ${u.steps.join(", ")}`), u.name);
   assert.equal(ask(relay, "part", "work", "card").stdout, r.stdout, "by its name too");
   assert.equal(ask(relay, "part", "part-wi").stdout, r.stdout, "or its address");
@@ -120,7 +120,7 @@ test("ask part prints the rule, the markup and every story and step; an unknown 
   assert.equal(miss.status, 1);
   assert.match(miss.stdout, /^No part "tost"\. Closest: toast \(Toast\), /);
   assert.equal(ask(relay, "part").status, 1);
-  assert.match(ask(join(game, "kit"), "part", "bag-grid").stdout, /Markup {2}<img data-part="bag-grid">/);
+  assert.match(ask(join(game, "kit"), "part", "bag-grid").stdout, /Markup {3}<img data-part="bag-grid">/);
 });
 
 test("ask attention prints the kit page's two lists, each line with what to do about it (K15.12)", () => {
