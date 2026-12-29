@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Brings a project's copy of the Kitflow scripts to this plugin's version. Runs from the plugin, never from a kit:
 //   node <plugin root>/assets/update.mjs kit            what an update would change, what's new, and what the project
-//                                                       doesn't use yet; writes nothing
+//                                                       doesn't use yet. Builds a temporary copy of the project both
+//                                                       ways to name the errors that would be new; the project stays
 //   node <plugin root>/assets/update.mjs kit --apply    copies the scripts, rebuilds, and says what reads differently
 //   --replace-edited   also overwrite scripts that were changed in the project
 // A kit folder with no scripts yet gets its first copy the same way (kit-build step 1).
@@ -10,7 +11,7 @@
 // It writes the scripts, a game's page look (kit.css) when nobody changed it, and what the kit's own build writes.
 // The brief, stories, a web kit's kit.css and everything else in the project stay as they are.
 // Exit code: 1 when nothing could be done, or when the build has errors after the update.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -22,7 +23,7 @@ import { NEWS } from "./whats-new.mjs";
 const assets = dirname(fileURLToPath(import.meta.url));
 
 // The scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin. The only list of them.
-export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "decisions.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
+export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "adapters.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "decisions.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
 // The game plugin's own, and its engine's adapter in engines/<engine>/: every .mjs but the generator and the repo
 // scan, which only run from the plugin.
 export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs", "engine.mjs"];
@@ -74,6 +75,36 @@ function build(dir) {
   const ended = lines.some((l) => /^valid · |^\d+ error\(s\)/.test(l)); // a script that crashed never gets to its verdict
   if (r.status !== 0 && (!ended || !errors.length)) errors.push(r.error?.code === "ETIMEDOUT" ? "the build ran for five minutes and was stopped" : lines.filter((l) => l.trim()).slice(0, 12).join("\n        ") || `the build ended with code ${r.status}`);
   return { ok: r.status === 0, errors, warnings: of("warn  "), statuses: statuses(dir) };
+}
+// The update tried on a copy, so the errors it would bring are known before anything changes. The copy is a clone of the
+// repository with today's uncommitted files on top: the build reads its history, and files beside the kit.
+function rehearse(dir, home, write) {
+  const top = git(dir, "rev-parse", "--show-toplevel");
+  if (!top || git(top, "rev-parse", "HEAD") === null) return { why: "the project isn't in git, or has no commit yet" };
+  const temp = mkdtempSync(join(tmpdir(), "kitflow-try-"));
+  try {
+    const copyTop = join(temp, basename(top));
+    if (git(temp, "clone", "-q", "--", realpathSync(top), copyTop) === null) return { why: "git could not copy the project" };
+    const names = (...args) => (git(top, ...args, "-z") ?? "").split("\0").filter(Boolean);
+    for (const f of new Set([...names("diff", "--name-only", "--no-renames", "HEAD"), ...names("ls-files", "--others", "--exclude-standard")])) {
+      const there = lstatSync(join(top, f), { throwIfNoEntry: false });
+      rmSync(join(copyTop, f), { recursive: true, force: true });
+      if (there && !there.isDirectory()) cpSync(join(top, f), join(copyTop, f), { verbatimSymlinks: true });
+    }
+    const inTop = (d) => relative(realpathSync(top), realpathSync(d));
+    // What a project's own reader imports; ignored by git, so not in the clone.
+    for (const d of new Set([top, dirname(dir), dir])) {
+      const from = join(d, "node_modules"), to = join(copyTop, inTop(d), "node_modules");
+      if (existsSync(from) && !existsSync(to)) symlinkSync(from, to, "junction");
+    }
+    const kit = join(copyTop, inTop(dir));
+    if (!existsSync(join(kit, "build.mjs"))) return { why: "git ignores the kit's scripts" };
+    const before = build(kit);
+    copy(join(copyTop, inTop(home)), write);
+    return { before, after: build(kit) };
+  } catch (e) {
+    return { why: String(e.message).split("\n")[0] };
+  } finally { rmSync(temp, { recursive: true, force: true }); }
 }
 function statuses(dir) {
   const map = join(dir, "map/map.md");
@@ -174,14 +205,26 @@ function main(argv) {
   const careLines = block("May need a hand:", news.filter((n) => n.care?.when(kit)).map((n) => `${n.version}  ${n.care.text}`));
   const lists = () => block("Lists the kit's scripts by name and misses the new ones:", listers(dir, home, KIT_SCRIPTS.filter((n) => !names(added).includes(n)), names(added)).map((l) => `${l.file}: add ${list(l.missing, 30)}`));
   const homeLine = home === dir ? [] : ["", `Kitflow's scripts are in ${homeShown}/, so only that folder is updated. ${shown}/build.mjs is the project's own and stays.`];
-  if (!apply) return say([`${title}: ${counts}. Nothing was changed; ${edited.length ? "--apply stops at the edited scripts" : "--apply does it"}.`, ...homeLine, ...editedLines, ...ownCssLine, ...newsLines, ...careLines, ...lists(), ...offerLines]);
+  const fresher = (now, then) => [...new Set(now)].filter((x) => !then.includes(x));
+  const tried = () => {
+    const r = rehearse(dir, home, write);
+    if (r.why) return ["", `Not tried on a copy (${r.why}), so the errors it may bring aren't known.`];
+    const errors = fresher(r.after.errors, r.before.errors), warnings = fresher(r.after.warnings, r.before.warnings);
+    const how = edited.length ? "Tried on a copy, with the edited scripts replaced too" : "Tried on a copy";
+    if (!errors.length && !warnings.length) return ["", `${how}: no new errors or warnings.`];
+    const short = grouped(warnings);
+    return [
+      "", `${how}: ${some(errors.length, "new error")}, ${some(warnings.length, "new warning")}${r.before.errors.length ? `; the build has ${some(r.before.errors.length, "error")} today` : ""}.`,
+      ...block("New errors:", grouped(errors)), ...block("New warnings:", short.slice(0, 10), short.length > 10 ? `and ${short.length - 10} more` : ""),
+    ];
+  };
+  if (!apply) return say([`${title}: ${counts}. Nothing was changed; ${edited.length ? "--apply stops at the edited scripts" : "--apply does it"}.`, ...homeLine, ...editedLines, ...ownCssLine, ...tried(), ...newsLines, ...careLines, ...lists(), ...offerLines]);
   if (edited.length && !argv.includes("--replace-edited")) return stop([`Nothing was changed: ${edited.length === 1 ? "a script here was" : "some scripts here were"} edited, and an update would lose that.`, ...editedLines, "", "Look at what was changed (git log -p). A fix Kitflow needs belongs in the plugin: then run again with --replace-edited.", `Are they the project's own build around Kitflow's scripts? Keep them, and don't replace them: that turns on every rule they left out. Put Kitflow's scripts in a folder of their own, such as ${shown}/vendor/kitflow/, unedited, and import them from there. This command then updates only that folder.`].join("\n"));
 
   const before = build(dir);
   const undo = keep(home, homeShown, write, added, `${shown}/build.mjs`);
   copy(home, write);
   const after = build(dir);
-  const fresher = (now, then) => [...new Set(now)].filter((x) => !then.includes(x));
   const errors = fresher(after.errors, before.errors);
   const warnings = fresher(after.warnings, before.warnings);
   const shortWarnings = grouped(warnings);
