@@ -5,7 +5,7 @@ description: Write or revise a user story for a web or app project, not a game, 
 
 # /story <what the user does>
 
-**Is this a game?** (`engine:` in the kit brief, a `project.godot`, or a three.js game rather than a site with a 3D scene.) This command is for web and app projects: use the **kitflow-game** plugin's `/story` instead. If that plugin isn't installed, say how to add it (`/plugin install kitflow-game@kitflow`) and stop.
+**Is this a game?** (`engine:` in the kit brief, a `project.godot`, or a three.js game rather than a site with a 3D scene.) This command is for web and app projects: use the **kitflow-game** plugin's `/story` instead. If that plugin isn't installed, say how to add it (`/plugin marketplace add itaibenamram/kitflow`, then `/plugin install kitflow-game@kitflow`) and stop.
 
 1. **No `kit/kit.brief.md`** (and no `kit.brief.md` elsewhere in the repo)**:** say a story needs a kit first, then use **kitflow:kit-interview**.
 2. **A kit brief, but no kit yet** (no `kit/src/kit.html`): say a story is drawn with the kit's parts, so the kit comes first, and do what **/kit** does with a brief. Then come back to the story.

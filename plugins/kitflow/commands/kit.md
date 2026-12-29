@@ -5,7 +5,7 @@ description: Make or update a web or app project's UI kit, not a game's (one sel
 
 # /kit
 
-**Is this a game?** (`engine:` in the kit brief, a `project.godot`, or a three.js game rather than a site with a 3D scene.) This command is for web and app projects: use the **kitflow-game** plugin's `/kit` instead. If that plugin isn't installed, say how to add it (`/plugin install kitflow-game@kitflow`) and stop.
+**Is this a game?** (`engine:` in the kit brief, a `project.godot`, or a three.js game rather than a site with a 3D scene.) This command is for web and app projects: use the **kitflow-game** plugin's `/kit` instead. If that plugin isn't installed, say how to add it (`/plugin marketplace add itaibenamram/kitflow`, then `/plugin install kitflow-game@kitflow`) and stop.
 
 Find the kit: `kit/kit.brief.md`. Not there? Search the repo for a `kit.brief.md`: its folder is the kit folder, wherever these skills write `kit/`.
 
