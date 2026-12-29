@@ -46,12 +46,12 @@ Checks:
 - K20.3 pressing a linked control opens its step; Close and Back return to the screen before, scrolled where it was
 - K20.4 pressing a control with no link names it, shows the links that work, and adds it to a list that can be copied
 - K20.5 a step that follows without a press shows what happens on a button that leads to it
-- K20.6 the app mockup opens on the app's first screen, uses the newest version of each app screen, and includes approved and shipped stories only
+- K20.6 the app mockup opens on the app's first screen, shows each story as it was last approved, and leaves out a story never approved
 - K20.7 a story starts from the control named in its "Starts from"; when that control isn't found, the build says so and the story opens from a list
 - K20.8 the app mockup is one file that works offline, fills a phone's screen, and holds no check, decision or note
 - K20.9 one line on a step links controls by their words on every device; one line on an app screen links it for every story
 - K20.10 a link to missing words or a missing step fails the build with the closest match, and so does an unreachable step in a story for approval that has links
-- K20.11 `ask play <story>` prints the paths, and `ask play` alone prints the controls and screens the app still lacks
+- K20.11 ask play with a story's name prints its paths, and ask play alone prints the controls and screens the app still lacks
 - K20.12 for two linked screens that show the same words with different amounts, or a pressed row that opens another row's screen, the build warns and names both stories, steps and values
 - K20.13 the warning never fails the build; it names the story still open to change, and two approved stories that differ get one summary line
 
@@ -79,6 +79,8 @@ Checks:
 - `core/assets/build.mjs` (changed) writes `kit/app.html`
 - `core/assets/validate.mjs` (changed) the link errors
 - `core/assets/ask.mjs` (changed) sends `play` there
+- `core/assets/whats-new.mjs` (changed) one row for the release
+- `kit/src/kit.html`, `kit/kit.css`, `kit/src/screens/player.v1.html` kit 1.13: the player and its parts
 - `examples/relay` (changed) both stories linked
 - `story-build, story-revise, story-anatomy.md` (changed) add links while drawing, and to an older story when it next changes
 - `tests/play.test.mjs` (NEW) one test per check; `tests/smoke.test.mjs` (changed) pressing through on phone and desktop

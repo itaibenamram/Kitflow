@@ -169,11 +169,11 @@
 | K20.3 | pressing a linked control opens its step; Close and Back return to the screen before, scrolled where it was | not started | flow-clickable-mockups |  |  |
 | K20.4 | pressing a control with no link names it, shows the links that work, and adds it to a list that can be copied | not started | flow-clickable-mockups |  |  |
 | K20.5 | a step that follows without a press shows what happens on a button that leads to it | not started | flow-clickable-mockups |  |  |
-| K20.6 | the app mockup opens on the app's first screen, uses the newest version of each app screen, and includes approved and shipped stories only | not started | flow-clickable-mockups |  |  |
+| K20.6 | the app mockup opens on the app's first screen, shows each story as it was last approved, and leaves out a story never approved | not started | flow-clickable-mockups |  |  |
 | K20.7 | a story starts from the control named in its "Starts from"; when that control isn't found, the build says so and the story opens from a list | not started | flow-clickable-mockups |  |  |
 | K20.8 | the app mockup is one file that works offline, fills a phone's screen, and holds no check, decision or note | not started | flow-clickable-mockups |  |  |
 | K20.9 | one line on a step links controls by their words on every device; one line on an app screen links it for every story | not started | flow-clickable-mockups |  |  |
 | K20.10 | a link to missing words or a missing step fails the build with the closest match, and so does an unreachable step in a story for approval that has links | not started | flow-clickable-mockups |  |  |
-| K20.11 | ask play <story> | not started | flow-clickable-mockups |  |  |
+| K20.11 | ask play with a story's name prints its paths, and ask play alone prints the controls and screens the app still lacks | not started | flow-clickable-mockups |  |  |
 | K20.12 | for two linked screens that show the same words with different amounts, or a pressed row that opens another row's screen, the build warns and names both stories, steps and values | not started | flow-clickable-mockups |  |  |
 | K20.13 | the warning never fails the build; it names the story still open to change, and two approved stories that differ get one summary line | not started | flow-clickable-mockups |  |  |
