@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Sets one version on all six plugin manifests and KITFLOW_VERSION, syncs core/, and rebuilds this repo's kits.
+// Sets one version on all six plugin manifests and KITFLOW_VERSION, lists the released scripts, syncs core/, and
+// rebuilds this repo's kits.
 //   node scripts/release.mjs 0.15.0
 import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { releasedContent } from "./releases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const v = process.argv[2];
@@ -19,6 +21,7 @@ const run = (script) => {
   const r = spawnSync(process.execPath, [join(root, script)], { stdio: "inherit" });
   if (r.status !== 0) { console.error(`${script} failed, so Kitflow ${v} is not ready`); process.exit(1); }
 };
+writeFileSync(join(root, "core/assets/releases.json"), `${JSON.stringify(releasedContent(), null, 0).replaceAll(",", ",\n")}\n`);
 run("scripts/sync-core.mjs");
 for (const k of ["kit/build.mjs", "examples/relay/build.mjs", "examples/game-inventory/kit/build.mjs", "examples/three-inventory/kit/build.mjs"]) run(k);
 console.log(`Kitflow ${v}`);
