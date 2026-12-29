@@ -1,7 +1,7 @@
 // Kitflow data model: what the product knows, what drives what, and which story each table comes from.
 //
-//   kit/map/schema.json      the tables as the code has them, written by the project's own reader, kit/schema.mjs
-//                            (references/schema-reader.md shows three; writeSchema() below writes the file)
+//   kit/map/schema.json      the tables as the code has them, read by read-sql.mjs or read-drizzle.mjs as the schema: line in
+//                            kit.brief.md says, or by the project's own kit/schema.mjs (references/schema-reader.md)
 //   kit/src/model/<area>.md  the words an agent proposes once, and the tables a story plans before there is code
 //   data-tables, data-col    on a story's steps and fields: what is behind a screen
 //
@@ -12,10 +12,13 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseModel } from "./erd.mjs";
 import { captionAt } from "./screens.mjs";
 import { closest } from "./search.mjs";
-import { readBrief, SETTLED, text } from "./validate.mjs";
+import { readDrizzle } from "./read-drizzle.mjs";
+import { readSql } from "./read-sql.mjs";
+import { frontmatter, readBrief, readSchemaSetting, SETTLED, text } from "./validate.mjs";
 
 export const AREAS_MAX = 12;
 const SCHEMA = "map/schema.json", READER = "schema.mjs";
@@ -31,53 +34,105 @@ export const readable = (name) => String(name).replace(/\[\]$/, "").replace(/([a
 // dir is relative to the folder the kit is in.
 export function sources(kitDir, dir, ...endings) {
   const root = join(kitDir, "..");
-  const walk = (at) => (!existsSync(at) ? [] : statSync(at).isFile() ? [at] : readdirSync(at).sort().filter((n) => n !== "node_modules" && !n.startsWith(".")).flatMap((n) => walk(join(at, n))));
+  const walk = (at) => (!existsSync(at) || at === join(kitDir) ? [] : statSync(at).isFile() ? [at] : readdirSync(at).sort().filter((n) => n !== "node_modules" && !n.startsWith(".")).flatMap((n) => walk(join(at, n))));
   return walk(join(root, dir)).filter((f) => !endings.length || endings.some((e) => f.endsWith(e)))
     .map((f) => ({ file: relative(root, f).replaceAll("\\", "/"), text: readFileSync(f, "utf8") }));
 }
 
 const print = (files) => createHash("sha1").update(files.map((f) => `${f.file}\n${f.text.replace(/\r\n/g, "\n")}`).join("\n")).digest("hex").slice(0, 12);
 
-const readerPrint = (kitDir) => (existsSync(join(kitDir, READER)) ? print([{ file: READER, text: readFileSync(join(kitDir, READER), "utf8") }]) : "");
+// What reads the schema: the project's own kit/schema.mjs, or else the ready-made reader the schema: line asks for.
+// { name, print } says what to call it and whether it changed, null when there is neither.
+const mine = (n) => ({ file: n, text: readFileSync(join(dirname(fileURLToPath(import.meta.url)), n), "utf8") });
+function readerOf(kitDir) {
+  if (existsSync(join(kitDir, READER))) return { name: `kit/${READER}`, print: print([{ file: READER, text: readFileSync(join(kitDir, READER), "utf8") }]) };
+  const set = readSchemaSetting(kitDir);
+  if (!set || set.off || set.error) return null;
+  return { ...set, name: "how the schema is read", print: print([{ file: `${set.kind}: ${set.path}`, text: "" }, mine("read-sql.mjs"), ...(set.kind === "drizzle" ? [mine("read-drizzle.mjs")] : [])]) };
+}
 const readSchema = (kitDir) => JSON.parse(readFileSync(join(kitDir, SCHEMA), "utf8"));
 
 // What changed since kit/map/schema.json was written: the folders it was read from, and the reader itself.
 function changedSince(kitDir, schema) {
   const dirs = (schema?.from ?? []).filter((f) => print(sources(kitDir, f.dir, ...f.endings)) !== f.print).map((f) => f.dir);
-  const own = readerPrint(kitDir);
-  return own && schema?.reader !== own ? [...dirs, `kit/${READER}`] : dirs;
+  const own = readerOf(kitDir);
+  return own && schema?.reader !== own.print ? [...dirs, own.name] : dirs;
 }
 
 // Writes kit/map/schema.json. from: [[dir, ...endings]] as given to sources(), so the build knows when they changed.
 // The file is replaced in one move, and never by an empty one: a reader that suddenly finds nothing has lost its way.
-export function writeSchema(kitDir, { from, areas = [], tables, links = [] }) {
+export function writeSchema(kitDir, { from, areas = [], tables, links = [] }, { quiet = false } = {}) {
   const seen = from.map(([dir, ...endings]) => ({ dir, endings, print: print(sources(kitDir, dir, ...endings)) }));
   const file = join(kitDir, SCHEMA), draft = `${file}.${process.pid}`;
   let had = 0;
   try { had = readSchema(kitDir).tables.length; } catch { /* the first read, or a file nobody can read */ }
   if (had && !tables.length) throw new Error(`no table found in ${seen.map((f) => f.dir).join(", ")}, where the last read found ${had}; if that is right, delete kit/${SCHEMA}`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(draft, `${JSON.stringify({ from: seen, reader: readerPrint(kitDir), areas, tables, links }, null, 1)}\n`);
+  writeFileSync(draft, `${JSON.stringify({ from: seen, reader: readerOf(kitDir)?.print ?? "", areas, tables, links }, null, 1)}\n`);
   renameSync(draft, file);
-  console.log(`${count(tables.length, "table")} read from ${seen.map((f) => f.dir).join(", ")}, written to kit/${SCHEMA}`);
+  const line = `${count(tables.length, "table")} read from ${seen.map((f) => f.dir).join(", ")}, written to kit/${SCHEMA}`;
+  if (!quiet) console.log(line);
+  return line;
 }
 
-// The build's first step: runs the project's reader when what it reads, or the reader itself, changed since the last
-// time. Returns what to print and what went wrong; after a failure the last good read stays as it was.
+// The build's first step: reads the schema when its files, or what reads them, changed since the last time. Returns
+// what to print and what went wrong; after a failure the last good read stays as it was.
 export function refreshSchema(kitDir) {
-  const out = { lines: [], errors: [] };
-  if (!existsSync(join(kitDir, READER))) return out;
+  const out = { lines: [], errors: [], warnings: [] };
+  const reader = readerOf(kitDir);
+  if (!reader) return { ...out, lines: suggest(kitDir) };
   let changed = [];
   try { changed = changedSince(kitDir, readSchema(kitDir)); if (!changed.length) return out; } catch { /* not read yet, or not readable: read it now */ }
+  const again = changed.length ? [`${changed.join(", ")} changed, so the data model was read again:`] : [];
+  const kept = () => (existsSync(join(kitDir, SCHEMA)) ? "still shows the last read" : "was not read");
+  if (reader.kind) {
+    try {
+      const from = [reader.kind === "sql" && reader.path.endsWith(".sql") ? [reader.path] : [reader.path, ".sql"]];
+      const got = reader.kind === "sql" ? { from, ...readSql(sources(kitDir, ...from[0])) } : readDrizzle(kitDir, reader.path);
+      if (!got.tables.length) throw new Error(`no table found in ${reader.path}`);
+      const line = writeSchema(kitDir, got, { quiet: true });
+      out.lines.push(...again, line, ...got.missed.map((m) => `${m.at}: not read: ${m.what}`));
+    } catch (e) {
+      // No packages in a clean checkout is no fault of the schema, as long as there is a read to show.
+      (e.missing && kept().startsWith("still") ? out.warnings : out.errors).push(`the data model ${kept()}: ${e.message}`);
+    }
+    return out;
+  }
   const r = spawnSync(process.execPath, [join(kitDir, READER)], { cwd: join(kitDir, ".."), encoding: "utf8", timeout: 60000 });
   for (const n of existsSync(join(kitDir, "map")) ? readdirSync(join(kitDir, "map")) : []) if (n === `schema.json.${r.pid}`) rmSync(join(kitDir, "map", n));
   const said = (s) => (s ?? "").split("\n").map((l) => l.trimEnd()).filter(Boolean);
-  if (r.status === 0) out.lines.push(...(changed.length ? [`${changed.join(", ")} changed, so the data model was read again:`] : []), ...said(r.stdout), ...said(r.stderr));
+  if (r.status === 0) out.lines.push(...again, ...said(r.stdout), ...said(r.stderr));
   else {
     const all = said(r.stderr), why = r.error?.code === "ETIMEDOUT" ? "it ran for more than a minute" : all.find((l) => /^\S*Error\b/.test(l)) ?? all.at(-1) ?? `it ended with ${r.status ?? r.signal}`;
-    out.errors.push(`kit/${READER} failed, so the data model ${existsSync(join(kitDir, SCHEMA)) ? "still shows the last read" : "was not read"}: ${why.replace(/^Error: /, "")}. Run node kit/${READER} to see where`);
+    out.errors.push(`kit/${READER} failed, so the data model ${kept()}: ${why.replace(/^Error: /, "")}. Run node kit/${READER} to see where`);
   }
   return out;
+}
+
+// A kit with neither a reader nor a schema: line, in a project that has a schema: the line to write, once a build.
+function suggest(kitDir) {
+  if (existsSync(join(kitDir, SCHEMA)) || readSchemaSetting(kitDir) || frontmatter(join(kitDir, "kit.brief.md"))?.engine !== undefined) return [];
+  const root = join(kitDir, ".."), sql = [], configs = [];
+  let left = 3000; // a big repository is looked at only so far
+  const walk = (dir, depth) => {
+    let names = [];
+    try { names = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const n of names) {
+      if (left-- < 0) return;
+      const at = join(dir, n.name);
+      if (n.isDirectory()) { if (depth < 5 && !/^(\.|node_modules$|dist$|build$|vendor$|tests?$|fixtures$|examples$)/.test(n.name) && at !== kitDir) walk(at, depth + 1); }
+      else if (/^drizzle\.config\.[cm]?[jt]s$/.test(n.name)) configs.push(at);
+      else if (n.name.endsWith(".sql") && /\bcreate\s+table\b/i.test(readFileSync(at, "utf8"))) sql.push(at);
+    }
+  };
+  walk(root, 0);
+  const rel = (f) => relative(root, f).replaceAll("\\", "/");
+  // The folder that holds every file found, or the one file.
+  const parts = sql.map((f) => rel(f).split("/")), same = (i) => parts.every((x) => x.length > i + 1 && x[i] === parts[0][i]);
+  let k = 0;
+  while (parts.length > 1 && same(k)) k++;
+  const line = configs.length === 1 ? `{ drizzle: ${rel(configs[0])} }` : !configs.length && parts.length ? `{ sql: ${(parts.length === 1 && parts[0].length === 1 ? parts[0] : parts.length === 1 ? parts[0].slice(0, -1) : parts[0].slice(0, k)).join("/") || "."} }` : "";
+  return line ? [`note  this project has a schema: write "schema: ${line}" in kit.brief.md and the storybook shows its data model ("schema: off" ends this note)`] : [];
 }
 
 // ---- src/model/<area>.md ----
@@ -216,7 +271,7 @@ export function loadModel(kitDir, stories, { said = () => "" } = {}) {
   const errors = areaFiles.flatMap((a) => a.errors), warnings = [];
   let schema = null;
   if (existsSync(file)) {
-    try { schema = readSchema(kitDir); } catch (e) { errors.push(`${SCHEMA}: not readable JSON (${e.message}); run node kit/schema.mjs`); }
+    try { schema = readSchema(kitDir); } catch (e) { errors.push(`${SCHEMA}: not readable JSON (${e.message}); run node kit/build.mjs`); }
   }
   if (!schema && !areaFiles.some((a) => a.tables.length)) return errors.length ? { empty: true, errors, warnings } : null;
   const bySlug = new Map(stories.map((s) => [s.slug, s]));
@@ -481,7 +536,7 @@ export function modelNotes(m) {
 // ---- ask.mjs ----
 
 const columnLine = (c) => [c.name, c.type, c.key === "primary" ? "pk" : c.key === "unique" ? "unique" : "", c.null === true ? "null" : c.null === false && c.key !== "primary" ? "not null" : "", c.ref ? `> ${c.refTable ?? c.ref}` : ""].filter(Boolean).join(" ");
-const noModel = { ok: false, answer: "This kit has no data model yet. An agent writes kit/schema.mjs, which reads the code's schema (references/schema-reader.md), or plans tables in kit/src/model/<area>.md" };
+const noModel = { ok: false, answer: "This kit has no data model yet. Write schema: { sql: <folder> } or schema: { drizzle: <config> } in kit.brief.md (references/schema-reader.md), or plan tables in kit/src/model/<area>.md" };
 const roleWord = (r, t) => (r.role === "new" ? (t.built ? "built" : "planned") : r.role === "changed" ? "changed" : "as is");
 
 // Lines no wider than a terminal: pieces joined by " · ", the next line indented to where the first began.

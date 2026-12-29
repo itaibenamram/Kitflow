@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { put, project, read, reader, run, shop, story } from "./made-up-shop.mjs";
+import { put, project, read, reader, run, setting, shop, story } from "./made-up-shop.mjs";
 import { place } from "../core/assets/model-page.mjs";
 
 const made = [];
@@ -12,7 +12,7 @@ const keep = (dir) => { made.push(dir); return dir; };
 process.on("exit", () => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 function build(dir, { read: reads = true, ok = true } = {}) {
-  if (reads) { const s = run(dir, "schema.mjs"); assert.equal(s.status, 0, s.out); }
+  if (reads && existsSync(join(dir, "kit/schema.mjs"))) { const s = run(dir, "schema.mjs"); assert.equal(s.status, 0, s.out); }
   const b = run(dir, "build.mjs");
   assert.equal(b.status, ok ? 0 : 1, b.out);
   return b.out;
@@ -146,15 +146,14 @@ test("the SQL reader ends with today's schema, keeps who made a rebuilt table, a
 CREATE TABLE public.sizes (id int primary key, product_id uuid, "label" text default 'a, b', FOREIGN KEY (product_id) REFERENCES public.products(id));
 ALTER TABLE sizes RENAME COLUMN label TO title, ADD COLUMN cm numeric(5, 1) NOT NULL, ALTER COLUMN title SET NOT NULL;
 ALTER TABLE sizes DROP COLUMN cm;
-ALTER TABLE sizes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sizes FROBNICATE;
 
 -- story: add-a-gift-message
 CREATE TABLE sizes_new (id int primary key, product_id uuid references products(id), title text not null, note text);
 DROP TABLE sizes;
 ALTER TABLE sizes_new RENAME TO sizes;
 `);
-  assert.match(run(dir, "schema.mjs").out, /0004_more\.sql:5: not read: alter table sizes ENABLE ROW LEVEL SECURITY/);
-  build(dir);
+  assert.match(build(dir), /0004_more\.sql:5: not read: alter table sizes FROBNICATE/);
   const { tables } = model(dir), t = tables.sizes;
   assert.ok(!tables.public && !tables.sizes_new);
   assert.deepEqual(t.columns.map((c) => c.name), ["id", "product_id", "title", "note"]);
@@ -183,7 +182,8 @@ test("an old story gets its picture with no edit, and one that names no table is
   assert.doesNotMatch(read(planned, "kit/flow-add-a-gift-message.html"), /class="erd-wrap/, "the real tables stand in for the hand-drawn ones");
   // Without a schema and without plans the kit is what it was.
   const dir = keep(shop());
-  for (const f of ["kit/schema.mjs", "kit/src/model"]) rmSync(join(dir, f), { recursive: true });
+  setting(dir, "off");
+  rmSync(join(dir, "kit/src/model"), { recursive: true });
   const src = read(dir, `kit/src/flow-${NEW}.html`).replace(/ data-(col|tables)="[^"]*"/g, "");
   put(dir, `kit/src/flow-${NEW}.html`, src);
   put(dir, `kit/stories/${NEW}.brief.md`, read(dir, `kit/stories/${NEW}.brief.md`).replace(/^ {3}(Shows|Fills in):.*\n/gm, "").replace("stores_data: yes", "stores_data: no"));
@@ -225,8 +225,8 @@ test("the build reads the schema again when its files or the reader changed, and
   assert.doesNotMatch(again, /changed since/);
   assert.ok(model(dir).tables.extra);
 
-  const script = read(dir, "kit/schema.mjs"), last = read(dir, "kit/map/schema.json");
-  put(dir, "kit/schema.mjs", `${script}\n// edited\n`);
+  const script = reader("An unusual project").replace(/, links: \[[^\]]*\]/, ""), last = read(dir, "kit/map/schema.json");
+  put(dir, "kit/schema.mjs", script);
   assert.match(build(dir, { read: false }), /kit\/schema\.mjs changed, so the data model was read again/);
   const kept = read(dir, "kit/map/schema.json");
   assert.deepEqual(JSON.parse(kept).tables, JSON.parse(last).tables);
@@ -236,7 +236,7 @@ test("the build reads the schema again when its files or the reader changed, and
   assert.equal(read(dir, "kit/map/schema.json"), kept);
   assert.ok(model(dir).tables.extra, "the pages keep the last read");
 
-  put(dir, "kit/schema.mjs", `${script}\n// edited\n`);
+  put(dir, "kit/schema.mjs", script);
   rmSync(join(dir, "db/migrations"), { recursive: true });
   assert.match(build(dir, { read: false, ok: false }), /no table found in db\/migrations, where the last read found 8/);
   assert.equal(read(dir, "kit/map/schema.json"), kept);

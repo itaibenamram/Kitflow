@@ -20,7 +20,7 @@ kit/
   search.mjs          copied from the plugin, don't edit (the storybook's search)
   model.mjs           copied from the plugin, don't edit (the data model: tables, links, which story made what)
   model-page.mjs      copied from the plugin, don't edit (draws the data model)
-  schema.mjs          written for this project: reads the code's schema into map/schema.json (references/schema-reader.md)
+  schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
   ask.mjs             copied from the plugin, don't edit (answers from a terminal: node kit/ask.mjs help)
   parts.md            the kit in short, for agents to read before drawing (generated)
