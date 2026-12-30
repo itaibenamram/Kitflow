@@ -141,7 +141,7 @@ export function storyHead(story, { rows = [], facts: extra = [], play = "" } = {
   const linked = [...(story.conn ?? "").matchAll(/class="sb-cn\b/g)].length;
   if (linked) about.push(count(linked, "connected story", "connected stories"));
   const button = about.length ? `<button type="button" class="sp-more" aria-expanded="false">${about.join(", ").replace(/^./, (c) => c.toUpperCase())}</button>` : "";
-  return `<header class="sp-head">\n<div class="sp-name"><h1>${esc(story.title)}</h1>${play}</div>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
+  return `<header class="sp-head">\n<div class="sp-name">${play}<h1>${esc(story.title)}</h1></div>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
 }
 
 // The story's newest design review as one row of chips under its facts: Designer, what it fixed, the rules it let
@@ -386,7 +386,7 @@ const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0;border:1px solid 
 
 // Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
 const CSS = `<style>/* kitflow-story */
-.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.sp-name .pl-open{order:1}
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
 .sp-facts a{color:var(--acc)}

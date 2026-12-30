@@ -739,7 +739,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 <style>/* kitflow-story */
-.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.sp-name .pl-open{order:1}
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
 .sp-facts a{color:var(--acc)}
@@ -857,7 +857,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sp-arr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--mute);font-size:var(--fs-sm)}.sp-arr .pl-seg{flex:0 1 auto;flex-wrap:wrap}.sp-arr .pl-seg button{height:auto;min-height:26px;padding:4px 10px;font:inherit;text-align:left;cursor:pointer}
 .sp-ask{color:var(--ink2)}.sp-ask b{color:var(--ink);font-weight:600}
 .sp-on .step .pl-off{display:none}
-@media (max-width:760px){.pl-open{height:44px;border-radius:22px}.sp-name .pl-open{width:44px;padding:0 0 0 2px;justify-content:center}.sp-name .pl-open span{position:absolute;clip-path:inset(50%)}.pl-ib{width:44px;height:44px}.pl-bar{padding:4px 6px;gap:2px}.pl-path button{height:44px;padding:0 9px;border:6px solid transparent;border-radius:22px}.pl-seg button{height:40px}.sp-arr .pl-seg button{min-height:40px}
+@media (max-width:760px){.pl-open{height:44px;border-radius:22px}.sp-name{display:flow-root}.sp-name .pl-open{float:right;margin-left:12px;width:44px;padding:0 0 0 2px;justify-content:center}.sp-name .pl-open span{position:absolute;clip-path:inset(50%)}.pl-ib{width:44px;height:44px}.pl-bar{padding:4px 6px;gap:2px}.pl-path button{height:44px;padding:0 9px;border:6px solid transparent;border-radius:22px}.pl-seg button{height:40px}.sp-arr .pl-seg button{min-height:40px}
 .pl-in{display:block;position:relative;min-height:0}.pl-stage{position:absolute;inset:0 0 58px;padding:0}.pl-stage .frame.phone{width:390px!important;border:0;border-radius:0}
 .pl-side{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:58%;gap:12px;padding:0 16px 20px;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:var(--sh)}
 .pl-side:not(.open){height:58px;overflow:hidden;padding-bottom:0}.pl-pull{display:flex;align-items:center;gap:10px;width:100%;height:58px;padding:0;border:0;background:none;text-align:left;font-weight:600}.pl-pull span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-pull::after{content:"";flex:none;width:8px;height:8px;margin:4px 6px 0 0;border:solid var(--mute);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}.pl-side.open .pl-pull::after{margin-top:-5px;transform:rotate(225deg)}.pl-side.open .pl-pull{height:48px;margin-bottom:-10px;color:var(--mute);font-weight:400}.pl-side details>summary{padding:12px 0}.pl-back{margin-top:0}
@@ -921,7 +921,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 </div>
 <div class="page">
 <header class="sp-head">
-<div class="sp-name"><h1>Recognise Kitflow by its logo in the storybook and on GitHub</h1><button type="button" class="pl-open" data-story="kitflow-logo" data-version="1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 3v10l8-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Play</span></button></div>
+<div class="sp-name"><button type="button" class="pl-open" data-story="kitflow-logo" data-version="1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 3v10l8-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Play</span></button><h1>Recognise Kitflow by its logo in the storybook and on GitHub</h1></div>
 <div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>3 of 3 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/25" target="_blank" rel="noopener">#25</a></span><span class="sp-x">PR #27 merged</span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, pull request, 1 connected story</button></div>
 <div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-kitflow-version.html">Kitflow version</a></span></span></div>
 </header>
