@@ -129,7 +129,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
     const story = owner && cites(owner) ? owner : stories.find(cites) ?? owner;
     const step = story ? cites(story) : null;
     const p = proofs.get(id);
-    const proof = proofOn ? { state: p.state, why: p.why, evidence: p.evidence.map((e) => ({ label: e.label, kind: e.kind, ok: e.ok, why: e.why ?? "" })), verified: p.verified } : null;
+    const proof = proofOn ? { state: p.state, how: p.how ?? "", why: p.why, evidence: p.evidence.map((e) => ({ label: e.kind === "walk" && e.says ? `walk: ${e.says}` : e.label, kind: e.kind, ok: e.ok, why: e.why ?? "" })), verified: p.verified } : null;
     return { id, check: row.check, status: row.status, state: proofOn ? p.state : row.status, proof, flow: row.flow, file: story?.file ?? null, num: story?.num ?? null, step: step?.num ?? null, stepTitle: step?.title ?? null };
   });
 
@@ -434,6 +434,7 @@ body.sb-kit .sb-ksecs { display: grid; gap: 1px; }
 .sb-bents:not([hidden]) { display: grid; gap: 3px; padding-top: 4px; }
 .sb-bents .by { color: var(--ink2); }
 .sb-proof { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink2); font: inherit; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.sb-how { margin-left: 8px; font-size: var(--fs-xs); color: var(--mute); }
 .sb-proof.proven { background: var(--okb); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 28%, transparent); }
 .sb-proof.failed { background: var(--badb); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 28%, transparent); }
 .sb-proof[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--selb); }
@@ -1295,13 +1296,15 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
     const ev = p.evidence.length
       ? p.evidence.map((e) => `<span class="sb-evid${e.ok ? "" : " no"}" title="${esc(e.ok ? e.kind : e.why)}">${icon(e.kind === "shot" ? "camera" : e.kind === "pr" ? "external" : "check")}${esc(e.label)}</span>`).join("")
       : "";
-    const v = p.verified?.result ? `<span>${esc(p.verified.result)} · ${esc(day(p.verified.date) || p.verified.date)} · by ${esc(p.verified.by)}</span>` : "";
+    const on = p.verified?.standIns?.length ? ` on stand-ins: ${p.verified.standIns.join(", ")}` : "";
+    const who = p.verified?.result && (p.verified.ran ? `ran by ${p.verified.by}${on}` : p.how === "picture" ? `looked at by ${p.verified.by}` : `typed by ${p.verified.by}`);
+    const v = p.verified?.result ? `<span>${esc(p.verified.result)} · ${esc(day(p.verified.date) || p.verified.date)} · ${esc(who)}</span>` : "";
     return `<div class="sb-ev" id="ev-${esc(c.id)}" hidden>${ev}${v}${p.why ? `<span class="sb-evwhy">${esc(p.why)}</span>` : ""}</div>`;
   };
   const stateLabel = (st) => st.charAt(0).toUpperCase() + st.slice(1);
   const stateChip = (c) =>
     c.proof && ["proven", "unproven", "failed"].includes(c.state)
-      ? `<button type="button" class="sb-proof ${esc(c.state)}" data-ev="${esc(c.id)}" aria-expanded="false" aria-controls="ev-${esc(c.id)}" title="${esc(c.proof.why || "Show the evidence")}">${c.state === "proven" ? icon("check") : ""}${esc(c.state)}</button>`
+      ? `<button type="button" class="sb-proof ${esc(c.state)}" data-ev="${esc(c.id)}" aria-expanded="false" aria-controls="ev-${esc(c.id)}" title="${esc(c.proof.why || "Show the evidence")}">${c.state === "proven" ? icon("check") : ""}${esc(c.state)}</button>${c.proof.how && c.proof.how !== "ran" ? `<span class="sb-how">${esc(c.proof.how)}</span>` : ""}`
       : chip(c.status) || `<span class="chip">${esc(c.status)}</span>`;
   const checkRow = (c, by) => `<tr data-status="${esc(c.state)}"><td class="fit id">${esc(c.id)}</td><td class="txt">${esc(c.check)}${c.proof && ["proven", "unproven", "failed"].includes(c.state) ? evLine(c) : ""}</td><td class="fit st">${stateChip(c)}</td><td class="fit where">${where(c, by)}</td></tr>`;
   const regTable = (rows, by) => `<table class="sb-reg"><thead><tr><th>ID</th><th>Check</th><th>${proofOn ? "Proof" : "Status"}</th><th>${by === "story" ? "Step" : "Story"}</th></tr></thead><tbody>${rows.map((c) => checkRow(c, by)).join("")}</tbody></table>`;

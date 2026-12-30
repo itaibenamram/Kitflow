@@ -11,7 +11,7 @@
 | D-7 | (superseded by D-12) The verify reminder is a hook now; CI is a later opt-in | 2026-12-01 | flow-verified-checks |
 | D-8 | In a shallow clone only "changed" is shown; "created" comes from the brief's created: field | 2026-12-01 | flow-storybook-shell |
 | D-9 | Checks are grouped by story, with "Group by Status" as the alternative | 2026-12-01 | flow-storybook-shell |
-| D-10 | "Built, not verified" shows in Needs you as soon as the PR merges, with no grace period | 2026-12-01 | flow-verified-checks |
+| D-10 | "Built, not proven" shows in Needs you as soon as the PR merges, as one rolled-up line | 2026-12-01 | flow-verified-checks |
 | D-11 | Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require | 2026-12-01 | flow-verified-checks |
 | D-12 | No stale detection and no post-commit hook in this version; replaces D-5 and D-7 | 2026-12-01 | flow-verified-checks |
 | D-13 | Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed | 2026-12-01 | flow-verified-checks |
@@ -43,10 +43,10 @@
 | D-39 | The agent proposes plain names, one-line sentences and areas once, the owner checks them once, and the build lists tables added since with no name | 2026-12-29 | flow-data-model-page |
 | D-40 | A planned column that isn't in the code, or came out different, never fails the build; it shows on the column and in the build's list | 2026-12-29 | flow-data-model-page |
 | D-41 | Games get only the written example of a save file's reader, since the game bundle is frozen | 2026-12-29 | flow-data-model-page |
-| D-42 | A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored | 2026-12-29 | flow-verified-checks |
+| D-42 | A check is proven by a test, a walk or a screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored | 2026-12-29 | flow-verified-checks |
 | D-43 | The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words | 2026-12-29 | flow-verified-checks |
 | D-44 | Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do | 2026-12-29 | flow-verified-checks |
-| D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn | 2026-12-29 | flow-verified-checks |
+| D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and one warning says so | 2026-12-29 | flow-verified-checks |
 | D-46 | The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database | 2026-12-29 | flow-ready-made-readers |
 | D-47 | (superseded by D-49) The answer to the story question is never cut at about 60 lines, the one exception to K13.16, because a cut answer hides checks | 2026-12-29 | flow-agent-commands |
 | D-48 | The story question stays only if agents read less with it than with the story's own page and nothing gets worse; else only next stays | 2026-12-29 | flow-agent-commands |
@@ -57,6 +57,11 @@
 | D-53 | If the trial shows no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions | 2026-12-29 | flow-follow-decisions |
 | D-54 | A linked component that is gone gives a warning and doesn't stop the build | 2026-12-29 | flow-parts-in-code |
 | D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |
+| D-60 | A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed | 2026-12-30 | flow-verified-checks |
+| D-61 | Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build | 2026-12-30 | flow-verified-checks |
+| D-62 | A walk presses the story's path in the running app, and what it must see can't already be there just before the last press | 2026-12-30 | flow-verified-checks |
+| D-63 | Generated pages stay in Git, marked as generated | 2026-12-30 | flow-verified-checks |
+| D-64 | How a project runs its tests comes first: its own kit/project.mjs, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool | 2026-12-30 | flow-verified-checks |
 | D-56 | Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected | 2026-12-29 | flow-clickable-mockups |
 | D-58 | A link says only where a control leads, not what it changes | 2026-12-29 | flow-clickable-mockups |
 | D-59 | A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval | 2026-12-30 | flow-clickable-mockups |

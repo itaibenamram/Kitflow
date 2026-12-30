@@ -258,6 +258,17 @@ if (index.stories.length && writeMap(here, index.stories.map((s) => ({ num: s.nu
 
 const parts = partsList();
 if (parts) { writeFileSync(join(here, "parts.md"), parts); console.log("built parts.md"); }
+// How Git treats what the build writes: folded in a pull request, and rebuilt after a merge instead of merged. The two
+// registers keep the new rows of both sides. Written once; the project's own file stays as it is.
+if (!existsSync(join(here, ".gitattributes"))) {
+  const made = "linguist-generated gitlab-generated";
+  writeFileSync(join(here, ".gitattributes"), [
+    "# Written once by Kitflow's build, yours to change. After a merge, run node kit/build.mjs and commit what it writes.",
+    `/*.html ${made} -diff -merge`, `/history/*.html ${made} -diff -merge`, `/data-model.js ${made} -diff -merge`, `/map/map.md ${made} -merge`, `/parts.md ${made} -merge`,
+    "/stories/checks.md merge=union", "/stories/decisions.md merge=union", "",
+  ].join("\n"));
+  console.log("wrote .gitattributes: built pages fold away in a pull request, and two stories' checks merge by themselves");
+}
 
 const result = validate(here);
 result.errors.unshift(...fail);

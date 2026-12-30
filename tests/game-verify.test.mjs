@@ -64,8 +64,8 @@ test("verify records pass and fail from the test's exit code, and the storybook 
     const lines = [];
     const r = V.verifyTests(kit, "inventory-rules", G.runner, { run: fake, log: (l) => lines.push(l) });
     assert.equal(r.ran, 10);
-    assert.match(row(kit, "G1.2"), /\| pass \d{4}-\d{2}-\d{2} by agent \|$/);
-    assert.match(row(kit, "G1.9"), /\| fail \d{4}-\d{2}-\d{2} by agent \|$/);
+    assert.match(row(kit, "G1.2"), /\| pass \d{4}-\d{2}-\d{2} by agent · ran \|$/);
+    assert.match(row(kit, "G1.9"), /\| fail \d{4}-\d{2}-\d{2} by agent · ran \|$/);
     assert.equal(V.readProofs(kit).proofs.get("G1.9").state, "failed");
     const run = spawnSync(process.execPath, [join(kit, "build.mjs")], { encoding: "utf8" });
     assert.match(readFileSync(join(kit, "flow-inventory-rules.html"), "utf8"), /data-check="G1\.9" data-proof="failed"/);

@@ -3,8 +3,8 @@
 
 1   Find any story by name in one calm storybook that scales (storybook-shell) · shipped · Storybook v2
     As a product owner, I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can collapse and search with a key, and every story called by its name.
-2   Trust that every check was really verified (verified-checks) · shipped · Storybook v2
-    As a product owner, I see which checks are proven, with the test or screenshot that proves them, and whether a story is really finished, without anyone keeping its status up to date.
+2   Trust that every check was really verified (verified-checks) · for approval · Storybook v2
+    As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date.
 3   See which Kitflow version a storybook was built with (kitflow-version) · shipped · Storybook v2
     As a product owner with Kitflow in several repos, I open a storybook and see at the end of its top bar which Kitflow it was built with, "Kitflow 0.10.0", so I can tell at a glance that a repo is running an old version.
 4   Recognise Kitflow by its logo in the storybook and on GitHub (kitflow-logo) · shipped · Storybook v2
@@ -13,10 +13,6 @@
     As a product owner, I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on.
 6   See the whole product as one map of stories (map-page) · shipped · Context map
     As a product owner, I open one page and see every story of the product, grouped by epic and in the order they were made, so I know where a new idea lands before I ask for it.
-7   Hear what a new story builds on before I approve it (context-scout) · for approval · Context map
-    As a product owner asking for a new story, I hear before I approve it which earlier stories it builds on, changes or contradicts, with a quoted line from each as the reason.
-8   Keep characters, places and ideas next to the stories that use them (cards-and-ideas) · for approval · Context map
-    As a game designer, I keep each character, place, faction and item on a card next to the stories: who they are, what they want, their stats (pointing at the code that holds each number), and how they grow from story to story.
 9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · shipped · Real screens, visual stories
     As a product owner, I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it.
 10  Read the rules my comments made, and where each story bent them (style-page) · shipped · Designer and rulebook
@@ -37,8 +33,6 @@
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
-20  Play a story, and keep the screen worth building (clickable-mockups) · for approval · Real screens, visual stories
-    As a product owner, I play a story in its storybook before it is built.
 21  Write each story against the decisions already made (follow-decisions) · shipped · Story to product
     As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
 22  Link each kit part to its code (parts-in-code) · shipped · Story to product
@@ -48,16 +42,7 @@
 agent-commands → builds on → verified-checks (K2.14)
 agent-commands → builds on → sections-and-search
 agent-commands → relates to → storybook-shell: its home shows the owner the same list
-cards-and-ideas → builds on → connected-stories
-cards-and-ideas → builds on → map-page
-clickable-mockups → builds on → reusable-screens (D-24)
-clickable-mockups → builds on → named-parts (K18.3)
-clickable-mockups → builds on → visual-story-page
-clickable-mockups → builds on → agent-commands
-clickable-mockups → changes → visual-story-page: Play beside the name, the question above a screen
-clickable-mockups → changes → storybook-shell: a waiting story has Play under Needs you
 connected-stories → builds on → storybook-shell
-context-scout → builds on → connected-stories
 data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
@@ -66,7 +51,6 @@ follow-decisions → builds on → agent-commands
 follow-decisions → builds on → data-model-page
 follow-decisions → builds on → connected-stories
 follow-decisions → changes → storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
-follow-decisions → relates to → context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
 kit-in-storybook → builds on → storybook-shell
 kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version
