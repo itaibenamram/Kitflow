@@ -5,7 +5,7 @@ Status: for approval · version 1 · preset blueprint
 
 Epic: [#35](https://github.com/itaibenamram/kitflow/issues/35) · Issues: [#82](https://github.com/itaibenamram/kitflow/issues/82)
 
-Proof: 0 of 10 proven · 10 not started
+Proof: 10 of 10 proven
 
 ## Story
 
@@ -21,20 +21,20 @@ As a product owner, I play a story in its storybook before it is built. Its main
 Starts from: Storybook › Home
 
 1. **Press Play.** A story that waits for you has Play instead of Open. The same button is beside the name on every story’s page, as its icon alone on a phone. Nothing opens in a new place: the story plays where its page was.
-   - [ ] `K20.1` a story that waits for you plays from Needs you, and any story from its own page, on phone and desktop
+   - [x] `K20.1` a story that waits for you plays from Needs you, and any story from its own page, on phone and desktop
 2. **Play the story, and choose the screen worth keeping.** The story walks itself: the next control lights up, is pressed, and its screen opens, while a card beside it says why and the walk is listed at the side. It stops where you have to choose, as in the first picture, and whenever you press anything yourself. Keep one, and it can go on, as in the second. Press what leads nowhere, and it says so and offers to note it. Beside the screen is the one question it answers, written before anything was drawn. The agent drew it in two ways that bet on something different, and you switch between them in place. An agent that saw only pictures sent a third back, and why is one press away. On the phone the screen fills the width, and the choices wait in a sheet, pulled up here.
    Answers at first sight: Which of these is worth keeping?
-   - [ ] `K20.10` a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over
-   - [ ] `K20.2` pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name
-   - [ ] `K20.3` the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing
-   - [ ] `K20.9` the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
+   - [x] `K20.10` a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over
+   - [x] `K20.2` pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name
+   - [x] `K20.3` the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing
+   - [x] `K20.9` the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
 3. **Point at what feels wrong.** Press Something feels wrong, then the part, and say it in your own words. If the question itself is wrong, say that instead: it changes first, and the screen is drawn again from it.
-   - [ ] `K20.4` you can keep one, press a part and say what feels wrong, or change the question, and copy it all as one answer
+   - [x] `K20.4` you can keep one, press a part and say what feels wrong, or change the question, and copy it all as one answer
 4. **Approve, with one answer for your agent.** While a screen still has two ways, the player asks you to choose one, and there is no approval to press. Then you approve. What you kept, your notes and your approval are copied as one short text for your agent. The build holds to the same rule.
-   - [ ] `K20.5` a story can’t be approved while a screen is still drawn in more than one way
+   - [x] `K20.5` a story can’t be approved while a screen is still drawn in more than one way
 5. **A few words say how it plays.** One line on a step, for every device and every way it is drawn. The words are the ones on the button, so a renamed button can’t leave an old link behind. No screen here: what an agent writes in a story’s source, and what the build answers
-   - [ ] `K20.6` a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was
-   - [ ] `K20.7` a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to
+   - [x] `K20.6` a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was
+   - [x] `K20.7` a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to
 
    ```
    <section class="step" data-answers="Where did more money go than usual?" data-go="Groceries: 2">
@@ -52,7 +52,7 @@ Starts from: Storybook › Home
    ```
 
 6. **Your agent builds what you kept.** The story’s page gives a coding agent the screen you kept, the question it answers and the path through its screens, in the words a test of the real app starts from. Once the screen is built, the picture reviewer looks at it with the same question. No screen here: what a coding agent reads before it builds the story
-   - [ ] `K20.8` the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question
+   - [x] `K20.8` the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question
 
    ```
    1. **Spending.** The month opens on what went up.
@@ -123,9 +123,9 @@ tests/play.test.mjs             (NEW) K20.1 to K20.9
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| K20.1–K20.5, K20.9 | Playing, choosing and answering | not started |
-| K20.6, K20.7 | Links and their errors | not started |
-| K20.8 | What a coding agent gets | not started |
+| K20.1–K20.5, K20.9 | Playing, choosing and answering | proven |
+| K20.6, K20.7 | Links and their errors | proven |
+| K20.8 | What a coding agent gets | proven |
 
 ## Decided
 
