@@ -21,6 +21,7 @@ As a developer, I make a personal key in Settings and use it from my own scripts
 Starts from: Settings › API keys
 
 1. **Your keys.** Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.
+   Answers at first sight: Which of my keys still work, and until when?
    - [ ] `L6.1` keys list shows label, prefix, expiry and last use
 2. **Make a key.** A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.
    - [ ] `L6.2` key expiry defaults to 30 days, at most 90
@@ -29,6 +30,12 @@ Starts from: Settings › API keys
 4. **The owner's switch.** The workspace owner sees every key. Revoke asks for a short reason, which the key's owner sees. The owner can also switch the API off; scripts then get 403 api_off.
    - [ ] `L6.5` the workspace owner revokes any key with a reason
    - [ ] `L6.6` one switch turns the API off (403 api_off)
+
+## Path
+
+What the owner pressed through, and what the real app must do too.
+
+- press "New key" > see "New API key" > press "Create key" > see "never"
 
 ## Kit parts in the code
 

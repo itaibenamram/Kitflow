@@ -325,7 +325,7 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
       const mine = bySlot(own.filter((f) => !f.device || f.device === d));
       for (const s of slotsIn(base(screen, d), d, id)) if (mine.get(s.name)?.html !== undefined && same(mine.get(s.name).html, draw(s.node.kids, null, stack, id))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
       const html = draw(base(screen, d).kids, mine, stack, id).replace(REGION, "");
-      return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare));
+      return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare, n.attrs));
     }).join("\n");
   };
 
@@ -378,14 +378,14 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
   };
 
   // The frame says which screen it is. It may be taller than the base (a long dialog), never shorter: that is a crop.
-  const stamp = (tag, id, device, height, bare) => {
+  const stamp = (tag, id, device, height, bare, says = {}) => {
     let out = tag;
     if (height !== undefined) {
       const now = Number(tag.match(/\bheight:\s*(\d+)px/)?.[1] ?? FRAME_HEIGHT[device]);
       if (!/^\d+$/.test(height) || Number(height) < now) errors.push(`${id}, ${device}: height-${device}="${height}" would crop the screen; give a whole number of at least ${now}`);
       else out = /\bheight:\s*\d+px/.test(tag) ? tag.replace(/\bheight:\s*\d+px/, `height:${height}px`) : /\bstyle="/.test(tag) ? tag.replace(/\bstyle="/, `style="height:${height}px;`) : tag.replace(/>$/, ` style="height:${height}px">`);
     }
-    return out.replace(/>$/, () => ` data-screen="${id}"${bare ? ` data-bare="${bare}"` : ""}>`);
+    return out.replace(/>$/, () => ` data-screen="${id}"${bare ? ` data-bare="${bare}"` : ""}${["arrangement", "sent-back"].map((k) => (says[k] === undefined ? "" : ` data-${k}="${says[k].replaceAll('"', "&quot;")}"`)).join("")}>`);
   };
 
   const drawn = draw(page.kids, null, [], PAGE);

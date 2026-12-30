@@ -37,8 +37,8 @@
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
-20  Press through the app before it is built (clickable-mockups) · for approval · Real screens, visual stories
-    As a product owner, I press through a story the way a person would, on my phone or on a desktop, and then through the whole app, before any of it is built.
+20  Play a story, and keep the screen worth building (clickable-mockups) · for approval · Real screens, visual stories
+    As a product owner, I play a story in its storybook before it is built.
 21  Write each story against the decisions already made (follow-decisions) · shipped · Story to product
     As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
 22  Link each kit part to its code (parts-in-code) · shipped · Story to product
@@ -54,8 +54,8 @@ clickable-mockups → builds on → reusable-screens (D-24)
 clickable-mockups → builds on → named-parts (K18.3)
 clickable-mockups → builds on → visual-story-page
 clickable-mockups → builds on → agent-commands
-clickable-mockups → changes → visual-story-page: Play joins the strip of screens
-clickable-mockups → changes → storybook-shell: the sidebar gets Try the app
+clickable-mockups → changes → visual-story-page: Play beside the name, the question above a screen
+clickable-mockups → changes → storybook-shell: a waiting story has Play under Needs you
 connected-stories → builds on → storybook-shell
 context-scout → builds on → connected-stories
 data-model-page → builds on → map-page

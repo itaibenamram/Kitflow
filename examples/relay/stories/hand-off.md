@@ -16,6 +16,7 @@ As a developer, I plan a piece of work in a planning room, then send it to the r
 Starts from: planning room › the planner's handoff card
 
 1. **The handoff card.** The planner turns the plan into one card: the target room, the goal, its checks, and links to the messages and docs it came from. Nothing reaches billing yet. The card waits for you, with the accent border.
+   Answers at first sight: What exactly will billing receive?
    - [ ] `L4.1` only jobs with the handoff ability see the handoff card
    - [ ] `L4.3` nothing is sent until you send
 2. **Edit before anything moves.** Edit changes the goal, the checks or the room. A room on another repo is greyed out, with the reason. "Not now" closes the card and nothing is sent.
@@ -30,6 +31,12 @@ Starts from: planning room › the planner's handoff card
 5. **How it's proved.** One test run drives every screen above with a fake harness, and one paid run proves it on a real goal. Under D-7, a check is built only when a test named for it passes. No screen here: the two test runs that prove the screens above
    - [ ] `L4.9` test run of the whole handoff with a fake harness
    - [ ] `L4.10` real run: a planning task list becomes a merge request
+
+## Path
+
+What the owner pressed through, and what the real app must do too.
+
+- press "Edit" > see "Goal" > press "Send to billing" > see "from planning · sent by you" > see "OK, the CSV export plan is good. Send it to billing."
 
 ## Kit parts in the code
 

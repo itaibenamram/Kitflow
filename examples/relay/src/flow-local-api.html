@@ -92,19 +92,19 @@ GET /v1/me                    the key's owner and expiry
 
   <h2 class="sec-hd" id="screens">Screens</h2>
   <div class="steps" data-width="desktop">
-    <section class="step" data-from="Settings › API keys">
+    <section class="step" data-from="Settings › API keys" data-answers="Which of my keys still work, and until when?" data-go="New key: 2">
       <kit-screen use="settings@1" height-desktop="420"></kit-screen>
       <div class="cap"><span class="num">1</span><div><h3>Your keys</h3><p>Settings has an API keys page listing your keys by label, with the first characters only, when each expires and when it was last used. A key expiring within a week is amber.</p><div class="checks"><span class="check" data-check="L6.1">L6.1 list shows label, prefix, expiry, last use</span></div></div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-go="Close: 1; Cancel: 1; Create key: 3">
       <kit-screen use="settings@1" height-desktop="400">
         <kit-fill slot="over"><div class="scrim" style="top:36px"><div class="sheet" style="width:440px"><div class="hd">New API key<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="field"><label>Label</label><div class="input focus">Cost dashboard</div></div><div class="field"><label>Expires</label><div><span class="seg"><span>7 days</span><span class="on">30 days</span><span>90 days</span></span></div></div><div class="sm mute">This key can only read: rooms, work items and spend.</div></div><div class="ft"><kit-part use="btn">Cancel</kit-part><kit-part use="btn" is="primary">Create key</kit-part></div></div></div></kit-fill>
       </kit-screen>
       <div class="cap"><span class="num">2</span><div><h3>Make a key</h3><p>A label and an expiry, with 30 days picked. The sheet says plainly that the key only reads.</p><div class="checks"><span class="check" data-check="L6.2">L6.2 expiry defaults to 30 days, at most 90</span></div></div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-go="Done: 1">
       <kit-screen use="settings@1">
         <kit-fill slot="top"><h3>API keys</h3><span class="mute sm">2 of 5 keys · read only</span><span class="grow"></span><kit-part use="btn" is="primary"><svg class="i sm"><use href="#i-plus"/></svg>New key</kit-part></kit-fill>
         <kit-fill slot="body"><table class="tbl"><tr><th>Label</th><th>Key</th><th>Expires</th><th>Last used</th><th></th></tr><tr><td>Cost dashboard</td><td class="mono">rl_pat_7Hq…</td><td>in 30 days</td><td>never</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr><tr><td>Nightly report</td><td class="mono">rl_pat_K2a…</td><td><span class="chip warn">in 2 days</span></td><td>yesterday</td><td class="num"><span class="ib" title="More"><svg class="i"><use href="#i-more"/></svg></span></td></tr></table></kit-fill>
@@ -113,7 +113,7 @@ GET /v1/me                    the key's owner and expiry
       <div class="cap"><span class="num">3</span><div><h3>See it once</h3><p>The full key shows once, with Copy. Relay keeps only its hash.</p><div class="checks"><span class="check" data-check="L6.3">L6.3 the secret is shown once; only the hash is stored</span></div></div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-apart="the owner of the workspace opens this page, not the developer">
       <kit-screen use="settings@1" height-desktop="400">
         <kit-fill slot="title"><kit-piece name="title-4">Settings · Workspace</kit-piece></kit-fill>
         <kit-fill slot="nav"><kit-piece name="nav-4"><div class="nav">Members</div><div class="nav on">API</div></kit-piece></kit-fill>

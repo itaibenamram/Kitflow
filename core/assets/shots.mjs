@@ -10,9 +10,10 @@
 // The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright and its browser; without
 // them it says how to install them and exits 0, so nothing that calls it breaks. The fingerprint then starts with
 // "unseen", which the build shows for as long as that review stands.
-//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]
+//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark] [--as-seen]
 // --steps takes pictures of those steps only; --changed, of the steps that changed since the story's last design review
 // (every step when no review named its steps).
+// --as-seen keeps a frame that cuts off its content as a person first sees it: what a picture reviewer judges.
 // KITFLOW_CHROME=<path> launches that Chromium instead of Playwright's own (a cloud image with its browser elsewhere).
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -64,7 +65,7 @@ function loadPlaywright(kitDir) {
   return null;
 }
 
-export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, playwright = loadPlaywright(kitDir) } = {}) {
+export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, asSeen = false, playwright = loadPlaywright(kitDir) } = {}) {
   // The story's folder in .shots is emptied below, so its name must be a name: never a path to somewhere else.
   if (/[\\/]/.test(slug) || /^\.*$/.test(slug)) throw new Error(`"${slug}" is not a story's name: give the part after flow- in its file name, such as export-room`);
   const page = join(kitDir, `flow-${slug}.html`);
@@ -106,7 +107,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     await tab.goto(pathToFileURL(page).href);
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
     // The bar that follows the reader would stand over the frames in every picture.
-    await tab.addStyleTag({ content: ".sp-bar{position:static!important}" });
+    await tab.addStyleTag({ content: ".sp-bar{position:static!important}.sp-on .step .pl-off{display:revert!important}" });
     const steps = await tab.$$("section.step");
     for (const [s, step] of steps.entries()) {
       if (only && !only.includes(s + 1)) continue;
@@ -118,7 +119,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
         seen[name] = (seen[name] ?? 0) + 1;
         if (seen[name] > 1) name += `-${seen[name]}`;
         await frame.scrollIntoViewIfNeeded();
-        const hidden = await frame.evaluate(uncrop);
+        const hidden = asSeen ? 0 : await frame.evaluate(uncrop);
         if (hidden) cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
         const file = join(out, `step-${s + 1}-${name}${hidden ? "-full" : ""}${dark ? "-dark" : ""}.png`);
         await frame.screenshot({ path: file, animations: "disabled" });
@@ -143,13 +144,13 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  refuseUnknownOptions(args, ["--steps", "--changed", "--dark"]);
+  refuseUnknownOptions(args, ["--steps", "--changed", "--dark", "--as-seen"]);
   const at = args.indexOf("--steps");
   const only = at < 0 ? null : args.splice(at, 2)[1]?.split(",").map(Number) ?? [NaN];
   const [kitDir, slug] = args.filter((a) => !a.startsWith("--"));
-  if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]"); process.exit(1); }
+  if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark] [--as-seen]"); process.exit(1); }
   try {
-    const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), only });
+    const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), asSeen: args.includes("--as-seen"), only });
     if (r.since) console.log(
       r.since.same ? "changed: nothing since the last design review"
       : !r.since.known ? "changed: no design review names its steps yet, so this is every step"

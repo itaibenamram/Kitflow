@@ -7,6 +7,7 @@
 import { parseModel } from "./erd.mjs";
 import { dataToggle, MODEL_CSS, numberFields, stepData, storyData, storyScript } from "./model-page.mjs";
 import { codeHtml } from "./parts.mjs";
+import { choicesOf, PLAY_CSS, PLAY_SCRIPT, playButton, playSteps, stepAsk } from "./play.mjs";
 import { BUILT, meta, STATUSES, text } from "./validate.mjs";
 
 const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -123,7 +124,7 @@ function needsWords(html, word) {
 // rows are extra lines a story may have. A line with nothing to say isn't drawn. facts are extra facts, { what, html },
 // that end the facts line (the design review, reviewRow). On a phone only the status, the proof and the rows show,
 // and one button opens the rest, so the screens stay on the first view.
-export function storyHead(story, { rows = [], facts: extra = [] } = {}) {
+export function storyHead(story, { rows = [], facts: extra = [], play = "" } = {}) {
   const link = (href, label) => (href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label));
   const facts = [`<span class="sp-state"><i class="sp-tone ${TONE[story.status] ?? ""}" aria-hidden="true"></i><b>${esc(story.status.replace(/^./, (c) => c.toUpperCase()))}</b>, version ${esc(story.version)}</span>`];
   if (story.brief) facts.push(`<span>Brief, no screens yet${story.planned?.screens ? ` · ${count(story.planned.screens, "screen", "screens")} planned` : ""}</span>`);
@@ -140,7 +141,7 @@ export function storyHead(story, { rows = [], facts: extra = [] } = {}) {
   const linked = [...(story.conn ?? "").matchAll(/class="sb-cn\b/g)].length;
   if (linked) about.push(count(linked, "connected story", "connected stories"));
   const button = about.length ? `<button type="button" class="sp-more" aria-expanded="false">${about.join(", ").replace(/^./, (c) => c.toUpperCase())}</button>` : "";
-  return `<header class="sp-head">\n<h1>${esc(story.title)}</h1>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
+  return `<header class="sp-head">\n<div class="sp-name"><h1>${esc(story.title)}</h1>${play}</div>\n<div class="sp-facts">${facts.join("")}${more.join("")}${button}</div>${linked ? `\n<div class="sp-facts sp-x">${story.conn}</div>` : ""}${rows.filter(Boolean).map((r) => `\n<div class="sp-facts">${r}</div>`).join("")}\n</header>`;
 }
 
 // The story's newest design review as one row of chips under its facts: Designer, what it fixed, the rules it let
@@ -196,7 +197,11 @@ function stepsOf(html, story, model, icons) {
   const opens = [...named.matchAll(STEP)];
   const steps = opens.length && model?.used?.has(story.slug) ? named.slice(0, opens[0].index) + opens.map((m, k) => withData(named.slice(m.index, opens[k + 1]?.index), m[0], model, story.slug, k, icons)).join("") : named;
   const marked = model?.used?.get(story.slug)?.steps.some((s) => s.fields.some((f) => f.n));
-  return `<div class="sp-steps">\n<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a>${links.join("")}${marked ? dataToggle : ""}</nav>\n${steps}\n</div>`;
+  // What each main screen answers, and the ways it is drawn, above its frames.
+  const asks = playSteps(html).map(stepAsk);
+  let j = -1;
+  const asked = steps.replace(STEP, (open) => { j++; return `${open}${asks[j] ? `\n${asks[j]}` : ""}`; });
+  return `<div class="sp-steps">\n<nav class="sp-bar" aria-label="Go to a screen"><a class="sp-up" href="#screens">Screens</a>${links.join("")}${marked ? dataToggle : ""}</nav>\n${asked}\n</div>`;
 }
 
 function withData(part, open, model, slug, k, icons) {
@@ -210,8 +215,8 @@ function withData(part, open, model, slug, k, icons) {
 }
 
 // What the owner is asked: the approval while the story waits for one, and its open questions.
-function forYou(open, status) {
-  const ask = NEEDS_OWNER.includes(status) ? "<li>Approve this story, or mark changes on it.</li>" : "";
+function forYou(open, status, choices = []) {
+  const ask = NEEDS_OWNER.includes(status) ? `${choices.map((c) => `<li>Step ${c.n} is drawn in ${c.names.length} ways: ${esc(c.names.join(", or "))}. Play the story and keep one.</li>`).join("")}<li>Approve this story, or mark changes on it.</li>` : "";
   const rest = open ? innerOf(open).replace(H2, "").replace(/<li\b[^>]*>[\s\S]*?<\/li>\s*/gi, (li) => (/^approve/i.test(text(li)) ? "" : li)) : "";
   if (!ask && !text(rest)) return "";
   const list = /<ol\b[^>]*>/i.test(rest) ? rest.replace(/<ol\b[^>]*>/i, (m) => m + ask) : `${ask ? `<ol class="open-q">${ask}</ol>` : ""}${rest}`;
@@ -339,12 +344,13 @@ export function arrange(page, { story, state, raw = page, rows = [], facts = [],
   const closed = [partsRow(kitParts), ...builder.map(row)].filter(Boolean);
   if (notes.length) closed.push(row({ kind: "other", title: "", id: "", html: notes.map((n) => n.html).join("\n") }));
 
+  const play = playButton(story, steps.html);
   const body = [
-    storyHead(story, { rows, facts }),
+    storyHead(story, { rows, facts, play }),
     said.html,
     stripOf(steps.html, story, state),
     storyData(model, story, icons),
-    forYou(all("open")[0], story.status),
+    forYou(all("open")[0], story.status, choicesOf(steps.html)),
     earlierFold(earlier, story.status),
     stepsOf(steps.html, story, model, icons),
     ...moreSteps.map((p) => p.html),
@@ -360,7 +366,8 @@ export function arrangeBrief(page, { story, rows = [], model = null, icons = "",
   return withParts(page.replace(/<div[^>]*class="[^"]*\bflow-head\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, () => `${storyHead(story, { rows })}\n${storyData(model, story, icons)}${earlierFold(earlier, story.status)}`), model?.used?.has(story.slug) && story.slug);
 }
 
-const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
+const played = (page) => page.includes('class="pl-open"');
+const withParts = (page, slug) => page.replace(/<\/head>/i, () => `${CSS}${played(page) ? `\n<style>/* kitflow-play */\n${PLAY_CSS}</style>` : ""}${slug ? `\n<style>${MODEL_CSS}</style>` : ""}\n</head>`).replace(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i, (close) => `${SCRIPT}${played(page) ? `\n${PLAY_SCRIPT}` : ""}${slug ? `\n${storyScript(slug)}` : ""}\n${close}`);
 
 const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
 .sp-earlier>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--ink)}
@@ -379,6 +386,7 @@ const EARLIER_CSS = `.sp-earlier{max-width:860px;margin:18px 0;border:1px solid 
 
 // Drawn with the kit's own tokens, and kept here rather than in kit.css so a kit that already exists gets it too.
 const CSS = `<style>/* kitflow-story */
+.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
 .sp-facts a{color:var(--acc)}
@@ -451,7 +459,7 @@ const SCRIPT = `<script>/* kitflow-story */
 // The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
 const FRAMES='.frame,.shot-frame';
 const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
-const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES)&&!f.dataset.sentBack);if(!box||!frames.length)return;
 const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);

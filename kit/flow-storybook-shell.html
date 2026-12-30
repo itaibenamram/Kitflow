@@ -672,41 +672,51 @@ html .page .needs .chip { white-space: nowrap; }
 .dec .of a { color: var(--acc); }
 .frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
 
-/* Playing a story or the whole app (flow 20): a bar, then the app's own screens. What the player adds floats over
-   them at the foot. On a phone there is no bar: the screen is full and one round button opens the same things. */
-.play { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
-.play-bar { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.play-bar > .at { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
-.play-bar > .at > * { flex: none; } .play-bar > .at > .now { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
-.play-bar .btn[aria-pressed="true"] { background: var(--selb); border-color: var(--sel); color: var(--sel); }
-.play-stage { position: relative; min-height: 0; overflow: hidden; background: var(--sunk); }
-.play-stage > .app { background: var(--bg); }
-.play-stage > .play-phone { margin: 18px auto 0; }
-.play-phone { position: relative; width: 406px; height: 860px; border: 8px solid var(--ink); border-radius: 34px; overflow: hidden; background: var(--bg); }
-.play-phone > .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
-.play-stage > .part-panel { box-shadow: var(--sh); }
-.play-foot { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 0 14px; }
-.frame.phone > .play-foot { bottom: 86px; padding-right: 70px; }
-/* What can be pressed, while Show links is on, and the thing just pressed that leads nowhere. */
-.lit { outline: 2px solid var(--sel); outline-offset: 2px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--sel) 9%, transparent) !important; }
-.lit.off { outline: 2px dashed var(--mute); background: none !important; }
-tr.lit, .nav.lit { outline-offset: -2px; } .list-row.lit { outline-offset: -1px; }
-/* Go on: what happens by itself, or Back and Next in a story without links. */
-.play-next { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 6px 6px 16px; border: 1px solid var(--line2); border-radius: 24px; background: var(--panel); box-shadow: var(--sh); font-size: var(--fs-sm); color: var(--ink2); }
-.play-next:has(> .btn:first-child) { padding-left: 6px; } .play-next .btn { height: 34px; border-radius: 17px; }
-.play-next .n { font-variant-numeric: tabular-nums; color: var(--mute); white-space: nowrap; }
-.frame.phone .play-next .btn { height: 44px; border-radius: 22px; }
-/* Pressed, and it leads nowhere. */
-.play-note { display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 10px 14px; border-radius: var(--r-lg); background: var(--ink); color: var(--bg); box-shadow: var(--sh); font-size: var(--fs-sm); }
-.play-note b { font-weight: 600; } .play-note .more { opacity: .72; white-space: nowrap; }
-/* The one round button of a phone, and the sheet it opens. It moves up when the app opens a sheet of its own. */
-.play-dot { position: absolute; right: 14px; bottom: 86px; z-index: 2; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: var(--sh); }
-.play-sheet { position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; background: rgb(0 0 0 / .32); }
-.play-sheet > .in { max-height: 88%; overflow: hidden; padding: 14px 16px 26px; border-radius: 18px 18px 0 0; background: var(--panel); display: grid; gap: 2px; }
-.play-sheet .ib { width: 44px; height: 44px; margin-right: -12px; }
-.play-row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; border-top: 1px solid var(--line); color: var(--ink); }
-.play-row > .t { flex: 1; min-width: 0; display: grid; } .play-row > .t > .xs { color: var(--mute); } .play-row > .i { color: var(--mute); flex: none; }
-.play-row > .n { color: var(--mute); font-variant-numeric: tabular-nums; }
+/* Playing a story (flow 20): the path on top, the drawn screen, and beside it what the screen answers and the owner's choices.
+   The first part is play.mjs PLAY_CSS, copied (a test holds them together); the rest draws it inside a frame. */
+.pl-open{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 16px 0 13px;border:0;border-radius:17px;background:var(--acc);color:var(--acc-ink,#fff);font:inherit;font-weight:600;cursor:pointer}
+.pl{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font-size:var(--fs-sm)}
+.pl[hidden],.pl [hidden]{display:none}
+.pl button{font:inherit;color:inherit;cursor:pointer}
+.pl-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pl-ib{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--ink2)}.pl-ib:hover{background:var(--sunk)}.pl-ib:disabled{opacity:.35;cursor:default}
+.pl-path{flex:1;display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pl-path button{flex:none;height:28px;padding:0 10px;border:0;border-radius:14px;background:none;color:var(--mute);white-space:nowrap}.pl-path button:hover{color:var(--ink)}
+.pl-path button[aria-current]{background:var(--sunk);color:var(--ink);font-weight:600}
+.pl-path button.seen:not([aria-current]){color:var(--ink2)}.pl-path i{flex:none;color:var(--faint);font-style:normal}
+.pl-seg{flex:none;display:flex;padding:2px;border-radius:var(--r);background:var(--sunk)}.pl-seg button{height:26px;padding:0 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--mute)}.pl-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.pl-in{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.pl-stage:focus{outline:none}.pl-stage{position:relative;min-width:0;overflow:auto;padding:22px;background:var(--sunk)}
+.pl-stage>.pl-hold{width:max-content;margin:0 auto}
+.pl-stage [data-play-to]{cursor:pointer}.pl-stage .pl-next{outline:2px solid var(--acc);outline-offset:3px;border-radius:var(--r-sm)}.pl-stage tr.pl-next{outline-offset:-2px}
+.pl-stage.show [data-play-to]{outline:2px solid var(--acc);outline-offset:2px}
+.pl-stage.point *{cursor:crosshair}.pl-stage .pl-mark{outline:2px dashed var(--warn)!important;outline-offset:2px}
+.pl-side{display:grid;align-content:start;gap:18px;min-width:0;overflow-y:auto;padding:20px 18px;border-left:1px solid var(--line);background:var(--panel)}
+.pl-s{display:grid;gap:8px}.pl-side p{margin:0;color:var(--ink2);line-height:1.5}.pl-side .k{color:var(--mute)}
+.pl-side .q{color:var(--ink);font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.pl-pull{display:none}
+.pl-ways{display:grid;gap:6px}
+.pl-way{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r);background:none;text-align:left}
+.pl-way::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--line2);border-radius:50%;box-sizing:border-box}
+.pl-way[aria-pressed="true"]{border-color:var(--acc)}.pl-way[aria-pressed="true"]::before{border:4px solid var(--acc)}
+.pl-way .kept{margin-left:auto;color:var(--ok);font-weight:600}
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);font-weight:500}.pl-btn:hover{background:var(--sunk)}
+.pl .pl-btn.go{border-color:var(--acc);background:var(--acc);color:var(--acc-ink,#fff)}.pl-btn:disabled{opacity:.45;cursor:default}
+.pl-link{justify-self:start;padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.pl .pl-link{color:var(--mute)}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px}
+.pl-side textarea{width:100%;min-height:68px;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.pl-side details>summary{color:var(--mute);cursor:pointer}.pl-back{display:grid;gap:3px;margin-top:10px}.pl-back p{color:var(--mute)}
+.pl-notes{display:grid;gap:0;margin:0;padding:0;list-style:none}.pl-notes li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink2);overflow-wrap:anywhere}.pl-notes li span{flex:1;min-width:0}.pl-notes .pl-ib{width:24px;height:24px;margin:-2px -4px 0 0}
+.pl-say{position:absolute;left:50%;bottom:18px;z-index:2;translate:-50%;display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);box-shadow:var(--sh)}.pl-say button{flex:none;border:0;padding:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.frame .pl{position:absolute;inset:0;z-index:auto}.shell-body:has(> .pl){position:relative;min-height:0;padding:0}
+.pl-app{border:1px solid var(--line2);border-radius:var(--r-lg);background:var(--bg);overflow:hidden;box-shadow:var(--sh)}.pl-app .on2{outline:2px solid var(--acc);outline-offset:3px;border-radius:var(--r-sm)}
+.frame.phone .phone-body:has(> .pl){position:relative;height:calc(100% - 34px);padding:0;gap:0}.frame.phone .phone-body:has(> .pl)>.row{padding:10px 16px;height:52px;box-sizing:border-box}
+.frame.phone .pl{top:52px}.frame.phone .pl-ib{width:44px;height:44px}.frame.phone .pl-bar{padding:4px 6px;gap:2px}.frame.phone .pl-path button{height:44px}
+.frame.phone .pl-in{display:block;position:relative}.frame.phone .pl-stage{position:absolute;inset:0 0 58px;padding:0;overflow:hidden;background:var(--bg)}
+.frame.phone .pl-side{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 16px 20px;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:var(--sh)}
+.frame.phone .pl-side:not(.open){height:58px;overflow:hidden;padding-bottom:0}.frame.phone .pl-pull{display:flex;align-items:center;gap:10px;width:100%;height:58px;padding:0;border:0;background:none;text-align:left;font-weight:600}.frame.phone .pl-pull span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame.phone .pl-pull::after{content:"";flex:none;width:8px;height:8px;margin:4px 6px 0 0;border:solid var(--mute);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}.frame.phone .pl-side.open .pl-pull::after{transform:rotate(225deg)}
+.frame.phone :is(.pl-btn,.pl-link){min-height:44px}.frame.phone .pl-notes .pl-ib{width:44px;height:44px;margin:-10px -12px 0 0}.frame.phone .pl-open{height:44px;border-radius:22px}
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -728,6 +738,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 <style>/* kitflow-story */
+.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
 .sp-facts a{color:var(--acc)}
@@ -807,6 +818,51 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 .sb-conn:not(.open) .sb-x3,.sb-conn .sb-m5{display:none}.sb-conn:not(.open) .sb-m3{display:inline-block}}
 @media print{.sp-bar,.sp-strip{display:none}}
 </style>
+<style>/* kitflow-play */
+.pl-open{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 16px 0 13px;border:0;border-radius:17px;background:var(--acc);color:var(--acc-ink,#fff);font:inherit;font-weight:600;cursor:pointer}
+.pl{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font-size:var(--fs-sm)}
+.pl[hidden],.pl [hidden]{display:none}
+.pl button{font:inherit;color:inherit;cursor:pointer}
+.pl-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pl-ib{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--ink2)}.pl-ib:hover{background:var(--sunk)}.pl-ib:disabled{opacity:.35;cursor:default}
+.pl-path{flex:1;display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pl-path button{flex:none;height:28px;padding:0 10px;border:0;border-radius:14px;background:none;color:var(--mute);white-space:nowrap}.pl-path button:hover{color:var(--ink)}
+.pl-path button[aria-current]{background:var(--sunk);color:var(--ink);font-weight:600}
+.pl-path button.seen:not([aria-current]){color:var(--ink2)}.pl-path i{flex:none;color:var(--faint);font-style:normal}
+.pl-seg{flex:none;display:flex;padding:2px;border-radius:var(--r);background:var(--sunk)}.pl-seg button{height:26px;padding:0 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--mute)}.pl-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.pl-in{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.pl-stage:focus{outline:none}.pl-stage{position:relative;min-width:0;overflow:auto;padding:22px;background:var(--sunk)}
+.pl-stage>.pl-hold{width:max-content;margin:0 auto}
+.pl-stage [data-play-to]{cursor:pointer}.pl-stage .pl-next{outline:2px solid var(--acc);outline-offset:3px;border-radius:var(--r-sm)}.pl-stage tr.pl-next{outline-offset:-2px}
+.pl-stage.show [data-play-to]{outline:2px solid var(--acc);outline-offset:2px}
+.pl-stage.point *{cursor:crosshair}.pl-stage .pl-mark{outline:2px dashed var(--warn)!important;outline-offset:2px}
+.pl-side{display:grid;align-content:start;gap:18px;min-width:0;overflow-y:auto;padding:20px 18px;border-left:1px solid var(--line);background:var(--panel)}
+.pl-s{display:grid;gap:8px}.pl-side p{margin:0;color:var(--ink2);line-height:1.5}.pl-side .k{color:var(--mute)}
+.pl-side .q{color:var(--ink);font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.pl-pull{display:none}
+.pl-ways{display:grid;gap:6px}
+.pl-way{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r);background:none;text-align:left}
+.pl-way::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--line2);border-radius:50%;box-sizing:border-box}
+.pl-way[aria-pressed="true"]{border-color:var(--acc)}.pl-way[aria-pressed="true"]::before{border:4px solid var(--acc)}
+.pl-way .kept{margin-left:auto;color:var(--ok);font-weight:600}
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);font-weight:500}.pl-btn:hover{background:var(--sunk)}
+.pl .pl-btn.go{border-color:var(--acc);background:var(--acc);color:var(--acc-ink,#fff)}.pl-btn:disabled{opacity:.45;cursor:default}
+.pl-link{justify-self:start;padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.pl .pl-link{color:var(--mute)}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px}
+.pl-side textarea{width:100%;min-height:68px;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.pl-side details>summary{color:var(--mute);cursor:pointer}.pl-back{display:grid;gap:3px;margin-top:10px}.pl-back p{color:var(--mute)}
+.pl-notes{display:grid;gap:0;margin:0;padding:0;list-style:none}.pl-notes li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink2);overflow-wrap:anywhere}.pl-notes li span{flex:1;min-width:0}.pl-notes .pl-ib{width:24px;height:24px;margin:-2px -4px 0 0}
+.pl-say{position:absolute;left:50%;bottom:18px;z-index:2;translate:-50%;display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);box-shadow:var(--sh)}.pl-say button{flex:none;border:0;padding:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.sp-arr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--mute);font-size:var(--fs-sm)}.sp-arr .pl-seg{flex:0 1 auto;flex-wrap:wrap}.sp-arr .pl-seg button{height:auto;min-height:26px;padding:4px 10px;font:inherit;text-align:left;cursor:pointer}
+.sp-ask{color:var(--ink2)}.sp-ask b{color:var(--ink);font-weight:600}
+.sp-on .step .pl-off{display:none}
+@media (max-width:760px){.pl-open{height:44px;border-radius:22px}.sp-name .pl-open{width:44px;padding:0 0 0 2px;justify-content:center}.sp-name .pl-open span{position:absolute;clip-path:inset(50%)}.pl-ib{width:44px;height:44px}.pl-bar{padding:4px 6px;gap:2px}.pl-path button{height:44px}.pl-seg button{height:40px}.sp-arr .pl-seg button{min-height:40px}
+.pl-in{display:block;position:relative;min-height:0}.pl-stage{position:absolute;inset:0 0 58px;padding:0}.pl-stage .frame.phone{border:0;border-radius:0}
+.pl-side{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:82%;padding:0 16px 20px;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:var(--sh)}
+.pl-side:not(.open){height:58px;overflow:hidden;padding-bottom:0}.pl-pull{display:flex;align-items:center;gap:10px;width:100%;height:58px;padding:0;border:0;background:none;text-align:left;font-weight:600}.pl-pull span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-pull::after{content:"";flex:none;width:8px;height:8px;margin:4px 6px 0 0;border:solid var(--mute);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}.pl-side.open .pl-pull::after{transform:rotate(225deg)}
+.pl-btn{min-height:44px}.pl-link{min-height:44px}.pl-notes .pl-ib{width:44px;height:44px;margin:-10px -12px 0 0}.pl-say{bottom:72px;width:max-content}}
+@media print{.pl,.pl-open,.sp-arr .pl-seg{display:none}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -864,9 +920,9 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 </div>
 <div class="page">
 <header class="sp-head">
-<h1>Find any story by name in one calm storybook that scales</h1>
+<div class="sp-name"><h1>Find any story by name in one calm storybook that scales</h1><button type="button" class="pl-open" data-story="storybook-shell" data-version="2"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 3v10l8-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Play</span></button></div>
 <div class="sp-facts"><span class="sp-state"><i class="sp-tone ok" aria-hidden="true"></i><b>Shipped</b>, version 2</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:100%"></i></i>16 of 16 proven</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/9" target="_blank" rel="noopener">Storybook v2</a></span><span class="sp-x">Issues <a href="https://github.com/itaibenamram/kitflow/issues/10" target="_blank" rel="noopener">#10</a>, <a href="https://github.com/itaibenamram/kitflow/issues/15" target="_blank" rel="noopener">#15</a></span><span class="sp-x">PRs #12, #19 merged</span><span class="sp-x">Past versions <a href="history/flow-storybook-shell.v1.html" target="_blank" title="shipped · Issue #15: &quot;those are the briefs.md and they're not on the storybook&quot;">v1</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issues, pull requests, past versions, 11 connected stories</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a></span><span class="sb-cn"><a href="flow-kitflow-version.html">Kitflow version</a></span><span class="sb-cn sb-x3"><a href="flow-reusable-screens.html">Reusable screens</a></span><span class="sb-cn sb-x3"><a href="flow-sections-and-search.html">Sections and search</a></span><span class="sb-cn sb-x5"><a href="flow-style-page.html">Style page</a></span><span class="sb-cn sb-x5"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn sb-x5"><a href="flow-visual-story-page.html">Visual story page</a></span><button type="button" class="sb-morebtn sb-m5">3 more</button><button type="button" class="sb-morebtn sb-m3">5 more</button></span><span class="sb-conn"><b>Changed by</b><span class="sb-cn"><a href="flow-clickable-mockups.html" title="the sidebar gets Try the app">Clickable mockups</a></span><span class="sb-cn"><a href="flow-follow-decisions.html" title="a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one">Follow decisions</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-agent-commands.html" title="its home shows the owner the same list">Agent commands</a></span></span></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Built on by</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span><span class="sb-cn"><a href="flow-kit-in-storybook.html">Kit in the storybook</a></span><span class="sb-cn"><a href="flow-kitflow-version.html">Kitflow version</a></span><span class="sb-cn sb-x3"><a href="flow-reusable-screens.html">Reusable screens</a></span><span class="sb-cn sb-x3"><a href="flow-sections-and-search.html">Sections and search</a></span><span class="sb-cn sb-x5"><a href="flow-style-page.html">Style page</a></span><span class="sb-cn sb-x5"><a href="flow-verified-checks.html">Trust that every check was really verified</a></span><span class="sb-cn sb-x5"><a href="flow-visual-story-page.html">Visual story page</a></span><button type="button" class="sb-morebtn sb-m5">3 more</button><button type="button" class="sb-morebtn sb-m3">5 more</button></span><span class="sb-conn"><b>Changed by</b><span class="sb-cn"><a href="flow-clickable-mockups.html" title="a waiting story has Play under Needs you">Play a story</a></span><span class="sb-cn"><a href="flow-follow-decisions.html" title="a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one">Follow decisions</a></span></span><span class="sb-conn"><b>Relates to</b><span class="sb-cn"><a href="flow-agent-commands.html" title="its home shows the owner the same list">Agent commands</a></span></span></div>
 </header>
 <p class="story"><b>As a product owner,</b> I open my app's storybook and it reads like one calm product: one bar, one theme switch, a sidebar I can fold and search with a key, and every story called by its name. When the book grows past a dozen stories I still find my way: numbers on top, filters, dates, and groups I can fold. Nothing on the page may look broken or wrap into nonsense.</p>
 <nav class="sp-strip" id="screens" aria-label="Screens" tabindex="0">
@@ -1056,7 +1112,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 // The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
 const FRAMES='.frame,.shot-frame';
 const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
-const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES)&&!f.dataset.sentBack);if(!box||!frames.length)return;
 const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);
@@ -1086,6 +1142,89 @@ const mark=()=>{let k=-1;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<
 const on=links[k],bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2};
 let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;mark()})},{passive:true});mark();
 })();
+</script>
+<script>/* kitflow-play */
+(()=>{const open=document.querySelector('.pl-open');if(!open)return;
+const all=(s,r=document)=>[...r.querySelectorAll(s)],h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),FR='.frame,.shot-frame';
+const IB={"back":"<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3 5 8l5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","close":"<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};
+const steps=all('.sp-steps .step').map((el,i)=>({el,n:i+1,title:(el.querySelector('.cap h3')||{}).textContent||'Step '+(i+1),says:[...el.querySelectorAll('.cap p')].map(p=>p.textContent).join(' '),ask:el.dataset.answers||'',then:(el.dataset.then||'').match(/^(\d+)\s*:\s*(.+)$/),
+frames:el.dataset.noScreen!==undefined?[]:all(FR,el).filter(f=>!f.parentElement.closest(FR)).map(f=>({el:f,dev:f.matches('.phone,[data-platform="phone"]')?'phone':'desktop',way:f.dataset.arrangement||'',back:f.dataset.sentBack||''}))}));
+const screens=steps.filter(s=>s.frames.length);if(!screens.length)return;
+const ways=(s,back)=>[...new Set(s.frames.filter(f=>f.way&&!!f.back===!!back).map(f=>f.way))];
+const key='kit-play-'+open.dataset.story+'-v'+open.dataset.version;
+let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const S={at:screens[0].n,been:[],seen:new Set(),dev:'',view:{},keep:saved.keep||{},notes:saved.notes||[],yes:!!saved.yes,mode:'',on:''};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({keep:S.keep,notes:S.notes,yes:S.yes}))}catch{}};
+for(const s of screens)if(S.keep[s.n]&&!ways(s).concat(ways(s,true)).includes(S.keep[s.n]))delete S.keep[s.n];
+const wayOf=s=>S.view[s.n]||S.keep[s.n]||ways(s)[0]||'';
+
+// On the page: one arrangement at a time, with its names above it.
+const paint=s=>{const w=wayOf(s);s.frames.forEach(f=>f.el.classList.toggle('pl-off',!!f.way&&f.way!==w));all('.sp-arr button',s.el).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.way===w)))};
+screens.forEach(s=>{if(s.frames.some(f=>f.way))paint(s)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sp-arr button');if(!b)return;const s=steps.find(x=>x.el.contains(b));S.view[s.n]=b.dataset.way;paint(s)});
+
+const pl=document.createElement('div');pl.className='pl';pl.hidden=true;pl.setAttribute('role','dialog');pl.setAttribute('aria-modal','true');pl.setAttribute('aria-label','Play this story');
+pl.innerHTML='<div class="pl-bar"><button type="button" class="pl-ib" data-do="back" title="Back (←)" aria-label="Back">'+IB.back+'</button><nav class="pl-path" aria-label="The story\'s screens"></nav><span class="pl-seg pl-dev"></span><button type="button" class="pl-ib" data-do="close" title="Close (Esc)" aria-label="Close">'+IB.close+'</button></div><div class="pl-in"><div class="pl-stage" tabindex="0" role="region" aria-label="The screen"></div><aside class="pl-side"></aside></div>';
+document.body.append(pl);
+const q=s=>pl.querySelector(s),stage=q('.pl-stage'),side=q('.pl-side'),now=()=>steps[S.at-1];
+const nextOf=s=>{const k=screens.indexOf(s);return screens[k+1]||null};
+const goes=()=>all('[data-play-to]',stage);
+function screen(){const s=now(),devs=[...new Set(s.frames.map(f=>f.dev))];if(!S.dev)S.dev=innerWidth<=760&&devs.includes('phone')?'phone':devs.includes('desktop')?'desktop':devs[0];
+const dev=devs.includes(S.dev)?S.dev:devs[0],w=wayOf(s),f=s.frames.find(x=>x.dev===dev&&x.way===w)||s.frames.find(x=>x.dev===dev);
+const copy=f.el.cloneNode(true),hold=document.createElement('div');copy.classList.remove('pl-off');hold.className='pl-hold';[copy,...all('*',copy)].forEach(e=>['id','name','data-check','data-kd-n','autofocus','data-tip'].forEach(a=>e.removeAttribute(a)));
+const shot=f.el.classList.contains('shot-frame'),width=shot?f.el.scrollWidth||900:dev==='phone'?406:1280;if(!shot){copy.style.width=width+'px';copy.style.maxWidth='none'}copy.style.margin='0';hold.append(copy);
+stage.classList.remove('show');stage.replaceChildren(hold);stage.scrollTo(0,0);
+const room=stage.clientWidth-(innerWidth<=760?0:44);hold.style.zoom=String(Math.max(.3,Math.min(innerWidth<=760&&dev==='phone'?2:1,room/(dev==='phone'&&innerWidth<=760?390:width))));
+// A long list the drawing cuts off can be scrolled here.
+all('*',copy).concat(copy).forEach(e=>{const o=getComputedStyle(e).overflowY;if(e.clientHeight>60&&(o==='hidden'||o==='clip')&&e.scrollHeight>e.clientHeight+4)e.style.overflowY='auto'});
+const links=goes(),n=nextOf(s);links.forEach(e=>{e.tabIndex=0;if(!e.matches('a,button,input,tr'))e.setAttribute('role','button')});
+const lead=n&&links.filter(e=>e.dataset.playTo===String(n.n));if(lead&&lead.length)lead.at(-1).classList.add('pl-next');
+S.lead=lead&&lead.length?name(lead.at(-1)):'';
+q('.pl-dev').hidden=devs.length<2;q('.pl-dev').innerHTML=devs.length<2?'':devs.map(d=>'<button type="button" data-dev="'+d+'" aria-pressed="'+(d===dev)+'">'+(d==='phone'?'Phone':'Desktop')+'</button>').join('')}
+const name=e=>((e.innerText||e.textContent||'').replace(/\s+/g,' ').trim()||e.title||e.getAttribute('aria-label')||e.getAttribute('placeholder')||'this part').slice(0,48);
+const left=()=>screens.filter(s=>ways(s).length>1&&!S.keep[s.n]);
+const answer=()=>['My answer on "'+document.querySelector('.sp-head h1').textContent.trim()+'" ('+open.dataset.story+', version '+open.dataset.version+'), from Play:',
+...screens.filter(s=>S.keep[s.n]).map(s=>'- Step '+s.n+': keep the arrangement "'+S.keep[s.n]+'".'),...S.notes.map(x=>'- '+x),...(S.yes?['- I approve this story.']:[])].join('\n');
+function panel(){const s=now(),n=nextOf(s),w=wayOf(s),some=ways(s),back=s.frames.filter((f,i,a)=>f.back&&a.findIndex(x=>x.way===f.way)===i),k=screens.indexOf(s)+1,wide=innerWidth>760;let o='';
+o+='<button type="button" class="pl-pull" data-do="pull" aria-expanded="'+side.classList.contains('open')+'"><span>'+h(some.length>1?some.length+' ways to see this. '+w:s.ask||s.title)+'</span></button>';
+if(S.mode)o+='<div class="pl-s">'+(S.mode==='point'?'<p class="q">What feels wrong?</p><p>Press the part of the screen that feels wrong, or write about the whole screen.</p>':'<p class="k">'+(S.mode==='ask'?'What should this screen answer?':'What feels wrong about “'+h(S.on)+'”?')+'</p>')+'<textarea aria-label="Your note" placeholder="'+(S.mode==='ask'?'How much is left this month?':'In your own words')+'"></textarea><div class="pl-row"><button type="button" class="pl-btn go" data-do="add">Add note</button><button type="button" class="pl-btn" data-do="cancel">Cancel</button></div></div>';
+else{
+o+='<div class="pl-s">'+(s.ask?'<p class="k">This screen answers</p><p class="q">'+h(s.ask)+'</p><button type="button" class="pl-link" data-do="ask">That\'s the wrong question</button>':'<p class="k">'+k+' of '+screens.length+'</p><p class="q">'+h(s.title)+'</p>')+'</div>';
+if(some.length>1||back.length)o+='<div class="pl-s"><p class="k">'+(some.length>1?some.length+' ways to answer it':'One way is left')+'</p><div class="pl-ways">'+some.map(x=>'<button type="button" class="pl-way" data-way="'+h(x)+'" aria-pressed="'+(x===w)+'">'+h(x)+(S.keep[s.n]===x?'<span class="kept">Kept</span>':'')+'</button>').join('')+'</div>'+(some.length+back.length>1&&S.keep[s.n]!==w?'<div class="pl-row"><button type="button" class="pl-btn go" data-do="keep">Keep this one</button></div>':'')
++(back.length?'<details'+(back.some(f=>f.way===w)?' open':'')+'><summary>'+back.length+' sent back before you saw '+(back.length===1?'it':'them')+'</summary>'+back.map(f=>'<div class="pl-back"><button type="button" class="pl-way" data-way="'+h(f.way)+'" aria-pressed="'+(f.way===w)+'">'+h(f.way)+'</button><p>'+h(f.back)+'</p></div>').join('')+'</details>':'')+'</div>';
+if(!s.ask||s.says)o+=s.ask?'<details><summary>About this screen</summary><p style="margin-top:8px">'+h(s.says)+'</p></details>':'<div class="pl-s"><p>'+h(s.says)+'</p></div>';
+o+='<div class="pl-s">'+(s.then?'<button type="button" class="pl-btn go" data-to="'+s.then[1]+'">'+h(s.then[2])+'</button>':n?(S.lead?'<p>Press <b>'+h(S.lead)+'</b> to go on.</p>':'<div class="pl-row"><button type="button" class="pl-btn" data-to="'+n.n+'">Next: '+h(n.title)+'</button></div>'):'<p>That was the last screen.</p>')+'<div class="pl-row"><button type="button" class="pl-btn" data-do="point">Something feels wrong</button></div></div>';
+if(!n||S.yes||S.notes.length||Object.keys(S.keep).length){const wait=left();
+o+='<div class="pl-s"><p class="k">Your answer</p><ul class="pl-notes">'+screens.filter(x=>S.keep[x.n]).map(x=>'<li><span>Step '+x.n+': keep “'+h(S.keep[x.n])+'”</span><button type="button" class="pl-ib" data-unkeep="'+x.n+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+S.notes.map((x,i)=>'<li><span>'+h(x)+'</span><button type="button" class="pl-ib" data-drop="'+i+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+(S.yes?'<li><span>I approve this story.</span><button type="button" class="pl-ib" data-do="no" aria-label="Remove">'+IB.close+'</button></li>':'')+'</ul>'
++(wait.length&&!n?'<p>Step '+wait.map(x=>x.n).join(' and ')+' still has more than one way. <button type="button" class="pl-link" data-to="'+wait[0].n+'" style="display:inline">Choose one</button></p>':'')
++'<div class="pl-row">'+(!n&&!S.yes&&!wait.length?'<button type="button" class="pl-btn go" data-do="yes">Approve this story</button>':'')+(S.notes.length||S.yes||Object.keys(S.keep).length?'<button type="button" class="pl-btn'+(S.yes?' go':'')+'" data-do="copy">Copy for your agent</button>':'')+'</div></div>'}}
+side.innerHTML=o;
+q('.pl-path').innerHTML=screens.map((x,i)=>(i?'<i>›</i>':'')+'<button type="button" data-to="'+x.n+'"'+(x===s?' aria-current="step"':'')+' class="'+(S.seen.has(x.n)?'seen':'')+'">'+h(x.title)+'</button>').join('');
+const cur=q('.pl-path [aria-current]'),bar=q('.pl-path');bar.scrollLeft=cur.offsetLeft-bar.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
+q('[data-do="back"]').disabled=!S.been.length;stage.classList.toggle('point',S.mode==='point')}
+const say=(t,act)=>{const old=q('.pl-say');if(old)old.remove();if(!t)return;const d=document.createElement('div');d.className='pl-say';d.setAttribute('role','status');d.innerHTML='<span>'+h(t)+'</span>'+(act?'<button type="button" data-note="'+h(act)+'">Note it</button>':'');q('.pl-in').append(d);clearTimeout(say.t);say.t=setTimeout(()=>d.remove(),act?6000:2600)};
+const draw=()=>{S.mode='';S.seen.add(S.at);say('');screen();panel()};
+const go=to=>{if(to==='back'){if(!S.been.length)return say('Nothing to go back to: the story starts here');S.at=S.been.pop()}else{if(!steps[to-1]||!steps[to-1].frames.length)return;if(+to!==S.at)S.been.push(S.at);S.at=+to}side.classList.remove('open');draw()};
+const show=on=>{if(on===!pl.hidden)return;pl.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){draw();stage.focus({preventScroll:true})}else{screens.forEach(paint);open.focus({preventScroll:true});if(location.hash==='#play')history.replaceState(history.state,'',location.pathname+location.search)}};
+const note=t=>{S.notes.push(t);save()};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';pl.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
+open.addEventListener('click',()=>show(true));
+const doing={back:()=>go('back'),close:()=>show(false),pull:()=>{side.classList.toggle('open');panel()},keep:()=>{S.keep[S.at]=wayOf(now());save();panel();say('Kept. Go on with the story')},
+point:()=>{S.mode='point';side.classList.toggle('open',false);panel();if(innerWidth<=760)say('Press the part that feels wrong')},ask:()=>{S.mode='ask';panel();side.querySelector('textarea').focus()},cancel:()=>{S.mode='';all('.pl-mark',stage).forEach(e=>e.classList.remove('pl-mark'));panel()},
+add:()=>{const t=side.querySelector('textarea').value.trim();if(!t)return side.querySelector('textarea').focus();note('Step '+S.at+(S.mode==='ask'?', the question: ':S.mode==='say'?', “'+S.on+'”: ':': ')+t+(wayOf(now())&&S.mode!=='ask'?' (in “'+wayOf(now())+'”)':''));doing.cancel()},
+yes:()=>{S.yes=true;save();panel()},no:()=>{S.yes=false;save();panel()},copy:async()=>{const t=answer();if(await copyText(t))say('Copied. Paste it to your agent');else{side.insertAdjacentHTML('beforeend','<textarea readonly rows="6"></textarea>');const a=side.lastElementChild;a.value=t;a.select()}}};
+pl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!stage.contains(b)){const d=b.dataset;if(d.do&&doing[d.do])doing[d.do]();else if(d.to)go(d.to);else if(d.dev){S.dev=d.dev;draw()}else if(d.way!==undefined){S.view[S.at]=d.way;screen();panel()}else if(d.unkeep){delete S.keep[d.unkeep];save();panel()}else if(d.drop){S.notes.splice(+d.drop,1);save();panel()}else if(d.note){note(d.note);say('');panel()}return}
+if(!stage.contains(e.target)||!e.target.closest('.pl-hold'))return;e.preventDefault();e.stopPropagation();
+if(S.mode==='point'){const el=e.target.closest('svg')?e.target.closest('svg').parentElement:e.target;S.on=name(el);S.mode='say';el.classList.add('pl-mark');side.classList.add('open');panel();side.querySelector('textarea').focus();return}
+const to=e.target.closest('[data-play-to]');if(to)return go(to.dataset.playTo);
+const what=e.target.closest('a,button,tr,label,summary,.btn,.ib,.nav,[role]');stage.classList.add('show');setTimeout(()=>stage.classList.remove('show'),1400);if(what&&stage.contains(what)){const t=name(what);say('“'+t+'” leads nowhere in this story','Step '+S.at+': “'+t+'” leads nowhere')}});
+// Before the page's own keys: while a story plays, Esc and the arrows are the player's.
+addEventListener('keydown',e=>{if(pl.hidden)return;const typing=e.target.matches&&e.target.matches('textarea');if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();S.mode?doing.cancel():show(false)}else if(!typing&&e.key==='ArrowLeft'){e.preventDefault();if(S.been.length)go('back')}else if(!typing&&e.key==='ArrowRight'){const n=nextOf(now());if(n){e.preventDefault();go(n.n)}}
+else if(!typing&&e.key==='Enter'&&e.target.dataset&&e.target.dataset.playTo&&!e.target.matches('a,button')){e.preventDefault();go(e.target.dataset.playTo)}
+else if(e.key==='Tab'){const f=all('button:not(:disabled),textarea,summary,[tabindex="0"]',pl).filter(x=>x.offsetParent),a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+let due=0;addEventListener('resize',()=>{if(!pl.hidden&&!due)due=requestAnimationFrame(()=>{due=0;if(!S.mode){screen();panel()}})});
+addEventListener('message',e=>{if(e.data&&e.data.kitPlay)show(true)});
+if(location.hash==='#play')show(true)})();
 </script>
 </body>
 </html>

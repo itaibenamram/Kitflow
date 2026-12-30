@@ -75,6 +75,19 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 - **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no, with no status after it: the build adds that.
 - **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), say so on the step, `data-no-screen="the API call an agent makes"`, and use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
 
+## Playing the story
+
+Every story page has a **Play** button: the owner presses through the drawn screens, at their real size. Four attributes on a step say how:
+
+| Attribute | Means |
+|---|---|
+| `data-go="Company shares: 2; Cancel: back"` | the control with these words opens that step; `back` returns. The words are the control's text, or an icon's `title`. Once per step, for every device and arrangement |
+| `data-then="4: the planner answers"` | what happens without a press, and the step it brings |
+| `data-answers="How much can we sell today?"` | the question the main screen answers at first sight |
+| `data-apart="the empty state, before the first room"` | no press leads here, and why |
+
+The build fails on words that aren't on the screen, on a step that doesn't exist, and, in a story still open, on a screen nothing leads to once any step has links. A story with no links plays in order. The path is written to `kit/stories/<slug>.md` as `press "…" > see "…"`, the line a test of the real app starts from.
+
 ## Full screens
 
 Every step shows the whole screen a person would see, unless it gives one of the reasons at the end of this section. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
@@ -100,6 +113,8 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 | `<kit-fill slot="list" add="after">…</kit-fill>` | keeps what the slot shows and adds this after it (`add="before"`: ahead of it) |
 | `<kit-fill slot="over" frame="phone">…</kit-fill>` | on the phone only |
 | `<kit-screen use="room@1" frame="phone">` | the phone frame only (a wrapper of your own around each frame, for example) |
+| `<kit-screen use="room@1" arrangement="What waits for me first">` | one of the ways this step's screen is drawn; the owner keeps one before approving |
+| `<kit-screen … arrangement="By date" sent-back="…">` | an arrangement the picture reviewer turned down, with its reason: folded away in Play, and deleted with the others |
 | `<kit-piece name="card">…</kit-piece>` | draws it here, and names it |
 | `<kit-piece use="card"></kit-piece>` | draws it again, in any step or device of this story. A piece may hold `<kit-slot>`s, filled the same way |
 

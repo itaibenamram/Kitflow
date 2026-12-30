@@ -134,16 +134,14 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 
 ## Playing a story
 
-- **Player** (`play`): One bar, then the app’s own screen at its real size. The bar says which story and which screen, and holds Back, Show links, the device and Start again. Nothing else sits beside the screen.
-  `.play(.play-bar(span.btn(svg.i.sm) + span.at(span.now) + span.grow + span.btn + span.seg + span.btn + span.ib(svg.i)) + .play-stage(.pad.col(.row(span.grow + span.btn.lit))))`
-- **What can be pressed** (`lit`): While Show links is on, everything that leads somewhere is outlined, the whole part and not only its words. A dashed line marks the thing just pressed that leads nowhere yet.
-  `.row.wrap(span.btn.lit + span.chip.line.lit.off)`
-- **Go on** (`play-next`): What happens without a press is a button that says it in words. A story without links has Back, its place and Next in the same spot.
-  `.col(span.play-next(span.btn.primary(svg.i.sm)) + span.play-next(span.btn.dis + span.n + span.btn.primary))`
-- **Leads nowhere yet** (`play-note`): A press that leads nowhere names what was pressed, and leaves by itself after four seconds. It is never an error.
-  `span.play-note(span.more)`
-- **Mockup menu on a phone** (`play-dot`): On a phone the screen is full, and one round button opens what the bar holds on a desktop. It moves above a sheet the app opens, and can be dragged off anything it covers.
-  `div(.play-sheet(.in(.play-row(svg.i + span.t) ×4))) + div(span.play-dot(svg.i))`
+- **Player** (`pl`): The path on top, the drawn screen, and one narrow panel beside it. The panel says what the screen answers, then what there is to choose. Only the control that goes on is outlined. On a phone the screen is full and the panel is a sheet.
+  `.frame.desktop(.pl(.pl-bar(button.pl-ib(svg.i.sm) + nav.pl-path(button.seen) + span.pl-seg + button.pl-ib(svg.i.sm)) + .pl-in(.pl-stage(.pl-app(.pad.col(.row(span.grow + span.chip.line) + .col(span.mute) + .list-row.on2(div(.xs.mute) + span.grow + b.tnum) + .list-row(div(.xs.mute) + span.grow + b.tnum) + .list-row(span.grow + svg.i.sm.mute)))) + aside.pl-side(.pl-s(p.k + p.q + button.pl-link) + .pl-s(p.k + .pl-ways(button.pl-way ×2) + .pl-row(button.pl-btn.go) + details(.pl-back(button.pl-way))) + .pl-s(.pl-row(button.pl-btn))))))`
+- **Play** (`pl-open`): The one filled round button of a story’s page, beside its name.
+  `button.pl-open(svg.i.sm)`
+- **Ways to answer** (`pl-way`): Each way is named by what it bets on, never A and B. Pressing one shows it at once; keeping it is a second press.
+  `.pl-ways(button.pl-way(span.kept) + button.pl-way)`
+- **Leads nowhere** (`pl-say`): Names what was pressed and offers to note it. Never an error, and it leaves by itself.
+  `div(.pl-say)`
 
 ## Empty, error
 
@@ -172,7 +170,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `play-phone` `play-foot`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `pl-next` `show` `point` `pl-mark` `pl-pull` `pl-notes`
 
 ## Icons
 

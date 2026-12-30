@@ -11,6 +11,7 @@ import { checkLinks, readLinks } from "./map.mjs";
 import { decisionProblems } from "./decisions.mjs";
 import { adapterErrors, loadAdapters, pageSource, projectChecks } from "./adapters.mjs";
 import { lookProblems } from "./look.mjs";
+import { playProblems } from "./play.mjs";
 import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
@@ -337,7 +338,7 @@ const stepsIn = (html) => [...html.matchAll(/<section\b[^>]*class="[^"]*\bstep\b
 const shortHash = (s, n) => createHash("sha256").update(s).digest("hex").slice(0, n);
 export function screensOf(html, { words = false } = {}) {
   const steps = stepsIn(html).map((s) => {
-    const step = unmarked(s).replace(/ data-screen="[^"]*"/g, "").replace(/\s+/g, " ");
+    const step = unmarked(s).replace(/ data-(?:screen|go|then|apart|answers)="[^"]*"/g, "").replace(/\s+/g, " ");
     return words ? step : step.replace(/(<span\b[^>]*\bdata-check="[^"]*"[^>]*>(?:(?!<\/?span\b)[\s\S])*?)(?: · (?:not started|partly|done|proven|unproven|failed))? ?(?=<\/span>)/g, "$1 · not started");
   });
   return shortHash(steps.join("\n"), 8);
@@ -1209,6 +1210,9 @@ export function validate(kitDir) {
         if (settled && !uses.size && partial.length) drawnBefore.push(slug);
         else for (const m of partial) err(f, m);
         if (!settled) for (const m of thinSteps(raw, screens)) warn(f, m);
+        const play = playProblems(raw, { settled });
+        for (const m of play.errors) err(f, m);
+        for (const m of play.warnings) warn(f, m);
         if (["draft", "for approval"].includes(brief?.status ?? flow.status)) for (const m of copies) err(f, m);
         // The base screens are brought up to date in the pull request that ships the code, so ask once every check is done.
         const shipping = ["in development", BUILT, "shipped"].includes(flow.status) && !story.toBuild.length;
