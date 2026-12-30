@@ -135,7 +135,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 ## Playing a story
 
 - **Player** (`pl`): The path on top, the drawn screen, and one narrow panel beside it. The panel says what the screen answers, then what there is to choose. Only the control that goes on is outlined. On a phone the screen is full and the panel is a sheet.
-  `.frame.desktop(.pl(.pl-bar(button.pl-ib(svg.i.sm) + nav.pl-path(button.seen) + span.pl-seg + button.pl-ib(svg.i.sm)) + .pl-in(.pl-stage(.pl-app(.pad.col(.row(span.grow + span.chip.line) + .col(span.mute) + .list-row.on2(div(.xs.mute) + span.grow + b.tnum) + .list-row(div(.xs.mute) + span.grow + b.tnum) + .list-row(span.grow + svg.i.sm.mute)))) + aside.pl-side(.pl-s(p.k + p.q + button.pl-link) + .pl-s(p.k + .pl-ways(button.pl-way ×2) + .pl-row(button.pl-btn.go) + details(.pl-back(button.pl-way))) + .pl-s(.pl-row(button.pl-btn))))))`
+  `.frame.desktop(.pl(.pl-bar(button.pl-ib(svg.i.sm) + nav.pl-path(button.seen) + span.pl-seg + button.pl-ib(svg.i.sm)) + .pl-in(.pl-stage(.pl-app(.col(span.nav + span.nav.on + span.nav ×3) + .pad.col.grow(.row(span.grow + span.chip.line) + .col(span.mute) + .list-row.on2(div(.xs.mute) + span.grow + b.tnum) + .list-row(div(.xs.mute) + span.grow + b.tnum) + .list-row(span.grow + svg.i.sm.mute)))) + aside.pl-side(.pl-s(p.k + p.q + button.pl-link) + .pl-s(p.k + .pl-ways(button.pl-way ×2) + .pl-row(button.pl-btn.go) + details(.pl-back(button.pl-way))) + .pl-s(.pl-row(button.pl-btn))))))`
 - **Play** (`pl-open`): The one filled round button of a story’s page, beside its name.
   `button.pl-open(svg.i.sm)`
 - **Ways to answer** (`pl-way`): Each way is named by what it bets on, never A and B. Pressing one shows it at once; keeping it is a second press.
@@ -170,7 +170,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `pl-next` `show` `point` `pl-mark` `pl-pull` `pl-notes`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `pl-next` `show` `point` `pl-mark` `pl-pull` `pl-notes` `pl-rows`
 
 ## Icons
 

@@ -33,6 +33,13 @@ test("a control is linked by the words on it, its title, or the row they stand i
   assert.equal(linkPage(plain), plain, "a page without links is left as it is");
 });
 
+test("a link has to be on every device its screen is drawn for, by the words that device uses (K20.6)", () => {
+  const desktop = (inner) => `<div class="frame desktop">${inner}</div>`;
+  const both = (go, small) => page(step(` data-go="${go}"`, desktop(list.slice(25, -6)) + frame(small)), step("", desktop("<h1>Planning room</h1>") + room));
+  assert.match(playProblems(both("Planning: 2", '<span class="btn">Rooms</span>')).errors.join(), /step 1: on phone, nothing leads to step 2 \("Planning" on the others\)/);
+  assert.deepEqual(playProblems(both("Planning: 2; Rooms: 2", '<span class="btn">Rooms</span>')).errors, []);
+});
+
 test("a link to missing words or a missing step, and a screen nothing leads to, fail a story still open (K20.7)", () => {
   const bad = playProblems(page(step(' data-go="Planing: 2; Start: 9; Settings"', list), step("", room)));
   assert.match(bad.errors.join("\n"), /nothing on the screen says "Planing"; closest: "Planning 3 new"|closest: .*Planning/);

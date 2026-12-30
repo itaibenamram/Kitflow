@@ -77,7 +77,7 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 
 ## Playing the story
 
-Every story page has a **Play** button: the owner presses through the drawn screens, at their real size. Four attributes on a step say how:
+**Play** lets the owner press through the drawn screens. Four attributes on a step say how:
 
 | Attribute | Means |
 |---|---|
@@ -86,7 +86,7 @@ Every story page has a **Play** button: the owner presses through the drawn scre
 | `data-answers="How much can we sell today?"` | the question the main screen answers at first sight |
 | `data-apart="the empty state, before the first room"` | no press leads here, and why |
 
-The build fails on words that aren't on the screen, on a step that doesn't exist, and, in a story still open, on a screen nothing leads to once any step has links. A story with no links plays in order. The path is written to `kit/stories/<slug>.md` as `press "…" > see "…"`, the line a test of the real app starts from.
+The build fails on words the screen doesn't have, and on a screen nothing leads to. The path is written to `kit/stories/<slug>.md` as `press "…" > see "…"`.
 
 ## Full screens
 

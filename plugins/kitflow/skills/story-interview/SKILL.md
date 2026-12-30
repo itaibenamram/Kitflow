@@ -37,7 +37,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
    - **3 to 9 screens;** the build warns about fewer or more. Split a longer story in two. For a shorter one, add the moments around it (where the person starts, what they see after) before the gate, not after.
    - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify.
-   - **Say what the main screen is for.** Pick the one screen the story is about (two at most) and write the question its user brings to it, in their words: "How much can I still spend this month?", never "Budget overview". Under it, rank what the screen holds: what is seen **first**, what is **one tap away**, and what is **not here**. The drawing is held to this, so a wrong question gives a wrong screen: say it in the playback, right after the story, and ask whether it is the right one.
+   - **Say what the main screen is for.** Write the question its user brings to it, in their words: "How much can I still spend this month?", never "Budget overview". Rank what the screen holds: seen **first**, **one tap away**, **not here**. Ask about the question in the playback: a wrong one gives a wrong screen.
 5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. The brief is in the storybook as soon as it is written (`node kit/build.mjs`): under Needs you, marked "brief, no screens yet", opening to the brief. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the screens. The gate is shared with every Kitflow interview: `../../references/approval-gate.md`. The approval is what the user says: the brief shares one pull request with the drawing and the code, so it never needs a merge of its own.
 
 ## Story brief shape
@@ -102,5 +102,5 @@ Example: `../../examples/relay/stories/hand-off.brief.md`.
 - **Building straight from the request.** Write the brief and stop at the gate, even when the request seems complete.
 - **Inventing decisions.** Requirements are checks. A `D-` number exists only for an answered question.
 - **Check inflation.** Sixteen checks for eight screens means some are tasks or duplicates. Merge them.
-- **A main screen that answers everything.** One question. What doesn't answer it goes behind a tap or stays out, and a check it carries is met there.
+- **A main screen that answers everything.** One question; the rest goes behind a tap or stays out.
 - **Hidden assumptions.** Each guess is listed under Open or Assumed, where the user sees it at the gate.

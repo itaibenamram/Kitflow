@@ -9,7 +9,7 @@ Proof: 0 of 9 proven · 9 not started
 
 ## Story
 
-As a product owner, I play a story in its storybook before it is built. Its main screen says which question it answers and comes in two ways to answer it, with the weak ones already sent back, and I keep one or point at what feels wrong. As a coding agent, I build from the screen that was kept, its question, and the path that was pressed.
+As a product owner, I play a story in its storybook before it is built. Its main screen says which question it answers and comes in two ways to answer it, with the weak ones already sent back, and I keep one or point at what feels wrong. As a coding agent, I build from the screen that was kept, its question, and the path through its screens.
 
 ## Roles
 
@@ -20,16 +20,16 @@ As a product owner, I play a story in its storybook before it is built. Its main
 
 Starts from: Storybook › Home
 
-1. **Press Play.** A story that waits for you has Play instead of Open. The same button is beside the name on every story’s page. Nothing opens in a new place: the story plays where its page was.
+1. **Press Play.** A story that waits for you has Play instead of Open. The same button is beside the name on every story’s page, as its icon alone on a phone. Nothing opens in a new place: the story plays where its page was.
    - [ ] `K20.1` a story that waits for you plays from Needs you, and any story from its own page, on phone and desktop
-2. **Play the story, and choose the screen worth keeping.** The path is on top, and the control that goes on has an outline. Beside the screen is the one question it answers, written before anything was drawn. The agent drew it in two ways that bet on something different, and you switch between them in place. An agent that saw only pictures sent a third back, and why is one press away. On the phone the screen is full, and the choices are in a sheet you pull up.
+2. **Play the story, and choose the screen worth keeping.** The whole app screen is on the stage, with the path on top. The control that goes on has an outline, and anything else you press says it leads nowhere and offers to note it. Beside the screen is the one question it answers, written before anything was drawn. The agent drew it in two ways that bet on something different, and you switch between them in place. An agent that saw only pictures sent a third back, and why is one press away. On the phone the screen fills the width, and the choices wait in a sheet, pulled up here.
    Answers at first sight: Which of these is worth keeping?
    - [ ] `K20.2` pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name
    - [ ] `K20.3` the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing
    - [ ] `K20.9` the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
 3. **Point at what feels wrong.** Press Something feels wrong, then the part, and say it in your own words. If the question itself is wrong, say that instead: it changes first, and the screen is drawn again from it.
    - [ ] `K20.4` you can keep one, press a part and say what feels wrong, or change the question, and copy it all as one answer
-4. **Approve, with one answer for your agent.** At the end of the path you approve. What you kept, your notes and your approval are one short text, copied for your agent. The build doesn’t let a story be approved while a screen still has two ways.
+4. **Approve, with one answer for your agent.** While a screen still has two ways, the player asks you to choose one, and there is no approval to press. Then you approve. What you kept, your notes and your approval are copied as one short text for your agent. The build holds to the same rule.
    - [ ] `K20.5` a story can’t be approved while a screen is still drawn in more than one way
 5. **A few words say how it plays.** One line on a step, for every device and every way it is drawn. The words are the ones on the button, so a renamed button can’t leave an old link behind. No screen here: what an agent writes in a story’s source, and what the build answers
    - [ ] `K20.6` a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was
@@ -44,11 +44,13 @@ Starts from: Storybook › Home
    </section>
    
    ERROR step 1: nothing on the screen says "Grocery"; closest: "Groceries", "Dining"
+   
+   # and once every link is right
    ERROR step 3: no press leads to it; link it from the screen before (data-go), say what brings it (data-then),
          or why it stands apart (data-apart)
    ```
 
-6. **Your agent builds what you kept.** The story’s page gives a coding agent the screen you kept, the question it answers and the path you pressed, in the words a test of the real app starts from. Once the screen is built, the picture reviewer looks at it with the same question. No screen here: what a coding agent reads before it builds the story
+6. **Your agent builds what you kept.** The story’s page gives a coding agent the screen you kept, the question it answers and the path through its screens, in the words a test of the real app starts from. Once the screen is built, the picture reviewer looks at it with the same question. No screen here: what a coding agent reads before it builds the story
    - [ ] `K20.8` the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question
 
    ```
@@ -56,11 +58,11 @@ Starts from: Storybook › Home
       Answers at first sight: Where did more money go than usual?
    
    ## Path
-   - press "Groceries" > see "more than usual" > press "Back" > see "More than usual this month"
+   - press "Groceries" > see "Corner supermarket"
    
    $ node kit/ask.mjs play what-went-up "Groceries"
    Step 2: One category
-   Groceries  ₪1,720  ₪380 more than usual  Generic market …
+   Groceries  ₪1,720  ₪380 more than usual  Corner supermarket …
    ```
 
 
@@ -68,7 +70,7 @@ Starts from: Storybook › Home
 
 What the owner pressed through, and what the real app must do too.
 
-- press "Play" > see "Groceries" > press "Something feels wrong" > see "I don’t need this line at all" > press "Add note" > see "This screen answers" > press "Groceries" > see "Generic market"
+- press "Play" > see "Groceries" > press "Something feels wrong" > see "I don’t need this line at all" > press "Add note" > see "This screen answers" > press "Groceries" > see "Corner supermarket"
 
 ## Rules
 
@@ -90,6 +92,7 @@ What the owner pressed through, and what the real app must do too.
 | --- | --- |
 | A story has no links | It plays in order, with Next. Nothing in it has to change |
 | Something unlinked is pressed | It says so by name, outlines what does lead somewhere, and offers to note it |
+| The story is approved or shipped already | It still plays, and there is nothing to approve |
 | A way leads on by other words | Both words go in the same line. The build says when a way leads nowhere |
 | The page is closed halfway | What you kept and noted is still there in the same browser |
 | Pictures can’t be taken | The picture review is skipped, and the agent says so |
@@ -127,8 +130,8 @@ tests/play.test.mjs             (NEW) K20.1 to K20.9
 
 - D-56 Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected
 - D-58 A link says only where a control leads, not what it changes
-- D-59 A story's main screen names the one question it answers and is drawn in two arrangements; the owner keeps one before approving
+- D-59 A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval
 
 ## Open questions
 
-1. Approve the drawn screens, or mark changes on them.
+1. Approve this flow, or mark changes on it.

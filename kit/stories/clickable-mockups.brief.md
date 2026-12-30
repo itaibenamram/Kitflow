@@ -25,7 +25,7 @@ version: 1
 
 ## Story
 
-As a product owner, I play a story in its storybook before it is built. Its main screen says which question it answers and comes in two ways to answer it, with the weak ones already sent back, and I keep one or point at what feels wrong. As a coding agent, I build from the screen that was kept, its question, and the path that was pressed.
+As a product owner, I play a story in its storybook before it is built. Its main screen says which question it answers and comes in two ways to answer it, with the weak ones already sent back, and I keep one or point at what feels wrong. As a coding agent, I build from the screen that was kept, its question, and the path through its screens.
 
 ## Screens
 
@@ -34,7 +34,7 @@ Starts from: Storybook › Home
 1. **Press Play** on a story that waits for you, or on any story's page. (K20.1)
 2. **Play the story, and choose the screen worth keeping.** (K20.2, K20.3, K20.9)
    Answers: Which of these is worth keeping?
-   First: the screen itself, at its real size · One tap away: what was sent back and why, about this screen · Not here: checks, decisions, status
+   First: the whole app screen · One tap away: what was sent back and why, about this screen · Not here: checks, decisions, status
 3. **Point at what feels wrong,** or say the question is wrong. (K20.4)
 4. **Approve, with one answer for your agent.** (K20.5)
 5. **A few words say how it plays:** what an agent writes, and what the build answers. (K20.6, K20.7)
@@ -72,14 +72,20 @@ Checks:
 ## Assumed
 
 - Kitflow 0.45.0, together with the proof changes.
-- This story's own main screen is drawn once: its composition was chosen on a sketch played inside a storybook (2026-12-30).
+- This story's own main screen is drawn once: its owner had already chosen how it is arranged, on a sketch played inside a storybook (2026-12-30).
 
 ## Decided
 
 - D-56 Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected
 - D-58 A link says only where a control leads, not what it changes
-- D-59 A story's main screen names the one question it answers and is drawn in two arrangements; the owner keeps one before approving
+- D-59 A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval
 
 ## Open
 
-- Approve the drawn screens, or mark changes on them.
+- Approve this flow, or mark changes on it.
+
+## Design review
+
+| v | date | STYLE | screens | fixed | deviations | for owner |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-30 | 3bc5ea2 | 5c3b83b6 27c6:298b 8c31:bc15 1225:fd98 d9f1:50f6 1a71:36be dd53:5ed4 story@5=cf61 storybook@6=6aa1 | step 1: the screens bar sat under the first screen, now above it as on a real story page · steps 1 to 4: the example app's rows were indented from their heading and its menu had no spacing, now lined up · step 2 desktop: the “leads nowhere” message ran up against the side panel, now centered on the stage · steps 2 to 4 phone: the current screen's name was a heavy block, now a slim pill with the same tap height; the sheet's top line is quieter and closer to the question; what was sent back is big enough to tap · the real player on a phone cut 16px off the right of each screen, now it fits; its buttons have the weight they are drawn with | none | Step 1 shortens the second way's name to “Every category…”, while the real page writes it in full. Write it in full here too? · K20.6 says “found”. Drop one? |

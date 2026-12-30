@@ -59,4 +59,4 @@
 | D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |
 | D-56 | Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected | 2026-12-29 | flow-clickable-mockups |
 | D-58 | A link says only where a control leads, not what it changes | 2026-12-29 | flow-clickable-mockups |
-| D-59 | A story's main screen names the one question it answers and is drawn in two arrangements; the owner keeps one before approving | 2026-12-30 | flow-clickable-mockups |
+| D-59 | A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval | 2026-12-30 | flow-clickable-mockups |

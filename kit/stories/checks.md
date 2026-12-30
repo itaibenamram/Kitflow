@@ -165,11 +165,11 @@
 | K22.6 | story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app | done | flow-parts-in-code | tests/instructions.test.mjs › K22.6 story-build finds a part's component before it builds one and links it, and kit-build and the drift audit link what they find | pass 2026-12-29 by agent |
 | K22.7 | a kit with no link, and a game's kit, build the same pages as before, with no new warning | done | flow-parts-in-code | tests/parts-in-code.test.mjs › K22.7 a kit with no link builds the same pages as before, and a game's kit never reads one | pass 2026-12-29 by agent |
 | K20.1 | a story that waits for you plays from Needs you, and any story from its own page, on phone and desktop | not started | flow-clickable-mockups |  |  |
-| K20.6 | a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was | not started | flow-clickable-mockups |  |  |
-| K20.7 | a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to | not started | flow-clickable-mockups |  |  |
-| K20.8 | the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question | not started | flow-clickable-mockups |  |  |
 | K20.2 | pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name | not started | flow-clickable-mockups |  |  |
 | K20.3 | the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing | not started | flow-clickable-mockups |  |  |
 | K20.9 | the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason | not started | flow-clickable-mockups |  |  |
 | K20.4 | you can keep one, press a part and say what feels wrong, or change the question, and copy it all as one answer | not started | flow-clickable-mockups |  |  |
 | K20.5 | a story can’t be approved while a screen is still drawn in more than one way | not started | flow-clickable-mockups |  |  |
+| K20.6 | a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was | not started | flow-clickable-mockups |  |  |
+| K20.7 | a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to | not started | flow-clickable-mockups |  |  |
+| K20.8 | the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question | not started | flow-clickable-mockups |  |  |
