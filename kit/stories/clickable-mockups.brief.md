@@ -12,6 +12,7 @@ sources:
   - Itai (2026-12-30), "sometimes the problem is styling and UX/UI [...] other times it's literally crap UX and composition, where the agent placed stuff"
   - Itai (2026-12-30), "I need to see it inside the storybook. I need to see it inside the story."
   - Itai (2026-12-30), "I agree. so scope 0.45, lets develop it and ship it today"
+  - Itai (2026-12-30), "I saw the highlights of where I need to press and what the agent pressed and the agent walked through", on the first sketch
 depends_on: [flow-reusable-screens (D-24), flow-named-parts (K18.3), flow-visual-story-page, flow-agent-commands]
 stores_data: no
 epic: 35
@@ -32,7 +33,7 @@ As a product owner, I play a story in its storybook before it is built. Its main
 Starts from: Storybook › Home
 
 1. **Press Play** on a story that waits for you, or on any story's page. (K20.1)
-2. **Play the story, and choose the screen worth keeping.** (K20.2, K20.3, K20.9)
+2. **Play the story, and choose the screen worth keeping.** (K20.2, K20.3, K20.9, K20.10)
    Answers: Which of these is worth keeping?
    First: the whole app screen · One tap away: what was sent back and why, about this screen · Not here: checks, decisions, status
 3. **Point at what feels wrong,** or say the question is wrong. (K20.4)
@@ -51,6 +52,7 @@ Checks:
 - K20.7 a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to
 - K20.8 the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question
 - K20.9 the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
+- K20.10 a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over
 
 ## Follows
 

@@ -173,3 +173,4 @@
 | K20.6 | a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was | not started | flow-clickable-mockups |  |  |
 | K20.7 | a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to | not started | flow-clickable-mockups |  |  |
 | K20.8 | the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question | not started | flow-clickable-mockups |  |  |
+| K20.10 | a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over | not started | flow-clickable-mockups |  |  |

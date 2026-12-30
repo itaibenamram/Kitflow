@@ -134,12 +134,14 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 
 ## Playing a story
 
-- **Player** (`pl`): The path on top, the drawn screen, and one narrow panel beside it. The panel says what the screen answers, then what there is to choose. Only the control that goes on is outlined. On a phone the screen is full and the panel is a sheet.
-  `.frame.desktop(.pl(.pl-bar(button.pl-ib(svg.i.sm) + nav.pl-path(button.seen) + span.pl-seg + button.pl-ib(svg.i.sm)) + .pl-in(.pl-stage(.pl-app(.col(span.nav + span.nav.on + span.nav ×3) + .pad.col.grow(.row(span.grow + span.chip.line) + .col(span.mute) + .list-row.on2(div(.xs.mute) + span.grow + b.tnum) + .list-row(div(.xs.mute) + span.grow + b.tnum) + .list-row(span.grow + svg.i.sm.mute)))) + aside.pl-side(.pl-s(p.k + p.q + button.pl-link) + .pl-s(p.k + .pl-ways(button.pl-way ×2) + .pl-row(button.pl-btn.go) + details(.pl-back(button.pl-way))) + .pl-s(.pl-row(button.pl-btn))))))`
+- **Player** (`pl`): One slim bar, the drawn screen, and one narrow panel beside it. The panel lists the walk so far and what was pressed, then what the screen answers and what there is to choose. Only the control that goes on is outlined. On a phone the screen is full, the path moves to the bar and the panel is a sheet.
+  `.frame.desktop(.pl(.pl-bar(button.pl-ib(svg.i.sm) + button.pl-btn.pl-auto(svg.i.sm) + span.pl-now + nav.pl-path(button.seen) + span.pl-seg + button.pl-ib(svg.i.sm)) + .pl-in(.pl-stage(.pl-app(.col(span.nav + span.nav.on + span.nav ×3) + .pad.col.grow(.row(span.grow + span.chip.line) + .col(span.mute) + .list-row.on2(div(.xs.mute) + span.grow + b.tnum) + .list-row(div(.xs.mute) + span.grow + b.tnum) + .list-row(span.grow + svg.i.sm.mute)))) + aside.pl-side(.pl-s(p.k + ol.pl-walk(li.seen)) + .pl-s(p.k + p.q + button.pl-link) + .pl-s(p.k + .pl-ways(button.pl-way ×2) + .pl-row(button.pl-btn.go) + details(.pl-back(button.pl-way))) + .pl-s(.pl-row(button.pl-btn))))))`
 - **Play** (`pl-open`): The one filled round button of a story’s page, beside its name.
   `button.pl-open(svg.i.sm)`
 - **Ways to answer** (`pl-way`): Each way is named by what it bets on, never A and B. Pressing one shows it at once; keeping it is a second press.
   `.pl-ways(button.pl-way(span.kept) + button.pl-way)`
+- **What to press** (`pl-tip`): Beside the control the walk presses next: why the screen is drawn this way, and the press itself. The control lights up just before it is pressed. No card where the owner has to choose, so nothing covers what they judge.
+  `.pl(.pl-stage(.list-row.pl-press(span.grow + b.tnum) + .pl-tip(.pl-row(button.pl-btn.go))))`
 - **Leads nowhere** (`pl-say`): Names what was pressed and offers to note it. Never an error, and it leaves by itself.
   `div(.pl-say)`
 

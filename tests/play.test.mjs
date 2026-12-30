@@ -158,9 +158,9 @@ test("the owner plays from Needs you, keeps an arrangement, points at what feels
   await f.locator(".pl-stage .btn", { hasText: "Edit" }).click();
   await f.locator(".pl-stage .sheet").waitFor();
   await f.locator(".pl-stage .sheet .btn", { hasText: "Cancel" }).click();
-  assert.equal(await f.locator(".pl-path [aria-current]").innerText(), "The handoff card");
+  assert.equal(await f.locator(".pl-walk [aria-current] button").innerText(), "The handoff card");
   await f.locator(".pl-stage .btn", { hasText: "Send to billing" }).click();
-  await f.locator(".pl-side .go", { hasText: "billing delivers the work" }).click();
+  await f.locator(".pl-tip .go", { hasText: "billing delivers the work" }).click();
   await f.locator("[data-do=yes]").click();
   await f.locator("[data-do=copy]").click();
   const text = await f.locator(".pl-side").evaluate(async (side) => { const a = side.querySelector("textarea[readonly]"); return a ? a.value : navigator.clipboard.readText().catch(() => ""); });
@@ -206,7 +206,42 @@ test("an approved story still plays, and asks for no approval (K20.5)", { skip }
   const tab = await browser.newPage();
   await tab.goto(pathToFileURL(join(dir, "flow-hand-off.html")).href);
   await tab.click(".pl-open");
-  await tab.locator(".pl-path button").last().click();
+  await tab.locator(".pl-walk button").last().click();
   await tab.locator(".pl-side", { hasText: "That was the last screen" }).waitFor();
   assert.equal(await tab.locator("[data-do=yes]").count(), 0);
+});
+
+test("Play walks the path by itself: it lights up a control, presses it, lists it, and stops where the owner chooses or presses (K20.10)", { skip }, async (t) => {
+  const { dir, ok, out } = relay(t);
+  assert.ok(ok, out);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await tab.goto(pathToFileURL(join(dir, "flow-hand-off.html")).href);
+  await tab.click(".pl-open");
+  assert.match(await tab.locator(".pl-tip").innerText(), /Press Edit/, "a card says what to press");
+  await tab.locator(".pl-press").waitFor();
+  assert.match(await tab.locator(".pl-press").innerText(), /Edit/);
+  await tab.locator(".pl-stage .sheet").waitFor();
+  assert.match(await tab.locator(".pl-walk").innerText(), /The handoff card\s+“Edit”|Pressed “Edit”/);
+  // The owner takes over, and it waits for them.
+  await tab.click(".pl-auto");
+  assert.equal(await tab.locator(".pl-auto").innerText(), "Watch");
+  const at = await tab.locator(".pl-now").innerText();
+  await tab.waitForTimeout(6500);
+  assert.equal(await tab.locator(".pl-now").innerText(), at);
+});
+
+test("the walk stops at a screen drawn in two ways, and doesn't start for who asked for less motion (K20.10)", { skip }, async (t) => {
+  const { dir, ok, out } = relay(t, inTwo);
+  assert.ok(ok, out);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const [file, reducedMotion] of [[dir, "no-preference"], [dir, "reduce"]]) {
+    const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    await tab.goto(pathToFileURL(join(file, "flow-hand-off.html")).href);
+    await tab.click(".pl-open");
+    assert.equal(await tab.locator(".pl-auto").innerText(), "Watch");
+    assert.equal(await tab.locator(".pl-tip").count(), 0, "nothing covers the screen being judged");
+  }
 });

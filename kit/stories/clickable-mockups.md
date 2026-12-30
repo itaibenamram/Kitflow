@@ -5,7 +5,7 @@ Status: for approval · version 1 · preset blueprint
 
 Epic: [#35](https://github.com/itaibenamram/kitflow/issues/35) · Issues: [#82](https://github.com/itaibenamram/kitflow/issues/82)
 
-Proof: 0 of 9 proven · 9 not started
+Proof: 0 of 10 proven · 10 not started
 
 ## Story
 
@@ -22,8 +22,9 @@ Starts from: Storybook › Home
 
 1. **Press Play.** A story that waits for you has Play instead of Open. The same button is beside the name on every story’s page, as its icon alone on a phone. Nothing opens in a new place: the story plays where its page was.
    - [ ] `K20.1` a story that waits for you plays from Needs you, and any story from its own page, on phone and desktop
-2. **Play the story, and choose the screen worth keeping.** The whole app screen is on the stage, with the path on top. The control that goes on has an outline, and anything else you press says it leads nowhere and offers to note it. Beside the screen is the one question it answers, written before anything was drawn. The agent drew it in two ways that bet on something different, and you switch between them in place. An agent that saw only pictures sent a third back, and why is one press away. On the phone the screen fills the width, and the choices wait in a sheet, pulled up here.
+2. **Play the story, and choose the screen worth keeping.** The story walks itself: the next control lights up, is pressed, and its screen opens, while a card beside it says why and the walk is listed at the side. It stops where you have to choose, as in the first picture, and whenever you press anything yourself. Keep one, and it can go on, as in the second. Press what leads nowhere, and it says so and offers to note it. Beside the screen is the one question it answers, written before anything was drawn. The agent drew it in two ways that bet on something different, and you switch between them in place. An agent that saw only pictures sent a third back, and why is one press away. On the phone the screen fills the width, and the choices wait in a sheet, pulled up here.
    Answers at first sight: Which of these is worth keeping?
+   - [ ] `K20.10` a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over
    - [ ] `K20.2` pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name
    - [ ] `K20.3` the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing
    - [ ] `K20.9` the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
@@ -70,7 +71,7 @@ Starts from: Storybook › Home
 
 What the owner pressed through, and what the real app must do too.
 
-- press "Play" > see "Groceries" > press "Something feels wrong" > see "I don’t need this line at all" > press "Add note" > see "This screen answers" > press "Groceries" > see "Corner supermarket"
+- press "Play" > see "Groceries" > press "Something feels wrong" > see "I don’t need this line at all" > press "Add note" > see "The walk" > press "Groceries" > see "Corner supermarket"
 
 ## Rules
 
