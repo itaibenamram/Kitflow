@@ -142,6 +142,8 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
   `.pl-ways(button.pl-way(span.kept) + button.pl-way)`
 - **What to press** (`pl-tip`): Beside the control the walk presses next: why the screen is drawn this way, and the press itself. The control is outlined while it waits and fills as it is pressed, when the card is gone. No card where the owner has to choose, so nothing covers what they judge.
   `.pl(.pl-stage(.list-row.pl-next(span.grow + b.tnum) + .pl-tip(.pl-row(button.pl-btn.go)) + p.xs.mute + .list-row.pl-press(span.grow + b.tnum)))`
+- **You and your agent** (`pl-talk`): What was sent, and the answer under it, first in the player’s panel. Only the agent’s words are tinted. While it works, one line says the answer comes here.
+  `ol.pl-talk(li.agent) + p.sm.mute`
 - **Leads nowhere** (`pl-say`): Names what was pressed and offers to note it. Never an error, and it leaves by itself.
   `div(.pl-say)`
 
@@ -172,7 +174,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `pl-talk` `agent` `show` `point` `pl-mark` `pl-pull` `pl-notes` `pl-rows`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `show` `point` `pl-mark` `pl-pull` `pl-notes` `pl-rows`
 
 ## Icons
 

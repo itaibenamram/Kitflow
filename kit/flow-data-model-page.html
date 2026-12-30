@@ -1500,10 +1500,10 @@ if(some.length>1||back.length)o+='<div class="pl-s"><p class="k">'+(some.length>
 +(back.length?'<details'+(back.some(f=>f.way===w)?' open':'')+'><summary>'+back.length+' sent back before you saw '+(back.length===1?'it':'them')+'</summary>'+back.map(f=>'<div class="pl-back"><button type="button" class="pl-way" data-way="'+h(f.way)+'" aria-pressed="'+(f.way===w)+'">'+h(f.way)+'</button><p>'+h(f.back)+'</p></div>').join('')+'</details>':'')+'</div>';
 if(!n&&s.says)o+='<div class="pl-s"><p class="q">'+h(s.title)+'</p><p>'+h(s.says)+'</p></div>';else if(choose(s)?s.says:s.says.trim()!==why(s))o+='<details><summary>About this screen</summary><p style="margin-top:8px">'+h(s.says)+'</p></details>';
 o+='<div class="pl-s">'+(n?'':'<p>That was the last screen.</p>')+'<div class="pl-row"><button type="button" class="pl-btn" data-do="point">Something feels wrong</button></div></div>';if(!wide)o+=trail;
-if(!n&&asks||S.yes||S.notes.length||Object.keys(S.keep).length){const wait=left(),out=lines(),last=S.talk.at(-1),busy=last&&last.from==='owner'&&!S.line;
+if(!n&&asks||S.yes||S.notes.length||Object.keys(S.keep).length){const wait=left(),out=lines(),ok=!n&&!S.yes&&!wait.length&&asks,last=S.talk.at(-1),busy=last&&last.from==='owner'&&!S.line;
 o+='<div class="pl-s"><p class="k">Your answer</p><ul class="pl-notes">'+screens.filter(x=>S.keep[x.n]).map(x=>'<li><span>Step '+x.n+': keep “'+h(S.keep[x.n])+'”</span><button type="button" class="pl-ib" data-unkeep="'+x.n+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+S.notes.map((x,i)=>'<li><span>'+h(x)+'</span><button type="button" class="pl-ib" data-drop="'+i+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+(S.yes?'<li><span>I approve this story.</span><button type="button" class="pl-ib" data-do="no" aria-label="Remove">'+IB.close+'</button></li>':'')+'</ul>'
 +(wait.length&&!n?'<p>Step '+wait.map(x=>x.n).join(' and ')+' still has more than one way. <button type="button" class="pl-link" data-to="'+wait[0].n+'" style="display:inline">Choose one</button></p>':'')
-+'<div class="pl-row">'+(!n&&!S.yes&&!wait.length&&asks?'<button type="button" class="pl-btn go" data-do="yes">Approve this story</button>':'')+(!out.length?'':S.line?'<button type="button" class="pl-btn'+(S.yes||S.notes.length?' go':'')+'" data-do="send">Send to your agent</button>':busy?'<p class="k">This goes with your next send, once your agent has answered.</p>':'<button type="button" class="pl-btn'+(S.yes?' go':'')+'" data-do="copy">Copy for your agent</button>')+'</div></div>'}}
++'<div class="pl-row">'+(ok?'<button type="button" class="pl-btn go" data-do="yes">Approve this story</button>':'')+(!out.length?'':S.line?'<button type="button" class="pl-btn'+(S.yes||S.notes.length&&!ok?' go':'')+'" data-do="send">Send to your agent</button>':busy?'<p class="k">This goes with your next send, once your agent has answered.</p>':'<button type="button" class="pl-btn'+(S.yes?' go':'')+'" data-do="copy">Copy for your agent</button>')+'</div></div>'}}
 side.innerHTML=o;const b=q('.pl-auto'),t=S.auto?'Pause':n?'Watch':'Watch again';b.innerHTML=(S.auto?IB.pause:IB.play)+'<span>'+t+'</span>';b.title=t+(S.auto?' the walk':'');b.setAttribute('aria-label',b.title);b.hidden=screens.length<2;q('.pl-now').textContent=k+' of '+screens.length+' · '+s.title;
 q('.pl-path').innerHTML=screens.map((x,i)=>(i?'<i>›</i>':'')+'<button type="button" data-to="'+x.n+'"'+(x===s?' aria-current="step"':'')+' class="'+(S.seen.has(x.n)?'seen':'')+'">'+h(x.title)+'</button>').join('');
 const cur=q('.pl-path [aria-current]'),bar=q('.pl-path');bar.scrollLeft=cur.offsetLeft-bar.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
@@ -1540,9 +1540,9 @@ const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}
 // The agent at the other end: node kit/talk.mjs on this machine, or Claude, when the storybook is a page on claude.ai.
 const story=open.dataset.story;let claude=null,sendTo=null,built=0;
 const heard=(talk,line)=>{const more=talk.length>S.talk.length&&talk.at(-1).from==='agent',same=line===S.line&&talk.length===S.talk.length;S.talk=talk;S.line=line;if(same)return;save();if(pl.hidden||S.mode)return;panel();if(more){say('Your agent answered');const l=q('.pl-talk li:last-child');if(l&&(innerWidth>760||side.classList.contains('open')))l.scrollIntoView({block:'nearest'})}};
-const stay=()=>{try{if(!pl.hidden)sessionStorage.setItem(key+'-at',JSON.stringify({at:S.at,been:S.been,dev:S.dev,t:Date.now()}))}catch{}};addEventListener('pagehide',stay);
+const stay=()=>{try{if(!pl.hidden)sessionStorage.setItem(key+'-at',JSON.stringify({at:S.at,been:S.been,dev:S.dev,news:S.news,t:Date.now()}))}catch{}};addEventListener('pagehide',stay);
 async function near(){let d=null;try{const r=await fetch('/talk/'+story,{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
-if(!d)heard(S.talk,'');else{if(built&&built!==d.built&&!S.mode){S.talk=d.talk;save();return location.reload()}built=built||d.built;heard(d.talk,'near')}
+if(!d)heard(S.talk,'');else{if(built&&built!==d.built&&!S.mode){S.news=d.talk.length>S.talk.length&&d.talk.at(-1).from==='agent';S.talk=d.talk;save();return location.reload()}built=built||d.built;heard(d.talk,'near')}
 setTimeout(near,pl.hidden?6000:1500)}
 if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){sendTo=async l=>{const r=await fetch('/talk/'+story,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lines:l})});if(!r.ok)throw new Error('not sent');heard((await r.json()).talk,'')};near()}
 else{try{claude=window.claude||parent.claude}catch{}
@@ -1569,7 +1569,7 @@ else if(e.key==='Tab'){const f=all('button:not(:disabled),textarea,summary,[tabi
 let due=0;addEventListener('resize',()=>{if(!pl.hidden&&!due)due=requestAnimationFrame(()=>{due=0;if(!S.mode){screen();panel();tip()}})});
 addEventListener('message',e=>{if(e.data&&e.data.kitPlay)show(true)});
 let was=null;try{was=JSON.parse(sessionStorage.getItem(key+'-at'));sessionStorage.removeItem(key+'-at')}catch{}
-if(was&&Date.now()-was.t<20000&&steps[was.at-1]&&steps[was.at-1].frames.length){S.at=was.at;S.been=was.been;S.dev=was.dev;show(true,false)}else if(location.hash==='#play')show(true)})();
+if(was&&Date.now()-was.t<20000&&steps[was.at-1]&&steps[was.at-1].frames.length){S.at=was.at;S.been=was.been;S.dev=was.dev;show(true,false);if(was.news)say('Your agent answered')}else if(location.hash==='#play')show(true)})();
 </script>
 </body>
 </html>

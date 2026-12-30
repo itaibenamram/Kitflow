@@ -135,6 +135,8 @@ tests/play.test.mjs             (NEW) K20.1 to K20.9
 - D-56 Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected
 - D-58 A link says only where a control leads, not what it changes
 - D-59 A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval
+- D-65 A note goes to a command that waits and ends; nothing runs between two notes, so any agent can listen and waiting costs nothing
+- D-66 Notes and answers stay on this machine, outside Git; what a note decided is written in the story
 
 ## Open questions
 
