@@ -60,7 +60,7 @@ test("a mistake in project.mjs stops the build and names the file", (t) => {
   const dir = shop(t);
   for (const [own, why] of [
     ["export const page = (", /project\.mjs: can't be loaded/],
-    ["export const pages = 1;", /project\.mjs: exports neither page nor check/],
+    ["export const pages = 1;", /project\.mjs: exports none of page, check, runTests, startApp, signIn/],
     ["export const page = 1;", /project\.mjs: page must be a function/],
     ["export const page = () => {};", /project\.mjs: page\(\) gave undefined for src\/flow-order\.html/],
     ["export const page = async (s) => s;", /project\.mjs: page\(\) gave a promise/],

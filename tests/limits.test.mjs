@@ -45,7 +45,7 @@ test("a check set back from done is no longer proven by its last pass", () => {
   const row = (status) => ({ status, evidence: "shots/a.png", verified: "pass 2026-12-01 by agent" });
   const dir = mkdtempSync(join(tmpdir(), "kitflow-limits-"));
   mkdirSync(join(dir, "shots"));
-  writeFileSync(join(dir, "shots/a.png"), "png");
+  writeFileSync(join(dir, "shots/a.png"), "\x89PNG", "latin1");
   const facts = V.gitFacts(dir);
   assert.equal(V.proofOf(row("done"), { kitDir: dir, facts, slug: "a" }).state, "proven");
   for (const status of ["partly", "not started"]) assert.notEqual(V.proofOf(row(status), { kitDir: dir, facts, slug: "a" }).state, "proven", status);
@@ -108,7 +108,7 @@ for (const plugin of ["kitflow", "kitflow-game"]) test(`${plugin}: the hook and 
   for (const [f, limit] of [
     ["skills/kit-build/SKILL.md", /after three tries/], ["skills/story-build/SKILL.md", /after three tries/], ["skills/kit-drift-audit/SKILL.md", /after three tries/],
     ["agents/designer.md", /after three tries/], ["agents/designer.md", /at most twice/], ["skills/story-revise/SKILL.md", /at most twice/],
-    ["skills/verify/SKILL.md", /after three fixes/], ["skills/verify/SKILL.md", /never in watch mode/], ["references/cursor-tools.md", /stop it and close your tab/],
+    ["skills/verify/SKILL.md", /after three fixes/], ["skills/verify/SKILL.md", /give it a minute/], ["references/cursor-tools.md", /stop it and close your tab/],
   ]) assert.match(p(f), limit, f);
   assert.ok(existsSync(join(root, "plugins", plugin, "README.md")));
   assert.match(p("README.md"), /Node 18 or later/);
@@ -156,7 +156,7 @@ test("a kit brief whose settings can't be read is an error, so proof: require ca
 test("a pass typed by hand is no proof without a test or a screenshot", (t) => {
   const dir = copy(t), facts = V.gitFacts(dir);
   const p = V.proofOf({ status: "done", evidence: "kit.css", verified: "pass 2026-12-01 by agent" }, { kitDir: dir, facts, slug: "a" });
-  assert.deepEqual([p.state, /no test or screenshot named/.test(p.why)], ["unproven", true]);
+  assert.deepEqual([p.state, /no test, walk or screenshot named/.test(p.why)], ["unproven", true]);
 });
 
 test("shots.mjs empties only the story's own folder in .shots, and closes the browser when that fails", async (t) => {

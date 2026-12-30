@@ -11,6 +11,7 @@ import { checkLinks, readLinks } from "./map.mjs";
 import { decisionProblems } from "./decisions.mjs";
 import { adapterErrors, loadAdapters, pageSource, projectChecks } from "./adapters.mjs";
 import { lookProblems } from "./look.mjs";
+import { readWalks } from "./walk.mjs";
 import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
@@ -248,14 +249,17 @@ export function readDecisions(kitDir) {
 
 export const problemText =(p) => `row ${p.id} has ${p.cells} cells, expected ${p.expected}. A "|" in the text splits the row; write it as \\|. The storybook still shows the row, with the extra text joined back in.`;
 
-// Frontmatter: scalars, [a, b] lists and { key: value } maps (a value may be a list) on one line. Comments after " #" are dropped.
+// Frontmatter: scalars, [a, b] lists and { key: value } maps (a value may be a list) on one line, or a map with its keys indented
+// under it. A value in double quotes may hold commas and braces. Comments after " #" are dropped.
 function parseValue(raw) {
   const value = raw.trim().replace(/^(["'])(.*)\1$/, "$2");
   if (/^\[.*\]$/.test(value)) return value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean);
-  if (/^\{.*\}$/.test(value))
-    return Object.fromEntries(
-      value.slice(1, -1).split(/,(?![^[]*\])/).map((pair) => pair.split(":")).filter((kv) => kv.length >= 2).map(([k, ...v]) => [k.trim(), parseValue(v.join(":"))]),
-    );
+  if (/^\{.*\}$/.test(value)) {
+    const quoted = [];
+    const bare = value.slice(1, -1).replace(/(:\s*)"((?:[^"\\]|\\.)*)"(?=\s*(?:,|$))/g, (_, colon, v) => `${colon}\0${quoted.push(v.replace(/\\(["\\])/g, "$1")) - 1}\0`);
+    const read = (v) => { const q = v.trim().match(/^\0(\d+)\0$/); return q ? quoted[q[1]] : parseValue(v); };
+    return Object.fromEntries(bare.split(/,(?![^[]*\])/).map((pair) => pair.split(":")).filter((kv) => kv.length >= 2).map(([k, ...v]) => [k.trim(), read(v.join(":"))]));
+  }
   return value;
 }
 
@@ -264,9 +268,12 @@ export function frontmatter(file) {
   const head = (readFileSync(file, "utf8").match(/^\uFEFF?\s*---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
   if (!head) return {};
   const out = {};
+  let key = "";
   for (const line of head.split(/\r?\n/)) {
-    const m = line.match(/^([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
-    if (m) out[m[1].toLowerCase()] = parseValue(m[2]);
+    const m = line.match(/^(\s*)([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
+    if (!m) continue;
+    if (!m[1]) { key = m[2].toLowerCase(); out[key] = parseValue(m[3]); }
+    else if (key && (out[key] === "" || out[key]?.constructor === Object)) out[key] = { ...(out[key] || {}), [m[2]]: parseValue(m[3]) };
   }
   return out;
 }
@@ -542,17 +549,19 @@ export function readProof(kitDir) {
   return v === undefined || v === "" ? "show" : String(v);
 }
 
-// The Verified cell: pass|fail <date> by <who>. Older rows name a commit too (@<sha>); it is read and ignored.
-const VERIFIED = /^(pass|fail)\s+(\d{4}-\d{2}-\d{2})(?:\s+@[0-9a-f]{4,40})?\s+by\s+(\S.*)$/i;
+// The Verified cell: pass|fail <date> by <who>, and " · ran" when verify.mjs ran it, with what stood in for the real
+// thing: "pass 2026-12-30 by agent · ran, stand-ins: bank feed". Without it somebody typed the result.
+// Older rows name a commit too (@<sha>); it is read and ignored.
+const VERIFIED = /^(pass|fail)\s+(\d{4}-\d{2}-\d{2})(?:\s+@[0-9a-f]{4,40})?\s+by\s+(\S.*?)(?:\s+·\s+(ran)(?:,\s*stand-ins:\s*(\S.*))?)?$/i;
 export function parseVerified(cell = "") {
   const v = String(cell).trim();
   if (!v) return null;
   const m = v.match(VERIFIED);
-  return m ? { result: m[1].toLowerCase(), date: m[2], by: m[3].trim() } : { error: v };
+  return m ? { result: m[1].toLowerCase(), date: m[2], by: m[3].trim(), ran: Boolean(m[4]), standIns: (m[5] ?? "").split(",").map((x) => x.trim()).filter(Boolean) } : { error: v };
 }
 
 // The Evidence cell: items joined by " · ". "PR #84" is a pull request; "file › test name" (or " > ") is a test;
-// anything else is a file, a screenshot when it ends in an image extension.
+// "walk 3fa9c1" is the check's line under "## Walks" in the brief, as it was when it ran (walk.mjs); anything else is a file, a screenshot when it ends in an image extension.
 export function parseEvidence(cell = "") {
   return String(cell)
     .split(/\s+·\s+/)
@@ -561,6 +570,8 @@ export function parseEvidence(cell = "") {
     .map((label) => {
       const pr = label.match(/^PR\s*#?(\d+)$/i);
       if (pr) return { label, kind: "pr", pr: pr[1] };
+      const walk = label.match(/^walk\s+([0-9a-f]{6})$/i);
+      if (walk) return { label, kind: "walk", print: walk[1].toLowerCase() };
       const t = label.match(/^(\S+?)\s+(?:›|>)\s+(.+)$/);
       if (t) return { label, kind: "test", file: t[1], name: t[2].trim() };
       return { label, kind: /\.(?:png|jpe?g|webp|gif|avif)$/i.test(label) ? "shot" : "file", file: label };
@@ -583,6 +594,12 @@ export function mergedNumber(message) {
   )[1];
 }
 
+// The pull request a build server is building right now, as GitHub, GitLab, Bitbucket and Azure DevOps say it. It is
+// open, whatever the clone can't see.
+export function pullRequestHere(env = process.env) {
+  return (env.GITHUB_REF?.match(/^refs\/pull\/(\d+)\//)?.[1] || env.CI_MERGE_REQUEST_IID || env.BITBUCKET_PR_ID || env.SYSTEM_PULLREQUEST_PULLREQUESTNUMBER || env.SYSTEM_PULLREQUEST_PULLREQUESTID) ?? null;
+}
+
 export function gitFacts(kitDir) {
   const git = (args, input) => {
     // A long history's messages are more than spawnSync's 1 MB, and cut short every merge would read as open.
@@ -590,7 +607,8 @@ export function gitFacts(kitDir) {
     return r.status === 0 ? r.stdout : null;
   };
   const top = git(["rev-parse", "--show-toplevel"])?.trim() || null;
-  if (!top) return { top: null, shallow: false, merged: new Map(), changedAt: () => null, requireSince: null };
+  const building = pullRequestHere();
+  if (!top) return { top: null, building, shallow: false, merged: new Map(), changedAt: () => null, requireSince: null };
   const shallow = git(["rev-parse", "--is-shallow-repository"])?.trim() === "true";
   const merged = new Map();
   for (const entry of (git(["log", "--format=%cI%x09%B%x00", "HEAD"]) ?? "").split("\0")) {
@@ -608,50 +626,92 @@ export function gitFacts(kitDir) {
     committed = when;
   }
   const now = readProof(kitDir) === "require" && !(git(["show", "HEAD:./kit.brief.md"]) ?? "").match(/^proof:\s*require\b/m);
-  return { top, shallow, merged, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
+  return { top, building, shallow, merged, changedAt, requireSince: now ? new Date().toISOString() : committed || null };
 }
 
-// Merges can't be seen in a clone without its history, or without git. A named pull request then counts as merged.
+// Merges can't be seen in a clone without its history, or without git. A named pull request then counts as merged,
+// unless it is the one being built.
 export const unseen = (facts) => facts.shallow || facts.top === null;
-const isMerged = (facts, n) => unseen(facts) || facts.merged.has(n);
+const isMerged = (facts, n) => (unseen(facts) ? String(n) !== facts.building : facts.merged.has(n));
+
+// How a proven check was proven, weakest first. It is shown and never holds anything up:
+//   picture     only a screenshot: it shows how a thing looks, never what it does
+//   typed       it names a test, and somebody wrote "pass": nothing says that it ran (every record before 0.45)
+//   stand-ins   it ran, with something in place of the real thing
+//   ran         it ran
+export const HOW = { picture: "by picture", typed: "typed", "stand-ins": "on stand-ins", ran: "" };
+const howProven = (evidence, verified) => (!evidence.some((e) => ["test", "walk"].includes(e.kind)) ? "picture" : !verified.ran ? "typed" : verified.standIns.length ? "stand-ins" : "ran");
 
 // The proof of one check: failed when its last run failed; proven when it is done, it passed and all its evidence is there; a
 // check marked done with neither is unproven. Any other keeps its own status (not started, partly).
-export function proofOf(row, { kitDir, facts, slug }) {
-  const evidence = parseEvidence(row.evidence).map((e) => ({ ...e, ...evidenceFound(e, kitDir, facts) }));
+export function proofOf(row, { kitDir, facts, slug, id }) {
   const verified = parseVerified(row.verified);
+  const evidence = parseEvidence(row.evidence).map((e) => ({ ...e, ...evidenceFound(e, kitDir, facts, { slug, id, ran: verified?.ran }) }));
   const base = { evidence, verified };
   if (verified?.result === "fail") return { ...base, state: "failed", why: `failed on ${verified.date}` };
   const missing = evidence.find((e) => !e.ok);
   const why =
-    !evidence.length ? "no evidence named; add a screenshot or a test"
+    !evidence.length ? "no evidence named; add a test, a walk or a screenshot"
     : missing ? missing.why
-    : !evidence.some((e) => ["test", "shot"].includes(e.kind)) ? "no test or screenshot named; another file or a pull request is not proof by itself"
+    : !evidence.some((e) => PROVES.includes(e.kind)) ? "no test, walk or screenshot named; another file or a pull request is not proof by itself"
     : verified?.error ? `the Verified cell "${verified.error}" doesn't read as pass|fail <date> by <who>`
-    : !verified ? `not verified yet; run ${verifySkill()} ${slug ?? "<story>"}`
+    : !verified ? `not verified yet; run node kit/verify.mjs ${slug ?? "<story>"}`
     : "";
   // A check set back to "not started" or "partly" has changed since its last pass, so that pass is no proof of it.
-  if (!why && row.status === "done") return { ...base, state: "proven", why: "" };
-  return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, why: "" };
+  if (!why && row.status === "done") return { ...base, state: "proven", how: howProven(evidence, verified), why: "" };
+  return row.status === "done" ? { ...base, state: "unproven", why } : { ...base, state: row.status, passed: !why, why: "" };
 }
+const PROVES = ["test", "walk", "shot"];
 
-function evidenceFound(e, kitDir, facts) {
-  if (e.kind === "pr") return isMerged(facts, e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
-  // A game kit's tests live in the game folder too.
+// Where a test or a file that evidence names is: from the kit, the repository's top, or a game's own folder.
+export function evidencePath(e, kitDir, facts) {
+  if (!e.file) return null;
   const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
   const bases = [kitDir, facts.top, dirname(kitDir), ...(brief.engine !== undefined ? [gameDir(kitDir, brief)] : [])].filter(Boolean);
-  const file = bases.map((b) => join(b, e.file)).find((p) => existsSync(p) && statSync(p).isFile());
+  return bases.map((b) => join(b, e.file)).find((p) => existsSync(p) && statSync(p).isFile()) ?? null;
+}
+
+// Whether a file's first bytes are those of a picture. A Git LFS pointer stands for one that wasn't fetched.
+function isPicture(file) {
+  const b = readFileSync(file).subarray(0, 64), t = b.toString("latin1");
+  return /^\x89PNG|^\xff\xd8\xff|^GIF8|^RIFF[\s\S]{4}WEBP|^[\s\S]{4}ftyp|^version https:\/\/git-lfs/.test(t);
+}
+
+// A test that is switched off, up to the end of its title.
+const OFF = /\b(?:(?:test|it|describe)\.(?:skip|todo|fixme)|x(?:it|test|describe))\(\s*(?:(["'`])(?:\\.|(?!\1)[^\\])*\1)?/g;
+export const ID = /^[A-Z]+\d+\.\d+$/;
+// A check's ID as a test's name holds it: H11.7, or h11_7 and TestH11_7 where a dot can't stand. "H1.1" isn't in "H1.10".
+export const idIn = (id) => { const at = id.replace(".", "[._]"); return new RegExp(`(?<![0-9A-Z])${at}(?![0-9])|(?<![0-9A-Za-z])${at.toLowerCase()}(?![0-9])`); };
+export const uncommented = (src) => src.replace(/^\s*(?:\/\/|\*|\/\*|#(?!\[)).*$/gm, "");
+
+export function evidenceFound(e, kitDir, facts, { slug, id, ran = false } = {}) {
+  if (e.kind === "pr") return isMerged(facts, e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
+  if (e.kind === "walk") {
+    const walk = slug && readWalks(kitDir, slug).find((w) => w.id === id);
+    return !walk ? { ok: false, why: `the brief has no walk for ${id ?? "it"}` } : walk.print === e.print ? { ok: true, says: walk.text } : { ok: false, why: "its walk changed since it ran" };
+  }
+  const brief = frontmatter(join(kitDir, "kit.brief.md")) ?? {};
+  const file = evidencePath(e, kitDir, facts);
   if (!file) return { ok: false, why: `evidence ${e.file} does not exist` };
+  if (e.kind === "shot" && !isPicture(file)) return { ok: false, why: `${e.file} is not a picture${statSync(file).size ? "" : ": the file is empty"}` };
   // A test is named as written, or as a function: "stacks merge up to 20" is test_stacks_merge_up_to_20().
   if (e.kind !== "test") return { ok: true };
   const func = `test_${e.name.trim().replace(/\s+/g, "_")}`;
-  const live = (src) => src.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)|\b(?:test|it|describe)\.(?:skip|todo)\(|\bx(?:it|test|describe)\(/.test(l)).join("\n");
-  const written = (src) => live(src).includes(e.name) || live(src).includes(`${func}(`);
+  // Quotes read as they print, and "cart › adds" is the test adds in the suite cart.
+  const parts = e.name.split(/\s+(?:›|>)\s+/);
+  const live = (src) => src.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).join("\n").replace(OFF, "").replace(/\\(["'`])/g, "$1");
+  const has = (src) => src.includes(e.name) || parts.every((p) => src.includes(p));
+  const written = (src) => has(live(src)) || live(src).includes(`${func}(`);
   // A name in a comment, or on a test that is switched off, is not a test. Without the brief's own command (verify: { <engine>: ... }), which may
   // name tests some other way, only the function counts.
   const inGd = (src) => (typeof brief.verify === "object" ? written(src.replace(/^[ \t]*#.*$/gm, "")) : [...src.matchAll(/^[ \t]*func\s+(test_\w+)\s*\(/gm)].some((m) => m[1] === func));
   const named = /\.gd$/i.test(e.file) ? inGd : written;
-  if (!named(readFileSync(file, "utf8"))) return { ok: false, why: `${e.file} has no test named "${e.name}"` };
+  const src = readFileSync(file, "utf8");
+  // "tests/a.test.ts › H11.7": every test there with that check's ID in its name, or h11_7 where a dot can't stand.
+  if (ID.test(e.name)) return idIn(e.name).test(uncommented(live(src))) ? { ok: true } : { ok: false, why: `${e.file} has no test with ${e.name} in its name` };
+  // One that ran may have a name its file never spells out, when the file makes it (test.each), so only its being off counts.
+  const made = ran && /\.(?:each|for)\b|\$\{|parametrize|\bfor\b/.test(src);
+  if (!named(src) && (!made || has(src))) return { ok: false, why: `${e.file} has no test named "${e.name}"${has(src) ? " that is switched on" : ""}` };
   return { ok: true };
 }
 
@@ -660,7 +720,7 @@ export function readProofs(kitDir, { level = readProof(kitDir), facts = gitFacts
   const on = ["show", "require"].includes(level);
   const checks = readChecks(kitDir);
   const proofs = new Map();
-  for (const [id, row] of checks) proofs.set(id, on ? proofOf(row, { kitDir, facts, slug: row.flow?.replace(/^flow-/, "") }) : { state: row.status, evidence: [], verified: null, why: "" });
+  for (const [id, row] of checks) proofs.set(id, on ? proofOf(row, { kitDir, facts, id, slug: row.flow?.replace(/^flow-/, "") }) : { state: row.status, evidence: [], verified: null, why: "" });
   return { level: on ? level : "off", facts, checks, proofs };
 }
 
@@ -669,8 +729,10 @@ export function proofCounts(ids, proofs) {
   const proven = n("proven"), unproven = n("unproven"), failed = n("failed");
   const partly = n("partly");
   const todo = ids.length - proven - unproven - failed - partly;
-  const sentence = [`${proven} of ${ids.length} proven`, unproven && `${unproven} unproven`, failed && `${failed} failed`, partly && `${partly} partly`, todo && `${todo} not started`].filter(Boolean).join(" · ");
-  return { total: ids.length, proven, unproven, failed, partly, todo, sentence };
+  const by = Object.fromEntries(Object.keys(HOW).map((h) => [h, ids.filter((id) => proofs.get(id)?.how === h).length]));
+  const how = ["stand-ins", "picture", "typed"].filter((h) => by[h]).map((h) => `${by[h]} ${HOW[h]}`).join(", ");
+  const sentence = [`${proven} of ${ids.length} proven${how ? ` (${how})` : ""}`, unproven && `${unproven} unproven`, failed && `${failed} failed`, partly && `${partly} partly`, todo && `${todo} not started`].filter(Boolean).join(" · ");
+  return { total: ids.length, proven, unproven, failed, partly, todo, how: by, sentence };
 }
 
 // Where a story stands, from its brief (status, prs), its checks' proof and the merged pull requests. The one place
@@ -720,7 +782,7 @@ export function prWords({ merged, openPrs }, facts) {
   const all = [...merged, ...openPrs];
   if (!all.length) return "";
   const list = (xs, word) => (xs.length ? `${xs.map((n) => `#${n}`).join(", ")}${word}` : "");
-  return `PR${all.length > 1 ? "s" : ""} ${unseen(facts) ? list(all, "") : [list(merged, " merged"), list(openPrs, " open")].filter(Boolean).join(", ")}`;
+  return `PR${all.length > 1 ? "s" : ""} ${unseen(facts) ? [list(merged, ""), list(openPrs, " open")].filter(Boolean).join(", ") : [list(merged, " merged"), list(openPrs, " open")].filter(Boolean).join(", ")}`;
 }
 
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
@@ -1173,6 +1235,10 @@ export function validate(kitDir) {
         else if (String(brief.version) !== String(flow.version)) err(b, `version ${brief.version} doesn't match the page (kit:version ${flow.version}); the brief and page always change together`);
         if (brief.created !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(brief.created))) warn(b, `created: "${brief.created}" is not a date; write it as YYYY-MM-DD, or leave it out and the build takes it from git`);
         if (brief.status !== flow.status) err(b, `status "${brief.status ?? ""}" doesn't match the page (kit:status "${flow.status ?? ""}"); the brief and page always change together`);
+        for (const w of readWalks(kitDir, slug)) {
+          if (w.error) err(b, `line ${w.line}, ${w.id ? `the walk of ${w.id}` : "under ## Walks"}: ${w.error}`);
+          else if (checks.get(w.id)?.flow !== `flow-${slug}`) err(b, `line ${w.line}: a walk for ${w.id}, which is not a check of this story`);
+        }
         // The Designer reviews a drawn story before its owner does. A review names the STYLE.md commit it judged
         // against, so a rule added later is easy to tell from one the review missed.
         const reviews = readDesignReviews(kitDir, slug);
@@ -1306,7 +1372,7 @@ export function validate(kitDir) {
         const say = [
           `${slug}: ${story.held.length === 1 ? "1 check is" : `${story.held.length} checks are`} ${done ? "marked done and " : ""}not proven:`,
           ...story.held.map((id) => `  ${id}  ${record.proofs.get(id).why}`),
-          `Fix them and run ${verifySkill()} ${slug}.`,
+          `Fix them and run node kit/verify.mjs ${slug}.`,
           story.toBuild.length ? `Still to build: ${story.toBuild.join(", ")}.` : "",
           failing ? "" : story.lenient,
           prList(brief?.prs).length && unseen(facts) ? `Merges can't be seen here, so no story is excused for having merged before proof: require.${facts.top ? " Check out with fetch-depth: 0." : ""}` : "",
@@ -1321,7 +1387,9 @@ export function validate(kitDir) {
   if (proof) {
     const unproven = [...proof.proofs].filter(([, p]) => p.state === "unproven");
     const failed = [...proof.proofs].filter(([, p]) => p.state === "failed").map(([id]) => id);
-    if (unproven.length) notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done and not proven.\n       Run ${verifySkill()} <story> to prove them, story by story.`);
+    if (unproven.length) notes.push(`proof: ${unproven.length === 1 ? "1 check is" : `${unproven.length} checks are`} marked done and not proven.\n       Run node kit/verify.mjs <story> to prove them, story by story.`);
+    const unmarked = [...proof.proofs].filter(([, p]) => p.passed).map(([id]) => id);
+    if (unmarked.length) warnings.push(`stories/checks.md: ${unmarked.join(", ")} passed and ${unmarked.length === 1 ? "is" : "are"} not marked done, so ${unmarked.length === 1 ? "it reads" : "they read"} as still to build.\n    Run node kit/verify.mjs <story> again: a pass marks a check done.`);
     if (failed.length) notes.push(`proof: ${failed.length === 1 ? "1 check failed" : `${failed.length} checks failed`}: ${failed.join(", ")}.`);
     if (builtNotProven.length) notes.push(`proof: ${builtNotProven.length === 1 ? "1 story" : `${builtNotProven.length} stories`} built, not proven: ${builtNotProven.join(", ")}.`);
   }
@@ -1362,20 +1430,24 @@ export function report({ errors, warnings, notes = [] }) {
 // Widens checks.md to six columns when it has four (the header and divider only; other rows read their new cells
 // as empty). A pass needs a test or a screenshot that is there. A pull request number or another file may stand
 // beside it, never alone.
-export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", date = new Date().toISOString().slice(0, 10) } = {}) {
+// ran and standIns are verify.mjs's to say: a typed result never carries them.
+export function recordVerified(kitDir, id, { result, evidence = "", by = "agent", ran = false, standIns = [], date = new Date().toISOString().slice(0, 10) } = {}) {
   if (!["pass", "fail"].includes(result)) throw new Error(`result must be pass or fail, not "${result}"`);
   const file = join(kitDir, "stories", "checks.md");
   if (!existsSync(file)) throw new Error("stories/checks.md is missing");
   if (result === "pass") {
     const items = parseEvidence(evidence).filter((e) => e.kind !== "pr");
-    if (!items.some((e) => ["test", "shot"].includes(e.kind))) throw new Error(`${id}: a pass names its evidence, a test or a screenshot; nothing was recorded`);
+    if (!items.some((e) => PROVES.includes(e.kind))) throw new Error(`${id}: a pass names its evidence, a test, a walk or a screenshot; nothing was recorded`);
     const facts = gitFacts(kitDir);
-    const bad = items.map((e) => evidenceFound(e, kitDir, facts)).find((e) => !e.ok);
+    const slug = readChecks(kitDir).get(id)?.flow?.replace(/^flow-/, "");
+    const bad = items.map((e) => evidenceFound(e, kitDir, facts, { slug, id, ran })).find((e) => !e.ok);
     if (bad) throw new Error(`${id}: ${bad.why}; nothing was recorded`);
   }
   const esc = (v) => String(v).replace(/\|/g, "\\|");
+  const how = ran ? ` · ran${standIns.length ? `, stand-ins: ${standIns.map((x) => x.replace(/[,·|\s]+/g, " ").trim()).join(", ")}` : ""}` : "";
   let found = false;
-  const out = readFileSync(file, "utf8").split("\n").map((line) => {
+  const before = readFileSync(file, "utf8"), eol = before.includes("\r\n") ? "\r\n" : "\n";
+  const out = before.split(/\r?\n/).map((line) => {
     if (!line.trim().startsWith("|")) return line;
     const c = cells(line);
     const inner = c.slice(1, c[c.length - 1] === "" ? -1 : undefined);
@@ -1385,11 +1457,11 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
     found = true;
     const keep = line.split(/(?<!\\)\|/).slice(1, 5).map((x) => x.trim());
     if (result === "pass") keep[2] = "done";
-    return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} by ${by} |`;
+    return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} by ${by}${how} |`;
   });
   if (!found) throw new Error(`${id} is not in stories/checks.md`);
-  writeFileSync(file, out.join("\n"));
-  return `${result} ${date} by ${by}${result === "pass" ? " · marked done" : ""}`;
+  writeFileSync(file, out.join(eol));
+  return `${result} ${date} by ${by}${how}${result === "pass" ? " · marked done" : ""}`;
 }
 
 // Engine tests (Kitflow-game). Evidence "tests/inventory_test.gd › stacks merge up to 20" names a test that the
@@ -1406,6 +1478,32 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
 // verifyTests runs every such test of one story's checks and records pass or fail for each check. A check whose
 // evidence holds anything else is left for the agent (screenshots are looked at, not run). Without the runner,
 // nothing is recorded and the checks stay as they are: unproven, never failed.
+function runEngineTest(runner, e, cmd, run = spawnSync) {
+  if (cmd.noTest) return { ok: false, why: cmd.noTest };
+  const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000, ...(cmd.env ? { env: cmd.env } : {}) });
+  const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+  const crashed = runner.crashed?.(said, e) ?? false;
+  if (r.status === 0 && !crashed) return { ok: true };
+  return { ok: false, why: r.status !== 0 ? `exit ${r.status}` : typeof crashed === "string" ? crashed : "script error", lines: said.split("\n").filter((l) => /FAIL|ERROR|passed|failed/.test(l)).slice(0, 8) };
+}
+
+// The same for verify.mjs, one test at a time: answers { ok: true }, { ok: false, why } or { missing: true, why }.
+export function engineTest(kitDir, runner, brief) {
+  let ready = null;
+  return (e) => {
+    const cmd = runner.command(kitDir, e, brief);
+    if (ready === null) {
+      ready = "";
+      if (cmd.tool?.installed === false || !runner.available(cmd.bin)) ready = `${cmd.tool?.installed === false ? cmd.tool.name : cmd.bin} not found; run it on a machine with ${runner.label}`;
+      else try { runner.prepare?.(kitDir, brief, spawnSync, cmd.bin); } catch (x) { ready = x.message; }
+    }
+    if (ready) return { missing: true, why: ready };
+    if (cmd.ambiguous?.length) return { missing: true, why: `${cmd.func} would also run ${cmd.ambiguous.join(", ")}; ${runner.ambiguousFix}` };
+    const r = runEngineTest(runner, e, cmd);
+    return r.ok ? r : { ok: false, why: [r.why, r.lines?.find((l) => /FAIL|ERROR/.test(l))?.trim()].filter(Boolean).join(": ") };
+  };
+}
+
 export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSync, log = console.log } = {}) {
   const rows = [...readChecks(kitDir).entries()].filter(([, c]) => c.flow === `flow-${slug}`);
   if (!rows.length) return { ran: 0, skipped: [], error: `no checks in stories/checks.md for flow-${slug}` };
@@ -1435,14 +1533,11 @@ export function verifyTests(kitDir, slug, runner, { by = "agent", run = spawnSyn
       continue;
     }
     const pass = cmds.every(({ e, cmd }) => {
-      if (cmd.noTest) { log(`${t.id}  ${e.label}: ${cmd.noTest}`); return false; }
-      const r = run(cmd.bin, cmd.args, { encoding: "utf8", timeout: 120000, ...(cmd.env ? { env: cmd.env } : {}) });
-      const said = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
-      const crashed = runner.crashed?.(said, e) ?? false;
-      if (r.status !== 0 || crashed) log(`${t.id}  ${e.label}: ${r.status !== 0 ? `exit ${r.status}` : typeof crashed === "string" ? crashed : "script error"}\n${said.split("\n").filter((l) => /FAIL|ERROR|passed|failed/.test(l)).slice(0, 8).join("\n")}`);
-      return r.status === 0 && !crashed;
+      const r = runEngineTest(runner, e, cmd, run);
+      if (!r.ok) log(`${t.id}  ${e.label}: ${r.why}${r.lines?.length ? `\n${r.lines.join("\n")}` : ""}`);
+      return r.ok;
     });
-    const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by });
+    const verified = recordVerified(kitDir, t.id, { result: pass ? "pass" : "fail", evidence: t.c.evidence, by, ran: true });
     log(`${t.id}  ${verified}`);
     results.push({ id: t.id, pass });
   }
@@ -1493,14 +1588,17 @@ const script = fileURLToPath(import.meta.url);
 const isMain = process.argv[1] && existsSync(process.argv[1]) && realpathSync(script) === realpathSync(process.argv[1]);
 if (isMain && process.argv[2] === "--record") {
   // node kit/validate.mjs --record <ID> pass|fail "<evidence>" [--by <who>]
+  // For a picture somebody looked at, a fail, or a test whose runner Kitflow doesn't know: any other pass is run.
   const { id, opts, sha } = recordArgs(process.argv.slice(3));
-  try {
+  import("./verify.mjs").then(async ({ typedPassRefused }) => {
+    const no = opts.result === "pass" ? await typedPassRefused(dirname(script), id, opts.evidence) : "";
+    if (no) throw new Error(no);
     console.log(`${id}  ${recordVerified(dirname(script), id, opts)}`);
     if (sha) console.log("--sha isn't needed: proof names no commit, so it was ignored");
-  } catch (e) {
+  }).catch((e) => {
     console.log(`ERROR ${e.message}`);
     process.exit(1);
-  }
+  });
 } else if (isMain && /^--verify(?:-[\w-]+)?$/.test(process.argv[2] ?? "")) {
   // node kit/validate.mjs --verify <slug> [--by <who>]: run the story's engine tests and record each check.
   // Exit codes: see verifyExitCode.

@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-proof-"));
   copyRelay(dir);
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs", "walk.mjs", "verify.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -71,7 +71,7 @@ function evidenceFiles(dir) {
   mkdirSync(join(dir, "tests"), { recursive: true });
   writeFileSync(join(dir, "tests/keys.test.mjs"), 'test("keys list shows label and prefix", () => {});\n');
   mkdirSync(join(dir, "shots"), { recursive: true });
-  writeFileSync(join(dir, "shots/L6.3.png"), "png");
+  writeFileSync(join(dir, "shots/L6.3.png"), "\x89PNG", "latin1");
 }
 
 const data = (dir) => JSON.parse(readFileSync(join(dir, "index.html"), "utf8").match(/<script type="application\/json" id="sb-data">([\s\S]*?)<\/script>/)[1].replace(/\\u003c/g, "<"));
@@ -132,9 +132,9 @@ test("a proof chip opens to its evidence, the result, the date and who ran it, a
   const checks = view(readFileSync(join(dir, "index.html"), "utf8"), "checks");
   const row = rowOf(checks.split('data-by="status"')[0], "L6.3");
   assert.match(row, /<button type="button" class="sb-proof proven" data-ev="L6\.3" aria-expanded="false" aria-controls="ev-L6\.3"/);
-  assert.match(row, /<div class="sb-ev" id="ev-L6\.3" hidden>.*shots\/L6\.3\.png.*<span>pass · Dec 1 · by agent<\/span>/);
+  assert.match(row, /<div class="sb-ev" id="ev-L6\.3" hidden>.*shots\/L6\.3\.png.*<span>pass · Dec 1 · looked at by agent<\/span>/);
   // Unproven says why; the table header names the column Proof.
-  assert.match(rowOf(checks, "L6.2"), /class="sb-proof unproven"[\s\S]*no evidence named; add a screenshot or a test/);
+  assert.match(rowOf(checks, "L6.2"), /class="sb-proof unproven"[\s\S]*no evidence named; add a test, a walk or a screenshot/);
   assert.match(rowOf(checks, "L6.5"), /failed on 2026-12-01/);
   assert.match(checks, /<th>Proof<\/th>/);
   // The chip toggles its evidence.
@@ -146,15 +146,15 @@ test("a story says how much is proven in one sentence, and its page chips take t
   const { dir } = provenKit();
   build(dir);
   const s = data(dir).stories.find((x) => x.slug === "local-api");
-  assert.equal(s.proof.sentence, "2 of 5 proven · 1 unproven · 1 failed · 1 not started");
+  assert.equal(s.proof.sentence, "2 of 5 proven (1 by picture, 1 typed) · 1 unproven · 1 failed · 1 not started");
   const checks = view(readFileSync(join(dir, "index.html"), "utf8"), "checks");
-  assert.match(checks, /<span class="sb-meta">2 of 5 proven · 1 unproven · 1 failed · 1 not started<\/span>/);
+  assert.match(checks, /<span class="sb-meta">2 of 5 proven \(1 by picture, 1 typed\) · 1 unproven · 1 failed · 1 not started<\/span>/);
   const page = readFileSync(join(dir, "flow-local-api.html"), "utf8");
   assert.match(page, /data-check="L6\.1" data-proof="proven"/);
   assert.match(page, /data-check="L6\.2" data-proof="unproven" title="unproven: no evidence named/);
   assert.match(page, /data-check="L6\.5" data-proof="failed"/);
   assert.match(page, /\/\* kitflow-proof \*\//);
-  assert.match(readFileSync(join(dir, "stories/local-api.md"), "utf8"), /^Proof: 2 of 5 proven · 1 unproven · 1 failed · 1 not started$/m);
+  assert.match(readFileSync(join(dir, "stories/local-api.md"), "utf8"), /^Proof: 2 of 5 proven \(1 by picture, 1 typed\) · 1 unproven · 1 failed · 1 not started$/m);
   rmSync(dir, { recursive: true });
 });
 
@@ -208,7 +208,7 @@ test("recording a pass writes the evidence, result, date and who ran it, needs n
   // A pull request number may stand beside evidence, never in place of it.
   r = record("L6.2", "pass", "PR #5");
   assert.equal(r.status, 1);
-  assert.match(out(r), /a pass names its evidence, a test or a screenshot; nothing was recorded/);
+  assert.match(out(r), /a pass names its evidence, a test, a walk or a screenshot; nothing was recorded/);
   assert.equal(record("L6.2", "pass", "PR #5 · shots/L6.3.png").status, 0);
   // An unknown check is refused.
   assert.equal(record("L9.9", "pass", "shots/L6.3.png").status, 1);
@@ -221,7 +221,7 @@ test("after upgrading, existing done rows read grey unproven and the build print
   const r = build(dir);
   assert.equal(r.status, 0, out(r));
   const text = out(r);
-  assert.match(text, /^proof: 5 checks are marked done and not proven\.\n {7}Run kitflow:verify <story> to prove them, story by story\.$/m);
+  assert.match(text, /^proof: 5 checks are marked done and not proven\.\n {7}Run node kit\/verify\.mjs <story> to prove them, story by story\.$/m);
   assert.doesNotMatch(text, /^warn .*(?:unproven|evidence)/m, "no warning per check");
   const html = readFileSync(join(dir, "index.html"), "utf8");
   assert.match(rowOf(view(html, "checks"), "L4.1"), /class="sb-proof unproven"/);
@@ -234,7 +234,7 @@ test("under require, a check marked done and not proven fails the build before t
   proof(dir, "require");
   commit(dir, "proof: require", "2025-12-01T12:00:00Z");
   // PR #5 is still open. What is still to build is named and never fails the build.
-  const error = /ERROR local-api: 2 checks are marked done and not proven:\n {4} {2}L6\.2 {2}no evidence named; add a screenshot or a test\n {4} {2}L6\.5 {2}failed on 2026-12-01\n {4}Fix them and run kitflow:verify local-api\.\n {4}Still to build: L6\.6\.\n/;
+  const error = /ERROR local-api: 2 checks are marked done and not proven:\n {4} {2}L6\.2 {2}no evidence named; add a test, a walk or a screenshot\n {4} {2}L6\.5 {2}failed on 2026-12-01\n {4}Fix them and run node kit\/verify\.mjs local-api\.\n {4}Still to build: L6\.6\.\n/;
   let r = build(dir);
   assert.equal(r.status, 1, out(r));
   assert.match(out(r), error);
@@ -313,7 +313,7 @@ test("a story built across several pull requests stays in development until its 
   let r = build(dir);
   assert.equal(r.status, 0, out(r));
   assert.equal(story(dir).status, "in development");
-  assert.equal(story(dir).proof.sentence, "4 of 5 proven · 1 not started");
+  assert.equal(story(dir).proof.sentence, "4 of 5 proven (3 by picture, 1 typed) · 1 not started");
   assert.match(home(dir), /Being built[\s\S]*4 of 5 proven · PRs #5 merged, #6 open/);
   assert.match(readFileSync(join(dir, "flow-local-api.html"), "utf8"), /PRs #5 merged, #6 open/);
   // An old check that rests on a pull request number alone waits until that one merges, and never fails the build.

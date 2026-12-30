@@ -36,7 +36,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
 4. **Write the story brief** in the shape below.
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
    - **3 to 9 screens;** the build warns about fewer or more. Split a longer story in two. For a shorter one, add the moments around it (where the person starts, what they see after) before the gate, not after.
-   - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify.
+   - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify. Where a person does something, it says what happens then ("Save adds the note to the list"), not that a button is there.
 5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. The brief is in the storybook as soon as it is written (`node kit/build.mjs`): under Needs you, marked "brief, no screens yet", opening to the brief. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the screens. The gate is shared with every Kitflow interview: `../../references/approval-gate.md`. The approval is what the user says: the brief shares one pull request with the drawing and the code, so it never needs a merge of its own.
 
 ## Story brief shape
@@ -72,6 +72,7 @@ Starts from: <screen> › <control>             # where the person is before ste
 ## Data model         (when stores_data: yes) the things and how they link, in the screens' words; new tables and columns go in kit/src/model/<area>.md with `New in:` or `Changed in: <slug> (<check>)`
 ## Code hygiene       (blueprint/delta) files added, changed, removed; migration; tests
 ## Follows            (optional) earlier decisions, by number: - D-12, or - changes D-9: <what>, with a question under Open
+## Walks              (when the code is built) one line per check, pressed in the real app: - L9.1: press "Export" > see "room.md" (kitflow:verify has the words)
 ## Connects to        (optional) other links: - <changes | relates | conflicts> flow-<slug> [(D-n)]: why
 ## Modules            (blueprint/delta only: decisions, architecture, contract, review, edges)
 ## Left out

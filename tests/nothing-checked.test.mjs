@@ -32,6 +32,7 @@ const COMMANDS = {
   "build.mjs": { kit: true },
   "validate.mjs": { kit: true },
   "ask.mjs": { kit: true },
+  "verify.mjs": { kit: true },
   "drift.mjs": { kit: true },
   "capture.mjs": { kit: true },
   "scan.mjs": { file: join(gameAssets, "scan.mjs"), args: (dir) => [join(dir, "game")] },

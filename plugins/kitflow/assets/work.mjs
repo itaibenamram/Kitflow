@@ -4,7 +4,8 @@
 // stories/<slug>.md, which the build writes.
 // Copied from the plugin, don't edit.
 import { closest } from "./search.mjs";
-import { SETTLED, verifySkill } from "./validate.mjs";
+import { SETTLED } from "./validate.mjs";
+import { readWalks } from "./walk.mjs";
 
 const WIDTH = 116;
 const KINDS = ["fix", "prove", "build"];
@@ -71,12 +72,13 @@ function find(index, args) {
 }
 
 // A story's checks, each once, with what is left to do on it and why.
-function checksOf(story, index) {
+function checksOf(story, { index, kitDir }) {
+  const walks = new Map(readWalks(kitDir, story.slug).map((w) => [w.id, w.text]));
   const words = new Map(index.checks.map((c) => [c.id, c]));
   const seen = new Set();
   return story.steps.flatMap((x) => x.checks.map((id) => {
     const kind = kindOf(story, id);
-    return { id, step: x.num, check: words.get(id)?.check ?? "", left: settled(story) && kind !== "proven" ? kind : null, why: why(words.get(id)) };
+    return { id, step: x.num, check: words.get(id)?.check ?? "", left: settled(story) && kind !== "proven" ? kind : null, why: why(words.get(id)), ...(walks.has(id) ? { walk: walks.get(id) } : {}) };
   })).filter((c) => !seen.has(c.id) && seen.add(c.id));
 }
 
@@ -100,16 +102,16 @@ const page = (story, at) => `${under(at, "stories")}/${story.slug}${story.brief 
 function whatToDo(story, checks, at, good) {
   const file = `${under(at, "stories")}/${story.slug}.brief.md`;
   const whole = `The whole story: ${page(story, at)}`;
-  const verify = `${verifySkill()} ${story.slug}`;
+  const verify = `node kit/verify.mjs ${story.slug}`;
   const { fix, prove, build } = story.left;
-  if (fix.length) return `fix ${fix[0]}, then run it again with ${verify}`;
+  if (fix.length) return `fix ${fix[0]}, then ${verify} ${fix.join(" ")}`;
   if (story.brief) return `draw its screens from ${file}`;
   if (prove.length) {
     const c = checks.find((x) => x.id === prove[0]);
-    return `${/no evidence|does not exist|has no test/.test(c.why) ? `find or write the test for ${c.id}, then ` : ""}prove ${prove.length === 1 ? "it" : "them"} with ${verify}${build.length ? `; then build ${build[0]}. ${whole}` : ""}`;
+    return `${/does not exist|has no test/.test(c.why) || (/no evidence/.test(c.why) && !c.walk) ? `write a test with (${c.id}) in its title, or its walk, then ` : ""}prove ${prove.length === 1 ? "it" : "them"} with ${verify}${build.length ? `; then build ${build[0]}. ${whole}` : ""}`;
   }
   if (build.length && maybeBuilt(story)) return `look in the code first: its pull requests merged, so ${idRange(build)} may be built and never marked. ${whole}`;
-  if (build.length) return story.prs.length || story.noPr === false ? `build ${build[0]}. ${whole}` : `when the code starts, add its pull request to prs in ${file} (prs: none without pull requests). ${whole}`;
+  if (build.length) return story.prs.length || story.noPr === false ? `build ${build[0]}, then prove it: ${verify} ${build[0]}. ${whole}` : `when the code starts, add its pull request to prs in ${file} (prs: none without pull requests). ${whole}`;
   return lastThing(story, file, good);
 }
 
@@ -159,8 +161,8 @@ function allAnswer(index) {
   };
 }
 
-function oneAnswer(story, { index, at }) {
-  const checks = checksOf(story, index);
+function oneAnswer(story, { index, at, kitDir }) {
+  const checks = checksOf(story, { index, kitDir });
   const json = { story: story.slug, status: story.status, prs: story.prs, checks };
   if (!settled(story)) return { ok: true, answer: `${capital(stands(story))}, so nothing to build yet: it waits for the owner`, json, next: `the owner answers and approves. The whole story: ${page(story, at)}` };
   const left = KINDS.flatMap((k) => checks.filter((c) => c.left === k));
@@ -171,7 +173,7 @@ function oneAnswer(story, { index, at }) {
     ok: true,
     answer: `${capital(amount(story, proved(index)))}. ${capital(stands(story))}${mergeUnsure(story, index) ? `. ${UNSURE}` : ""}`,
     rows: [
-      ...left.map((c) => [...fill(`${c.left.padEnd(7)}${c.id.padEnd(id)}  step ${String(c.step).padEnd(step)}  `, c.check), ...(c.left !== "build" && c.why ? fill(pad, c.why) : [])]),
+      ...left.map((c) => [...fill(`${c.left.padEnd(7)}${c.id.padEnd(id)}  step ${String(c.step).padEnd(step)}  `, c.check), ...(c.walk ? fill(`${pad}walk: `, c.walk) : []), ...(c.left !== "build" && c.why ? fill(pad, c.why) : [])]),
       ...(left.length && proven.length ? [[`${proved(index).padEnd(6)} ${idRange(proven)}`]] : []),
     ],
     json,
