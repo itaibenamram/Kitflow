@@ -47,7 +47,7 @@ kit/
   fonts/               the app's font files, when the kit is linked to its font; a kit with fonts of its own keeps them here too
   src/kit.html         kit source        → kit/kit.html
   src/flow-*.html      story sources     → kit/flow-*.html
-  project.mjs          optional, yours: changes a page before Kitflow reads it, and adds your own checks
+  project.mjs          optional, yours: changes a page before Kitflow reads it, adds your own checks, runs your tests your way
   schema.mjs           optional, yours: reads a schema that the schema: line can't
   src/model/<area>.md  optional: plain names for tables, and the tables stories plan
   src/screens/*.vN.html  the app's full screens, which stories start from → kit/screen-*.html
@@ -83,9 +83,13 @@ Open `kit/index.html` for the story of the app: one calm shell with one bar and 
 export function page(source, { name, slug, type }) { return source; }
 // Your own checks, printed with Kitflow's. They add errors and warnings, and can't take one away.
 export function check({ pages, stories, checks, decisions, tables }) { return { errors: [], warnings: [] }; }
+// For node kit/verify.mjs: your tests' results (null for one Kitflow runs itself), your app, and a signed-in page.
+export async function runTests(tests, { root }) { return tests.map(({ file, name }) => ({ state: "pass", why: "" })); }
+export async function startApp({ root }) { return { url: "http://localhost:3000", stop() {} }; }
+export async function signIn(page, { app }) { await page.goto(`${app}/login`); }
 ```
 
-Both are optional. The build, the checks, `ask.mjs` and the screenshots all read a page through `page`, and what it returns has to pass every rule. `check` may be async. Its facts are plain: `pages` `{ name, html }`, `stories` `{ slug, title, number, status, version, steps: [{ number, title, checks }] }`, `checks` `{ id, check, status, story }`, `decisions` `{ id, decision, story }`, `tables` `{ name, built, columns }`. An update never touches the file, and a mistake in it stops the build with its name. Something that has to run before or after the build goes in your own command around `node kit/build.mjs`.
+All are optional. The build, the checks, `ask.mjs` and the screenshots all read a page through `page`, and what it returns has to pass every rule. `check` may be async. Its facts are plain: `pages` `{ name, html }`, `stories` `{ slug, title, number, status, version, steps: [{ number, title, checks }] }`, `checks` `{ id, check, status, story }`, `decisions` `{ id, decision, story }`, `tables` `{ name, built, columns }`. An update never touches the file, and a mistake in it stops the build with its name. Something that has to run before or after the build goes in your own command around `node kit/build.mjs`.
 
 **Links to outside.** Pages are self-contained, so a link to another site fails the build. `outside_links: [https://example.com/tool]` in `kit/kit.brief.md` lists the exact addresses a page may link to. Images, styles and scripts from outside always fail.
 
@@ -123,11 +127,13 @@ Run `node kit/build.mjs` to rebuild and check everything. It fails on outside li
 
 **Full screens, written once.** A story shows the whole screen in every step that has one, and an agent writes only what changed. The app's screens live in `kit/src/screens/<name>.v<N>.html`, for desktop and phone; a step says `<kit-screen use="room@1">` and fills the places that differ, and markup used twice is a named `<kit-piece>`. The build puts the full pages together, so they stay plain HTML. It fails on a step with no screen, a frame that isn't one of the app's screens, and a class the kit doesn't have, unless the step gives a reason, which the owner reads in the caption. An approved story keeps the screen version it was approved with; when a story ships, the agent brings the screens up to date for the next one. The storybook lists every screen with the stories drawn with it. On a phone a story page fits the screen: phone frames shrink to fit, and a desktop frame keeps its layout and pans inside its own box. Stories approved before this are counted in one line until their next version.
 
-**Proof you can believe.** An agent proves a story with one command: `node kit/verify.mjs <story>` runs each check's test with the project's own runner (Vitest, Jest, Playwright, `node:test`, a game's engine, or any other named in the brief) and records only what it saw run and pass, in the same pull request as the code. A test needs only the check's ID in its title. It answers in one line per check, with what went wrong and the command to run next. For anything a person does on screen, a **walk** in the story's brief presses the real app: `- H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"`. It passes only when it ends on words that weren't there before, so a button that does nothing fails. Nobody types a pass for something that can run.
+**Proof you can believe.** An agent proves a story with one command: `node kit/verify.mjs <story>` runs each check's test the way the project runs its tests and records only what it saw, in the same pull request as the code. A test needs only the check's ID in its title. It answers in one line per check, with what went wrong and the command to run next. For anything a person does on screen, a **walk** in the story's brief presses the real app: `- H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"`. It passes only when it ends on words that weren't there before, so a button that does nothing fails. Nobody types a pass for something that can run.
 
 A check is *proven* when its evidence exists and its last run passed; marked done without that it reads grey *unproven*, and a failed one is the only red. A proven check says how when it is less than a real run: on *stand-ins* (part of the app was replaced), by *picture* (somebody looked at a screenshot, which shows looks only), or *typed* (nothing was run, as in every record before 0.45). Each story counts them in one sentence: "4 of 6 proven (1 on stand-ins) · 1 unproven · 1 failed". What Kitflow can't judge is whether a test is a good one, so the story reviewer reads them.
 
 Set `proof:` in `kit/kit.brief.md`: `show` (the default) shows all this and prints one summary line; `require` also fails the build while a check marked done is unproven or any check failed, before the merge as well as after; checks still to build never fail it, and unproven checks only warn in a story that names no pull request yet or merged before you turned it on. A failed check always fails it, and `prs: none` is held like any other story. `off` is the storybook without proof. Rows written by older versions still count, with their commit or without the two columns.
+
+**In any repository.** Vitest, Jest, Playwright, `node:test` and game engines need nothing. For any other language, or a test script of your own, one line in `kit/kit.brief.md` says how: `verify: { test: "pytest {file} -k {name} --junitxml={report}" }`, or `test_py`, `test_go` and so on for one kind of file. Kitflow reads the JUnit report, which nearly every test tool can write, so it knows which test ran. What a line can't say goes in `kit/project.mjs`: `runTests`, `startApp`, `signIn`. `node kit/verify.mjs --setup` prints what it can run here, your own scripts and the line that is missing.
 
 **In CI,** `node kit/verify.mjs --all` runs every proven check again, records nothing, and fails when one no longer passes. Walks need the app: `--app http://localhost:3000`, or `verify: { app: http://localhost:3000, start: npm run dev }` in `kit/kit.brief.md`, and Kitflow starts and stops it.
 

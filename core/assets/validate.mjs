@@ -249,14 +249,17 @@ export function readDecisions(kitDir) {
 
 export const problemText =(p) => `row ${p.id} has ${p.cells} cells, expected ${p.expected}. A "|" in the text splits the row; write it as \\|. The storybook still shows the row, with the extra text joined back in.`;
 
-// Frontmatter: scalars, [a, b] lists and { key: value } maps (a value may be a list) on one line. Comments after " #" are dropped.
+// Frontmatter: scalars, [a, b] lists and { key: value } maps (a value may be a list) on one line, or a map with its keys indented
+// under it. A value in double quotes may hold commas and braces. Comments after " #" are dropped.
 function parseValue(raw) {
   const value = raw.trim().replace(/^(["'])(.*)\1$/, "$2");
   if (/^\[.*\]$/.test(value)) return value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean);
-  if (/^\{.*\}$/.test(value))
-    return Object.fromEntries(
-      value.slice(1, -1).split(/,(?![^[]*\])/).map((pair) => pair.split(":")).filter((kv) => kv.length >= 2).map(([k, ...v]) => [k.trim(), parseValue(v.join(":"))]),
-    );
+  if (/^\{.*\}$/.test(value)) {
+    const quoted = [];
+    const bare = value.slice(1, -1).replace(/(:\s*)"((?:[^"\\]|\\.)*)"(?=\s*(?:,|$))/g, (_, colon, v) => `${colon}\0${quoted.push(v.replace(/\\(["\\])/g, "$1")) - 1}\0`);
+    const read = (v) => { const q = v.trim().match(/^\0(\d+)\0$/); return q ? quoted[q[1]] : parseValue(v); };
+    return Object.fromEntries(bare.split(/,(?![^[]*\])/).map((pair) => pair.split(":")).filter((kv) => kv.length >= 2).map(([k, ...v]) => [k.trim(), read(v.join(":"))]));
+  }
   return value;
 }
 
@@ -265,9 +268,12 @@ export function frontmatter(file) {
   const head = (readFileSync(file, "utf8").match(/^\uFEFF?\s*---\r?\n([\s\S]*?)\r?\n---/) || [])[1];
   if (!head) return {};
   const out = {};
+  let key = "";
   for (const line of head.split(/\r?\n/)) {
-    const m = line.match(/^([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
-    if (m) out[m[1].toLowerCase()] = parseValue(m[2]);
+    const m = line.match(/^(\s*)([a-z_]+):\s*(.*?)\s*(?:\s#.*)?$/i);
+    if (!m) continue;
+    if (!m[1]) { key = m[2].toLowerCase(); out[key] = parseValue(m[3]); }
+    else if (key && (out[key] === "" || out[key]?.constructor === Object)) out[key] = { ...(out[key] || {}), [m[2]]: parseValue(m[3]) };
   }
   return out;
 }
@@ -673,7 +679,12 @@ function isPicture(file) {
 
 // A test that is switched off, up to the end of its title.
 const OFF = /\b(?:(?:test|it|describe)\.(?:skip|todo|fixme)|x(?:it|test|describe))\(\s*(?:(["'`])(?:\\.|(?!\1)[^\\])*\1)?/g;
-function evidenceFound(e, kitDir, facts, { slug, id, ran = false } = {}) {
+export const ID = /^[A-Z]+\d+\.\d+$/;
+// A check's ID as a test's name holds it: H11.7, or h11_7 and TestH11_7 where a dot can't stand. "H1.1" isn't in "H1.10".
+export const idIn = (id) => { const at = id.replace(".", "[._]"); return new RegExp(`(?<![0-9A-Z])${at}(?![0-9])|(?<![0-9A-Za-z])${at.toLowerCase()}(?![0-9])`); };
+export const uncommented = (src) => src.replace(/^\s*(?:\/\/|\*|\/\*|#(?!\[)).*$/gm, "");
+
+export function evidenceFound(e, kitDir, facts, { slug, id, ran = false } = {}) {
   if (e.kind === "pr") return isMerged(facts, e.pr) ? { ok: true } : { ok: false, why: `PR #${e.pr} is not merged here` };
   if (e.kind === "walk") {
     const walk = slug && readWalks(kitDir, slug).find((w) => w.id === id);
@@ -695,9 +706,12 @@ function evidenceFound(e, kitDir, facts, { slug, id, ran = false } = {}) {
   // name tests some other way, only the function counts.
   const inGd = (src) => (typeof brief.verify === "object" ? written(src.replace(/^[ \t]*#.*$/gm, "")) : [...src.matchAll(/^[ \t]*func\s+(test_\w+)\s*\(/gm)].some((m) => m[1] === func));
   const named = /\.gd$/i.test(e.file) ? inGd : written;
-  // A test that Kitflow ran may have a name the file never spells out (test.each), so only its being off counts.
   const src = readFileSync(file, "utf8");
-  if (!named(src) && (!ran || has(src))) return { ok: false, why: `${e.file} has no test named "${e.name}"${has(src) ? " that is switched on" : ""}` };
+  // "tests/a.test.ts › H11.7": every test there with that check's ID in its name, or h11_7 where a dot can't stand.
+  if (ID.test(e.name)) return idIn(e.name).test(uncommented(live(src))) ? { ok: true } : { ok: false, why: `${e.file} has no test with ${e.name} in its name` };
+  // One that ran may have a name its file never spells out, when the file makes it (test.each), so only its being off counts.
+  const made = ran && /\.(?:each|for)\b|\$\{|parametrize|\bfor\b/.test(src);
+  if (!named(src) && (!made || has(src))) return { ok: false, why: `${e.file} has no test named "${e.name}"${has(src) ? " that is switched on" : ""}` };
   return { ok: true };
 }
 
@@ -1432,7 +1446,8 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
   const esc = (v) => String(v).replace(/\|/g, "\\|");
   const how = ran ? ` · ran${standIns.length ? `, stand-ins: ${standIns.map((x) => x.replace(/[,·|\s]+/g, " ").trim()).join(", ")}` : ""}` : "";
   let found = false;
-  const out = readFileSync(file, "utf8").split("\n").map((line) => {
+  const before = readFileSync(file, "utf8"), eol = before.includes("\r\n") ? "\r\n" : "\n";
+  const out = before.split(/\r?\n/).map((line) => {
     if (!line.trim().startsWith("|")) return line;
     const c = cells(line);
     const inner = c.slice(1, c[c.length - 1] === "" ? -1 : undefined);
@@ -1445,7 +1460,7 @@ export function recordVerified(kitDir, id, { result, evidence = "", by = "agent"
     return `| ${keep.join(" | ")} | ${esc(evidence)} | ${result} ${date} by ${by}${how} |`;
   });
   if (!found) throw new Error(`${id} is not in stories/checks.md`);
-  writeFileSync(file, out.join("\n"));
+  writeFileSync(file, out.join(eol));
   return `${result} ${date} by ${by}${how}${result === "pass" ? " · marked done" : ""}`;
 }
 

@@ -60,13 +60,20 @@ Check -> Last run : was last run as
 <tr><td>in development</td><td>A pull request is named, or <span class="mono">prs: none</span>, and a check isn't done or a pull request hasn't merged. Also when everything is proven but no pull request is named: the build asks for its number</td></tr>
 <tr><td>built, not proven</td><td>Every check is done and no named pull request is still open, but a check is unproven or failed</td></tr>
 <tr><td>shipped</td><td>Every check is proven, and every named pull request has merged or the brief says <span class="mono">prs: none</span></td></tr></table>
-<p class="xs mute">Read from top to bottom. A proven check counts as done, whatever its row says. With <span class="mono">proof: off</span>, done is enough to ship.</p>
+<p class="xs mute">Read from top to bottom. With <span class="mono">proof: off</span>, done is enough to ship.</p>
 <pre class="code">Verified := (pass | fail) " " YYYY-MM-DD [" @" sha] " by " who [" · ran" [", stand-ins: " what]]      the sha is ignored
-walk     := press "…" | type "field" "value" | choose "field" "option" | back | reload | see "…" | not see "…", joined by " > "
+walk     := at "/path" | press "…" | type "field" "value" | choose "field" "option" | back | reload | see "…" | not see "…"
+            joined by " &gt; ", and ends on what must be seen
+            press "Remove" in "Dana"   which one, when there are several
+            {new}                      a word made up for this run, so it can't have been there
+            (stand-ins: mail)          at the end: what the running app replaces
+kit.brief.md  verify: { test, test_py, report, app, start, state }      all optional; app is on this machine, or named here
+kit/project.mjs  runTests(tests) · startApp() · signIn(page)            for what a line can't say
 proof(check) :=
   failed     the last run failed
   proven     the last run passed, and every piece of evidence exists
   unproven   marked done, and neither of the above
+  partly, not started   as its row says
 gate (require) := no check marked done is unproven, and no check failed
                   only warns when the story names no pull request, merged before
                   proof was required, or the clone has no history</pre>
@@ -80,7 +87,10 @@ gate (require) := no check marked done is unproven, and no check failed
 <tr><td>A test passed, then the code changed</td><td>The check stays proven until it is run again. <span class="mono">node kit/verify.mjs --all</span> runs every proven check again, on the build server or by hand, and fails when one no longer passes</td></tr>
 <tr><td>A test replaces part of the app</td><td>Kitflow sees the usual ways (<span class="mono">vi.mock</span>, <span class="mono">page.route</span> and the like). For the rest, the test file says so: <span class="mono">// stand-ins: bank feed</span>. It is shown and never stops anything, so nobody gains by hiding it</td></tr>
 <tr><td>A test with nothing in it</td><td>It runs and passes, so Kitflow can't catch it. The reviewer reads the tests</td></tr>
-<tr><td>A test runner Kitflow doesn't know</td><td>The brief names the command: <span class="mono">verify: { test: "pytest {file} -k {name}" }</span>. Without one the result can be typed, and reads typed</td></tr>
+<tr><td>A language or script Kitflow doesn't know</td><td>One line in the brief names the command. Kitflow reads the JUnit report it writes, which nearly every test tool can, or what Go, Rust, Ruby and PHP tools print. If neither says which test ran, nothing is recorded</td></tr>
+<tr><td>Tests in several languages, or a monorepo</td><td><span class="mono">test_py</span>, <span class="mono">test_go</span> and so on, each for its own files. Each JavaScript test runs from its own package</td></tr>
+<tr><td>The app needs a sign-in, or several things started</td><td><span class="mono">signIn</span> and <span class="mono">startApp</span> in <span class="mono">kit/project.mjs</span>, the project's own file that updates never touch</td></tr>
+<tr><td>A test was deleted or switched off after it passed</td><td><span class="mono">--all</span> says so and fails</td></tr>
 <tr><td>The app isn't running, or a runner isn't installed</td><td>Nothing is recorded, and the command says what to start or install</td></tr>
 <tr><td>A pull request's own clone in CI</td><td>GitHub and GitLab say which pull request is being built, so that one counts as open. Other clones without history still take named ones as merged, with the warning</td></tr>
 <tr><td>A merge git can't recognise: a rebase, or a title without its number</td><td>The story stays in development. Write <span class="mono">prs: none</span>, and it ships once every check is proven</td></tr>
@@ -100,7 +110,10 @@ gate (require) := no check marked done is unproven, and no check failed
 core/assets/walk.mjs         (new) reads the walks in a brief, and presses one in the running app
 core/assets/shots.mjs        (changed) new pictures replace old ones only when all are taken; steps not retaken keep theirs
 core/assets/work.mjs         (changed) ask next prints the command to run, and a check's walk
-core/assets/update.mjs       (changed) carries the new scripts; writes kit/.gitattributes when there is none
+core/assets/adapters.mjs     (changed) the project's own runTests, startApp and signIn
+core/assets/update.mjs       (changed) carries the new scripts
+core/assets/build.mjs        (changed) writes kit/.gitattributes when there is none
+core/assets/storybook.mjs    (changed) the proof chip says how, and what was replaced
 core/assets/validate.mjs     (changed) proofOf() says how a check was proven; a test's pass comes from its run
 
 Version 5 changed:
@@ -123,7 +136,7 @@ kit/                         new base screens, storybook.v6 and story.v5, once t
 tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); the designer, sections,
                              screens, chapters and fail-open tests where they name a status</pre>
 <p>Migration: none. <span class="mono">checks.md</span> keeps its shape and no row or brief is rewritten.</p>
-<p>Tests: <span class="mono">tests/run-proof.test.mjs</span> (new) covers what version 6 adds, with real test runners and a small app in a browser. <span class="mono">tests/verify.test.mjs</span> covers the rest, on a made-up project with real git history: one merge, a squash merge, two pull requests, no pull requests and a shallow clone. <span class="mono">tests/smoke.test.mjs</span> opens the chip and the home page in a browser at 1280 and 390 wide. The changed instructions are tried on the same story with two models before they ship.</p>
+<p>Tests: <span class="mono">tests/run-proof.test.mjs</span> (new) covers what version 6 adds, with test runners that answer as the real ones do and a small app in a browser. It was tried on made-up repositories in Python, Go, Ruby, Rust and PHP, and a monorepo with its own script and an app behind a sign-in. <span class="mono">tests/verify.test.mjs</span> covers the rest, on a made-up project with real git history: one merge, a squash merge, two pull requests, no pull requests and a shallow clone. <span class="mono">tests/smoke.test.mjs</span> opens the chip and the home page in a browser at 1280 and 390 wide. The changed instructions are tried on the same story with two models before they ship.</p>
 </section>
 
 <h2 class="sec-hd">Screens</h2>
@@ -139,7 +152,7 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
   <kit-fill slot="title"><b>Checks</b><span class="xs mute">187 of 282 proven</span></kit-fill>
   <kit-fill slot="page"><div class="filters"><span class="fchip on">All <span class="n">282</span></span><span class="fchip">Proven <span class="n">187</span></span><span class="fchip">Unproven <span class="n">38</span></span><span class="fchip">Failed <span class="n">1</span></span><span class="fchip">Not started <span class="n">56</span></span></div><div class="fold"><div class="fh"><svg class="i sm"><use href="#i-down"/></svg>Follow every shekel in and out<span class="say" style="padding-left:21px">3 of 6 proven (1 on stand-ins, 1 by picture) · 1 unproven · 1 failed · 1 not started</span></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.1</span><span class="grow"></span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span></div><p class="sm">The month at a glance shows money in, money out and left over for the chosen month</p><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">1 · Month</a></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.2</span><span class="grow"></span><span class="xs mute">picture</span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span></div><p class="sm">Where the money went opens the movements behind each figure</p><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">2 · Where it went</a></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.3</span><span class="grow"></span><span class="xs mute">stand-ins</span><span class="cst verified"><svg class="i sm"><use href="#i-check"/></svg>proven</span></div><p class="sm">Every movement row shows date, merchant, amount and who paid, and opens the transaction dialog</p><div class="row" style="flex-wrap:wrap"><span class="evid"><svg class="i sm"><use href="#i-check"/></svg>tests/movements.test.ts › opens a row</span><span class="xs mute">pass · Dec 30 · ran by agent on stand-ins: bank feed</span></div><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">3 · Movements</a></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.4</span><span class="grow"></span><span class="xs mute">not started</span></div><p class="sm">The line above the list totals what the filters show</p><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">4 · Filters</a></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.5</span><span class="grow"></span><span class="cst failed">failed</span></div><p class="sm">Filters by person, account and direction combine, and the subtotal matches the list</p><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">4 · Filters</a></div><div class="col pad" style="gap:6px;border-top:1px solid var(--line)"><div class="row"><span class="mono xs mute">H11.6</span><span class="grow"></span><span class="cst">unproven</span></div><p class="sm">Search finds a movement by merchant or memo across the window</p><div class="row" style="flex-wrap:wrap"><span class="evid none">shots/H11.6.png does not exist</span></div><a class="xs" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin:-6px 0 -12px">5 · Search</a></div></div><div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg><span style="flex:1;min-width:0">See every spending category and compare months</span><span class="say" style="padding-left:21px">0 of 8 proven · 8 not started</span></div></div><div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg><span style="flex:1;min-width:0">Manage categories, icons, and display names in Settings</span><span class="say" style="padding-left:21px">0 of 8 proven · 8 unproven</span></div></div><div class="fold shut"><div class="fh"><svg class="i sm"><use href="#i-right"/></svg><span style="flex:1;min-width:0">See what you spent at the same place before</span><span class="say" style="padding-left:21px">3 of 3 proven (3 typed)</span></div></div></kit-fill>
 </kit-screen>
-<div class="cap"><span class="num">1</span><div><h3>See how each check was proven</h3><p>A check that Kitflow ran in the real app just reads proven. The others say how: on stand-ins, when part of the app was replaced; picture, when somebody only looked at a screenshot; typed, when nothing was run. The story counts them in its sentence, and that stays after it ships. Opening a chip shows the evidence and what was replaced. H11.6 names a screenshot that isn't there, so it stays unproven.</p><div class="checks"><span class="check" data-check="K2.1">K2.1 done without existing evidence shows as unproven and counts as not proven everywhere</span><span class="check" data-check="K2.2">K2.2 a proof chip opens to its evidence, result, date and who ran it</span><span class="check" data-check="K2.9">K2.9 evidence that doesn't exist (a test or a screenshot) makes the check unproven</span><span class="check" data-check="K2.18">K2.18 each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first</span><span class="check" data-check="K2.21">K2.21 an empty or broken picture proves nothing</span></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>See how each check was proven</h3><p>A check that Kitflow ran in the real app just reads proven. The others say how: on stand-ins, when part of the app was replaced; picture, when somebody only looked at a screenshot; typed, when nothing was run. The story counts them in its sentence, and that stays after it ships. Opening a chip shows the evidence and what was replaced. H11.6 names a screenshot that isn't there, so it stays unproven.</p><div class="checks"><span class="check" data-check="K2.1">K2.1 done without existing evidence shows as unproven and counts as not proven everywhere</span><span class="check" data-check="K2.2">K2.2 a proof chip opens to its evidence, result, date and who ran it</span><span class="check" data-check="K2.9">K2.9 evidence that doesn't exist (a test, a walk or a screenshot) makes the check unproven</span><span class="check" data-check="K2.18">K2.18 each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first</span><span class="check" data-check="K2.21">K2.21 an empty or broken picture proves nothing</span></div></div></div>
 </section>
 
 <section class="step">
@@ -164,32 +177,36 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
 <div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/verify.mjs money-movements</b>          <span class="xs">on the branch, with the code</span>
 H11.1  <span class="ok">pass</span>     walk
 H11.3  <span class="ok">pass</span>     test, on stand-ins: bank feed
-H11.5  <span class="bad">FAIL</span>     test: expected 1,240 to be 1,204 (tests/filters.test.ts › the subtotal matches the list)
-H11.6  not run  names no test, walk or picture
-2 of 4 passed, 1 failed, 1 not run. H11.2 is proven by picture, so it isn't run
+H11.5  <span class="bad">FAIL</span>     test: expected 1,240 to be 1,204 (tests/filters.test.ts)
+H11.4  not run  names no test, walk or picture
+H11.6  not run  evidence shots/H11.6.png does not exist
+2 of 5 passed, 1 failed, 2 not run. H11.2 has a picture only, so it isn't run
 
 Next: fix H11.5, then node kit/verify.mjs money-movements H11.5
 
+<span class="xs"># any other language, or a script of your own: one line in kit.brief.md</span>
+verify: { test_py: "pytest {file} -k {name} --junitxml={report}" }
+verify: { test: "./scripts/test.sh {file} {name}", report: reports/junit.xml }
+
 <b>$ node kit/validate.mjs --record H11.3 pass "tests/movements.test.ts › opens a row"</b>
 <span class="bad">H11.3: a test is run, not typed: node kit/verify.mjs money-movements H11.3; nothing was recorded</span></pre></div>
-<div class="cap"><span class="num">3</span><div><h3>Run a story's proof with one command</h3><p>Kitflow runs each check's test with the project's own runner, and records only what it saw run and pass. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know.</p><div class="checks"><span class="check" data-check="K2.5">K2.5 recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done</span><span class="check" data-check="K2.17">K2.17 one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed</span></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Run a story's proof with one command</h3><p>Kitflow finds each check's test by the ID in its name, runs it the way the project does, and records what it saw. It knows the usual JavaScript tools and game engines; for anything else, one line in the brief names the project's own command. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know.</p><div class="checks"><span class="check" data-check="K2.5">K2.5 recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done</span><span class="check" data-check="K2.17">K2.17 one command runs a story's tests and records what it saw them do, pass or fail; a pass on a test Kitflow can run can't be typed</span><span class="check" data-check="K2.26">K2.26 the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in its adapter, so any language and any repository works</span></div></div></div>
 </section>
 
 
 <section class="step" data-no-screen="a line in the story's brief, and the command that presses it">
 <div class="surface pad" style="max-width:860px"><pre class="code" style="white-space:pre-wrap"># kit/stories/money-movements.brief.md
 ## Walks
-- H11.1: press "Spending" > press "March" > see "Left over"
-- H11.7: press "Add a note" > type "Note" "Dinner with Dana" > press "Save" > reload > see "Dinner with Dana"</pre>
-<pre class="term" style="margin-top:10px"><b>$ node kit/verify.mjs money-movements --app http://localhost:3000</b>
+- H11.1: press "Spending" > press "March" > see "Left over ₪4,210"
+- H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"</pre>
+<pre class="term" style="margin-top:10px"><b>$ node kit/verify.mjs money-movements H11.1 H11.7 --app http://localhost:3000</b>
 H11.1  <span class="ok">pass</span>     walk
-H11.7  <span class="bad">FAIL</span>     walk: after reload, "Dinner with Dana" never appeared
-                On screen: Spending · March · Money in 21,400 · Money out 14,310 · Add a note
-                Picture: kit/.shots/walks/H11.7.png
-1 of 2 passed, 1 failed
+H11.7  <span class="bad">FAIL</span>     walk: "Dinner kqmov" never appeared after reload. On screen: Spending March Money in 21,400 Money out 14,310 Add a note
+               picture: kit/.shots/walks/H11.7.png
+1 of 2 passed, 1 failed.
 
 Next: fix H11.7, then node kit/verify.mjs money-movements H11.7 --app http://localhost:3000</pre></div>
-<div class="cap"><span class="num">4</span><div><h3>Press the story in the real app</h3><p>The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there when it starts, or it would prove nothing. No test code to write.</p><div class="checks"><span class="check" data-check="K2.19">K2.19 a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start</span></div></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Press the story in the real app</h3><p>The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there just before the last press, or it would prove nothing. If the app needs a sign-in, the project's adapter does it. No test code to write.</p><div class="checks"><span class="check" data-check="K2.19">K2.19 a walk presses the story's path in the running app and passes only on a result that wasn't there just before the last press</span></div></div></div>
 </section>
 
 
@@ -205,8 +222,9 @@ built flow-spending-categories.html (88 KB)
 1 error(s), 0 warning(s)
 
 <b>$ node kit/verify.mjs --all --app http://localhost:3000</b>          <span class="xs">on the build server, before a merge</span>
-H7.2  <span class="bad">FAIL</span>  net-worth: walk: after press "Holdings", "Total" never appeared
-61 of 62 proven checks still pass, 1 doesn't. Nothing was recorded; 40 pictures and typed results can't be run again
+H7.2  <span class="bad">FAIL</span>     net-worth: walk: "Total ₪812,400" never appeared after press "Holdings"
+61 of 62 checks still pass, 1 doesn't. Nothing was recorded; 126 pictures and typed results can't be run again
+
 Next: fix H7.2, then node kit/verify.mjs net-worth H7.2 --app http://localhost:3000</pre></div>
 <div class="cap"><span class="num">5</span><div><h3>Catch unproven work before the merge</h3><p>Under <span class="mono">proof: require</span>, a check marked done must be proven at once. Today the build often notices only after part of a story has merged, and the main branch goes red. Checks still to build are named and never fail the build. A story that names no pull request, or finished before proof was required, only gets a warning. <span class="mono">show</span> only reports, and <span class="mono">off</span> leaves proof out. One more command runs every proven check again, so a later change that breaks an old promise is caught before it merges.</p><div class="checks"><span class="check" data-check="K2.7">K2.7 under require, the build fails while a check marked done is unproven or any check failed, before the merge as well as after; a story that names no pull request or merged before require only warns</span><span class="check" data-check="K2.8">K2.8 proof: off leaves proof out, show only warns, require adds the gate</span><span class="check" data-check="K2.20">K2.20 one command runs every proven check again, records nothing, and fails when one no longer passes</span></div></div></div>
 </section>
@@ -291,6 +309,7 @@ valid · 1 warning(s)
 <table class="tbl"><tr><th>Was (v5)</th><th>Now (v6)</th><th>Why</th></tr>
 <tr><td>A pass is recorded by typing it; the test only has to exist</td><td>A test's pass comes from running it (step 3)</td><td>Issue #96. "This one hurts. so take it seriously" (Itai, 2026-12-30, on a review: "Kitflow can create an illusion of completion"). Reproduced: an empty test, a faked service and an empty picture read 10 of 10 proven, shipped</td></tr>
 <tr><td>Proven looks the same however it was proven</td><td>On stand-ins, by picture and typed are said and counted (step 1)</td><td>A picture of a button doesn't show that it works, and Kitflow told agents to prefer pictures</td></tr>
+<tr><td>Tests had to be run by whoever says they passed, and a new language needed new rules</td><td>One line in the brief, or a function in the project's adapter, says how tests, the app and the sign-in work there (step 3)</td><td>"ensure that the scripts are repo agnostic [...] some repos have their own scripts to run it" (Itai, 2026-12-30)</td></tr>
 <tr><td>Nothing presses the app</td><td>The story's path is pressed in the running app (step 4)</td><td>"it needs to be a meaningful feature that helps repos ship code" (Itai, 2026-12-30)</td></tr>
 <tr><td>A proven check stays proven when its test breaks</td><td>One command runs them all again (step 5). Still no guessing from changed files, so D-12 stands</td><td>Reproduced: a failing test stayed proven</td></tr>
 <tr><td>Review pictures are deleted before new ones are taken; generated pages fill every diff</td><td>Both fixed (step 8)</td><td>The same review, reproduced</td></tr></table>
@@ -298,18 +317,18 @@ valid · 1 warning(s)
 <table class="tbl"><tr><th>Was (v4)</th><th>Now (v5)</th><th>Why</th></tr>
 <tr><td>A pass records the commit it ran on, and that commit must exist (D-15)</td><td>A pass needs a test or screenshot that exists, and no commit (steps 1 and 3)</td><td>The commit only had to exist; it never showed that the test still passes. After a squash merge it is gone</td></tr>
 <tr><td>After the merge, proof is recorded again with <span class="mono">--sha</span> (D-18)</td><td>Recorded once, on the branch, with the code (step 3)</td><td>All five code pull requests of one Sunup story were followed by a second one, only for proof</td></tr>
-<tr><td>An agent writes in development and shipped in the brief</td><td>The build works them out, and adds "built, not proven" (steps 2, 5 and 6)</td><td>Four finished Sunup stories still say approved</td></tr>
-<tr><td>Under require, a story built in parts is checked once a part has merged (D-14, D-23)</td><td>Every check marked done must be proven at once (step 4)</td><td>It should fail in the pull request, not on the main branch</td></tr>
-<tr><td>In a clone without history, proof isn't judged (D-17)</td><td>Proof is read as usual, merges are taken as done, and the gate still only warns (step 7)</td><td>Whether a check is proven no longer needs git</td></tr>
+<tr><td>An agent writes in development and shipped in the brief</td><td>The build works them out, and adds "built, not proven" (steps 2, 6 and 7)</td><td>Four finished Sunup stories still say approved</td></tr>
+<tr><td>Under require, a story built in parts is checked once a part has merged (D-14, D-23)</td><td>Every check marked done must be proven at once (step 5)</td><td>It should fail in the pull request, not on the main branch</td></tr>
+<tr><td>In a clone without history, proof isn't judged (D-17)</td><td>Proof is read as usual, merges are taken as done, and one warning says so (step 8)</td><td>Whether a check is proven no longer needs git</td></tr>
 <tr><td>K2.10, recording against another commit</td><td>Dropped</td><td>There is no commit to record</td></tr></table>
 <h3>What changed in version 4</h3>
 <table class="tbl"><tr><th>Was (v3)</th><th>Now (v4)</th><th>Why</th></tr>
-<tr><td>Once a story's PR merged, every check had to be proven, including ones not built yet</td><td>While the story is in development only delivered checks are held; the rest are still to build (step 8)</td><td>Issue #29, seen in Sunup: the publish went red after PR 197 (flow 22) and PR 233 (flow 16, watchlist) merged part 1, and the watchlist was moved back to approved, "which hides that part 1 shipped". Shipped code changes in Kitflow 0.12.0</td></tr>
+<tr><td>Once a story's PR merged, every check had to be proven, including ones not built yet</td><td>While the story is in development only delivered checks are held; the rest are still to build (step 7)</td><td>Issue #29, seen in Sunup: the publish went red after PR 197 (flow 22) and PR 233 (flow 16, watchlist) merged part 1, and the watchlist was moved back to approved, "which hides that part 1 shipped". Shipped code changes in Kitflow 0.12.0</td></tr>
 </table>
 <h3>What changed in version 3</h3>
 <table class="tbl"><tr><th>Was (v2)</th><th>Now (v3)</th><th>Why</th></tr>
-<tr><td><span class="mono">--record</span> always records HEAD</td><td><span class="mono">--sha &lt;commit&gt;</span> records against the merged commit, and must resolve (step 7)</td><td>Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0</td></tr>
-<tr><td>A shallow clone calls checks on older commits unproven, and the result flips commit to commit</td><td>One line says the history is shallow; proof isn't judged by git there (step 7)</td><td>Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0</td></tr>
+<tr><td><span class="mono">--record</span> always records HEAD</td><td><span class="mono">--sha &lt;commit&gt;</span> records against the merged commit, and must resolve (step 8)</td><td>Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0</td></tr>
+<tr><td>A shallow clone calls checks on older commits unproven, and the result flips commit to commit</td><td>One line says the history is shallow; proof isn't judged by git there (step 8)</td><td>Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0</td></tr>
 </table>
 <h3>What changed in version 2</h3>
 <table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr>
@@ -332,14 +351,15 @@ valid · 1 warning(s)
 <li><b>D-11</b> Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.</li>
 <li><b>D-12</b> No stale detection and no post-commit hook in this version; replaces D-5 and D-7.</li>
 <li><b>D-13</b> Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.</li>
-<li><b>D-42</b> A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.</li>
+<li><b>D-42</b> A check is proven by a test, a walk or a screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.</li>
 <li><b>D-43</b> The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words.</li>
 <li><b>D-44</b> Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do.</li>
-<li><b>D-45</b> In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn.</li>
+<li><b>D-45</b> In a clone without its history, proof reads the same, named pull requests are taken as merged, and one warning says so.</li>
 <li><b>D-60</b> A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed.</li>
 <li><b>D-61</b> Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build.</li>
-<li><b>D-62</b> A walk presses the story's path in the running app, and what it must see can't already be there when it starts.</li>
+<li><b>D-62</b> A walk presses the story's path in the running app, and what it must see can't already be there just before the last press.</li>
 <li><b>D-63</b> Generated pages stay in Git, marked as generated.</li>
+<li><b>D-64</b> How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.</li>
 </ol>
 </section>
 

@@ -5,12 +5,19 @@
 //                                        holds for what it returns. The kit page (src/kit.html) is not passed.
 //   check({ pages, stories, checks, decisions, tables })   → { errors, warnings }, lists of plain sentences, added to
 //                                        Kitflow's own; it can't take one away. May be async.
+// and for proof (verify.mjs), where a command in kit.brief.md isn't enough:
+//   runTests([{ file, name }], { root })   → a list as long, { state: "pass" | "fail" | "skipped", why } for each test, or
+//                                        null for one Kitflow runs itself. name is a test's name, or a check's ID
+//                                        ("H11.7"): then every test in the file with that ID in its name.
+//   startApp({ root })                   → { url, stop() }: brings the real app up for walks.
+//   signIn(page, { app })                signs in on a Playwright page before each walk.
 // Copied from the plugin, don't edit.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const ADAPTERS = "project.mjs";
+const HOOKS = ["page", "check", "runTests", "startApp", "signIn"];
 const loaded = new Map(); // kit folder → what its project.mjs exports, and what went wrong
 const none = { errors: [] };
 const slugOf = (file) => file?.replace(/^flow-|\.html$/g, "") ?? null;
@@ -24,12 +31,12 @@ export async function loadAdapters(kitDir) {
   loaded.set(resolve(kitDir), own);
   try {
     const made = await import(`${pathToFileURL(file).href}?at=${statSync(file).mtimeMs}`);
-    for (const name of ["page", "check"]) {
+    for (const name of HOOKS) {
       if (made[name] === undefined) continue;
       if (typeof made[name] !== "function") own.errors.push(`${ADAPTERS}: ${name} must be a function`);
       else own[name] = made[name];
     }
-    if (!own.page && !own.check && !own.errors.length) own.errors.push(`${ADAPTERS}: exports neither page nor check, so it does nothing`);
+    if (!HOOKS.some((name) => own[name]) && !own.errors.length) own.errors.push(`${ADAPTERS}: exports none of ${HOOKS.join(", ")}, so it does nothing`);
   } catch (e) { own.errors.push(`${ADAPTERS}: can't be loaded: ${say(e)}`); }
   return own;
 }

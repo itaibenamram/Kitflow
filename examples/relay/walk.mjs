@@ -7,7 +7,8 @@
 // says which. {new} is a different short word on every run, so what the last run saved can't pass for this one's.
 // (stand-ins: bank feed) at the end names what isn't real in the app it runs on.
 // A walk ends in see or not see, and the words must be a result: seen after the last press and not before it, or gone
-// after having been there. So a button that does nothing fails, which a picture of that button never shows.
+// from the screen that showed them. So a button that does nothing fails, which a picture of that button never shows.
+// Words are matched whole and as written: "Saved" is not in "Could not be saved", nor "1 note" in "11 notes".
 // verify.mjs runs them, and waits up to 8 seconds for each thing to appear (KITFLOW_WAIT, in milliseconds). This file reads the lines and presses the page; it needs Playwright only to press.
 // Copied from the plugin, don't edit.
 import { createHash } from "node:crypto";
@@ -104,26 +105,43 @@ const fields = (at, name) => [
   any([at.getByLabel(name, { exact: true }), at.getByPlaceholder(name, { exact: true }), ...FIELDS.map((r) => at.getByRole(r, { name, exact: true }))]),
   any([at.getByLabel(name), at.getByPlaceholder(name), ...FIELDS.map((r) => at.getByRole(r, { name }))]),
 ];
-const texts = (at, name) => [at.getByText(name)];
+// The words as a whole, upper and lower case as written; "1" is not in "1.5".
+const whole = (words) => `(?<![\\p{L}\\p{N}]|\\d[.,])${words.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("\\s+")}(?![\\p{L}\\p{N}]|[.,]\\d)`;
+const texts = (at, name) => [at.getByText(new RegExp(whole(name), "u"))];
+const FIELD = "input:not([type=hidden]):not([type=button]):not([type=submit]), textarea, select, [contenteditable=''], [contenteditable=true], [role=textbox], [role=combobox], [role=slider], [role=spinbutton]";
+const anyField = (at) => [at.locator(FIELD)];
+// Whether a field on the screen holds the words: a form that was saved shows them there, and nowhere as text.
+const inField = (page, name) => page.evaluate(([re, sel]) => [...document.querySelectorAll(sel)].some((e) => (e.checkVisibility?.() ?? e.offsetParent) && new RegExp(re, "u").test(e.tagName === "SELECT" ? e.selectedOptions[0]?.text ?? "" : e.value ?? e.textContent)), [whole(name), FIELD]).catch(() => false);
 
 class Stop extends Error {}
 // The walk itself shows nothing, whatever the app does: no result to record.
 class Empty extends Stop {}
 
+// Which of these matches is meant. One that holds another is only the box around it (a cell around its button), and
+// for a field a dialog or a label of the same name is no field.
+async function pick(l, onlyFields) {
+  const at = await l.evaluateAll((els, sel) => {
+    const ok = els.map((e) => !sel || e.matches(sel));
+    return els.flatMap((e, i) => (ok[i] && !els.some((o, j) => j !== i && ok[j] && e.contains(o)) ? [i] : []));
+  }, onlyFields ? FIELD : "").catch(() => []);
+  return at.length ? { l: l.nth(at[0]), n: at.length } : null;
+}
+
 // What find() finds of each kind, looked for again until it is there or the time is up. "in" climbs from the text
 // beside it to the closest box that holds the thing too: a row, a card, a dialog.
 async function look(page, kind, { name, beside }, ms) {
+  const onlyFields = kind === fields;
   const until = Date.now() + ms;
   for (;;) {
     if (!beside) {
-      for (const l of kind(page, name)) { const n = await seen(l).count(); if (n) return { l: seen(l), n }; }
+      for (const l of kind(page, name)) { const got = await pick(seen(l), onlyFields); if (got) return got; }
     } else {
       const text = seen(page.getByText(beside));
       if (await text.count()) {
         for (let up = 1; up <= 12; up++) {
           const box = text.first().locator(`xpath=ancestor-or-self::*[${up}]`);
           if (!await box.count()) break;
-          for (const l of kind(box, name)) { const n = await seen(l).count(); if (n) return { l: seen(l), n }; }
+          for (const l of kind(box, name)) { const got = await pick(seen(l), onlyFields || kind === anyField); if (got) return got; }
         }
       }
     }
@@ -148,32 +166,42 @@ const why = (e) => {
   return brief(s.split("\n")[0].replace(/^\w+(?:\.\w+)*: /, ""), 160);
 };
 
-// Presses one walk in a page of its own. { ok, why }: why says the step, what went wrong and what was on the screen.
-async function pressWalk(page, walk, { app, wait }) {
+// Presses one walk. at.page is the tab it is on: a link that opens another one takes the walk there. skipLast leaves the
+// last press out, to see whether the words come by themselves; it answers how long the words took after that press.
+async function pressWalk(at, walk, { app, wait, skipLast = false }) {
+  let page = at.page;
   const fresh = Math.random().toString(36).slice(2, 7).replace(/^\d/, "k");
   const fill = (s) => s.replaceAll("{new}", fresh);
   const steps = walk.steps.map((x) => ({ ...x, name: fill(x.name), value: fill(x.value), beside: fill(x.beside) }));
   const last = steps.at(-1);
   const lastAct = steps.findLastIndex((x) => ACTS.includes(x.verb));
   const there = async () => Boolean(await look(page, texts, last, 0));
+  const where = () => page.url().replace(/[?#].*$/, "");
   const settle = () => page.waitForLoadState("networkidle", { timeout: 1500 }).catch(() => {});
-  let before = false, everThere = false;
+  let before = false, pressed = 0, inFieldAtStart = false;
+  const showedIt = new Set();
   const start = steps[0].verb === "at" ? new URL(steps[0].name, app).href : app;
+  if (new URL(start).origin !== new URL(app).origin) throw new Empty(`${steps[0].say} leaves the app at ${app}`);
   // Never "networkidle" as a condition: an app that polls or streams is never idle.
   const answer = await page.goto(start, { timeout: 30000, waitUntil: "load" });
   if (answer && answer.status() >= 400) throw new Stop(`${start} answered ${answer.status()}`);
   await settle();
+  if (last.verb === "see") inFieldAtStart = await inField(page, last.name);
   for (const [i, x] of steps.entries()) {
     if (x.verb === "at") continue;
-    if (i === lastAct || last.verb === "not see") {
-      if (i === lastAct) { await settle(); before = await there(); }
-      everThere ||= before || await there();
+    if (at.page !== page) { page = at.page; await page.waitForLoadState("load", { timeout: 30000 }).catch(() => {}); }
+    if (i === lastAct) await settle();
+    if (last.verb === "not see" && i <= lastAct + 1 && await there()) showedIt.add(where());
+    if (i === lastAct) {
+      before = last.verb === "see" && await there();
+      pressed = Date.now();
+      if (skipLast) continue;
     }
     const after = i ? ` after ${steps[i - 1].say}` : "";
     if (x.verb === "press" || x.verb === "choose") {
       const found = await look(page, x.verb === "press" ? controls : (at, n) => [...fields(at, n), ...controls(at, n)], x, wait);
       if (!found) throw new Stop(`${x.say}: not on the screen${after}. To press here: ${await pressable(page)}`);
-      if (found.n > 1) throw new Stop(`${x.say}: ${found.n} of them on the screen${after}; say which with in "the text beside it"`);
+      if (found.n > 1) throw new Empty(`${x.say}: ${found.n} of them on the screen${after}; say which with in "the text beside it"`);
       try {
         if (x.verb === "press") await found.l.click({ timeout: wait });
         else if (await found.l.evaluate((e) => e.tagName === "SELECT")) await found.l.selectOption({ label: x.value }, { timeout: wait });
@@ -185,29 +213,50 @@ async function pressWalk(page, walk, { app, wait }) {
         }
       } catch (e) { throw e instanceof Stop ? e : new Stop(`${x.say}: ${why(e)}${after}`); }
     } else if (x.verb === "type") {
-      const found = await look(page, fields, x, wait);
+      // A label that isn't tied to its field: the one field in the smallest box that holds its words.
+      const found = await look(page, fields, x, x.beside ? wait : wait / 2) ?? (x.beside ? null : await look(page, anyField, { beside: x.name }, wait / 2));
       if (!found) throw new Stop(`${x.say}: no field "${x.name}"${after}. On screen: ${await onScreen(page)}`);
-      if (found.n > 1) throw new Stop(`${x.say}: ${found.n} such fields on the screen${after}; say which with in "the text beside it"`);
+      if (found.n > 1) throw new Empty(`${x.say}: ${found.n} such fields on the screen${after}; say which with in "the text beside it"`);
       try { await found.l.fill(x.value, { timeout: wait }); } catch (e) { throw new Stop(`${x.say}: ${why(e)}${after}`); }
-    } else if (x.verb === "back") await page.goBack({ timeout: 30000 });
-    else if (x.verb === "reload") { await page.waitForTimeout(300); await settle(); await page.reload({ timeout: 30000 }); }
+    } else if (x.verb === "back") { await page.goBack({ timeout: 30000 }); await settle(); }
+    else if (x.verb === "reload") { await page.waitForTimeout(300); await settle(); await page.reload({ timeout: 30000 }); await settle(); }
     else if (x.verb === "see") {
-      if (!await look(page, texts, x, wait)) throw new Stop(`"${x.name}" never appeared${after}. On screen: ${await onScreen(page)}`);
+      const until = Date.now() + (skipLast && i === steps.length - 1 ? skipLast : wait);
+      let found = false;
+      while (!found) {
+        if (at.page !== page) page = at.page;
+        found = Boolean(await look(page, texts, x, 0));
+        if (!found && await inField(page, x.name)) {
+          // Typed words stand in their field whether or not they were saved, so only a fresh page's fields count.
+          if (steps.slice(lastAct + 1, i).some((s) => s.verb === "reload") && !inFieldAtStart) found = true;
+          else if (i === steps.length - 1 && Date.now() > until) throw new Empty(`"${x.name}" only stands in a field; reload before you see it, so it shows what was saved`);
+        }
+        if (found || Date.now() > until) break;
+        await page.waitForTimeout(100);
+      }
+      if (!found) throw new Stop(`"${x.name}" never appeared${after}. On screen: ${await onScreen(page)}`);
     } else {
+      // Gone, and still gone a while later: a list that is loading shows nothing either.
+      await settle();
       const until = Date.now() + wait;
-      while (await look(page, texts, x, 0)) {
-        if (Date.now() > until) throw new Stop(`"${x.name}" is still on the screen${after}`);
+      for (let gone = 0; gone < 1500; ) {
+        if (await look(page, texts, x, 0)) {
+          gone = 0;
+          if (Date.now() > until) throw new Stop(`"${x.name}" is still on the screen${after}`);
+        } else gone += 100;
         await page.waitForTimeout(100);
       }
     }
   }
   if (last.verb === "see" && lastAct >= 0 && before) throw new Empty(`"${last.name}" was already on the screen before ${steps[lastAct].say}, so seeing it proves nothing. End on words only the result shows${walk.text.includes("{new}") ? "" : `, or type {new} in a value you save`}`);
-  if (last.verb === "not see" && !everThere) throw new Empty(`"${last.name}" was never on the screen, so its absence proves nothing`);
+  if (last.verb === "not see" && !showedIt.size) throw new Empty(`"${last.name}" was never on the screen, so its absence proves nothing`);
+  if (last.verb === "not see" && !showedIt.has(where())) throw new Empty(`"${last.name}" was on another screen than the one the walk ends on; go back there before not see`);
+  return Date.now() - pressed;
 }
 
 // Presses every walk, each in a browser context of its own, and one after the other: they share the app's data. Answers per walk:
 //   { ok: true } | { ok: false, why, shot } | { missing: true, why } when it could not be tried at all.
-export async function runWalks(walks, { app, state, playwright, shots, wait = Number(process.env.KITFLOW_WAIT) || 8000 } = {}) {
+export async function runWalks(walks, { app, state, signIn, playwright, shots, wait = Number(process.env.KITFLOW_WAIT) || 8000 } = {}) {
   let browser;
   try {
     browser = await playwright.chromium.launch({ timeout: 60000, ...(process.env.KITFLOW_CHROME ? { executablePath: process.env.KITFLOW_CHROME } : {}) });
@@ -219,20 +268,35 @@ export async function runWalks(walks, { app, state, playwright, shots, wait = Nu
   const one = async (i) => {
     const walk = walks[i];
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...(state ? { storageState: state } : {}) });
-    const page = await context.newPage();
-    const thrown = [];
-    page.on("pageerror", (e) => thrown.push(brief(e.message, 160)));
-    // "Delete this?": the walk pressed the button, so it means yes.
-    page.on("dialog", (d) => d.accept().catch(() => {}));
+    const thrown = [], at = {};
+    const open = async () => { at.page = await context.newPage(); };
+    context.on("page", (page) => {
+      at.page = page;
+      page.on("pageerror", (e) => thrown.push(brief(e.message, 160)));
+      // "Delete this?": the walk pressed the button, so it means yes.
+      page.on("dialog", (d) => d.accept().catch(() => {}));
+    });
     try {
-      await pressWalk(page, walk, { app, wait });
+      await open();
+      if (signIn) {
+        try { await signIn(at.page, { app }); } catch (e) { throw new Empty(`project.mjs: signIn() failed: ${why(e)}`); }
+        await open();
+      }
+      const took = await pressWalk(at, walk, { app, wait });
+      // Words that took a while may have come by themselves, on a page that loads slowly. Then they come again without the
+      // last press. A word made up for this run can't.
+      const last = walk.steps.at(-1);
+      if (took > 1200 && last.verb === "see" && !last.name.includes("{new}") && walk.steps.some((x) => ACTS.includes(x.verb))) {
+        await open();
+        if (await pressWalk(at, walk, { app, wait, skipLast: took + 1000 }).then(() => true, () => false)) throw new Empty(`"${last.name}" also comes without ${walk.steps.findLast((x) => ACTS.includes(x.verb)).say}, so seeing it proves nothing`);
+      }
       out[i] = { ok: true };
     } catch (e) {
       if (e instanceof Empty) { out[i] = { missing: true, why: e.message }; return; }
       const shot = join(shots, `${walk.id}.png`);
       mkdirSync(dirname(shot), { recursive: true });
       writeFileSync(join(dirname(shots), ".gitignore"), "*\n");
-      const saved = await page.screenshot({ path: shot, animations: "disabled", timeout: 5000 }).then(() => true, () => false);
+      const saved = await at.page.screenshot({ path: shot, animations: "disabled", timeout: 5000 }).then(() => true, () => false);
       out[i] = { ok: false, why: `${e instanceof Stop ? e.message : why(e)}${thrown.length ? `. The page threw: ${thrown[0]}` : ""}`, shot: saved ? shot : "" };
     } finally {
       await context.close().catch(() => {});

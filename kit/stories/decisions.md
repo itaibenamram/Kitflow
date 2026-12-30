@@ -43,10 +43,10 @@
 | D-39 | The agent proposes plain names, one-line sentences and areas once, the owner checks them once, and the build lists tables added since with no name | 2026-12-29 | flow-data-model-page |
 | D-40 | A planned column that isn't in the code, or came out different, never fails the build; it shows on the column and in the build's list | 2026-12-29 | flow-data-model-page |
 | D-41 | Games get only the written example of a save file's reader, since the game bundle is frozen | 2026-12-29 | flow-data-model-page |
-| D-42 | A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored | 2026-12-29 | flow-verified-checks |
+| D-42 | A check is proven by a test, a walk or a screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored | 2026-12-29 | flow-verified-checks |
 | D-43 | The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words | 2026-12-29 | flow-verified-checks |
 | D-44 | Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do | 2026-12-29 | flow-verified-checks |
-| D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn | 2026-12-29 | flow-verified-checks |
+| D-45 | In a clone without its history, proof reads the same, named pull requests are taken as merged, and one warning says so | 2026-12-29 | flow-verified-checks |
 | D-46 | The build may run the project's own Drizzle to print the schema. It loads the project's schema files and contacts no database | 2026-12-29 | flow-ready-made-readers |
 | D-47 | (superseded by D-49) The answer to the story question is never cut at about 60 lines, the one exception to K13.16, because a cut answer hides checks | 2026-12-29 | flow-agent-commands |
 | D-48 | The story question stays only if agents read less with it than with the story's own page and nothing gets worse; else only next stays | 2026-12-29 | flow-agent-commands |
@@ -59,5 +59,6 @@
 | D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |
 | D-60 | A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed | 2026-12-30 | flow-verified-checks |
 | D-61 | Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build | 2026-12-30 | flow-verified-checks |
-| D-62 | A walk presses the story's path in the running app, and what it must see can't already be there when it starts | 2026-12-30 | flow-verified-checks |
+| D-62 | A walk presses the story's path in the running app, and what it must see can't already be there just before the last press | 2026-12-30 | flow-verified-checks |
 | D-63 | Generated pages stay in Git, marked as generated | 2026-12-30 | flow-verified-checks |
+| D-64 | How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool | 2026-12-30 | flow-verified-checks |

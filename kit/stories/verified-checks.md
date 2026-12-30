@@ -5,7 +5,7 @@ Status: for approval · version 6 · preset blueprint
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#11](https://github.com/itaibenamram/kitflow/issues/11), [#17](https://github.com/itaibenamram/kitflow/issues/17), [#18](https://github.com/itaibenamram/kitflow/issues/18), [#29](https://github.com/itaibenamram/kitflow/issues/29), [#68](https://github.com/itaibenamram/kitflow/issues/68), [#96](https://github.com/itaibenamram/kitflow/issues/96)
 
-Proof: 24 of 24 proven (9 on stand-ins)
+Proof: 25 of 25 proven (10 on stand-ins)
 
 ## Story
 
@@ -23,24 +23,25 @@ Starts from: Storybook › Checks
 1. **See how each check was proven.** A check that Kitflow ran in the real app just reads proven. The others say how: on stand-ins, when part of the app was replaced; picture, when somebody only looked at a screenshot; typed, when nothing was run. The story counts them in its sentence, and that stays after it ships. Opening a chip shows the evidence and what was replaced. H11.6 names a screenshot that isn't there, so it stays unproven.
    - [x] `K2.1` Done without existing evidence shows as unproven and counts as not proven everywhere
    - [x] `K2.2` A proof chip opens to its evidence, result, date and who ran it
-   - [x] `K2.9` Evidence that doesn't exist (a test or a screenshot) makes the check unproven
+   - [x] `K2.9` Evidence that doesn't exist (a test, a walk or a screenshot) makes the check unproven
    - [x] `K2.18` each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first
    - [x] `K2.21` an empty or broken picture proves nothing
 2. **See finished stories that nobody proved.** Four finished Sunup stories still say "approved", because nobody came back to change the word. With this version they read "built, not proven" and share one line under Needs you. Being built shows the opposite case: pull requests merged, but checks nobody has marked. Either more is coming, or an agent forgot; the build prints the same line. On a phone the reason sits under the name.
    - [x] `K2.4` Built-but-unproven stories roll up into one Needs you line with their PRs, shown as soon as the PR merges
    - [x] `K2.13` An approved story whose checks are all done, but not all proven, reads built, not proven, with nobody editing its brief
    - [x] `K2.16` When every named pull request has merged and checks are still to build, the build and Being built say so
-3. **Run a story's proof with one command.** Kitflow runs each check's test with the project's own runner, and records only what it saw run and pass. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know. No screen here: a command an agent runs
+3. **Run a story's proof with one command.** Kitflow finds each check's test by the ID in its name, runs it the way the project does, and records what it saw. It knows the usual JavaScript tools and game engines; for anything else, one line in the brief names the project's own command. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know. No screen here: a command an agent runs
    - [x] `K2.5` Recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done
-   - [x] `K2.17` one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed
-4. **Press the story in the real app.** The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there when it starts, or it would prove nothing. No test code to write. No screen here: a line in the story's brief, and the command that presses it
-   - [x] `K2.19` a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start
+   - [x] `K2.17` one command runs a story's tests and records what it saw them do, pass or fail; a pass on a test Kitflow can run can't be typed
+   - [x] `K2.26` the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in its adapter, so any language and any repository works
+4. **Press the story in the real app.** The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there just before the last press, or it would prove nothing. If the app needs a sign-in, the project's adapter does it. No test code to write. No screen here: a line in the story's brief, and the command that presses it
+   - [x] `K2.19` a walk presses the story's path in the running app and passes only on a result that wasn't there just before the last press
 
    ```
    # kit/stories/money-movements.brief.md
    ## Walks
-   - H11.1: press "Spending" > press "March" > see "Left over"
-   - H11.7: press "Add a note" > type "Note" "Dinner with Dana" > press "Save" > reload > see "Dinner with Dana"
+   - H11.1: press "Spending" > press "March" > see "Left over ₪4,210"
+   - H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"
    ```
 
 5. **Catch unproven work before the merge.** Under proof: require, a check marked done must be proven at once. Today the build often notices only after part of a story has merged, and the main branch goes red. Checks still to build are named and never fail the build. A story that names no pull request, or finished before proof was required, only gets a warning. show only reports, and off leaves proof out. One more command runs every proven check again, so a later change that breaks an old promise is caught before it merges. No screen here: the build an agent or CI runs
@@ -93,7 +94,7 @@ flowchart LR
 
 ## How the status is worked out
 
-- Read from top to bottom. A proven check counts as done, whatever its row says. With proof: off, done is enough to ship.
+- Read from top to bottom. With proof: off, done is enough to ship.
 
 | The story reads | When |
 | --- | --- |
@@ -105,11 +106,18 @@ flowchart LR
 
 ```
 Verified := (pass | fail) " " YYYY-MM-DD [" @" sha] " by " who [" · ran" [", stand-ins: " what]]      the sha is ignored
-walk     := press "…" | type "field" "value" | choose "field" "option" | back | reload | see "…" | not see "…", joined by " > "
+walk     := at "/path" | press "…" | type "field" "value" | choose "field" "option" | back | reload | see "…" | not see "…"
+            joined by " > ", and ends on what must be seen
+            press "Remove" in "Dana"   which one, when there are several
+            {new}                      a word made up for this run, so it can't have been there
+            (stand-ins: mail)          at the end: what the running app replaces
+kit.brief.md  verify: { test, test_py, report, app, start, state }      all optional; app is on this machine, or named here
+kit/project.mjs  runTests(tests) · startApp() · signIn(page)            for what a line can't say
 proof(check) :=
   failed     the last run failed
   proven     the last run passed, and every piece of evidence exists
   unproven   marked done, and neither of the above
+  partly, not started   as its row says
 gate (require) := no check marked done is unproven, and no check failed
                   only warns when the story names no pull request, merged before
                   proof was required, or the clone has no history
@@ -125,7 +133,10 @@ gate (require) := no check marked done is unproven, and no check failed
 | A test passed, then the code changed | The check stays proven until it is run again. node kit/verify.mjs --all runs every proven check again, on the build server or by hand, and fails when one no longer passes |
 | A test replaces part of the app | Kitflow sees the usual ways (vi.mock, page.route and the like). For the rest, the test file says so: // stand-ins: bank feed. It is shown and never stops anything, so nobody gains by hiding it |
 | A test with nothing in it | It runs and passes, so Kitflow can't catch it. The reviewer reads the tests |
-| A test runner Kitflow doesn't know | The brief names the command: verify: { test: "pytest {file} -k {name}" }. Without one the result can be typed, and reads typed |
+| A language or script Kitflow doesn't know | One line in the brief names the command. Kitflow reads the JUnit report it writes, which nearly every test tool can, or what Go, Rust, Ruby and PHP tools print. If neither says which test ran, nothing is recorded |
+| Tests in several languages, or a monorepo | test_py, test_go and so on, each for its own files. Each JavaScript test runs from its own package |
+| The app needs a sign-in, or several things started | signIn and startApp in kit/project.mjs, the project's own file that updates never touch |
+| A test was deleted or switched off after it passed | --all says so and fails |
 | The app isn't running, or a runner isn't installed | Nothing is recorded, and the command says what to start or install |
 | A pull request's own clone in CI | GitHub and GitLab say which pull request is being built, so that one counts as open. Other clones without history still take named ones as merged, with the warning |
 | A merge git can't recognise: a rebase, or a title without its number | The story stays in development. Write prs: none, and it ships once every check is proven |
@@ -141,14 +152,17 @@ gate (require) := no check marked done is unproven, and no check failed
 
 - Plain Node ES modules, no dependencies. The status is worked out in one function that the build, the storybook and the search command all read. Nothing is stored that can be worked out.
 - Migration: none. checks.md keeps its shape and no row or brief is rewritten.
-- Tests: tests/run-proof.test.mjs (new) covers what version 6 adds, with real test runners and a small app in a browser. tests/verify.test.mjs covers the rest, on a made-up project with real git history: one merge, a squash merge, two pull requests, no pull requests and a shallow clone. tests/smoke.test.mjs opens the chip and the home page in a browser at 1280 and 390 wide. The changed instructions are tried on the same story with two models before they ship.
+- Tests: tests/run-proof.test.mjs (new) covers what version 6 adds, with test runners that answer as the real ones do and a small app in a browser. It was tried on made-up repositories in Python, Go, Ruby, Rust and PHP, and a monorepo with its own script and an app behind a sign-in. tests/verify.test.mjs covers the rest, on a made-up project with real git history: one merge, a squash merge, two pull requests, no pull requests and a shallow clone. tests/smoke.test.mjs opens the chip and the home page in a browser at 1280 and 390 wide. The changed instructions are tried on the same story with two models before they ship.
 
 ```
 core/assets/verify.mjs       (new) runs a story's tests and walks, records each result; --all runs them again and records nothing
 core/assets/walk.mjs         (new) reads the walks in a brief, and presses one in the running app
 core/assets/shots.mjs        (changed) new pictures replace old ones only when all are taken; steps not retaken keep theirs
 core/assets/work.mjs         (changed) ask next prints the command to run, and a check's walk
-core/assets/update.mjs       (changed) carries the new scripts; writes kit/.gitattributes when there is none
+core/assets/adapters.mjs     (changed) the project's own runTests, startApp and signIn
+core/assets/update.mjs       (changed) carries the new scripts
+core/assets/build.mjs        (changed) writes kit/.gitattributes when there is none
+core/assets/storybook.mjs    (changed) the proof chip says how, and what was replaced
 core/assets/validate.mjs     (changed) proofOf() says how a check was proven; a test's pass comes from its run
 
 Version 5 changed:
@@ -212,21 +226,22 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
 | --- | --- | --- |
 | A pass is recorded by typing it; the test only has to exist | A test's pass comes from running it (step 3) | Issue #96. "This one hurts. so take it seriously" (Itai, 2026-12-30, on a review: "Kitflow can create an illusion of completion"). Reproduced: an empty test, a faked service and an empty picture read 10 of 10 proven, shipped |
 | Proven looks the same however it was proven | On stand-ins, by picture and typed are said and counted (step 1) | A picture of a button doesn't show that it works, and Kitflow told agents to prefer pictures |
+| Tests had to be run by whoever says they passed, and a new language needed new rules | One line in the brief, or a function in the project's adapter, says how tests, the app and the sign-in work there (step 3) | "ensure that the scripts are repo agnostic [...] some repos have their own scripts to run it" (Itai, 2026-12-30) |
 | Nothing presses the app | The story's path is pressed in the running app (step 4) | "it needs to be a meaningful feature that helps repos ship code" (Itai, 2026-12-30) |
 | A proven check stays proven when its test breaks | One command runs them all again (step 5). Still no guessing from changed files, so D-12 stands | Reproduced: a failing test stayed proven |
 | Review pictures are deleted before new ones are taken; generated pages fill every diff | Both fixed (step 8) | The same review, reproduced |
 | Was (v4) | Now (v5) | Why |
 | A pass records the commit it ran on, and that commit must exist (D-15) | A pass needs a test or screenshot that exists, and no commit (steps 1 and 3) | The commit only had to exist; it never showed that the test still passes. After a squash merge it is gone |
 | After the merge, proof is recorded again with --sha (D-18) | Recorded once, on the branch, with the code (step 3) | All five code pull requests of one Sunup story were followed by a second one, only for proof |
-| An agent writes in development and shipped in the brief | The build works them out, and adds "built, not proven" (steps 2, 5 and 6) | Four finished Sunup stories still say approved |
-| Under require, a story built in parts is checked once a part has merged (D-14, D-23) | Every check marked done must be proven at once (step 4) | It should fail in the pull request, not on the main branch |
-| In a clone without history, proof isn't judged (D-17) | Proof is read as usual, merges are taken as done, and the gate still only warns (step 7) | Whether a check is proven no longer needs git |
+| An agent writes in development and shipped in the brief | The build works them out, and adds "built, not proven" (steps 2, 6 and 7) | Four finished Sunup stories still say approved |
+| Under require, a story built in parts is checked once a part has merged (D-14, D-23) | Every check marked done must be proven at once (step 5) | It should fail in the pull request, not on the main branch |
+| In a clone without history, proof isn't judged (D-17) | Proof is read as usual, merges are taken as done, and one warning says so (step 8) | Whether a check is proven no longer needs git |
 | K2.10, recording against another commit | Dropped | There is no commit to record |
 | Was (v3) | Now (v4) | Why |
-| Once a story's PR merged, every check had to be proven, including ones not built yet | While the story is in development only delivered checks are held; the rest are still to build (step 8) | Issue #29, seen in Sunup: the publish went red after PR 197 (flow 22) and PR 233 (flow 16, watchlist) merged part 1, and the watchlist was moved back to approved, "which hides that part 1 shipped". Shipped code changes in Kitflow 0.12.0 |
+| Once a story's PR merged, every check had to be proven, including ones not built yet | While the story is in development only delivered checks are held; the rest are still to build (step 7) | Issue #29, seen in Sunup: the publish went red after PR 197 (flow 22) and PR 233 (flow 16, watchlist) merged part 1, and the watchlist was moved back to approved, "which hides that part 1 shipped". Shipped code changes in Kitflow 0.12.0 |
 | Was (v2) | Now (v3) | Why |
-| --record always records HEAD | --sha <commit> records against the merged commit, and must resolve (step 7) | Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0 |
-| A shallow clone calls checks on older commits unproven, and the result flips commit to commit | One line says the history is shallow; proof isn't judged by git there (step 7) | Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0 |
+| --record always records HEAD | --sha <commit> records against the merged commit, and must resolve (step 8) | Issue #18, seen in Sunup (story H12): "to record proof against the main commit, an agent has to check out main and run --record there, which means committing to main." Shipped code changed in Kitflow 0.9.0 |
+| A shallow clone calls checks on older commits unproven, and the result flips commit to commit | One line says the history is shallow; proof isn't judged by git there (step 8) | Issue #17, seen in Sunup with proof: require: "the result flips depending on which commit is checked out." Shipped code changed in Kitflow 0.9.0 |
 | Was (v1) | Now (v2) | Why |
 | Always on | proof: off \| show \| require, show by default | "A fine line between being helpful and being annoying" (Itai); simple users get chips, not errors |
 | Stale when Code hygiene files change (D-5) | Left out | Fable: one shared file stales every story; squash-merges erase the verified commit |
@@ -254,14 +269,15 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
 - D-11 Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require.
 - D-12 No stale detection and no post-commit hook in this version; replaces D-5 and D-7.
 - D-13 Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed.
-- D-42 A check is proven by a test or screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.
+- D-42 A check is proven by a test, a walk or a screenshot that exists and a last run that passed. No commit is recorded; the one in an old record is read and ignored.
 - D-43 The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words.
 - D-44 Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do.
-- D-45 In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn.
+- D-45 In a clone without its history, proof reads the same, named pull requests are taken as merged, and one warning says so.
 - D-60 A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed.
 - D-61 Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build.
-- D-62 A walk presses the story's path in the running app, and what it must see can't already be there when it starts.
+- D-62 A walk presses the story's path in the running app, and what it must see can't already be there just before the last press.
 - D-63 Generated pages stay in Git, marked as generated.
+- D-64 How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.
 
 ## Open questions
 
