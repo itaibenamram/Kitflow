@@ -5,7 +5,7 @@ Status: for approval · version 6 · preset blueprint
 
 Epic: [#9](https://github.com/itaibenamram/kitflow/issues/9) · Issues: [#11](https://github.com/itaibenamram/kitflow/issues/11), [#17](https://github.com/itaibenamram/kitflow/issues/17), [#18](https://github.com/itaibenamram/kitflow/issues/18), [#29](https://github.com/itaibenamram/kitflow/issues/29), [#68](https://github.com/itaibenamram/kitflow/issues/68), [#96](https://github.com/itaibenamram/kitflow/issues/96)
 
-Proof: 15 of 24 proven · 9 not started
+Proof: 24 of 24 proven (9 on stand-ins)
 
 ## Story
 
@@ -24,17 +24,17 @@ Starts from: Storybook › Checks
    - [x] `K2.1` Done without existing evidence shows as unproven and counts as not proven everywhere
    - [x] `K2.2` A proof chip opens to its evidence, result, date and who ran it
    - [x] `K2.9` Evidence that doesn't exist (a test or a screenshot) makes the check unproven
-   - [ ] `K2.18` each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first
-   - [ ] `K2.21` an empty or broken picture proves nothing
+   - [x] `K2.18` each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first
+   - [x] `K2.21` an empty or broken picture proves nothing
 2. **See finished stories that nobody proved.** Four finished Sunup stories still say "approved", because nobody came back to change the word. With this version they read "built, not proven" and share one line under Needs you. Being built shows the opposite case: pull requests merged, but checks nobody has marked. Either more is coming, or an agent forgot; the build prints the same line. On a phone the reason sits under the name.
    - [x] `K2.4` Built-but-unproven stories roll up into one Needs you line with their PRs, shown as soon as the PR merges
    - [x] `K2.13` An approved story whose checks are all done, but not all proven, reads built, not proven, with nobody editing its brief
    - [x] `K2.16` When every named pull request has merged and checks are still to build, the build and Being built say so
 3. **Run a story's proof with one command.** Kitflow runs each check's test with the project's own runner, and records only what it saw run and pass. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know. No screen here: a command an agent runs
    - [x] `K2.5` Recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done
-   - [ ] `K2.17` one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed
+   - [x] `K2.17` one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed
 4. **Press the story in the real app.** The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there when it starts, or it would prove nothing. No test code to write. No screen here: a line in the story's brief, and the command that presses it
-   - [ ] `K2.19` a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start
+   - [x] `K2.19` a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start
 
    ```
    # kit/stories/money-movements.brief.md
@@ -46,7 +46,7 @@ Starts from: Storybook › Checks
 5. **Catch unproven work before the merge.** Under proof: require, a check marked done must be proven at once. Today the build often notices only after part of a story has merged, and the main branch goes red. Checks still to build are named and never fail the build. A story that names no pull request, or finished before proof was required, only gets a warning. show only reports, and off leaves proof out. One more command runs every proven check again, so a later change that breaks an old promise is caught before it merges. No screen here: the build an agent or CI runs
    - [x] `K2.7` Under require, the build fails while a check marked done is unproven or any check failed, before the merge as well as after; a story that names no pull request or merged before require only warns
    - [x] `K2.8` Proof: off leaves proof out, show only warns, require adds the gate
-   - [ ] `K2.20` one command runs every proven check again, records nothing, and fails when one no longer passes
+   - [x] `K2.20` one command runs every proven check again, records nothing, and fails when one no longer passes
 6. **Watch the story ship by itself.** You merge once. Nobody edits the story afterwards: the next build sees that the pull request merged and every check is proven, and the story reads "shipped". Had a check been unproven, it would read "built, not proven" and join the line in step 2.
    - [x] `K2.3` A story shows proven, unproven and failed counts in one sentence, and its step chips match
    - [x] `K2.14` Once every check is proven and its pull request merges, the next build reads shipped, with no edit to the story
@@ -56,10 +56,10 @@ Starts from: Storybook › Checks
    - [x] `K2.6` After upgrading, existing done rows read grey unproven and the build prints one summary line
    - [x] `K2.11` In a clone without its history, proof reads the same, named pull requests are taken as merged, and one warning says so
    - [x] `K2.15` A record that names a commit still counts, whether or not that commit exists
-   - [ ] `K2.22` new review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again
-   - [ ] `K2.23` in the clone a pull request is built in, that pull request counts as open
-   - [ ] `K2.24` generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict
-   - [ ] `K2.25` checks that passed but aren't marked done get one line in the build
+   - [x] `K2.22` new review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again
+   - [x] `K2.23` in the clone a pull request is built in, that pull request counts as open
+   - [x] `K2.24` generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict
+   - [x] `K2.25` checks that passed but aren't marked done get one line in the build
 
    ```
    # kit/stories/checks.md: both rows read as proven
@@ -185,15 +185,15 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
 
 | Check | What the screen shows | How it works now | Today |
 | --- | --- | --- | --- |
-| K2.17 | One command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed | The pass is typed; nothing is run | not started |
-| K2.18 | Each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first | Nothing says how | not started |
-| K2.19 | A walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start | No walks | not started |
-| K2.20 | One command runs every proven check again, records nothing, and fails when one no longer passes | A broken test stays proven | not started |
-| K2.21 | An empty or broken picture proves nothing | Any file counts | not started |
-| K2.22 | New review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again | A failed run deletes them all; the review is never offered again | not started |
-| K2.23 | In the clone a pull request is built in, that pull request counts as open | Reads shipped, with a warning | not started |
-| K2.24 | Generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict | Three files conflict | not started |
-| K2.25 | Checks that passed but aren't marked done get one line in the build | Nothing says so | not started |
+| K2.17 | One command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed | The pass is typed; nothing is run | proven |
+| K2.18 | Each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first | Nothing says how | proven |
+| K2.19 | A walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start | No walks | proven |
+| K2.20 | One command runs every proven check again, records nothing, and fails when one no longer passes | A broken test stays proven | proven |
+| K2.21 | An empty or broken picture proves nothing | Any file counts | proven |
+| K2.22 | New review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again | A failed run deletes them all; the review is never offered again | proven |
+| K2.23 | In the clone a pull request is built in, that pull request counts as open | Reads shipped, with a warning | proven |
+| K2.24 | Generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict | Three files conflict | proven |
+| K2.25 | Checks that passed but aren't marked done get one line in the build | Nothing says so | proven |
 | K2.2 | A proof chip opens to its evidence, result, date and who ran it | Also shows the commit | proven |
 | K2.5 | Recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done | Records a commit too, and the agent marks the check done separately | proven |
 | K2.8 | Proof: off leaves proof out, show only warns, require adds the gate | The same dial; off is said more plainly | proven |

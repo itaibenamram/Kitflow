@@ -13,10 +13,6 @@
     As a product owner, I open a story and see what it builds on and what was built on top of it, each by name, with the checks or decisions it leans on.
 6   See the whole product as one map of stories (map-page) · shipped · Context map
     As a product owner, I open one page and see every story of the product, grouped by epic and in the order they were made, so I know where a new idea lands before I ask for it.
-7   Hear what a new story builds on before I approve it (context-scout) · for approval · Context map
-    As a product owner asking for a new story, I hear before I approve it which earlier stories it builds on, changes or contradicts, with a quoted line from each as the reason.
-8   Keep characters, places and ideas next to the stories that use them (cards-and-ideas) · for approval · Context map
-    As a game designer, I keep each character, place, faction and item on a card next to the stories: who they are, what they want, their stats (pointing at the code that holds each number), and how they grow from story to story.
 9   Draw a story from the app's full screens, and write only what changed (reusable-screens) · shipped · Real screens, visual stories
     As a product owner, I open any step of a story and see the whole screen a person would see, on the phone and on the desktop, never a loose part of it.
 10  Read the rules my comments made, and where each story bent them (style-page) · shipped · Designer and rulebook
@@ -46,10 +42,7 @@
 agent-commands → builds on → verified-checks (K2.14)
 agent-commands → builds on → sections-and-search
 agent-commands → relates to → storybook-shell: its home shows the owner the same list
-cards-and-ideas → builds on → connected-stories
-cards-and-ideas → builds on → map-page
 connected-stories → builds on → storybook-shell
-context-scout → builds on → connected-stories
 data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
@@ -58,7 +51,6 @@ follow-decisions → builds on → agent-commands
 follow-decisions → builds on → data-model-page
 follow-decisions → builds on → connected-stories
 follow-decisions → changes → storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
-follow-decisions → relates to → context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
 kit-in-storybook → builds on → storybook-shell
 kit-in-storybook → builds on → sections-and-search
 kitflow-logo → builds on → kitflow-version

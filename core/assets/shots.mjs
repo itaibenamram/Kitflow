@@ -14,9 +14,9 @@
 // --steps takes pictures of those steps only; --changed, of the steps that changed since the story's last design review
 // (every step when no review named its steps).
 // KITFLOW_CHROME=<path> launches that Chromium instead of Playwright's own (a cloud image with its browser elsewhere).
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { adapterErrors, loadAdapters } from "./adapters.mjs";
 import { expandScreens, readParts, readScreens } from "./screens.mjs";
@@ -65,7 +65,7 @@ function loadPlaywright(kitDir) {
 }
 
 export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, playwright = loadPlaywright(kitDir) } = {}) {
-  // The story's folder in .shots is emptied below, so its name must be a name: never a path to somewhere else.
+  // Old pictures in the story's folder in .shots are removed below, so its name must be a name: never a path to somewhere else.
   if (/[\\/]/.test(slug) || /^\.*$/.test(slug)) throw new Error(`"${slug}" is not a story's name: give the part after flow- in its file name, such as export-room`);
   const page = join(kitDir, `flow-${slug}.html`);
   if (!existsSync(page)) throw new Error(`${page} not found; run node ${join(kitDir, "build.mjs")} first`);
@@ -75,12 +75,14 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   const bases = readScreens(kitDir, kit);
   const { html, uses } = existsSync(src) ? drawPage(kitDir, `flow-${slug}.html`, { screens: bases, kit }) : expandScreens(readFileSync(page, "utf8"), bases);
   if (adapterErrors(kitDir).length) throw new Error(adapterErrors(kitDir).join("\n"));
-  const review = readDesignReviews(kitDir, slug).at(-1), last = review?.screens;
+  // A review nobody had pictures for saw no screen, so what changed is counted from the last one that did.
+  const reviews = readDesignReviews(kitDir, slug), review = reviews.findLast((r) => !r.unseen), last = review?.screens;
+  const blind = reviews.length > 0 && Boolean(reviews.at(-1).unseen);
   const drawn = (html.match(/<section\b[^>]*\bclass="[^"]*\bstep\b/gi) ?? []).length;
   const beyond = (only ?? []).filter((n) => n > drawn);
   if (beyond.length) throw new Error(`${slug} has ${drawn} step(s), so there is no step ${beyond.join(", ")}`);
-  const screens = only && !changed ? partlyReviewedAs(html, uses, only, review?.unseen ? undefined : last) : reviewedAs(html, uses);
-  const since = changed ? sinceReview(html, uses, last) : null;
+  const screens = only && !changed ? partlyReviewedAs(html, uses, only, last) : reviewedAs(html, uses);
+  const since = changed ? { ...sinceReview(html, uses, last), blind } : null;
   if (since?.same || since?.known) only = since.changed;
   if (!playwright) return { skipped: "Playwright is not installed: npm install --no-save playwright@1.63.0 && npx playwright install chromium", files: [], screens, since };
   if (only && !only.length) return { files: [], screens, since, noFrame: [], noPhone: [], cutOff: [], sideways: 0 };
@@ -93,15 +95,16 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     return { skipped: `Playwright's browser could not start (${e.message.split("\n")[0]}). If it isn't installed: npx playwright install chromium`, files: [], screens, since };
   }
   const out = join(kitDir, ".shots", slug);
-  const files = [];
+  let files = [];
   const noFrame = [];
   const noPhone = [];
   const cutOff = [];
-  let sideways = 0;
+  let sideways = 0, fresh = "";
   try {
-    rmSync(out, { recursive: true, force: true });
-    mkdirSync(out, { recursive: true });
+    mkdirSync(join(kitDir, ".shots"), { recursive: true });
     writeFileSync(join(kitDir, ".shots", ".gitignore"), "*\n");
+    // Taken beside the old ones, which stay until every new one is there.
+    fresh = mkdtempSync(join(kitDir, ".shots", ".new-"));
     const tab = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
     await tab.goto(pathToFileURL(page).href);
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
@@ -120,7 +123,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
         await frame.scrollIntoViewIfNeeded();
         const hidden = await frame.evaluate(uncrop);
         if (hidden) cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
-        const file = join(out, `step-${s + 1}-${name}${hidden ? "-full" : ""}${dark ? "-dark" : ""}.png`);
+        const file = join(fresh, `step-${s + 1}-${name}${hidden ? "-full" : ""}${dark ? "-dark" : ""}.png`);
         await frame.screenshot({ path: file, animations: "disabled" });
         files.push(file);
       }
@@ -132,10 +135,18 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     await small.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
     const size = await small.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
     if (size.w > PHONE.width) sideways = size.w;
-    const phone = join(out, `page-phone${dark ? "-dark" : ""}.png`);
+    const phone = join(fresh, `page-phone${dark ? "-dark" : ""}.png`);
     await small.screenshot({ path: phone, fullPage: true, clip: { x: 0, y: 0, width: PHONE.width, height: Math.min(size.h, PAGE_SHOT_HEIGHT) }, animations: "disabled" });
     files.push(phone);
+    // The other theme's pictures stay, and with --steps those of the steps not taken now.
+    mkdirSync(out, { recursive: true });
+    for (const name of readdirSync(out)) {
+      const step = Number(name.match(/^step-(\d+)-/)?.[1]);
+      if (/-dark\.png$/.test(name) === dark && !(only && step && step <= drawn && !only.includes(step))) rmSync(join(out, name), { recursive: true, force: true });
+    }
+    files = files.map((f) => { const to = join(out, basename(f)); renameSync(f, to); return to; });
   } finally {
+    if (fresh) rmSync(fresh, { recursive: true, force: true });
     await browser.close();
   }
   return { files, screens, since, noFrame, noPhone, cutOff, sideways };
@@ -150,6 +161,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]"); process.exit(1); }
   try {
     const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), only });
+    if (r.since?.blind) console.log("the last design review had no pictures, so it is not counted");
     if (r.since) console.log(
       r.since.same ? "changed: nothing since the last design review"
       : !r.since.known ? "changed: no design review names its steps yet, so this is every step"

@@ -14,7 +14,7 @@ sources:
   - Issue #29 (v4), seen in Sunup flows 22 and 16 (watchlist): the publish went red after part 1 of a story merged
   - Itai (2026-12-28), "I agree with your recommendation" to the scope of the next version, and (2026-12-29) "ok." to its list; simpler proof first, seen as a story before any code
   - Sunup on Kitflow 0.31 (v5); all five code pull requests of one story were followed by a second one only for proof, and four finished stories still say approved
-  - An agent's review of Kitflow on GenAI Hub (Itai, 2026-12-30): "Kitflow can create an illusion of completion"; reproduced on 0.44.1, issue #96
+  - An agent's review of Kitflow on a real project (Itai, 2026-12-30): "Kitflow can create an illusion of completion"; reproduced on 0.44.1, issue #96
   - Itai (2026-12-30), "I agree. so scope 0.45, lets develop it and ship it today", with proof you can believe as one of its three parts
 depends_on: [flow-storybook-shell]
 stores_data: yes

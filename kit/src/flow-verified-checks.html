@@ -199,7 +199,7 @@ built flow-spending-categories.html (88 KB)
 <span class="bad">ERROR</span> spending-categories: 2 checks are marked done and not proven:
       H2.4  failed on 2026-12-29
       H2.5  no evidence named; add a screenshot or a test
-      Fix them and run kitflow:verify spending-categories.
+      Fix them and run node kit/verify.mjs spending-categories.
       Still to build: H2.6, H2.7, H2.8.
 
 1 error(s), 0 warning(s)
@@ -243,7 +243,7 @@ Next: fix H7.2, then node kit/verify.mjs net-worth H7.2 --app http://localhost:3
 <div class="surface pad" style="max-width:860px"><pre class="term"><b>$ node kit/build.mjs</b>          <span class="xs">proof: show · the first build after upgrading</span>
 built 36 flows, kit.html, index.html
 proof: 38 checks are marked done and not proven.
-       Run kitflow:verify &lt;story&gt; to prove them, story by story.
+       Run node kit/verify.mjs &lt;story&gt; to prove them, story by story.
 valid · 0 warning(s)
 
 <b>$ node kit/build.mjs</b>          <span class="xs">in CI, proof: require, on a clone without its history</span>

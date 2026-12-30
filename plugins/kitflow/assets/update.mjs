@@ -25,7 +25,7 @@ import { NEWS } from "./whats-new.mjs";
 const assets = dirname(fileURLToPath(import.meta.url));
 
 // The scripts a kit folder carries, so `node kit/build.mjs` runs without the plugin. The only list of them.
-export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "adapters.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "decisions.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"];
+export const KIT_SCRIPTS = ["build.mjs", "validate.mjs", "adapters.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "decisions.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs", "walk.mjs", "verify.mjs"];
 // The game plugin's own, and its engine's adapter in engines/<engine>/: every .mjs but the generator and the repo
 // scan, which only run from the plugin.
 export const GAME_KIT_SCRIPTS = ["kit-render.mjs", "capture.mjs", "drift.mjs", "engine.mjs"];

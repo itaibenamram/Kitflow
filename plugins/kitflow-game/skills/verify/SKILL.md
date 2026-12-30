@@ -7,57 +7,67 @@ description: Use only when the user or the story's build asks to verify a Kitflo
 
 ## Overview
 
-Prove each check of one story with evidence that exists, and record the result in `kit/stories/checks.md`. A check is **proven** when its Evidence exists and its last run passed. A check marked done without that is **unproven** (grey); one whose last run failed is **failed** (the only red). Verify runs **only when asked**: there is no hook.
+Prove each check of one story by running it. `node kit/verify.mjs <story>` runs the story's tests and walks and records what it saw; nobody types a pass for something that can run. A check is **proven** when its evidence exists and its last run passed, **unproven** (grey) when it is marked done without that, and **failed** (the only red) when its last run failed. Verify runs **only when asked**: there is no hook.
 
 The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off` (no proof), `show` (the default: chips, one sentence per story, one build line) or `require` (the build fails while a check marked done is unproven or any check failed; checks still to build never fail it, and what is unproven only warns in a story that names no pull request yet, unless it says `prs: none`).
 
 ## Steps
 
-1. **Ask.** No story named? `node kit/ask.mjs next` lists the stories with something to `fix` or `prove`; ask which one. `node kit/ask.mjs next <slug>` lists each check left, its step and why it isn't proven.
-2. **Find the evidence for each check.** In this order:
-   - The Evidence cell, if it names one.
-   - A test whose title names the check ID (for example `test("… (H11.3)")`). Write it as `tests/x.test.ts › the test's full title`.
-   - For anything on screen, a **screenshot** is preferred: drive the app with Playwright to the state the check describes, at the kit's frame sizes, and save `shots/<ID>-<size>.png` (for example `shots/H11.3-phone.png`). If Playwright isn't installed, ask the user for the screenshot path and use that. Playwright can't open a Godot game: there, write a scripted UI test (`.gd` evidence, see below) or ask the user for a screenshot of the running game at each frame size.
-   - Nothing fits: leave the check unproven and say what test or screenshot would prove it. Never invent evidence.
-3. **Run it.** Run each named test with the project's own test runner and only that test, once, never in watch mode, with a limit of two minutes for a test and one for the app to start. Stop the server and the browser you started, also after an error. One that runs out of time couldn't run: record nothing. **Game engine tests** (Kitflow-game, Godot: evidence like `tests/inventory_test.gd › stacks merge up to 20`) run with one command that also records each result: `node kit/validate.mjs --verify <slug>` (see Game engine tests below); so do three.js games' Node tests (`tests/inventory.test.js › stacks merge up to 20`). Look at each screenshot against the check's words. A check passes only when every piece of its evidence passes. **Read what the runner printed:** the named test must be listed as run and passed. No test matched, skipped, todo or pending is not a pass, even with exit code 0: record nothing. **A test that can't run is not a failed test:** when the runner or a dependency is missing or the app won't start, record nothing, so the check stays unproven, and report what stopped it. `fail` is for a test that ran and failed, or a screenshot that contradicts the check.
-4. **Record it**, one call per check:
+1. **Ask.** No story named? `node kit/ask.mjs next` lists the stories with something to `fix` or `prove`; ask which one. `node kit/ask.mjs next <slug>` lists each check left, its step, its walk and why it isn't proven.
+2. **Give each check something to run.** Say the check's promise as "when I do this, that happens", and prove the second half.
+   - **A test** whose title holds the check's ID: `test("adds a note (H11.7)", …)`. It is found by itself. For rules, sums, permissions, an API.
+   - **A walk**, for anything a person does on screen: one line under `## Walks` in the story's brief, pressed in the real app (below).
+   - **A picture**, only for how something looks: save `shots/<ID>-<size>.png` of the running app and look at it against the check's words. It never shows that a button works, so a check with a verb in it (opens, saves, filters) needs a test or a walk.
+   - **In a game kit** (`engine:` in the brief) the engine's own tests take the place of walks: read `engine-tests.md`, beside this file in kitflow-game.
+   - Nothing fits: leave the check unproven and say what would prove it. Never invent evidence, and never write a test that only repeats what the code returns.
+3. **Run it.** `node kit/verify.mjs <slug>`, or with IDs for some checks: `node kit/verify.mjs <slug> H11.5`. Walks need the app: start it, give it a minute, add `--app http://localhost:3000`, and stop it afterwards. It prints a line per check and the next command. A test that is missing, switched off or can't start records nothing: that is not a failed test. Only for a picture, or a test whose runner Kitflow doesn't know, record what you saw yourself:
 
    ```
    node kit/validate.mjs --record <ID> pass|fail "<evidence>" --by agent
    ```
 
-   It runs nothing: it writes down what you saw, so quote the runner's line for each test, or name the screenshot, in the report. It writes the Evidence and Verified cells, and a pass also marks the check done. A `pass` needs evidence that is there: a test or a screenshot, not only a pull request number. Join several pieces of evidence with ` · `. Use `--by <name>` when a person verified it by hand. Record on the branch with the code, before the merge; nothing is recorded again afterwards.
-5. **Don't change the status to make it pass.** Fix a failed check in the code, then verify it again. Still failing after three fixes? Leave it recorded as `fail`, and tell the user what you tried.
-6. **Build and report.** Run `node kit/build.mjs`. Tell the user the story's sentence ("4 of 6 proven · 1 unproven · 1 failed"), each check that is not proven with the reason the build gives, and what would prove it.
+   `--by <name>` when a person looked. Record on the branch with the code, before the merge.
+4. **Fix the code, not the check.** Never change a status, a test or a walk to make it pass. Still failing after three fixes? Leave it as `fail` and tell the user what you tried.
+5. **Build and report.** `node kit/build.mjs`. Give the user the story's sentence ("4 of 6 proven (1 on stand-ins) · 1 unproven · 1 failed"), each check that isn't proven with why, and which ones rest on stand-ins or a picture alone.
+
+## Walks
+
+```
+## Walks
+- H11.1: press "Spending" > press "March" > see "Left over ₪4,210"
+- H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"
+- H11.9: press "Remove" in "Rent" > press "Yes, remove" > not see "Rent" (stand-ins: bank feed)
+```
+
+- Steps: `at "/path"` (first only), `press`, `type "Field" "text"`, `choose "Field" "option"`, `back`, `reload`, `see`, `not see`. Use the words on the screen, as the story draws them. `in "text beside it"` picks one of several.
+- It ends on the **result**: words that weren't there before the last press. Words that already stood there prove nothing, and the run says so.
+- For something saved, `reload` before the last `see`. `{new}` is a different word on every run.
+- `(stand-ins: …)` names what isn't real in the app it runs on.
+- It really presses, delete included: only ever a local or test copy of the app, never the live one.
+
+## Setting up a project
+
+Vitest, Jest, Playwright Test and `node:test` need nothing. In `kit/kit.brief.md`, all optional:
+
+```
+verify: { app: http://localhost:3000, start: npm run dev, state: tests/user.json, test: "pytest {file} -k {name}" }
+```
+
+`start` brings the app up and down again, `state` is a Playwright sign-in file (never commit a real one), `test` runs tests of any other kind.
+
+**In CI:** `node kit/verify.mjs --all` runs every proven check again, records nothing, and fails when one no longer passes. Check out with `fetch-depth: 0`, or merges can't be seen.
+
+Exit codes: `0` everything ran and passed, `1` something failed or nothing ran, `2` what ran passed and some did not run.
 
 ## The contract
 
 ```
 | ID | Check | Status | Flow | Evidence | Verified |
-| H11.3 | … | done | flow-money-movements | shots/H11.3-phone.png | pass 2026-12-01 by agent |
+| H11.7 | … | done | flow-money-movements | tests/notes.spec.ts › adds a note (H11.7) · walk 3fa9c1 | pass 2026-12-30 by agent · ran, stand-ins: bank feed |
 
-Evidence := item (" · " item)*      item := path/to/test › test name | path/to/shot.png | path/to/file
-A pass has at least one test or screenshot; any other file, or PR #<n>, only stands beside it.
-Verified := (pass | fail) " " YYYY-MM-DD " by " who
+Evidence := item (" · " item)*      item := path/to/test › test name | walk <print> | path/to/shot.png | path/to/file | PR #<n>
+A pass has at least one test, walk or picture; the rest only stands beside it. walk's print changes with its line.
+Verified := (pass | fail) " " YYYY-MM-DD " by " who [" · ran" [", stand-ins: " what]]
 ```
 
-Paths are read from `kit/`, then the repo root. A test counts only if its file exists and holds the test's name.
-
-## Game engine tests
-
-In a game kit, a mechanic's checks are proven by the engine's tests: headless GDScript tests for Godot, Node tests for three.js. The Evidence names the test file and the test, `tests/inventory_test.gd › stacks merge up to 20`; the test is the function `test_stacks_merge_up_to_20()` (or a GUT test with that name). Paths are read from the game folder (`game_dir` in `kit/kit.brief.md`), then `kit/` and the repo root.
-
-`node kit/validate.mjs --verify <slug>` runs every check of the story whose evidence is all tests of the kit's engine (the runner comes from `kit/engines/<engine>/engine.mjs`; for Godot, `.gd` tests), one test per run, and records `pass` or `fail` from the exit code. The command is the brief's `verify: { godot: "<template>" }`, with `{game}`, `{file}`, `{name}` and `{func}` (the test's function) filled in; without one, GUT (`godot --headless --path {game} -s addons/gut/gut_cmdln.gd -gtest=res://{file} -gunit_test_name={func} -gexit`) when the game has `addons/gut`, else Kitflow's own runner, `test_runner.gd` in the engine kit folder: the test file `extends RefCounted`, has `var failures: Array[String] = []` and one `func test_<name>()` per test, which appends a line to `failures` for each thing that is wrong; an empty array is a pass, and a plain `assert()` is not enough. A test may `await` frames. Add `var checks := 0`, counted up at each thing looked at, and a test that checked nothing fails too. A file without that function fails; to run a test of another shape, name its command in the brief's `verify: { godot: "<template>" }`. A GUT check fails when its file has no test of that name, or the test is pending or asserts nothing, because GUT exits 0 for those. A fresh clone is imported once first (`--import`).
-
-Without Godot on PATH it prints `godot not found; run kitflow-game:verify on a machine with Godot` and records nothing: the checks stay unproven, never failed. For three.js the evidence is a `.js`/`.ts` test file and a test's name; verify runs that one test with Vitest when the game depends on it (`npx --no-install vitest run <file> -t "^<name>$"`), else with Node's runner (`node --test --test-name-pattern="^<name>$" <file>`), (a game whose Vitest isn't installed records nothing: run `npm install` there), or the brief's `verify: { three: "<template>" }` (`{game}`, `{file}`, `{name}`, `{pattern}`). A run where no test of that name passed is a fail, never a pass.
-
-Checks with other evidence (a screenshot) are listed as not run; look at those yourself and record them with `--record`.
-
-The exit code says how much was shown: `0` every check of the story ran and passed; `1` a check failed, or none ran (no runner on this machine, no engine test in the evidence, an unknown story); `2` incomplete, what ran passed but some checks were not run. After a `2`, verify the listed checks another way; it is not a failure, and it is not the whole story proven.
-
-## Common mistakes
-
-- **Running verify unasked**, or after every commit. It runs when the user or the build hand-over asks.
-- **Typing `pass` by hand without running anything.** The build checks the evidence exists, but only running it proves the check.
-- **A screenshot of the wrong state.** It must show what the check says, with the story's real content.
-- **A shallow CI clone.** Merges are read from git, so a CI job that builds the kit needs `actions/checkout` with `fetch-depth: 0`. Without it the build takes named pull requests as merged and says so. `require` still fails there on every check that is failed or marked done and unproven, also in a story that merged before `require`.
+Without `ran` somebody typed it, and it reads `typed`. What a test replaces (`vi.mock`, `page.route`, `msw` and the like) is read from its file; a mock set up elsewhere needs a line in it: `// stand-ins: bank feed`, or `// stand-ins: none`.
