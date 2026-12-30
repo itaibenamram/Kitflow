@@ -21,7 +21,9 @@ function buildCopy(src) {
   const dir = join(mkdtempSync(join(tmpdir(), "kitflow-golden-")), basename(src)); // Relay names its app from the folder it is in
   cpSync(join(root, src), dir, { recursive: true });
   for (const f of WEB_KIT_FILES) cpSync(join(webAssets, f), join(dir, f));
-  spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
+  // Nor on the pull request this may be running for, which a build server names in the environment.
+  const { GITHUB_REF: _g, CI_MERGE_REQUEST_IID: _l, ...env } = process.env;
+  spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8", env });
   return dir;
 }
 
