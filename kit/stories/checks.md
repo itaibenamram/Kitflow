@@ -164,3 +164,12 @@
 | K22.5 | links under a folder that isn't beside the kit are not checked and give no warning; the build prints one note per folder, with its name and how many links it holds | done | flow-parts-in-code | tests/parts-in-code.test.mjs › K22.5 links under a folder that isn't beside the kit are not checked, and the build prints one note per folder | pass 2026-12-29 by agent |
 | K22.6 | story-build finds the component of each kit part a story draws before it builds one, and links it in the same pull request; kit-build and the drift audit link the components they find in an app | done | flow-parts-in-code | tests/instructions.test.mjs › K22.6 story-build finds a part's component before it builds one and links it, and kit-build and the drift audit link what they find | pass 2026-12-29 by agent |
 | K22.7 | a kit with no link, and a game's kit, build the same pages as before, with no new warning | done | flow-parts-in-code | tests/parts-in-code.test.mjs › K22.7 a kit with no link builds the same pages as before, and a game's kit never reads one | pass 2026-12-29 by agent |
+| K2.18 | each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first | not started | flow-verified-checks |  |  |
+| K2.21 | an empty or broken picture proves nothing | not started | flow-verified-checks |  |  |
+| K2.17 | one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed | not started | flow-verified-checks |  |  |
+| K2.19 | a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start | not started | flow-verified-checks |  |  |
+| K2.20 | one command runs every proven check again, records nothing, and fails when one no longer passes | not started | flow-verified-checks |  |  |
+| K2.22 | new review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again | not started | flow-verified-checks |  |  |
+| K2.23 | in the clone a pull request is built in, that pull request counts as open | not started | flow-verified-checks |  |  |
+| K2.24 | generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict | not started | flow-verified-checks |  |  |
+| K2.25 | checks that passed but aren't marked done get one line in the build | not started | flow-verified-checks |  |  |

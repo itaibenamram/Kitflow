@@ -57,3 +57,7 @@
 | D-53 | If the trial shows no clear difference, the number check and the list of who follows a replaced decision stay, and the lookup leaves the instructions | 2026-12-29 | flow-follow-decisions |
 | D-54 | A linked component that is gone gives a warning and doesn't stop the build | 2026-12-29 | flow-parts-in-code |
 | D-55 | If the trial shows no clear difference, the link, its check and ask part stay, and the list leaves the story's page | 2026-12-29 | flow-parts-in-code |
+| D-60 | A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed | 2026-12-30 | flow-verified-checks |
+| D-61 | Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build | 2026-12-30 | flow-verified-checks |
+| D-62 | A walk presses the story's path in the running app, and what it must see can't already be there when it starts | 2026-12-30 | flow-verified-checks |
+| D-63 | Generated pages stay in Git, marked as generated | 2026-12-30 | flow-verified-checks |

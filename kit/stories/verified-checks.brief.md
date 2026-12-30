@@ -14,32 +14,33 @@ sources:
   - Issue #29 (v4), seen in Sunup flows 22 and 16 (watchlist): the publish went red after part 1 of a story merged
   - Itai (2026-12-28), "I agree with your recommendation" to the scope of the next version, and (2026-12-29) "ok." to its list; simpler proof first, seen as a story before any code
   - Sunup on Kitflow 0.31 (v5); all five code pull requests of one story were followed by a second one only for proof, and four finished stories still say approved
+  - An agent's review of Kitflow on GenAI Hub (Itai, 2026-12-30): "Kitflow can create an illusion of completion"; reproduced on 0.44.1, issue #96
+  - Itai (2026-12-30), "I agree. so scope 0.45, lets develop it and ship it today", with proof you can believe as one of its three parts
 depends_on: [flow-storybook-shell]
 stores_data: yes
 epic: 9
 section: proof
-issues: [11, 17, 18, 29, 68]
-status: approved
-prs: [69]
-screens_after: { storybook: 6, story: 5 }
-version: 5
+issues: [11, 17, 18, 29, 68, 96]
+status: for approval
+version: 6
 ---
 
 ## Story
 
-As a product owner, I see which checks are proven, with the test or screenshot that proves them, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, I record proof once, in the same pull request as the code, and the build tells me what is missing before the merge. A check must never read as done just because someone typed "done".
+As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, one command runs every check of my story, says what failed and what to do next. A check must never read as proven just because someone typed it.
 
 ## Screens
 
 Starts from: Storybook › Checks
 
-1. **See what proves a check.** A chip opens to the test or screenshot, the result, the date and who ran it. No commit. (K2.1, K2.2, K2.9)
-2. **See finished stories that nobody proved.** Four finished Sunup stories that still say approved read "built, not proven" and share one line under Needs you. Being built says when pull requests merged and checks are still to build. (K2.4, K2.13, K2.16)
-3. **Record proof with the code.** Recorded on the branch, in the same pull request. A pass marks the check done. (K2.5)
-4. **Catch unproven work before the merge.** Under `proof: require`, a check marked done must be proven at once; checks still to build never fail the build. (K2.7, K2.8)
-5. **Watch the story ship by itself.** One merge, no edit to the story, and it reads shipped. (K2.3, K2.14)
-6. **Follow a story built in parts.** In development until the last check is done and the last pull request has merged. (K2.12)
-7. **Upgrade without rewriting anything.** Old records count, one summary line, and a clone without history takes merges as done and says so. (K2.6, K2.11, K2.15)
+1. **See how each check was proven.** Run in the real app reads proven; on stand-ins, picture and typed say so and are counted. (K2.1, K2.2, K2.9, K2.18, K2.21)
+2. **See finished stories that nobody proved.** They read "built, not proven" and share one line under Needs you. (K2.4, K2.13, K2.16)
+3. **Run a story's proof with one command.** One line per check, what went wrong, the next command. (K2.5, K2.17)
+4. **Press the story in the real app.** The path you play is a line in the brief; Kitflow presses it and looks for the result. (K2.19)
+5. **Catch unproven work before the merge.** Under `proof: require`, plus one command that runs every proven check again. (K2.7, K2.8, K2.20)
+6. **Watch the story ship by itself.** One merge, no edit to the story, and it reads shipped. (K2.3, K2.14)
+7. **Follow a story built in parts.** In development until the last check is done and the last pull request has merged. (K2.12)
+8. **Upgrade without rewriting anything.** Old records count, review pictures are safe, and generated pages fold away in a pull request. (K2.6, K2.11, K2.15, K2.22, K2.23, K2.24, K2.25)
 
 ## Checks
 
@@ -58,6 +59,15 @@ Starts from: Storybook › Checks
 - K2.14 once every check is proven and its pull request merges, the next build reads shipped, with no edit to the story
 - K2.15 a record that names a commit still counts, whether or not that commit exists
 - K2.16 when every named pull request has merged and checks are still to build, the build and Being built say so
+- K2.17 one command runs a story's tests with the project's own runner and records only a test that ran and passed; a pass on a test can't be typed
+- K2.18 each proven check says how: run, on stand-ins, by picture or typed, and the story counts all but the first
+- K2.19 a walk presses the story's path in the running app and fails when what it must see never appears, or was there from the start
+- K2.20 one command runs every proven check again, records nothing, and fails when one no longer passes
+- K2.21 an empty or broken picture proves nothing
+- K2.22 new review pictures replace the old ones only when all are taken, steps not retaken keep theirs, and a review made without pictures is offered again
+- K2.23 in the clone a pull request is built in, that pull request counts as open
+- K2.24 generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict
+- K2.25 checks that passed but aren't marked done get one line in the build
 
 Dropped: K2.10, recording against another commit.
 
@@ -71,6 +81,7 @@ Dropped: K2.10, recording against another commit.
 
 ## Code hygiene
 
+- Version 6 adds `core/assets/verify.mjs` and `core/assets/walk.mjs`, and changes `validate.mjs`, `shots.mjs`, `work.mjs`, `update.mjs`, the proof chip in `storybook.mjs`, the verify, story-build, story-interview and story-reviewer instructions, and `tests/run-proof.test.mjs` (new). The rest below is version 5.
 - Changed: `core/assets/validate.mjs` (parseVerified, proofOf, recordVerified, and storyState, one function for the status and the gate; commit lookups removed), `storybook.mjs`, `story-page.mjs`, `map.mjs`, `search.mjs`, `pages.mjs`, `build.mjs`, the verify, story-revise, story-build and story-interview skills in both plugins (text the build replaces goes), both `commands/story.md`, `.github/workflows/test.yml` (a comment), `README.md`, `kit/STYLE.md` (S2), `tests/verify.test.mjs`, `tests/lifecycle.test.mjs`, `tests/smoke.test.mjs`.
 - After the code: base screens `storybook.v6`, `story.v5`.
 - Migration: none. No row or brief is rewritten.
@@ -84,7 +95,9 @@ Dropped: K2.10, recording against another commit.
 
 ## Left out
 
-- Checking that a test still passes after the code changes. The project's own tests do that.
+- Knowing by itself that code changed since a check passed; running the proof again answers that.
+- Judging whether a test is a good one; the reviewer reads it.
+- Comparing the drawing with the app, picture against picture.
 - Running a project's tests from the storybook page.
 - Asking GitHub about a pull request; merges are read from git, as today.
 - A reminder after each commit.
@@ -100,12 +113,16 @@ Dropped: K2.10, recording against another commit.
 - D-43 The build works out where a story stands after its approval: in development, built (not proven) or shipped. Nobody writes those words.
 - D-44 Under require, a check marked done and not proven fails the build at once, before the merge as well as after; checks still to build never do.
 - D-45 In a clone without its history, proof reads the same, named pull requests are taken as merged, and unproven checks only warn.
+- D-60 A pass on a test or a walk comes from running it. Results typed before this version keep counting and read typed.
+- D-61 Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build.
+- D-62 A walk presses the story's path in the running app, and what it must see can't already be there when it starts.
+- D-63 Generated pages stay in Git, marked as generated.
 
 Replaced: D-14, D-15, D-17, D-18, D-23.
 
 ## Open
 
-Approved (Itai, 2026-12-29).
+- Approve this flow, or mark changes on it.
 
 ## History
 
@@ -115,6 +132,7 @@ Approved (Itai, 2026-12-29).
 | v2 | 2026-12-01 | shipped | Issues #17 and #18 from Sunup: proof can't be recorded on the squash commit, and a shallow CI clone flips the result | 11 |
 | v3 | 2026-12-01 | shipped | Issue #29 from Sunup: proof: require failed on a story whose part 1 merged, for checks not built yet | 11, 17, 18 |
 | v4 | 2026-12-04 | shipped | Plan for the next version, approved 2026-12-29: proof recorded twice per story, and a status somebody has to type, so four finished Sunup stories still said approved | 11, 17, 18, 29 |
+| v5 | 2026-12-29 | shipped | "This one hurts. so take it seriously" (Itai, 2026-12-30): a story read proven and shipped with nothing run | 11, 17, 18, 29, 68 |
 
 ## Design review
 
