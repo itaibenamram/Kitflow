@@ -5,7 +5,7 @@ Status: shipped · version 1 · preset mechanic
 
 Epic: #bag
 
-Proof: 10 of 10 proven
+Proof: 10 of 10 proven (10 typed)
 
 ## The rule
 

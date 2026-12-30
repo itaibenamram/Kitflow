@@ -1,0 +1,8 @@
+# Written once by Kitflow's build, yours to change. After a merge, run node kit/build.mjs and commit what it writes.
+/*.html linguist-generated gitlab-generated -diff -merge
+/history/*.html linguist-generated gitlab-generated -diff -merge
+/data-model.js linguist-generated gitlab-generated -diff -merge
+/map/map.md linguist-generated gitlab-generated -merge
+/parts.md linguist-generated gitlab-generated -merge
+/stories/checks.md merge=union
+/stories/decisions.md merge=union

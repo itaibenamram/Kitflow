@@ -14,7 +14,7 @@
 <meta name="kit:issues" content="52">
 <meta name="kit:screens" content="7">
 <meta name="kit:checks" content="9">
-<meta name="kit:open" content="2">
+<meta name="kit:open" content="1">
 <title>Brief · Design a whole character on one page, with its stories underneath</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -830,8 +830,8 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <div class="page">
   <header class="sp-head">
 <h1>Design a whole character on one page, with its stories underneath</h1>
-<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 7 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/52" target="_blank" rel="noopener">#52</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 2 connected stories</button></div>
-<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span><span class="sb-conn"><b>Changes</b><span class="sb-cn"><a href="flow-cards-and-ideas.html" title="the character card becomes this page; that story keeps places, factions, items and the ideas inbox">Cards and ideas</a></span></span></div>
+<div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span>Brief, no screens yet · 7 screens planned</span><span class="sp-x">Epic <a href="https://github.com/itaibenamram/kitflow/issues/28" target="_blank" rel="noopener">Context map</a></span><span class="sp-x">Issue <a href="https://github.com/itaibenamram/kitflow/issues/52" target="_blank" rel="noopener">#52</a></span><button type="button" class="sp-more" aria-expanded="false">Epic, issue, 1 connected story</button></div>
+<div class="sp-facts sp-x"><span class="sb-conn"><b>Builds on</b><span class="sb-cn"><a href="flow-connected-stories.html">Connected stories</a></span></span></div>
 </header>
 
   <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset blueprint · for game designer, product owner, coding agent · stores data: yes.</p>
@@ -846,14 +846,12 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 <ul><li>Added: <span class="mono">core/assets/designs.mjs</span> (read, check and draw design pages), <span class="mono">core/skills/design/SKILL.md</span>, <span class="mono">tests/designs.test.mjs</span> (K12.1-K12.9), a hero and a system page in <span class="mono">examples/game-inventory/kit/designs/</span>.</li><li>Changed: <span class="mono">core/assets/storybook.mjs</span> (two sidebar groups, search, Needs you lines), <span class="mono">core/assets/validate.mjs</span> (calls the checks), the story interviews (a story can name the piece it builds), each engine adapter (reads a named value), <span class="mono">README.md</span>.</li><li>Engine-free: <span class="mono">designs.mjs</span> asks the engine adapter for a value and never parses a <span class="mono">.tres</span> itself.</li><li>Migration: none. A kit with no <span class="mono">kit/designs/</span> folder is unchanged.</li></ul>
 <h2 class="sec-hd">Modules</h2>
 <ul><li><b>Key decisions:</b> the design page sits above stories and never replaces a story's approval. Two kinds only, until a third is needed.</li><li><b>Contract:</b> frontmatter <span class="mono">design, kind, name, one_liner, follows</span>; a story's brief names its piece with <span class="mono">builds: fighter › level 10</span>.</li><li><b>Edge cases:</b> a story names a piece that doesn't exist (error); a value whose file or key is gone (warning, the page says &quot;not found in the game&quot;); two ideas picked for one question (error); a system no character follows (shown, no warning).</li></ul>
-<h2 class="sec-hd">Connects to</h2>
-<ul><li>changes flow-cards-and-ideas: the character card becomes this page; that story keeps places, factions, items and the ideas inbox</li></ul>
 <h2 class="sec-hd">Left out</h2>
-<ul><li>Editing on the page itself. You say what to change in chat, as with stories.</li><li>Simulating fights or balancing numbers.</li><li>Design pages for web apps. The kinds are for games first.</li></ul>
+<ul><li>Editing on the page itself. You say what to change in chat, as with stories.</li><li>Simulating fights or balancing numbers.</li><li>Design pages for web apps. The kinds are for games first.</li><li>Cards for places, factions and items, and the ideas inbox (issue #31). Their story was removed from the kit before it was drawn.</li></ul>
 <h2 class="sec-hd">Assumed</h2>
 <ul><li>A stop can link to a playable sketch of its fight. Kitflow does not draw the fight itself.</li><li>It does not wait for the map page. Once both exist, characters get their lanes on the map.</li></ul>
 <h2 class="sec-hd">Open</h2>
-<ul><li>Does this replace the character card in &quot;Cards and ideas&quot;? Proposed: yes, one home for a character.</li><li>Is the Mage's page part of this story? Proposed: no, the Fighter proves the shape first.</li></ul>
+<ul><li>Is the Mage's page part of this story? Proposed: no, the Fighter proves the shape first.</li></ul>
 </div>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];

@@ -70,7 +70,6 @@ Starts from: Storybook › Decisions
 ## Connects to
 
 - changes flow-storybook-shell: a decision on the Decisions page names what it is about and who follows it, and Needs you lists stories that follow a replaced one
-- relates flow-context-scout: the same goal, reached by the writer and reviewer who already run, without another agent
 
 ## Left out
 

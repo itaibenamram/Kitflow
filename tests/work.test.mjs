@@ -128,13 +128,13 @@ test("next <story> lists each check left with its step, its words and why, names
   const out = ask(relay, "next", "local-api").stdout;
   assert.match(out, /^3 of 5 checks left: 1 to prove, 2 to build\. In development, PR #31 open\n/);
   assert.match(out, /^prove {2}L6\.3 {2}step 3 {2}the secret is shown once; only its hash is stored\n +tests\/api\.test\.mjs has no test named "L6\.3 shows the key once"\nbuild {2}L6\.5 {2}step 4 .*\nbuild {2}L6\.6 {2}step 4 .*\nproven L6\.1, L6\.2\n/m);
-  assert.match(out, /Next: find or write the test for L6\.3, then prove it with kitflow:verify local-api; then build L6\.5\. The whole story: \S*stories\/local-api\.md\n$/);
+  assert.match(out, /Next: write a test with \(L6\.3\) in its title, or its walk, then prove it with node \S*verify\.mjs local-api; then build L6\.5\. The whole story: \S*stories\/local-api\.md\n$/);
   assert.match(ask(relay, "next", "hand-off").stdout, /^For approval, so nothing to build yet: it waits for the owner\n\nNext: the owner answers and approves\. The whole story: \S*stories\/hand-off\.md\n$/);
   const failed = keep(halfway());
   row(failed, "L6.5", { status: "done", evidence: "tests/api.test.mjs › L6.5 works", verified: FAIL });
   const fix = ask(failed, "next", "local-api").stdout;
   assert.match(flat(fix), /fix L6\.5 step 4 the workspace owner revokes any key with a reason failed on 2026-12-20: tests\/api\.test\.mjs › L6\.5 works/);
-  assert.match(fix, /Next: fix L6\.5, then run it again with kitflow:verify local-api/);
+  assert.match(fix, /Next: fix L6\.5, then node \S*verify\.mjs local-api L6\.5/);
 });
 
 const snapshot = (dir) => readdirSync(dir, { recursive: true }).filter((f) => !String(f).startsWith(".git") && statSync(join(dir, String(f))).isFile()).map((f) => [f, read(dir, String(f))]);

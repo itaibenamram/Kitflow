@@ -28,7 +28,7 @@ kit/
   fonts/              the app's font files, copied by the build when a font is linked
   decisions.mjs       copied from the plugin, don't edit (decisions: who follows each, what replaced it, a number used for two)
   work.mjs            copied from the plugin, don't edit (what is left to do, for ask.mjs)
-  project.mjs         only when the project needs its own markup filled in or its own checks: page() and check() (assets/adapters.mjs, header)
+  project.mjs         only when the project needs its own markup filled in its own checks, or its own way to run tests, start the app and sign in (assets/adapters.mjs, header)
   schema.mjs          only when the schema: line in kit.brief.md can't read the project: its own script (references/schema-reader.md)
   src/model/<area>.md plain names of tables, one file an area, and the tables stories plan
   ask.mjs             copied from the plugin, don't edit (answers from a terminal: node kit/ask.mjs help)

@@ -58,15 +58,12 @@ Starts from: Storybook (XPedition Quest) › sidebar › Characters
 - **Contract:** frontmatter `design, kind, name, one_liner, follows`; a story's brief names its piece with `builds: fighter › level 10`.
 - **Edge cases:** a story names a piece that doesn't exist (error); a value whose file or key is gone (warning, the page says "not found in the game"); two ideas picked for one question (error); a system no character follows (shown, no warning).
 
-## Connects to
-
-- changes flow-cards-and-ideas: the character card becomes this page; that story keeps places, factions, items and the ideas inbox
-
 ## Left out
 
 - Editing on the page itself. You say what to change in chat, as with stories.
 - Simulating fights or balancing numbers.
 - Design pages for web apps. The kinds are for games first.
+- Cards for places, factions and items, and the ideas inbox (issue #31). Their story was removed from the kit before it was drawn.
 
 ## Assumed
 
@@ -75,5 +72,4 @@ Starts from: Storybook (XPedition Quest) › sidebar › Characters
 
 ## Open
 
-- Does this replace the character card in "Cards and ideas"? Proposed: yes, one home for a character.
 - Is the Mage's page part of this story? Proposed: no, the Fighter proves the shape first.
