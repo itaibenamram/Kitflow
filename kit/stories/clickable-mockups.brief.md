@@ -12,6 +12,7 @@ sources:
   - Itai (2026-12-30), "sometimes the problem is styling and UX/UI [...] other times it's literally crap UX and composition, where the agent placed stuff"
   - Itai (2026-12-30), "I need to see it inside the storybook. I need to see it inside the story."
   - Itai (2026-12-30), "I agree. so scope 0.45, lets develop it and ship it today"
+  - Itai (2026-12-30), "when I add a note, where does it go? How does the agent knows to read it?" and "we're like a step away from integrating the chat into this"
   - Itai (2026-12-30), "I saw the highlights of where I need to press and what the agent pressed and the agent walked through", on the first sketch
 depends_on: [flow-reusable-screens (D-24), flow-named-parts (K18.3), flow-visual-story-page, flow-agent-commands]
 stores_data: no
@@ -36,9 +37,9 @@ Starts from: Storybook › Home
 2. **Play the story, and choose the screen worth keeping.** (K20.2, K20.3, K20.9, K20.10)
    Answers: Which of these is worth keeping?
    First: the whole app screen · One tap away: what was sent back and why, about this screen · Not here: checks, decisions, status
-3. **Point at what feels wrong,** or say the question is wrong. (K20.4)
+3. **Point at what feels wrong,** or say the question is wrong. Your agent gets it, and answers there. (K20.4, K20.11, K20.12)
 4. **Approve, with one answer for your agent.** (K20.5)
-5. **A few words say how it plays:** what an agent writes, and what the build answers. (K20.6, K20.7)
+5. **A few words say how it plays:** what an agent writes, and what the build answers. (K20.6, K20.7, K20.13)
 6. **Your agent builds what you kept:** the question and the path, in words. (K20.8)
 
 Checks:
@@ -53,6 +54,9 @@ Checks:
 - K20.8 the story’s page and ask play give a coding agent the path, in the words a test of the real app starts from, and the question
 - K20.9 the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
 - K20.10 a story plays itself: the control lights up before it is pressed, each press is listed, and it stops where you choose or take over
+- K20.11 Send in Play gives your notes to an agent that waits, and only a page it served can send; with no agent there, the same text is copied
+- K20.12 the agent’s answer shows in Play under your note, on the screen you were on, with the changed screens
+- K20.13 a second way to draw a screen says only what differs, and one that was sent back leaves its drawing and stays as a small picture
 
 ## Follows
 
@@ -69,6 +73,7 @@ Checks:
 
 - The whole app in one player, and sending it as a file: after three to five real stories, if they ask for it.
 - Stories stored as changes to one shared app; comparing example amounts between screens; an agent that knows only the goal.
+- Live typing and a full chat window: one note and one answer at a time.
 - Games: their screens are pictures from the engine.
 
 ## Assumed
@@ -81,6 +86,8 @@ Checks:
 - D-56 Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected
 - D-58 A link says only where a control leads, not what it changes
 - D-59 A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval
+- D-65 A note goes to a command that waits and ends; nothing runs between two notes, so any agent can listen and waiting costs nothing
+- D-66 Notes and answers stay on this machine, outside Git; what a note decided is written in the story
 
 ## Open
 

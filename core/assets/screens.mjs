@@ -5,6 +5,7 @@
 //                                      and data-region="…" on each part of the screen, so the devices can be compared
 //   <kit-screen use="room@1"><kit-fill slot="chat">…</kit-fill></kit-screen>     that screen in a step
 //   <kit-fill slot="chat" add="after">…</kit-fill>     keeps what the slot shows and adds to it (or add="before")
+//   <kit-screen like="By name" arrangement="By date">   that arrangement again, with only the fills that differ
 //   <kit-piece name="row">…</kit-piece>, then <kit-piece use="row"></kit-piece>   markup written once, placed again
 //   <kit-part use="toast" action="Undo">Link copied</kit-part>   a part of the kit, with this step's words. Its markup
 //                                      is written once, on the kit page: <kit-part name="toast"> with a <kit-slot> per place
@@ -22,6 +23,7 @@ const REASON = 8; // letters; "n/a" and "none" are not reasons
 const IN_PART = "part of "; // in front of the scope a part was placed in, while its own markup is drawn
 const PAGE = ""; // the scope of what a story page writes itself; a base screen's is its id
 const REGION = /\sdata-region="([^"]*)"/gi; // names a part of a base screen; for the checks only, never in a built page
+export const PICTURES = "sent-back"; // in kit/src
 const screensDir = (kitDir) => join(kitDir, "src", "screens");
 const lockFile = (kitDir) => join(screensDir(kitDir), "approved.json");
 const partsFile = (kitDir) => join(kitDir, "src", "approved-parts.json");
@@ -177,6 +179,8 @@ export function noteParts(kitDir, kit, drawn, screens) {
 // Every base screen in the kit, by "name@version". One file is one version. kit: readParts(), for the parts it places.
 export function readScreens(kitDir, kit = readParts(kitDir)) {
   const out = new Map();
+  // The small pictures of arrangements that were sent back, for the pages that name them.
+  out.pictures = (name) => { const f = join(kitDir, "src", PICTURES, name); return /^[a-z0-9][a-z0-9-]*\.jpg$/.test(name) && existsSync(f) ? `data:image/jpeg;base64,${readFileSync(f).toString("base64")}` : null; };
   if (!existsSync(screensDir(kitDir))) return out;
   for (const file of readdirSync(screensDir(kitDir)).filter((n) => n.endsWith(".html")).sort()) {
     const [, name, version] = file.match(/^([a-z0-9][a-z0-9-]*)\.v([1-9]\d*)\.html$/) ?? [];
@@ -307,7 +311,33 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
     return draw(piece.node.kids, new Map([...outer, ...bySlot(own)]), [...stack, `${piece.scope}/${name}`], piece.scope);
   };
 
-  const drawScreen = (n, fills, stack) => {
+  // like="By date": the arrangement of that name written before this one, with this one's own fills on top. So a second
+  // way to draw a screen says only what is different about it.
+  const drawnBefore = [];
+  walk(page, (n) => { if (n.tag === "screen" && n.attrs.arrangement) drawnBefore.push(n); });
+  const asLike = (n) => {
+    if (n.attrs.like === undefined) return n;
+    const from = drawnBefore.findLast((x) => x.at < n.at && x.attrs.arrangement === n.attrs.like && !x.attrs.picture);
+    if (!from) { errors.push(`<kit-screen like="${n.attrs.like}">: no arrangement of that name is drawn before it; ${namesIn(drawnBefore.filter((x) => x.at < n.at && !x.attrs.picture).map((x) => x.attrs.arrangement))}`); return null; }
+    const first = asLike(from);
+    if (!first) return null;
+    const { arrangement, "sent-back": back, like, ...rest } = first.attrs;
+    const mine = (f, x) => x.tag === "fill" && x.attrs.slot === f.attrs.slot && !ADD.includes(x.attrs.add) && (!x.attrs.frame || x.attrs.frame === f.attrs.frame);
+    return { ...n, attrs: { ...rest, ...n.attrs }, kids: [...first.kids.filter((k) => k.tag !== "fill" || !n.kids.some((x) => mine(k, x))), ...n.kids] };
+  };
+  // An arrangement that was sent back, kept as one small picture (shots.mjs --sent-back): its drawing is gone.
+  const drawPicture = (n) => {
+    const file = n.attrs.picture;
+    const src = screens.pictures?.(file);
+    if (!src) { errors.push(`the picture ${file} of "${n.attrs.arrangement}" isn't in src/${PICTURES}/; delete the arrangement, or take the picture again`); return ""; }
+    const phone = /-phone\.jpg$/.test(file), q = (v = "") => v.replaceAll('"', "&quot;");
+    return `<div class="frame ${phone ? "phone" : "desktop"}" data-screen="${q(n.attrs.use)}" data-bare="a picture of an arrangement that was sent back" data-arrangement="${q(n.attrs.arrangement)}" data-sent-back="${q(n.attrs["sent-back"])}" data-picture style="height:auto"><img src="${src}" alt="${q(n.attrs.arrangement)}, as it was drawn" style="display:block;width:100%"></div>`;
+  };
+
+  const drawScreen = (node, fills, stack) => {
+    if (node.attrs.picture) return drawPicture(node);
+    const n = asLike(node);
+    if (!n) return "";
     const id = n.attrs.use ?? "";
     const screen = screens.get(id);
     if (!screen) {

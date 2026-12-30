@@ -37,6 +37,7 @@ const COMMANDS = {
   "capture.mjs": { kit: true },
   "scan.mjs": { file: join(gameAssets, "scan.mjs"), args: (dir) => [join(dir, "game")] },
   "kit-gen.mjs": { file: join(gameAssets, "kit-gen.mjs"), args: (dir) => [join(dir, "kit")] },
+  "talk.mjs": { kit: true },
   "shots.mjs": { file: join(gameAssets, "shots.mjs"), args: (dir) => [join(dir, "kit"), "equip-sword"] },
   "update.mjs": { file: join(gameAssets, "update.mjs"), args: (dir) => [join(dir, "kit"), "--apply"] },
   "scripts/sync-core.mjs": { file: join(root, "scripts/sync-core.mjs"), args: () => [] },

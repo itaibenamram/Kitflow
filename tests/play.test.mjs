@@ -245,3 +245,33 @@ test("the walk stops at a screen drawn in two ways, and doesn't start for who as
     assert.equal(await tab.locator(".pl-tip").count(), 0, "nothing covers the screen being judged");
   }
 });
+
+test("a second way says only what differs (like), and one sent back leaves its drawing and stays as a small picture (K20.13)", { skip }, async (t) => {
+  const first = (html) => { const from = html.indexOf(FIRST), to = html.indexOf("</kit-screen>", from) + 13; return [from, to]; };
+  const short = (html) => {
+    const [from, to] = first(html);
+    return html.slice(0, from) + html.slice(from, to).replace(FIRST, FIRST.replace(">", ' arrangement="The message first">')) + '<kit-screen like="The message first" arrangement="The room first"><kit-fill slot="messages"><p class="sm">To billing <kit-part use="btn">Edit</kit-part><kit-part use="btn">Send to billing</kit-part></p></kit-fill></kit-screen>' + '<kit-screen like="The message first" arrangement="As a table"><kit-fill slot="messages"><p class="sm">Table <kit-part use="btn">Edit</kit-part><kit-part use="btn">Send to billing</kit-part></p></kit-fill></kit-screen>' + html.slice(to);
+  };
+  const { dir, ok, out } = relay(t, short);
+  assert.ok(ok, out);
+  const page = readFileSync(join(dir, "flow-hand-off.html"), "utf8");
+  const frames = page.match(/<div [^>]*data-arrangement="The room first"[^>]*>/g);
+  assert.equal(frames.length, page.match(/<div [^>]*data-arrangement="The message first"[^>]*>/g).length, "on the same devices");
+  assert.match(frames[0], /data-screen="room@2"/);
+  const src = join(dir, "src/flow-hand-off.html"), before = readFileSync(src, "utf8").length;
+  const back = (...a) => spawnSync(process.execPath, [join(webAssets, "shots.mjs"), dir, "hand-off", "--sent-back", ...a], { encoding: "utf8" });
+  const run = back("As a table", 'The eye lands on the "columns".');
+  assert.equal(run.status, 0, run.stderr);
+  const after = readFileSync(src, "utf8");
+  assert.ok(after.length < before && !after.includes("Table <kit-part"));
+  assert.match(after, /arrangement="As a table" sent-back="The eye lands on the &quot;columns&quot;\." picture="hand-off-as-a-table-(phone|desktop)\.jpg"/);
+  const again = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
+  assert.equal(again.status, 0, again.stdout + again.stderr);
+  assert.match(readFileSync(join(dir, "flow-hand-off.html"), "utf8"), /data-picture[^>]*><img src="data:image\/jpeg;base64,/);
+  // The one the others are made from keeps its drawing.
+  assert.match(back("The message first", "Too much text.").stdout, /its drawing stays, because another arrangement is made from it/);
+  assert.equal(spawnSync(process.execPath, [join(dir, "build.mjs")]).status, 0);
+  assert.match(back("Nothing", "x").stderr, /no arrangement "Nothing"/);
+  writeFileSync(src, readFileSync(src, "utf8").replace('like="The message first" arrangement="The room', 'like="The massage first" arrangement="The room'));
+  assert.match(spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" }).stdout, /no arrangement of that name is drawn before it/);
+});

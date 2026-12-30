@@ -172,7 +172,7 @@ A part with a `<kit-part use="…">` line is placed in a story by that line, wit
 - Overlays and feedback: `sheet` `scrim` `ms` `act`
 - Skeletons: `sk` `l` `o` `b`
 - Flow pages: `roles` `steps` `step` `cap` `checks` `check` `needs` `open-q` `decided` `phone` `status` `window` `titlebar` `lights` `three` `panel` `phone-body` `tabbar` `ops` `ops-tile` `module` `grid2` `code` `diagram` `box` `erd-wrap` `erd` `key` `e` `ln`
-- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `show` `point` `pl-mark` `pl-pull` `pl-notes` `pl-rows`
+- Product components: `folded` `page-in` `s-bad` `claimed` `stale` `c` `row-in` `drawer` `stack-row` `top-line` `rest` `crow-in` `fade` `dm-2` `dm-4` `dm-c6` `as` `dm-key` `dm-bk` `dm-mode` `dm-find` `dm-tog` `up` `pl-hold` `pl-talk` `agent` `show` `point` `pl-mark` `pl-pull` `pl-notes` `pl-rows`
 
 ## Icons
 

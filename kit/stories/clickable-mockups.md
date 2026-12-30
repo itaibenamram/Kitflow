@@ -5,7 +5,7 @@ Status: for approval · version 1 · preset blueprint
 
 Epic: [#35](https://github.com/itaibenamram/kitflow/issues/35) · Issues: [#82](https://github.com/itaibenamram/kitflow/issues/82)
 
-Proof: 10 of 10 proven
+Proof: 13 of 13 proven
 
 ## Story
 
@@ -28,20 +28,23 @@ Starts from: Storybook › Home
    - [x] `K20.2` pressing a linked control opens its screen, Back returns, and a press that leads nowhere says so by name
    - [x] `K20.3` the main screen shows the question it answers and the ways it is drawn, and you switch between them while playing
    - [x] `K20.9` the picture reviewer gets only pictures and the question, and what it sends back is folded away with its reason
-3. **Point at what feels wrong.** Press Something feels wrong, then the part, and say it in your own words. If the question itself is wrong, say that instead: it changes first, and the screen is drawn again from it.
+3. **Point at what feels wrong.** Press Something feels wrong, then the part, and say it in your own words. If the question itself is wrong, say that instead: it changes first, and the screen is drawn again from it. Send gives your notes to your agent, which was waiting for them. It changes the story and answers under your note, and the new screen takes the place of the old one, as in the second picture. With no agent listening, the button copies the same text for you to paste.
    - [x] `K20.4` you can keep one, press a part and say what feels wrong, or change the question, and copy it all as one answer
-4. **Approve, with one answer for your agent.** While a screen still has two ways, the player asks you to choose one, and there is no approval to press. Then you approve. What you kept, your notes and your approval are copied as one short text for your agent. The build holds to the same rule.
+   - [x] `K20.11` Send in Play gives your notes to an agent that waits, and only a page it served can send; with no agent there, the same text is copied
+   - [x] `K20.12` the agent’s answer shows in Play under your note, on the screen you were on, with the changed screens
+4. **Approve, with one answer for your agent.** While a screen still has two ways, the player asks you to choose one, and there is no approval to press. Then you approve. What you kept, your notes and your approval go to your agent as one short text. The build holds to the same rule.
    - [x] `K20.5` a story can’t be approved while a screen is still drawn in more than one way
-5. **A few words say how it plays.** One line on a step, for every device and every way it is drawn. The words are the ones on the button, so a renamed button can’t leave an old link behind. No screen here: what an agent writes in a story’s source, and what the build answers
+5. **A few words say how it plays.** One line on a step, for every device and every way it is drawn. The words are the ones on the button, so a renamed button can’t leave an old link behind. A second way says only what is different about it, and one that was sent back is kept as a small picture. No screen here: what an agent writes in a story’s source, and what the build answers
    - [x] `K20.6` a link is the words on a control, found on every device, and saying how a story plays leaves its design review as it was
    - [x] `K20.7` a link to missing words or a missing step fails the build with the closest match, and so does a screen no press leads to
+   - [x] `K20.13` a second way to draw a screen says only what differs, and one that was sent back leaves its drawing and stays as a small picture
 
    ```
    <section class="step" data-answers="Where did more money go than usual?" data-go="Groceries: 2">
      <kit-screen use="spending@2" arrangement="Only what went up">…</kit-screen>
-     <kit-screen use="spending@2" arrangement="Every category, the change beside it">…</kit-screen>
-     <kit-screen use="spending@2" arrangement="A chart of six months"
-                 sent-back="The eye lands on June. What went up in November isn’t on the picture.">…</kit-screen>
+     <kit-screen like="Only what went up" arrangement="Every category, the change beside it">only the list</kit-screen>
+     <kit-screen arrangement="A chart of six months" picture="what-went-up-a-chart-of-six-months.jpg"
+                 sent-back="The eye lands on June. What went up in November isn’t on the picture."></kit-screen>
    </section>
    
    ERROR step 1: nothing on the screen says "Grocery"; closest: "Groceries", "Dining"

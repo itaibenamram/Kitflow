@@ -88,6 +88,12 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 
 The build fails on words the screen doesn't have, and on a screen nothing leads to. The path is written to `kit/stories/<slug>.md` as `press "…" > see "…"`.
 
+**Notes from Play.** Where the owner opens the storybook decides how their notes reach you:
+
+- **On the machine you work on:** `node kit/talk.mjs <slug>` waits, prints what they send, and ends. Change the story, build, then `--say "…"`: Play shows your answer, draws the new screens, and the wait starts again.
+- **As a claude.ai artifact you made:** declare `{comments: {}, db: {}}` on it once. Send then reaches you as a comment that says where to answer.
+- **Anywhere else** (a file, a preview site): Play copies one text for them to paste to you.
+
 ## Full screens
 
 Every step shows the whole screen a person would see, unless it gives one of the reasons at the end of this section. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
@@ -114,7 +120,8 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 | `<kit-fill slot="over" frame="phone">…</kit-fill>` | on the phone only |
 | `<kit-screen use="room@1" frame="phone">` | the phone frame only (a wrapper of your own around each frame, for example) |
 | `<kit-screen use="room@1" arrangement="What waits for me first">` | one of the ways this step's screen is drawn; the owner keeps one before approving |
-| `<kit-screen … arrangement="By date" sent-back="…">` | an arrangement the picture reviewer turned down, with its reason: folded away in Play, and deleted with the others |
+| `<kit-screen like="What waits for me first" arrangement="By date">` | that arrangement again; only the fills written here differ |
+| `<kit-screen … arrangement="By date" sent-back="…" picture="….jpg">` | an arrangement the picture reviewer turned down, as `shots.mjs --sent-back` leaves it: folded away in Play. Delete it, and its picture in `kit/src/sent-back/`, with the others |
 | `<kit-piece name="card">…</kit-piece>` | draws it here, and names it |
 | `<kit-piece use="card"></kit-piece>` | draws it again, in any step or device of this story. A piece may hold `<kit-slot>`s, filled the same way |
 

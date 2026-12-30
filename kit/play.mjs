@@ -38,7 +38,7 @@ export function playSteps(html) {
       n: i + 1, title: text(body.slice(Math.max(0, cap)).match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1] ?? ""),
       go: goOf(attr(open, "data-go")), says: /\sdata-(?:go|then)="/i.test(open), badThen: attr(open, "data-then") !== undefined && !then,
       then: then && { to: Number(then[1]), what: then[2] }, answers: attr(open, "data-answers") ?? "", apart: attr(open, "data-apart"),
-      frames: /\sdata-no-screen=/i.test(open) ? [] : framesIn(body).map((f) => ({ device: f.device, html: f.html, tag: f.tag, arrangement: attr(f.tag, "data-arrangement"), sentBack: attr(f.tag, "data-sent-back") })),
+      frames: /\sdata-no-screen=/i.test(open) ? [] : framesIn(body).map((f) => ({ device: f.device, html: f.html, tag: f.tag, arrangement: attr(f.tag, "data-arrangement"), sentBack: attr(f.tag, "data-sent-back"), picture: /\sdata-picture\b/.test(f.tag) })),
     };
   });
 }
@@ -216,7 +216,7 @@ export function playProblems(html, { settled = false } = {}) {
       const devices = new Set(s.frames.map((f) => f.device));
       for (const n of [...names, ...back]) for (const d of devices) {
         const mine = s.frames.filter((f) => f.arrangement === n && f.device === d).length;
-        if (mine !== 1) errors.push(`${at}: the arrangement "${n}" ${mine ? `is drawn ${mine} times` : "isn't drawn"} on ${d}`);
+        if (mine !== 1 && !s.frames.some((f) => f.arrangement === n && f.picture)) errors.push(`${at}: the arrangement "${n}" ${mine ? `is drawn ${mine} times` : "isn't drawn"} on ${d}`);
       }
     }
   }
@@ -308,6 +308,7 @@ export const PLAY_CSS = `.pl-open{flex:none;display:inline-flex;align-items:cent
 .pl-walk{display:grid;margin:0;padding:0;list-style:none}.pl-walk li{position:relative;padding:0 0 12px 22px}.pl-walk li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;box-sizing:border-box;border:1.5px solid var(--line2);border-radius:50%;background:var(--panel);z-index:1}.pl-walk li:not(:last-child)::after{content:"";position:absolute;left:7px;top:10px;bottom:-6px;width:1px;background:var(--line2)}
 .pl-walk li.seen::before{border-color:var(--acc);background:var(--acc)}.pl-walk button{display:block;padding:0;border:0;background:none;text-align:left}.pl .pl-walk button{color:var(--mute)}.pl .pl-walk .seen button{color:var(--ink)}.pl .pl-walk [aria-current] button{font-weight:600}.pl-walk span{display:block;color:var(--mute)}
 .pl-walk .seen span::before{content:"Pressed "}.pl-walk li:not(.seen) span{display:none}
+.pl-talk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pl-talk li{padding:9px 11px;border-radius:var(--r);background:var(--bg);color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}.pl-talk .agent{background:var(--accb);color:var(--ink)}.pl-talk b{display:block;color:var(--ink);font-weight:600}
 .pl-now{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
 .pl-stage.show [data-play-to]{outline:2px solid var(--acc);outline-offset:2px}
 .pl-stage.point *{cursor:crosshair}.pl-stage:is(.point,:has(.pl-mark)) .pl-next{outline:0}.pl-stage .pl-mark{outline:2px dashed var(--warn)!important;outline-offset:2px}
@@ -352,8 +353,8 @@ const screens=steps.filter(s=>s.frames.length);if(!screens.length)return;
 const ways=(s,back)=>[...new Set(s.frames.filter(f=>f.way&&!!f.back===!!back).map(f=>f.way))];
 const key='kit-play-'+open.dataset.story+'-v'+open.dataset.version;
 let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
-const S={at:screens[0].n,been:[],seen:new Set(),dev:'',view:{},keep:saved.keep||{},notes:saved.notes||[],yes:!!saved.yes&&asks,mode:'',on:'',auto:false,did:{},words:[]};
-const save=()=>{try{localStorage.setItem(key,JSON.stringify({keep:S.keep,notes:S.notes,yes:S.yes}))}catch{}};
+const S={at:screens[0].n,been:[],seen:new Set(),dev:'',view:{},keep:saved.keep||{},notes:saved.notes||[],yes:!!saved.yes&&asks,mode:'',on:'',auto:false,did:{},talk:saved.talk||[],line:'',told:saved.told||''};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({keep:S.keep,notes:S.notes,yes:S.yes,talk:S.talk,told:S.told}))}catch{}};
 for(const s of screens)if(S.keep[s.n]&&!ways(s).concat(ways(s,true)).includes(S.keep[s.n]))delete S.keep[s.n];
 const wayOf=s=>S.view[s.n]||S.keep[s.n]||ways(s)[0]||'';
 
@@ -386,23 +387,26 @@ const name=e=>((e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim()||e.t
 // A control by the words the story links it with: they are what the agent and the test press.
 const called=(e,to)=>{const t=(e.textContent+' '+[e,...all('[title],[aria-label]',e)].map(x=>(x.title||'')+' '+(x.getAttribute('aria-label')||'')).join(' ')).replace(/\\s+/g,' ').toLowerCase(),g=now().go.filter(x=>x[2]===String(to)&&t.includes(x[1].toLowerCase()));return g.length?g[0][1]:name(e)};
 const left=()=>screens.filter(s=>ways(s).length>1&&!S.keep[s.n]);
-const answer=()=>['My answer on "'+document.querySelector('.sp-head h1').textContent.trim()+'" ('+open.dataset.story+', version '+open.dataset.version+'), from Play:',
-...screens.filter(s=>S.keep[s.n]).map(s=>'- Step '+s.n+': keep the arrangement "'+S.keep[s.n]+'".'),...S.notes.map(x=>'- '+x),...(S.yes?['- I approve this story.']:[])].join('\\n');
+// What the agent hasn't heard yet: the choices made since the last send, the notes, and the approval.
+const chosen=()=>[...screens.filter(s=>S.keep[s.n]).map(s=>'Step '+s.n+': keep the arrangement "'+S.keep[s.n]+'".'),...(S.yes?['I approve this story.']:[])];
+const lines=()=>{const c=chosen(),told=S.told.split('\\n');return [...c.filter(x=>!told.includes(x)),...S.notes]};
+const answer=()=>['My answer on "'+document.querySelector('.sp-head h1').textContent.trim()+'" ('+open.dataset.story+', version '+open.dataset.version+'), from Play:',...chosen().concat(S.notes).map(x=>'- '+x)].join('\\n');
 function panel(){const s=now(),n=nextOf(s),w=wayOf(s),some=ways(s),back=s.frames.filter((f,i,a)=>f.back&&a.findIndex(x=>x.way===f.way)===i),k=screens.indexOf(s)+1,wide=innerWidth>760;let o='';
 o+='<button type="button" class="pl-pull" data-do="pull" aria-expanded="'+side.classList.contains('open')+'"><span>'+h(some.length>1?some.length+' ways to see this. '+w:s.ask||s.title)+'</span></button>';
 if(S.mode)o+='<div class="pl-s">'+(S.mode==='point'?'<p class="q">What feels wrong?</p><p>Press the part of the screen that feels wrong, or write about the whole screen.</p>':'<p class="k">'+(S.mode==='ask'?'What should this screen answer?':'What feels wrong about “'+h(S.on)+'”?')+'</p>')+'<textarea aria-label="Your note" placeholder="'+(S.mode==='ask'?'How much is left this month?':'In your own words')+'"></textarea><div class="pl-row"><button type="button" class="pl-btn go" data-do="add">Add note</button><button type="button" class="pl-btn" data-do="cancel">Cancel</button></div></div>';
 else{
 const trail='<div class="pl-s"><p class="k">The walk</p><ol class="pl-walk">'+screens.map(x=>'<li class="'+(S.seen.has(x.n)?'seen':'')+'"'+(x===s?' aria-current="step"':'')+'><button type="button" data-to="'+x.n+'">'+h(x.title)+'</button>'+(S.did[x.n]?'<span>“'+h(S.did[x.n])+'”</span>':'')+'</li>').join('')+'</ol></div>';
+if(S.talk.length)o+='<div class="pl-s"><p class="k">You and your agent</p><ol class="pl-talk">'+S.talk.map(m=>'<li class="'+(m.from==='agent'?'agent':'me')+'"><b>'+(m.from==='agent'?'Your agent':'You')+'</b>'+h(m.text)+'</li>').join('')+'</ol>'+(S.talk.at(-1).from==='owner'?'<p class="k">Your agent is on it. The answer comes here.</p>':'')+'</div>';
 if(wide)o+=trail;
 if(s.ask)o+='<div class="pl-s"><p class="k">This screen answers</p><p class="q">'+h(s.ask)+'</p><button type="button" class="pl-link" data-do="ask">That\\'s the wrong question</button></div>';
 if(some.length>1||back.length)o+='<div class="pl-s"><p class="k">'+(some.length>1?some.length+' ways to answer it':'One way is left')+'</p><div class="pl-ways">'+some.map(x=>'<button type="button" class="pl-way" data-way="'+h(x)+'" aria-pressed="'+(x===w)+'">'+h(x)+(S.keep[s.n]===x?'<span class="kept">Kept</span>':'')+'</button>').join('')+'</div>'+(some.length+back.length>1&&S.keep[s.n]!==w?'<div class="pl-row"><button type="button" class="pl-btn go" data-do="keep">Keep this one</button></div>':'')
 +(back.length?'<details'+(back.some(f=>f.way===w)?' open':'')+'><summary>'+back.length+' sent back before you saw '+(back.length===1?'it':'them')+'</summary>'+back.map(f=>'<div class="pl-back"><button type="button" class="pl-way" data-way="'+h(f.way)+'" aria-pressed="'+(f.way===w)+'">'+h(f.way)+'</button><p>'+h(f.back)+'</p></div>').join('')+'</details>':'')+'</div>';
 if(!n&&s.says)o+='<div class="pl-s"><p class="q">'+h(s.title)+'</p><p>'+h(s.says)+'</p></div>';else if(choose(s)?s.says:s.says.trim()!==why(s))o+='<details><summary>About this screen</summary><p style="margin-top:8px">'+h(s.says)+'</p></details>';
 o+='<div class="pl-s">'+(n?'':'<p>That was the last screen.</p>')+'<div class="pl-row"><button type="button" class="pl-btn" data-do="point">Something feels wrong</button></div></div>';if(!wide)o+=trail;
-if(!n&&asks||S.yes||S.notes.length||Object.keys(S.keep).length){const wait=left();
+if(!n&&asks||S.yes||S.notes.length||Object.keys(S.keep).length){const wait=left(),out=lines(),last=S.talk.at(-1),busy=last&&last.from==='owner'&&!S.line;
 o+='<div class="pl-s"><p class="k">Your answer</p><ul class="pl-notes">'+screens.filter(x=>S.keep[x.n]).map(x=>'<li><span>Step '+x.n+': keep “'+h(S.keep[x.n])+'”</span><button type="button" class="pl-ib" data-unkeep="'+x.n+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+S.notes.map((x,i)=>'<li><span>'+h(x)+'</span><button type="button" class="pl-ib" data-drop="'+i+'" aria-label="Remove">'+IB.close+'</button></li>').join('')+(S.yes?'<li><span>I approve this story.</span><button type="button" class="pl-ib" data-do="no" aria-label="Remove">'+IB.close+'</button></li>':'')+'</ul>'
 +(wait.length&&!n?'<p>Step '+wait.map(x=>x.n).join(' and ')+' still has more than one way. <button type="button" class="pl-link" data-to="'+wait[0].n+'" style="display:inline">Choose one</button></p>':'')
-+'<div class="pl-row">'+(!n&&!S.yes&&!wait.length&&asks?'<button type="button" class="pl-btn go" data-do="yes">Approve this story</button>':'')+(S.notes.length||S.yes||Object.keys(S.keep).length?'<button type="button" class="pl-btn'+(S.yes?' go':'')+'" data-do="copy">Copy for your agent</button>':'')+'</div></div>'}}
++'<div class="pl-row">'+(!n&&!S.yes&&!wait.length&&asks?'<button type="button" class="pl-btn go" data-do="yes">Approve this story</button>':'')+(!out.length?'':S.line?'<button type="button" class="pl-btn'+(S.yes||S.notes.length?' go':'')+'" data-do="send">Send to your agent</button>':busy?'<p class="k">This goes with your next send, once your agent has answered.</p>':'<button type="button" class="pl-btn'+(S.yes?' go':'')+'" data-do="copy">Copy for your agent</button>')+'</div></div>'}}
 side.innerHTML=o;const b=q('.pl-auto'),t=S.auto?'Pause':n?'Watch':'Watch again';b.innerHTML=(S.auto?IB.pause:IB.play)+'<span>'+t+'</span>';b.title=t+(S.auto?' the walk':'');b.setAttribute('aria-label',b.title);b.hidden=screens.length<2;q('.pl-now').textContent=k+' of '+screens.length+' · '+s.title;
 q('.pl-path').innerHTML=screens.map((x,i)=>(i?'<i>›</i>':'')+'<button type="button" data-to="'+x.n+'"'+(x===s?' aria-current="step"':'')+' class="'+(S.seen.has(x.n)?'seen':'')+'">'+h(x.title)+'</button>').join('');
 const cur=q('.pl-path [aria-current]'),bar=q('.pl-path');bar.scrollLeft=cur.offsetLeft-bar.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
@@ -433,14 +437,29 @@ x=Math.max(10,Math.min(x,W-w-10));y=Math.max(10,Math.min(y,H-hh-10));d.style.lef
 stage.addEventListener('scroll',()=>place(),true);
 const draw=()=>{S.mode='';S.seen.add(S.at);say('');screen();plan();panel();tip();reach()};
 const go=to=>{if(to==='back'){if(!S.been.length)return say('Nothing to go back to: the story starts here');S.at=S.been.pop()}else{if(!steps[to-1]||!steps[to-1].frames.length)return;const n=nextOf(now());if(n&&n.n===+to&&S.lead)S.did[S.at]=S.lead;if(+to!==S.at)S.been.push(S.at);S.at=+to}side.classList.remove('open');draw()};
-const show=on=>{if(on===!pl.hidden)return;pl.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){S.auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;S.pass=0;draw();stage.focus({preventScroll:true})}else{halt();S.auto=false;screens.forEach(paint);open.focus({preventScroll:true});if(location.hash==='#play')history.replaceState(history.state,'',location.pathname+location.search)}};
+const show=(on,walk=true)=>{if(on===!pl.hidden)return;pl.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){S.auto=walk&&!matchMedia('(prefers-reduced-motion: reduce)').matches;S.pass=0;draw();stage.focus({preventScroll:true})}else{halt();S.auto=false;screens.forEach(paint);open.focus({preventScroll:true});if(location.hash==='#play')history.replaceState(history.state,'',location.pathname+location.search)}};
 const note=t=>{S.notes.push(t);save()};
 const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';pl.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
+// The agent at the other end: node kit/talk.mjs on this machine, or Claude, when the storybook is a page on claude.ai.
+const story=open.dataset.story;let claude=null,sendTo=null,built=0;
+const heard=(talk,line)=>{const more=talk.length>S.talk.length&&talk.at(-1).from==='agent',same=line===S.line&&talk.length===S.talk.length;S.talk=talk;S.line=line;if(same)return;save();if(pl.hidden||S.mode)return;panel();if(more){say('Your agent answered');const l=q('.pl-talk li:last-child');if(l&&(innerWidth>760||side.classList.contains('open')))l.scrollIntoView({block:'nearest'})}};
+const stay=()=>{try{if(!pl.hidden)sessionStorage.setItem(key+'-at',JSON.stringify({at:S.at,been:S.been,dev:S.dev,t:Date.now()}))}catch{}};addEventListener('pagehide',stay);
+async function near(){let d=null;try{const r=await fetch('/talk/'+story,{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
+if(!d)heard(S.talk,'');else{if(built&&built!==d.built&&!S.mode){S.talk=d.talk;save();return location.reload()}built=built||d.built;heard(d.talk,'near')}
+setTimeout(near,pl.hidden?6000:1500)}
+if(/^(127\\.0\\.0\\.1|localhost)$/.test(location.hostname)){sendTo=async l=>{const r=await fetch('/talk/'+story,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lines:l})});if(!r.ok)throw new Error('not sent');heard((await r.json()).talk,'')};near()}
+else{try{claude=window.claude||parent.claude}catch{}
+if(claude&&claude.use)(async()=>{const mine=window.claude===claude,room='talk-'+story,c=await claude.use('comments'),db=await claude.use('db');let thread='';
+if(db)db.collection(room).orderBy('at').onSnapshot(s=>heard(s.docs.map(d=>d.data()),S.line),()=>{});
+if(!c||await c.canSendToClaude().catch(()=>'off')!=='available')return;
+sendTo=async l=>{const text=('From Play, on '+story+':\\n'+l.map(x=>'- '+x).join('\\n')).slice(0,3400)+(db?'\\n\\n(Change the story, update this artifact, then answer in its database so Play shows it: collection "'+room+'", one new document {from:"agent", text, at: ISO time}.)':'');
+const r=await c.sendToClaude(thread?{threadId:thread,text}:{anchor:await c.anchorFor(mine?open:frameElement),text});thread=r.threadId;const m={from:'owner',text:l.join('\\n'),at:new Date().toISOString()};
+if(db)await db.doc(room+'/'+Date.now()+'-owner').set(m).catch(()=>{});if(!db)heard(S.talk.concat(m),S.line)};heard(S.talk,'claude')})().catch(()=>{})}
 open.addEventListener('click',()=>show(true));
 const doing={auto:()=>{if(!S.auto&&!nextOf(now())){S.at=screens[0].n;S.been=[];S.seen.clear();S.did={};S.auto=true;S.pass=0;return draw()}auto(!S.auto)},press:()=>press(),back:()=>go('back'),close:()=>show(false),pull:()=>{side.classList.toggle('open');panel()},keep:()=>{S.keep[S.at]=wayOf(now());save();if(innerWidth<=760)side.classList.remove('open');panel();tip();say('Kept. Go on with the story')},
 point:()=>{S.mode='point';tip(false);side.classList.toggle('open',false);panel();if(innerWidth<=760)say('Press the part that feels wrong')},ask:()=>{S.mode='ask';tip(false);panel();side.querySelector('textarea').focus()},cancel:()=>{S.mode='';all('.pl-mark',stage).forEach(e=>e.classList.remove('pl-mark'));panel();tip()},
 add:()=>{const t=side.querySelector('textarea').value.trim();if(!t)return side.querySelector('textarea').focus();note('Step '+S.at+(S.mode==='ask'?', the question: ':S.mode==='say'?', “'+S.on+'”: ':': ')+t+(wayOf(now())&&S.mode!=='ask'?' (in “'+wayOf(now())+'”)':''));doing.cancel()},
-yes:()=>{S.yes=true;save();panel()},no:()=>{S.yes=false;save();panel()},copy:async()=>{const t=answer();if(await copyText(t))say('Copied. Paste it to your agent');else{side.insertAdjacentHTML('beforeend','<textarea readonly rows="6"></textarea>');const a=side.lastElementChild;a.value=t;a.select()}}};
+yes:()=>{S.yes=true;save();panel()},no:()=>{S.yes=false;save();panel()},send:async()=>{const l=lines(),b=q('[data-do=send]');if(!l.length||!sendTo)return;b.disabled=true;try{await sendTo(l);S.told=chosen().join('\\n');S.notes=S.notes.filter(x=>!l.includes(x));save();panel();say('Sent to your agent')}catch{b.disabled=false;say('Not sent. Your notes are still here')}},copy:async()=>{const t=answer();if(await copyText(t))say('Copied. Paste it to your agent');else{side.insertAdjacentHTML('beforeend','<textarea readonly rows="6"></textarea>');const a=side.lastElementChild;a.value=t;a.select()}}};
 pl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.do!=='auto'){const was=S.auto;S.auto=false;halt();if(was)panel()}if(b&&!e.target.closest('.pl-hold')){const d=b.dataset;if(d.do&&doing[d.do])doing[d.do]();else if(d.to)go(d.to);else if(d.dev){S.dev=d.dev;draw()}else if(d.way!==undefined){S.view[S.at]=d.way;if(innerWidth<=760)side.classList.remove('open');screen();panel();tip()}else if(d.unkeep){delete S.keep[d.unkeep];save();panel()}else if(d.drop){S.notes.splice(+d.drop,1);save();panel()}else if(d.note){note(d.note);say('');panel()}return}
 if(!stage.contains(e.target)||!e.target.closest('.pl-hold'))return;e.preventDefault();e.stopPropagation();
 if(S.mode==='point'){const el=e.target.closest('svg')?e.target.closest('svg').parentElement:e.target;S.on=name(el);S.mode='say';el.classList.add('pl-mark');side.classList.add('open');panel();side.querySelector('textarea').focus();return}
@@ -452,5 +471,6 @@ else if(!typing&&e.key==='Enter'&&e.target.dataset&&e.target.dataset.playTo&&!e.
 else if(e.key==='Tab'){const f=all('button:not(:disabled),textarea,summary,[tabindex="0"]',pl).filter(x=>x.offsetParent),a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
 let due=0;addEventListener('resize',()=>{if(!pl.hidden&&!due)due=requestAnimationFrame(()=>{due=0;if(!S.mode){screen();panel();tip()}})});
 addEventListener('message',e=>{if(e.data&&e.data.kitPlay)show(true)});
-if(location.hash==='#play')show(true)})();
+let was=null;try{was=JSON.parse(sessionStorage.getItem(key+'-at'));sessionStorage.removeItem(key+'-at')}catch{}
+if(was&&Date.now()-was.t<20000&&steps[was.at-1]&&steps[was.at-1].frames.length){S.at=was.at;S.been=was.been;S.dev=was.dev;show(true,false)}else if(location.hash==='#play')show(true)})();
 </script>`;
