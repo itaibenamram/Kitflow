@@ -130,7 +130,7 @@ test("a story can't be approved while a screen is still drawn in two ways (K20.5
   assert.match(run.stdout + run.stderr, /step 1 still draws 3 arrangements/);
 });
 
-test("the owner plays from Needs you, keeps an arrangement, points at what feels wrong and takes the answer along (K20.1 to K20.5)", { skip }, async (t) => {
+test("the owner plays from Needs you, keeps an arrangement, points at what feels wrong and takes the answer along (K20.1, K20.2, K20.3, K20.4, K20.5, K20.9)", { skip }, async (t) => {
   const { dir, ok, out } = relay(t, inTwo);
   assert.ok(ok, out);
   const browser = await chromium.launch();
@@ -185,4 +185,28 @@ test("on a phone the screen fills the width and the choices wait under it (K20.1
   await pull.click();
   await tab.locator(".pl-way", { hasText: "The room first" }).click();
   for (const b of await tab.locator(".pl button:visible").all()) { const box = await b.boundingBox(); assert.ok(box.height >= 44 || /That's the wrong|Remove/.test(await b.innerText()), `${await b.innerText()} is ${box.height}px`); }
+});
+
+test("the picture reviewer gets only pictures and the question, and may only show or send back (K20.9)", () => {
+  const agent = readFileSync(join(webAssets, "../agents/picture-reviewer.md"), "utf8");
+  assert.match(agent, /paths of one or more pictures and \*\*one question\*\*\. Open only those pictures/);
+  assert.match(agent, /SHOW \| REDRAW/);
+  const build = readFileSync(join(webAssets, "../skills/story-build/SKILL.md"), "utf8");
+  assert.match(build, /with the pictures' paths and the question, \*\*and nothing else\*\*/);
+});
+
+test("an approved story still plays, and asks for no approval (K20.5)", { skip }, async (t) => {
+  const { dir } = relay(t);
+  const brief = join(dir, "stories/hand-off.brief.md");
+  writeFileSync(brief, readFileSync(brief, "utf8").replace(/^status: .*$/m, "status: approved"));
+  const run = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const tab = await browser.newPage();
+  await tab.goto(pathToFileURL(join(dir, "flow-hand-off.html")).href);
+  await tab.click(".pl-open");
+  await tab.locator(".pl-path button").last().click();
+  await tab.locator(".pl-side", { hasText: "That was the last screen" }).waitFor();
+  assert.equal(await tab.locator("[data-do=yes]").count(), 0);
 });
