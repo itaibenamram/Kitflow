@@ -466,7 +466,7 @@ test("a walk isn't fooled by part of a word, a slow page, a field still open, or
   const saved = [];
   const page = `<h1>Notes</h1><button onclick="o.textContent='Could not be Saved2'">Try</button><p id=o></p><p id=late></p><button>Idle</button>
 <label>Title <input id=f></label><button onclick="0">Keep</button><label>Mail <input id=m value="SAVED"></label><button onclick="fetch('/set?v='+encodeURIComponent(m.value))">Store</button>
-<ul id=l><li>old one <button onclick="l.hidden=true;setTimeout(()=>{l.hidden=false},500)">Drop</button></li></ul><a href="/tab" target=_blank>Open tab</a><script>setTimeout(()=>{late.textContent="Welcome"},1700)</script>`;
+<ul id=l><li>old one <button onclick="l.hidden=true;setTimeout(()=>{l.hidden=false},500)">Drop</button></li></ul><a href="/tab" target=_blank>Open tab</a><script>setTimeout(()=>{late.textContent="Welcome"},1100)</script>`;
   const server = http.createServer((q, s) => { const u = new URL(q.url, "http://x"); if (u.pathname === "/set") { saved[0] = u.searchParams.get("v"); return s.end(); } s.setHeader("content-type", "text/html"); s.end(u.pathname === "/tab" ? "<h1>Second tab</h1>" : page.replace("SAVED", saved[0] ?? "")); });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   t.after(() => { server.closeAllConnections(); server.close(); });
@@ -481,6 +481,10 @@ test("a walk isn't fooled by part of a word, a slow page, a field still open, or
   assert.equal(said(r)["L6.6"], "pass walk", r.out);
   writeFileSync(brief, readFileSync(brief, "utf8").replace('press "Try" > see "Saved"', 'press "Open tab" > see "Second tab"'));
   assert.equal(said(await later(kit, "local-api", "L6.1", "--app", url))["L6.1"], "pass walk");
+  // What the walk itself saved stands there when it looks again without the last press, and doesn't count against it.
+  writeFileSync(brief, readFileSync(brief, "utf8").replace('press "Open tab" > see "Second tab"', 'type "Mail" "kept" > press "Store" > reload > see "kept"'));
+  const kept = await later(kit, "local-api", "L6.1", "--app", url);
+  assert.equal(said(kept)["L6.1"], "pass walk", kept.out);
 });
 
 test("the app it started is gone when it is stopped halfway (K2.26)", { skip: process.platform === "win32" }, async (t) => {

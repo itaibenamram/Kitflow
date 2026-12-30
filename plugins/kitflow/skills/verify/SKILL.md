@@ -43,7 +43,7 @@ The kit decides how hard this is held, with `proof:` in `kit/kit.brief.md`: `off
 - It ends on the **result**: words that weren't there before the last press. Words that already stood there prove nothing, and the run says so.
 - For something saved, `reload` before the last `see`. `{new}` is a different word on every run.
 - `(stand-ins: …)` names what isn't real in the app it runs on.
-- It really presses, delete included: only ever a local or test copy of the app, never the live one.
+- It really presses, delete included, and may go down the path twice: only ever a local or test copy of the app, never the live one.
 
 ## Setting up a project
 

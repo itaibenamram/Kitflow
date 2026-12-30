@@ -283,12 +283,13 @@ export async function runWalks(walks, { app, state, signIn, playwright, shots, w
         await open();
       }
       const took = await pressWalk(at, walk, { app, wait });
-      // Words that took a while may have come by themselves, on a page that loads slowly. Then they come again without the
-      // last press. A word made up for this run can't.
+      // The words may have come by themselves, on a page still loading. Then they come again without the last press, however
+      // soon they came the first time. A word made up for this run can't. Words this run saved stand there from the start
+      // now, which says nothing either way.
       const last = walk.steps.at(-1);
-      if (took > 1200 && last.verb === "see" && !last.name.includes("{new}") && walk.steps.some((x) => ACTS.includes(x.verb))) {
+      if (last.verb === "see" && !last.name.includes("{new}") && walk.steps.some((x) => ACTS.includes(x.verb))) {
         await open();
-        if (await pressWalk(at, walk, { app, wait, skipLast: took + 1000 }).then(() => true, () => false)) throw new Empty(`"${last.name}" also comes without ${walk.steps.findLast((x) => ACTS.includes(x.verb)).say}, so seeing it proves nothing`);
+        if (await pressWalk(at, walk, { app, wait, skipLast: took + 1000 }).then(() => true, () => false)) throw new Empty(`"${last.name}" also comes without ${walk.steps.findLast((x) => ACTS.includes(x.verb)).say}, so seeing it proves nothing. End on words only the result shows, or type {new} in a value you save`);
       }
       out[i] = { ok: true };
     } catch (e) {
