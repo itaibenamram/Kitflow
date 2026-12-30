@@ -11,7 +11,7 @@
 | D-7 | (superseded by D-12) The verify reminder is a hook now; CI is a later opt-in | 2026-12-01 | flow-verified-checks |
 | D-8 | In a shallow clone only "changed" is shown; "created" comes from the brief's created: field | 2026-12-01 | flow-storybook-shell |
 | D-9 | Checks are grouped by story, with "Group by Status" as the alternative | 2026-12-01 | flow-storybook-shell |
-| D-10 | "Built, not verified" shows in Needs you as soon as the PR merges, with no grace period | 2026-12-01 | flow-verified-checks |
+| D-10 | "Built, not proven" shows in Needs you as soon as the PR merges, as one rolled-up line | 2026-12-01 | flow-verified-checks |
 | D-11 | Proof is a kit setting, proof: off, show or require, show by default; Sunup uses require | 2026-12-01 | flow-verified-checks |
 | D-12 | No stale detection and no post-commit hook in this version; replaces D-5 and D-7 | 2026-12-01 | flow-verified-checks |
 | D-13 | Existing done rows read as grey unproven, never amber; the owner-facing word is unproven, not claimed | 2026-12-01 | flow-verified-checks |
@@ -61,4 +61,4 @@
 | D-61 | Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build | 2026-12-30 | flow-verified-checks |
 | D-62 | A walk presses the story's path in the running app, and what it must see can't already be there just before the last press | 2026-12-30 | flow-verified-checks |
 | D-63 | Generated pages stay in Git, marked as generated | 2026-12-30 | flow-verified-checks |
-| D-64 | How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool | 2026-12-30 | flow-verified-checks |
+| D-64 | How a project runs its tests comes first: its own kit/project.mjs, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool | 2026-12-30 | flow-verified-checks |

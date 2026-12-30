@@ -380,6 +380,7 @@ test("a project's own test command runs its tests, in any language, and its repo
   assert.match(own("{name} - '0 passed'"), /^not run test: no test named "L6\.1" ran/);
   assert.equal(own("{name} - 'N passed'"), "pass test");
   assert.match(own("{name} - 'N passed' && echo"), /^pass test/, "a line for the shell");
+  assert.match(own("{name} - '1 passed, 2 failed' || true"), /^FAIL test/, "a script that hides its exit code");
   setBrief(kit, 'verify: { test: "no-such-tool {file} {name}" }');
   assert.match(said(verify(kit, "local-api", "L6.1"))["L6.1"], /^not run test: no-such-tool could not start/);
 });

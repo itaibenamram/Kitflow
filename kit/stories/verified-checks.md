@@ -9,7 +9,7 @@ Proof: 25 of 25 proven (10 on stand-ins)
 
 ## Story
 
-As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, one command runs every check of my story, says what failed and what to do next. A check must never read as proven just because someone typed it.
+As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, one command runs every check of my story, says what failed and what to do next. A result that somebody typed must never look like one that Kitflow ran.
 
 ## Roles
 
@@ -20,7 +20,7 @@ As a product owner, I see which checks are proven, how each one was proven, and 
 
 Starts from: Storybook › Checks
 
-1. **See how each check was proven.** A check that Kitflow ran in the real app just reads proven. The others say how: on stand-ins, when part of the app was replaced; picture, when somebody only looked at a screenshot; typed, when nothing was run. The story counts them in its sentence, and that stays after it ships. Opening a chip shows the evidence and what was replaced. H11.6 names a screenshot that isn't there, so it stays unproven.
+1. **See how each check was proven.** A check that Kitflow ran with nothing replaced just reads proven. The others say how: on stand-ins, when part of the app was replaced; picture, when somebody only looked at a screenshot; typed, when somebody wrote the result and Kitflow didn't see it run. The story counts them in its sentence, and that stays after it ships. Opening a chip shows the evidence and what was replaced. H11.6 names a screenshot that isn't there, so it stays unproven.
    - [x] `K2.1` Done without existing evidence shows as unproven and counts as not proven everywhere
    - [x] `K2.2` A proof chip opens to its evidence, result, date and who ran it
    - [x] `K2.9` Evidence that doesn't exist (a test, a walk or a screenshot) makes the check unproven
@@ -33,15 +33,15 @@ Starts from: Storybook › Checks
 3. **Run a story's proof with one command.** Kitflow finds each check's test by the ID in its name, runs it the way the project does, and records what it saw. It knows the usual JavaScript tools and game engines; for anything else, one line in the brief names the project's own command. A test that is switched off or missing doesn't count. The answer is one line per check, what went wrong, and the next command, so an agent reads no logs. A result can still be typed for a picture, or for a runner Kitflow doesn't know. No screen here: a command an agent runs
    - [x] `K2.5` Recording a pass writes the evidence, result, date and who ran it, needs no commit, and marks the check done
    - [x] `K2.17` one command runs a story's tests and records what it saw them do, pass or fail; a pass on a test Kitflow can run can't be typed
-   - [x] `K2.26` the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in its adapter, so any language and any repository works
-4. **Press the story in the real app.** The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a note that is gone after a reload. What a walk must see can't already be there just before the last press, or it would prove nothing. If the app needs a sign-in, the project's adapter does it. No test code to write. No screen here: a line in the story's brief, and the command that presses it
+   - [x] `K2.26` the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in kit/project.mjs, so any language and any repository works
+4. **Press the story in the real app.** The path you play in the story becomes a line in its brief, and you approve it with the story. Kitflow opens the running app, presses the same words and looks for the promised result. So a button that exists and does nothing fails, and so does a total that stays the same when you filter. What a walk must see can't already be there just before the last press, or it would prove nothing. If the app needs a sign-in, a saved sign-in file or kit/project.mjs does it. No test code to write. No screen here: a line in the story's brief, and the command that presses it
    - [x] `K2.19` a walk presses the story's path in the running app and passes only on a result that wasn't there just before the last press
 
    ```
    # kit/stories/money-movements.brief.md
    ## Walks
    - H11.1: press "Spending" > press "March" > see "Left over ₪4,210"
-   - H11.7: press "Add a note" > type "Note" "Dinner {new}" > press "Save" > reload > see "Dinner {new}"
+   - H11.4: press "Spending" > press "March" > choose "Person" "Dana" > see "₪1,204 in 9 movements"
    ```
 
 5. **Catch unproven work before the merge.** Under proof: require, a check marked done must be proven at once. Today the build often notices only after part of a story has merged, and the main branch goes red. Checks still to build are named and never fail the build. A story that names no pull request, or finished before proof was required, only gets a warning. show only reports, and off leaves proof out. One more command runs every proven check again, so a later change that breaks an old promise is caught before it merges. No screen here: the build an agent or CI runs
@@ -88,7 +88,7 @@ flowchart LR
 | --- | --- | --- |
 | Story | In the brief you still write for approval and approved, and the agent adds prs | Everything after approval is worked out by the build, never written |
 | Check | A row of stories/checks.md, the same six cells | A recorded pass marks it done |
-| Evidence | tests/x.test.ts › its name , walk or shots/H2.4-phone.png, several joined by " · " | It has to exist, and a picture has to be one: an empty file proves nothing. A new pass can't rest on a pull request number alone; old ones still count |
+| Evidence | tests/x.test.ts › its name , walk 3fa9c1 or shots/H2.4-phone.png, several joined by " · " | It has to exist, and a picture has to be one: an empty file proves nothing. A new pass can't rest on a pull request number alone; old ones still count |
 | Last run | pass 2026-12-30 by agent · ran, stand-ins: bank feed | What follows the name says how: ran, ran, stand-ins: …, or nothing for a result that was typed. No commit. An old @a1b2c3d is read and ignored |
 | Pull request | A number in the brief's prs | Merged when git has its merge or squash commit, as today |
 
@@ -119,8 +119,8 @@ proof(check) :=
   unproven   marked done, and neither of the above
   partly, not started   as its row says
 gate (require) := no check marked done is unproven, and no check failed
-                  only warns when the story names no pull request, merged before
-                  proof was required, or the clone has no history
+                  only warns when the story names no pull request, or merged
+                  before proof was required
 ```
 
 ## Edge cases
@@ -132,8 +132,9 @@ gate (require) := no check marked done is unproven, and no check failed
 | A script still passes --sha | Accepted and ignored, with one line saying it isn't needed |
 | A test passed, then the code changed | The check stays proven until it is run again. node kit/verify.mjs --all runs every proven check again, on the build server or by hand, and fails when one no longer passes |
 | A test replaces part of the app | Kitflow sees the usual ways (vi.mock, page.route and the like). For the rest, the test file says so: // stand-ins: bank feed. It is shown and never stops anything, so nobody gains by hiding it |
+| A walk's line changed after it passed | The check reads unproven until the walk is run again |
 | A test with nothing in it | It runs and passes, so Kitflow can't catch it. The reviewer reads the tests |
-| A language or script Kitflow doesn't know | One line in the brief names the command. Kitflow reads the JUnit report it writes, which nearly every test tool can, or what Go, Rust, Ruby and PHP tools print. If neither says which test ran, nothing is recorded |
+| A language or script Kitflow doesn't know | One line in the brief names the command. Kitflow reads the JUnit report it writes, which nearly every test tool can, or what Go, Rust, Ruby and PHP tools print. If there is neither, the command must take the test's name and print how many passed. Kitflow then trusts that it ran only that test, so a report is safer. Otherwise nothing is recorded |
 | Tests in several languages, or a monorepo | test_py, test_go and so on, each for its own files. Each JavaScript test runs from its own package |
 | The app needs a sign-in, or several things started | signIn and startApp in kit/project.mjs, the project's own file that updates never touch |
 | A test was deleted or switched off after it passed | --all says so and fails |
@@ -162,6 +163,8 @@ core/assets/work.mjs         (changed) ask next prints the command to run, and a
 core/assets/adapters.mjs     (changed) the project's own runTests, startApp and signIn
 core/assets/update.mjs       (changed) carries the new scripts
 core/assets/build.mjs        (changed) writes kit/.gitattributes when there is none
+verify, story-build, story-interview and story-reviewer instructions
+                             (changed) prove by running, and write walks
 core/assets/storybook.mjs    (changed) the proof chip says how, and what was replaced
 core/assets/validate.mjs     (changed) proofOf() says how a check was proven; a test's pass comes from its run
 
@@ -277,7 +280,7 @@ tests/verify.test.mjs        (changed) and tests/lifecycle.test.mjs (changed); t
 - D-61 Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build.
 - D-62 A walk presses the story's path in the running app, and what it must see can't already be there just before the last press.
 - D-63 Generated pages stay in Git, marked as generated.
-- D-64 How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.
+- D-64 How a project runs its tests comes first: its own kit/project.mjs, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.
 
 ## Open questions
 

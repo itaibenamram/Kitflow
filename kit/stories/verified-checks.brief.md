@@ -29,13 +29,13 @@ version: 6
 
 ## Story
 
-As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, one command runs every check of my story, says what failed and what to do next. A check must never read as proven just because someone typed it.
+As a product owner, I see which checks are proven, how each one was proven, and whether a story is really finished, without anyone keeping its status up to date. As a coding agent, one command runs every check of my story, says what failed and what to do next. A result that somebody typed must never look like one that Kitflow ran.
 
 ## Screens
 
 Starts from: Storybook › Checks
 
-1. **See how each check was proven.** Run in the real app reads proven; on stand-ins, picture and typed say so and are counted. (K2.1, K2.2, K2.9, K2.18, K2.21)
+1. **See how each check was proven.** Run with nothing replaced reads proven; on stand-ins, picture and typed say so and are counted. (K2.1, K2.2, K2.9, K2.18, K2.21)
 2. **See finished stories that nobody proved.** They read "built, not proven" and share one line under Needs you. (K2.4, K2.13, K2.16)
 3. **Run a story's proof with one command.** One line per check, what went wrong, the next command. A line in the brief says how tests run in any other language. (K2.5, K2.17, K2.26)
 4. **Press the story in the real app.** The path you play is a line in the brief; Kitflow presses it and looks for the result. (K2.19)
@@ -70,7 +70,7 @@ Starts from: Storybook › Checks
 - K2.23 in the clone a pull request is built in, that pull request counts as open
 - K2.24 generated pages are marked as generated, and two stories' new checks and decisions merge without a conflict
 - K2.25 checks that passed but aren't marked done get one line in the build
-- K2.26 the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in its adapter, so any language and any repository works
+- K2.26 the project says how its tests run, its app starts and somebody signs in, by a line in the brief or a function in kit/project.mjs, so any language and any repository works
 
 Dropped: K2.10, recording against another commit.
 
@@ -120,7 +120,7 @@ Dropped: K2.10, recording against another commit.
 - D-61 Every proven check says how it was proven. Stand-ins and pictures are shown and counted, and never stop a build.
 - D-62 A walk presses the story's path in the running app, and what it must see can't already be there just before the last press.
 - D-63 Generated pages stay in Git, marked as generated.
-- D-64 How a project runs its tests comes first: its adapter, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.
+- D-64 How a project runs its tests comes first: its own kit/project.mjs, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool.
 
 Replaced: D-14, D-15, D-17, D-18, D-23.
 
@@ -143,3 +143,4 @@ Replaced: D-14, D-15, D-17, D-18, D-23.
 | v | date | STYLE | screens | fixed | deviations | for owner |
 |---|---|---|---|---|---|---|
 | 5 | 2026-12-29 | fbdb371 | fe3aa324 3481:507f b815:eb0d d638:1f4b ee86:8045 50e8:6c6a fc36:f28a 307d:183f story@3=85a4 storybook@4=2033 | Step 2 phone: names were cut and the reason was missing, now the name wraps with its reason under it (new kit part) · S5 step 2: home had only 3 of its 8 sections and no sort, now whole · step 1 phone: folded stories say their counts, step links are 44 points tall · step 1: step links were larger than the check text, and the line saying what is missing was too faint · steps 3 and 7: the record was cut off before the result, now it wraps · steps 5 and 6: each check sits closer to its own heading · step 6: H2.6 says not started, so it no longer looks unproven · Open for you: the question broke into two columns | none | none |
+| 6 | 2026-12-30 | 3bc5ea2 | a8f87fd8 f467:f13d b815:eb0d 1687:2eb7 272e:93ba ee86:fd32 50e8:6c6a fc36:f28a 307d:9f20 story@3=85a4 storybook@4=2033 storybook@6=6aa1 | Two rounds by a fresh story reviewer; the second at steps 1, 3 and 4 only, with step 1 the only new screen and no separate Designer run · steps 3 and 4: the samples now use the same checks as step 1 and print what the command prints · "in the real app" said too much: a test with nothing replaced reads the same | none | none |

@@ -344,9 +344,10 @@ async function runOwn(jobs, brief, top) {
           else out[i] = o;
         } else if (/\{report\}/.test(template) || own) missing(`the project's test command wrote no report: ${last || `exit ${r.status}`}`);
         else if (r.status === 127 || r.status === 126) missing(`the project's test command could not start: ${last}`);
-        else if (!/\{name\}/.test(template)) missing("the project's test command doesn't say which test ran; add {name}, or {report} for a JUnit report, to verify: in kit.brief.md");
+        else if (!/\{name\}/.test(template)) missing(r.status !== 0 && count === null ? `the project's test command stopped: ${last || `exit ${r.status}`}` : "the project's test command doesn't say which test ran; add {name}, or {report} for a JUnit report, to verify: in kit.brief.md");
         else if (count === 0) missing(`no test named "${one(jobs[i].name, 80)}" ran`);
-        else if (r.status !== 0) out[i] = { ok: false, why: last || `exit ${r.status}` };
+        // A script that ends in "| tee" or "|| true" exits 0 whatever happened.
+        else if (r.status !== 0 || /\b[1-9]\d* (?:tests? )?(?:failed|failing|failures?|errors?)\b|\b(?:Failures|Errors|Failed): +[1-9]/i.test(said)) out[i] = { ok: false, why: last || `exit ${r.status}` };
         else if (count === null) missing("the project's test command doesn't say how many tests ran; have it write a JUnit report to {report}, in verify: in kit.brief.md");
         else out[i] = { ok: true };
       }
