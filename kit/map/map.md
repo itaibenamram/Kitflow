@@ -19,6 +19,8 @@
     As a product owner, I open the storybook and read the rules my comments made, grouped the way the agents read them, each with my own words and where I said them.
 11  Open a story on its screens, with what needs me first and the builder's parts folded (visual-story-page) · shipped · Real screens, visual stories
     As a product owner, I open a story and see its screens at once, in order, on my phone or my desktop, with its true status above them and whatever needs my answer right below.
+12  Design a whole character on one page, with its stories underneath (design-pages) · for approval · Context map
+    As a game designer, I design a whole character on one page before any story is written: who it is, its path from the first level to the last, its skills, and what is still open.
 13  See what each piece of data is for, what drives it and what depends on it (data-model-page) · shipped · Story to product
     As a product owner, I see what the product knows, what drives what, and why each piece of data is there, in plain words and without reading a schema.
 14  Find any story by the part of the product it belongs to, or by any word in it (sections-and-search) · shipped · Storybook v2
@@ -55,6 +57,7 @@ data-model-page → builds on → map-page
 data-model-page → builds on → connected-stories
 data-model-page → builds on → visual-story-page
 data-model-page → builds on → verified-checks
+design-pages → builds on → connected-stories
 follow-decisions → builds on → agent-commands
 follow-decisions → builds on → data-model-page
 follow-decisions → builds on → connected-stories
