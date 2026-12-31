@@ -20,7 +20,9 @@ function edit(dir, f, from, to) {
   assert.notEqual(now, was, `${f}: nothing matched ${from}`);
   writeFileSync(join(dir, f), now);
 }
-const relay = (t, prepare) => { const dir = relayKit(prepare); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
+/** These tests take buttons off the screen, so the links that name them come off too; tests/play.test.mjs holds the links. */
+const noLinks = (dir) => writeFileSync(join(dir, "src/flow-hand-off.html"), read(dir, "src/flow-hand-off.html").replace(/ data-(?:go|then|answers)="[^"]*"/g, ""));
+const relay = (t, prepare) => { const dir = relayKit((d) => { noLinks(d); return prepare?.(d); }); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
 const ok = (dir) => { const run = build(dir); assert.equal(run.status, 0, run.out); return run.out; };
 const errors = (dir) => build(dir).out.split("\n").filter((l) => l.startsWith("ERROR"));
 const json = (dir, ...args) => JSON.parse(ask(dir, ...args, "--json").stdout);

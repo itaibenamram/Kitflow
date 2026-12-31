@@ -19,7 +19,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.44.1";
+export const KITFLOW_VERSION = "0.45.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.
@@ -66,7 +66,7 @@ export function storyIndex(kitDir, built, { dates = () => ({}), facts, styleComm
       const isBrief = meta(raw, "type") === "brief";
       const f = parseFlow(raw);
       const slug = name.replace(/^flow-/, "").replace(/\.html$/, "");
-      const steps = f.steps.map((s) => ({ num: s.num, title: s.title, screens: s.screens, placed: s.placed, checks: [...new Set(s.checks.map((c) => c.id))] }));
+      const steps = f.steps.map((s) => ({ num: s.num, title: s.title, screens: s.screens, drawn: s.drawn.some((c) => /(?:^|\s)frame(?:\s|$)/.test(c)), placed: s.placed, checks: [...new Set(s.checks.map((c) => c.id))] }));
       const ids = [...new Set(steps.flatMap((s) => s.checks))];
       const brief = readBrief(kitDir, slug) ?? {};
       f.status ??= brief.status;
@@ -572,6 +572,7 @@ a.sb-crumb[href]:hover { color: var(--ink); text-decoration: underline; }
   .sb-need > .sb-nm { max-width: none; }
   .sb-need > .sb-nm, .sb-need > .sb-why { white-space: normal; }
   .sb-need > .chip, .sb-need > .btn { display: none; }
+  .sb-need > .btn[data-play] { display: inline-flex; grid-column: 3; grid-row: 1 / 3; align-self: center; height: 44px; }
   .sb-bar .sb-sq { flex: 1 1 100%; max-width: none; height: 36px; }
   [data-view="style"] .sb-fh { min-height: 44px; }
   .sb-sline { grid-template-columns: 3px minmax(0, 1fr); }
@@ -631,7 +632,7 @@ const views=[...document.querySelectorAll('[data-view]')],navs=[...document.quer
 const strip=t=>'<span class="sb-strip '+esc(t||'')+'"></span>';
 const nameOf=s=>s.short||s.title;
 const SCHEMES=['light dark','light','dark'];
-let frame=$('sb-frame'),scheme='light dark',route='home',jump=null,stepJump=null,decJump=null,ruleJump=null,scope='',width=null,lastFocus=null;
+let frame=$('sb-frame'),scheme='light dark',route='home',jump=null,stepJump=null,playJump=false,decJump=null,ruleJump=null,scope='',width=null,lastFocus=null;
 try{scheme=localStorage.getItem('kit-scheme')||'light dark'}catch{}
 const post=(el,m)=>{try{el.contentWindow.postMessage(m,'*')}catch{}},toFrame=m=>post(frame,m);
 // The last three pages stay loaded, so going back to one shows it as it was: its place, its opened rows.
@@ -924,14 +925,15 @@ function show(){
   $('sb-pager').hidden=!s;
   widths(s);
   if(page){
-    const file=page.file||'kit.html',other=file!==curFile(),to=jump?'check-'+encodeURIComponent(jump):stepJump?'step-'+stepJump:y===undefined?at:'';
+    const file=page.file||'kit.html',other=file!==curFile(),to=playJump?'play':jump?'check-'+encodeURIComponent(jump):stepJump?'step-'+stepJump:y===undefined?at:'';
     if(!openFile(file,to,y)){
-      if(jump)toFrame({kitJump:jump});
+      if(playJump)toFrame({kitPlay:true});
+      else if(jump)toFrame({kitJump:jump});
       else if(to)toFrame({kitGo:stepJump?'step-'+stepJump:at});
       else if(y!==undefined||other)toFrame({kitY:y||0});
       if(other)toFrame({kitHere:true});
     }
-    jump=stepJump=null;
+    jump=stepJump=null;playJump=false;
     $('sb-own').href=file;
   }
   wayBack();
@@ -1071,6 +1073,7 @@ document.addEventListener('click',e=>{
   if(a.closest('.sb-side'))closeNav();
   if(a.dataset.jump)jump=a.dataset.jump;
   if(a.dataset.step)stepJump=a.dataset.step;
+  if(e.target.closest('[data-play]'))playJump=true;
   if(a.dataset.table!==undefined)return;
   if(a.dataset.fromPart!==undefined)fromPart=decodeURIComponent((location.hash.split('~')[1]||''));
   if(a.id==='sb-back')goingBack=here.from;
@@ -1216,7 +1219,9 @@ export function renderStorybook(index, { css, icons, runtime = "", client = CLIE
   const dates = (s) => `<span class="sb-dt">${s.changed ? `<span>changed ${day(s.changed)}</span>` : ""}${s.created ? `<span>created ${day(s.created)}</span>` : ""}</span>`;
   const sline = (s) =>
     `<a class="sb-sline" href="#${route(s)}" data-status="${esc(s.status)}" data-epic="${esc(s.epic ?? "")}" data-preset="${esc(s.preset)}" data-platform="${esc(s.platform)}" data-num="${esc(s.num ?? "")}" data-changed="${esc(s.changed ?? "")}" data-created="${esc(s.created ?? "")}">${strip(s)}<span class="sb-sl"><span class="sb-nm">${esc(s.title)}</span><span class="sb-fx">${facts(s)}</span></span>${dates(s)}</a>`;
-  const need = (s, why, status = chip(s.status)) => `<a class="sb-need" href="#${route(s)}">${strip(s)}<span class="sb-nm">${esc(s.title)}</span><span class="sb-why">${esc(why)}</span>${status}<span class="btn">Open</span></a>`;
+  // A story that waits for the owner opens playing.
+  const plays = (s) => NEEDS_YOU.includes(s.status) && !s.brief && s.steps.some((x) => x.drawn);
+  const need = (s, why, status = chip(s.status)) => `<a class="sb-need" href="#${route(s)}">${strip(s)}<span class="sb-nm">${esc(s.title)}</span><span class="sb-why">${esc(why)}</span>${status}<span class="btn"${plays(s) ? " data-play" : ""}>${plays(s) ? "Play" : "Open"}</span></a>`;
   // The Designer's open questions ride on the story's own line, so a story still waits once (D-27).
   const asks = (s) => (s.review?.forOwner ?? []).map((q) => `Designer asks: ${q.text}`);
   const done = checks.filter((c) => (proofOn ? c.state === "proven" : c.status === "done")).length;

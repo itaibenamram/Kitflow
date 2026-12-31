@@ -36,6 +36,21 @@
       "top": "d65a16d89873"
     }
   },
+  "story@5": {
+    "look": "cf612d9441da",
+    "slots": {
+      "bar": "50862f65be5e",
+      "below": "5a2d56892588",
+      "data": "1b8635e14df2",
+      "page": "8930dca99ae2",
+      "say": "4aa3ad417364",
+      "screens": "53910317d480",
+      "strip": "f37d789342d0",
+      "this-story": "0c7ac6128c20",
+      "title": "1df9799c9770",
+      "top": "150063052a8f"
+    }
+  },
   "storybook@1": {
     "look": "cce40071d87b",
     "slots": {

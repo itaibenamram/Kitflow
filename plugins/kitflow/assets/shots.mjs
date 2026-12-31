@@ -10,16 +10,18 @@
 // The folder carries its own .gitignore, so shots never land in a commit. Needs Playwright and its browser; without
 // them it says how to install them and exits 0, so nothing that calls it breaks. The fingerprint then starts with
 // "unseen", which the build shows for as long as that review stands.
-//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]
+//   node <plugin>/assets/shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark] [--as-seen]
 // --steps takes pictures of those steps only; --changed, of the steps that changed since the story's last design review
 // (every step when no review named its steps).
+//   node <plugin>/assets/shots.mjs <kit dir> <slug> --sent-back "<arrangement>" "<why>"   see sendBack below
+// --as-seen keeps a frame that cuts off its content as a person first sees it: what a picture reviewer judges.
 // KITFLOW_CHROME=<path> launches that Chromium instead of Playwright's own (a cloud image with its browser elsewhere).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { adapterErrors, loadAdapters } from "./adapters.mjs";
-import { expandScreens, readParts, readScreens } from "./screens.mjs";
+import { expandScreens, PICTURES, readParts, readScreens } from "./screens.mjs";
 import { coversPhone, drawPage, frontmatter, partlyReviewedAs, readDesignReviews, refuseUnknownOptions, reviewedAs, sinceReview } from "./validate.mjs";
 
 // Desktop frames are drawn at the kit's real width, so the page needs room for the widest one.
@@ -64,7 +66,7 @@ function loadPlaywright(kitDir) {
   return null;
 }
 
-export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, playwright = loadPlaywright(kitDir) } = {}) {
+export async function shoot(kitDir, slug, { dark = false, only = null, changed = false, asSeen = false, playwright = loadPlaywright(kitDir) } = {}) {
   // Old pictures in the story's folder in .shots are removed below, so its name must be a name: never a path to somewhere else.
   if (/[\\/]/.test(slug) || /^\.*$/.test(slug)) throw new Error(`"${slug}" is not a story's name: give the part after flow- in its file name, such as export-room`);
   const page = join(kitDir, `flow-${slug}.html`);
@@ -109,7 +111,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
     await tab.goto(pathToFileURL(page).href);
     await tab.evaluate((scheme) => { document.documentElement.style.colorScheme = scheme; }, dark ? "dark" : "light");
     // The bar that follows the reader would stand over the frames in every picture.
-    await tab.addStyleTag({ content: ".sp-bar{position:static!important}" });
+    await tab.addStyleTag({ content: ".sp-bar,.kit-bar{position:static!important}.sp-on .step .pl-off{display:revert!important}" });
     const steps = await tab.$$("section.step");
     for (const [s, step] of steps.entries()) {
       if (only && !only.includes(s + 1)) continue;
@@ -121,7 +123,7 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
         seen[name] = (seen[name] ?? 0) + 1;
         if (seen[name] > 1) name += `-${seen[name]}`;
         await frame.scrollIntoViewIfNeeded();
-        const hidden = await frame.evaluate(uncrop);
+        const hidden = asSeen ? 0 : await frame.evaluate(uncrop);
         if (hidden) cutOff.push(`step ${s + 1} ${name} (${hidden}px)`);
         const file = join(fresh, `step-${s + 1}-${name}${hidden ? "-full" : ""}${dark ? "-dark" : ""}.png`);
         await frame.screenshot({ path: file, animations: "disabled" });
@@ -152,15 +154,60 @@ export async function shoot(kitDir, slug, { dark = false, only = null, changed =
   return { files, screens, since, noFrame, noPhone, cutOff, sideways };
 }
 
+// An arrangement the picture reviewer turned down: one small picture and the reason stay, and its drawing leaves the
+// story's source, so no agent reads or edits it again. A drawing another one is made from (like, or a piece) stays.
+export async function sendBack(kitDir, slug, name, why, playwright = loadPlaywright(kitDir)) {
+  if (/[\\/]/.test(slug)) throw new Error(`"${slug}" is not a story's name`);
+  const src = join(kitDir, "src", `flow-${slug}.html`), page = join(kitDir, `flow-${slug}.html`);
+  for (const f of [src, page]) if (!existsSync(f)) throw new Error(`${f} not found`);
+  const attr = (v) => v.replace(/\s+/g, " ").trim().replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+  const html = readFileSync(src, "utf8");
+  const tags = [...html.matchAll(/<kit-screen\b(?:"[^"]*"|[^">])*>/gi)].filter((m) => /\sarrangement="/.test(m[0]));
+  const open = tags.find((m) => m[0].includes(` arrangement="${name}"`));
+  if (!open) throw new Error(`no arrangement "${name}" in ${src}; there is ${tags.map((m) => m[0].match(/\sarrangement="([^"]*)"/)[1]).join(", ") || "none"}`);
+  const end = html.indexOf("</kit-screen>", open.index) + "</kit-screen>".length;
+  const drawing = html.slice(open.index, end), rest = html.slice(0, open.index) + html.slice(end);
+  const uses = open[0].match(/\suse="([^"]*)"/)?.[1];
+  const needed = rest.includes(` like="${name}"`) || [...drawing.matchAll(/<kit-piece\b[^>]*\sname="([^"]*)"/gi)].some((m) => rest.includes(`<kit-piece use="${m[1]}"`));
+  const put = (tag) => writeFileSync(src, html.slice(0, open.index) + tag + html.slice(needed || !playwright ? open.index + open[0].length : end));
+  const marked = open[0].replace(/\ssent-back="[^"]*"/, "").replace(/>$/, () => ` sent-back="${attr(why)}">`);
+  if (needed || !playwright) { put(marked); return { kept: needed ? "another arrangement is made from it" : "no Playwright here to take its picture" }; }
+  const browser = await playwright.chromium.launch({ timeout: 60000, ...(process.env.KITFLOW_CHROME ? { executablePath: process.env.KITFLOW_CHROME } : {}) });
+  try {
+    const tab = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
+    await tab.goto(pathToFileURL(page).href);
+    await tab.addStyleTag({ content: ".sp-bar,.kit-bar{position:static!important}.sp-on .step .pl-off{display:revert!important}" });
+    const frames = tab.locator("section.step .frame").and(tab.locator(`[data-arrangement=${JSON.stringify(name)}]`));
+    if (!await frames.count()) throw new Error(`${page} doesn't draw "${name}" yet; build first`);
+    const phone = frames.and(tab.locator(".phone")), frame = (await phone.count() ? phone : frames).first(), kind = await phone.count() ? "phone" : "desktop";
+    if (kind === "desktop") await frame.evaluate((e) => { e.style.zoom = ".6"; });
+    const file = `${slug}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "way"}-${kind}.jpg`;
+    mkdirSync(join(kitDir, "src", PICTURES), { recursive: true });
+    await frame.screenshot({ path: join(kitDir, "src", PICTURES, file), type: "jpeg", quality: 55, animations: "disabled" });
+    put(`<kit-screen${uses ? ` use="${uses}"` : ""} arrangement="${name}" sent-back="${attr(why)}" picture="${file}"></kit-screen>`);
+    return { file: join(kitDir, "src", PICTURES, file), less: drawing.length };
+  } finally { await browser.close(); }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  refuseUnknownOptions(args, ["--steps", "--changed", "--dark"]);
+  const back = args.indexOf("--sent-back");
+  if (back >= 0) {
+    const [, name, why] = args.splice(back, 3);
+    if (args.length !== 2 || !name || !why) { console.error('usage: node shots.mjs <kit dir> <slug> --sent-back "<arrangement>" "<why>"'); process.exit(1); }
+    try {
+      const r = await sendBack(args[0], args[1], name, why);
+      console.log(r.kept ? `"${name}" is marked as sent back; its drawing stays, because ${r.kept}` : `"${name}" is now a picture, ${r.file}; ${r.less} letters of drawing left the story`);
+    } catch (e) { console.error(`shots: ${e.message}`); process.exit(1); }
+    process.exit(0);
+  }
+  refuseUnknownOptions(args, ["--steps", "--changed", "--dark", "--as-seen"]);
   const at = args.indexOf("--steps");
   const only = at < 0 ? null : args.splice(at, 2)[1]?.split(",").map(Number) ?? [NaN];
   const [kitDir, slug] = args.filter((a) => !a.startsWith("--"));
-  if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark]"); process.exit(1); }
+  if (!kitDir || !slug || only?.some((n) => !Number.isInteger(n) || n < 1)) { console.error("usage: node shots.mjs <kit dir> <slug> [--steps 3,5 | --changed] [--dark] [--as-seen]"); process.exit(1); }
   try {
-    const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), only });
+    const r = await shoot(kitDir, slug, { dark: args.includes("--dark"), changed: args.includes("--changed"), asSeen: args.includes("--as-seen"), only });
     if (r.since?.blind) console.log("the last design review had no pictures, so it is not counted");
     if (r.since) console.log(
       r.since.same ? "changed: nothing since the last design review"

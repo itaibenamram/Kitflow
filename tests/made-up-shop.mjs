@@ -33,8 +33,8 @@ export function project() {
 export const run = (dir, script, ...args) => { const r = spawnSync(process.execPath, [join(dir, "kit", script), ...args], { cwd: dir, encoding: "utf8" }); return { ...r, out: `${r.stdout}${r.stderr}` }; };
 
 export const step = ({ n, title, text, check, screen, tables = "" }) => `<section class="step"${n === 1 ? ' data-from="Orders"' : ""}${tables ? ` data-tables="${tables}"` : ""}>
-<div class="frame desktop" data-bare="a made-up shop"><div class="pad col">${screen}</div></div>
-<div class="frame phone" data-bare="a made-up shop"><div class="pad col">${screen}</div></div>
+<div class="frame desktop" data-bare="a made-up shop"><kit-piece name="page-${n}"><div class="pad col">${screen}</div></kit-piece></div>
+<div class="frame phone" data-bare="a made-up shop"><kit-piece use="page-${n}"></kit-piece></div>
 <div class="cap"><span class="num">${n}</span><div><h3>${title}</h3><p>${text}</p><div class="checks"><span class="check" data-check="${check}">${check} it works</span></div></div></div>
 </section>`;
 export function story(dir, slug, { number, title, status = "shipped", steps, body = "", brief = "", stores = "yes" }) {

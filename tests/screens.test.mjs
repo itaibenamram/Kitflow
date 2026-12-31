@@ -285,7 +285,7 @@ test("a shipped story says what each screen it changed is now (K9.8)", (t) => {
 
 test("stories approved before this rule are one line, not one warning each (K9.4)", (t) => {
   const dir = relayCopy(t);
-  edit(dir, "src/flow-hand-off.html", /<div class="steps">[\s\S]*?<\/div>\s*(?=<h2|<section class="module")/, (steps) => steps.replace(/<kit-screen[\s\S]*?<\/kit-screen>/g, '<div class="frame window desktop"></div>'));
+  edit(dir, "src/flow-hand-off.html", /<div class="steps">[\s\S]*?<\/div>\s*(?=<h2|<section class="module")/, (steps) => steps.replace(/<kit-screen[\s\S]*?<\/kit-screen>/g, '<div class="frame window desktop"></div>').replace(/ data-(?:go|then|answers)="[^"]*"/g, ""));
   setStatus(dir, "hand-off", "approved");
   const { ok, out } = build(dir);
   assert.ok(ok, out);

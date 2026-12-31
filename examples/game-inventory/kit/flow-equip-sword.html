@@ -320,6 +320,7 @@ html .step>.frame.phone{order:-1}}
 @media (max-width:389px){html .page .frame.phone{zoom:.8}}
 @media (max-width:356px){html .page .frame.phone{zoom:.7}}</style>
 <style>/* kitflow-story */
+.sp-name{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.sp-name .pl-open{order:1}
 .sp-head h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .sp-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:var(--fs-sm);color:var(--mute)}
 .sp-facts a{color:var(--acc)}
@@ -450,7 +451,7 @@ span.sp-review{cursor:default}.sp-review>summary::-webkit-details-marker{display
 </div>
 <div class="page">
 <header class="sp-head">
-<h1>Equip a better sword from the bag</h1>
+<div class="sp-name"><h1>Equip a better sword from the bag</h1></div>
 <div class="sp-facts"><span class="sp-state"><i class="sp-tone warn" aria-hidden="true"></i><b>For approval</b>, version 1</span><span class="sp-proof"><i class="sp-meter" aria-hidden="true"><i style="width:0%"></i></i>0 of 5 proven · 5 not started</span><span class="sp-x">Epic The hero's bag</span><span class="sp-x"><span class="sp-review"><span class="chip">Designer</span><span class="chip line">review out of date</span></span></span><button type="button" class="sp-more" aria-expanded="false">Epic, design review</button></div>
 </header>
 <p class="story">As a player, I open the bag, see that the oak greatsword hits harder than the sword I wear, and equip it in one move, so the old sword is still there if I change my mind.</p>
@@ -593,7 +594,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 // The small screens are the steps' own, copied and scaled, so they can't differ from them. On a phone they are the phone's.
 const FRAMES='.frame,.shot-frame';
 const draw=()=>{const cards=all('.sp-card'),sizes=[];all('.sp-steps .step').forEach((step,i)=>{
-const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES));if(!box||!frames.length)return;
+const box=cards[i]&&cards[i].querySelector('.sp-shot'),frames=all(FRAMES,step).filter(f=>!f.parentElement.closest(FRAMES)&&!f.dataset.sentBack);if(!box||!frames.length)return;
 const phone=f=>f.matches('.phone,[data-platform="phone"]');
 const f=frames.find(x=>phone(x)===small.matches)||frames[0],isPhone=phone(f);
 cards[i].classList.toggle('phone',isPhone);cards[i].classList.toggle('desktop',!isPhone);

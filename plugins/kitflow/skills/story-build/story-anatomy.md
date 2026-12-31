@@ -75,6 +75,25 @@ So a step's `h3` is also its name in the strip: keep it short, and say what the 
 - **Every step has at least one `data-check`.** Check IDs are `<prefix><flow number>.<n>`, with the prefix from the brief's `stories.check_prefix`: flow 9 in a kit with prefix `L` uses `L9.1`, `L9.2`, …. Each check is one line a tester can answer yes or no, with no status after it: the build adds that.
 - **Steps without a frame:** when a step shows something that isn't a screen (an API call and its response, a proof table), say so on the step, `data-no-screen="the API call an agent makes"`, and use `<div class="surface pad">` in place of the frame, with the sample in `<pre class="code">`. The proof step, if any, comes last.
 
+## Playing the story
+
+**Play** lets the owner press through the drawn screens. Four attributes on a step say how:
+
+| Attribute | Means |
+|---|---|
+| `data-go="Company shares: 2; Cancel: back"` | the control with these words opens that step; `back` returns. The words are the control's text, or an icon's `title`. Once per step, for every device and arrangement |
+| `data-then="4: the planner answers"` | what happens without a press, and the step it brings |
+| `data-answers="How much can we sell today?"` | the question the main screen answers at first sight |
+| `data-apart="the empty state, before the first room"` | no press leads here, and why |
+
+The build fails on words the screen doesn't have, and on a screen nothing leads to. The path is written to `kit/stories/<slug>.md` as `press "…" > see "…"`.
+
+**Notes from Play.** Where the owner opens the storybook decides how their notes reach you:
+
+- **On the machine you work on:** `node kit/talk.mjs <slug>` waits, prints what they send, and ends. Change the story, build, then `--say "…"`: Play shows your answer, draws the new screens, and the wait starts again.
+- **As a claude.ai artifact you made:** declare `{comments: {}, db: {}}` on it once. Send then reaches you as a comment that says where to answer.
+- **Anywhere else** (a file, a preview site): Play copies one text for them to paste to you.
+
 ## Full screens
 
 Every step shows the whole screen a person would see, unless it gives one of the reasons at the end of this section. The app's screens live once each in `kit/src/screens/<name>.v<N>.html`, and a step says what is different. The build puts them together, so the built page is plain HTML and opens offline.
@@ -100,6 +119,9 @@ A base screen (worked example: `../../examples/relay/src/screens/room.v1.html`):
 | `<kit-fill slot="list" add="after">…</kit-fill>` | keeps what the slot shows and adds this after it (`add="before"`: ahead of it) |
 | `<kit-fill slot="over" frame="phone">…</kit-fill>` | on the phone only |
 | `<kit-screen use="room@1" frame="phone">` | the phone frame only (a wrapper of your own around each frame, for example) |
+| `<kit-screen use="room@1" arrangement="What waits for me first">` | one of the ways this step's screen is drawn; the owner keeps one before approving |
+| `<kit-screen like="What waits for me first" arrangement="By date">` | that arrangement again; only the fills written here differ |
+| `<kit-screen … arrangement="By date" sent-back="…" picture="….jpg">` | an arrangement the picture reviewer turned down, as `shots.mjs --sent-back` leaves it: folded away in Play. Delete it, and its picture in `kit/src/sent-back/`, with the others |
 | `<kit-piece name="card">…</kit-piece>` | draws it here, and names it |
 | `<kit-piece use="card"></kit-piece>` | draws it again, in any step or device of this story. A piece may hold `<kit-slot>`s, filled the same way |
 
@@ -132,7 +154,7 @@ A part the kit has marked is placed by one line, and the build draws the kit's o
 
 - **Every needed place gets your words.** An empty one fails the build, so the kit's samples never show up in a story. An optional one you leave out isn't drawn.
 - **Position belongs to what is around it.** A part takes no `style` or `class`: put it in a `.row` or `.col`, or a box of your own.
-- **By hand only with a reason.** A marked part copied by hand in a story for approval fails the build. When the copy is right (the old one next to the new one), say why on the step: `data-by-hand="toast: the old one, to compare"`. The caption prints it.
+- **By hand only with a reason.** A marked part copied by hand in a story for approval fails the build. When the copy is right (the old one next to the new one), say why on the step: `data-by-hand="toast: the old one, to compare"`. The caption prints it. The same attribute (on a base screen's `<template>` too) answers the build when it finds markup typed again (`copy: …`) or a fill that drops what its slot showed (`<slot>: …`): the owner reads the reason, so give one only when the copy or the loss is meant.
 - An approved story keeps each part as it was approved, in `kit/src/approved-parts.json`, until its next version. Commit that file, don't edit it.
 
 ## Modules (blueprint and delta)

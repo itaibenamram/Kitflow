@@ -37,6 +37,7 @@ The interview produces `kit/stories/<slug>.brief.md`: the screens, the checks an
    - Every guess you make goes in **Open** as a question with your proposed answer, or in **Assumed**. Nothing is decided silently.
    - **3 to 9 screens;** the build warns about fewer or more. Split a longer story in two. For a shorter one, add the moments around it (where the person starts, what they see after) before the gate, not after.
    - Keep it to **1–2 checks per screen**. A check is a yes/no a tester can verify. Where a person does something, it says what happens then ("Save adds the note to the list"), not that a button is there.
+   - **Say what the main screen is for.** Write the question its user brings to it, in their words: "How much can I still spend this month?", never "Budget overview". Rank what the screen holds: seen **first**, **one tap away**, **not here**. Ask about the question in the playback: a wrong one gives a wrong screen.
 5. **Gate.** Show the brief as a short playback: story, numbered screens with checks, open questions. The brief is in the storybook as soon as it is written (`node kit/build.mjs`): under Needs you, marked "brief, no screens yet", opening to the brief. End with **"Approve, or tell me what to change."** On approval, set `status: approved` and use **kitflow:story-build**, which sets it back to `for approval` when it draws the page: this approval is for the list, the next one for the screens. The gate is shared with every Kitflow interview: `../../references/approval-gate.md`. The approval is what the user says: the brief shares one pull request with the drawing and the code, so it never needs a merge of its own.
 
 ## Story brief shape
@@ -67,6 +68,8 @@ As a <role>, I … (2–4 sentences, plain words; the build requires the first w
 Starts from: <screen> › <control>             # where the person is before step 1
 1. <what the person sees or does> (L9.1)     # <check_prefix><number>.<n>
 2. … (L9.2, L9.3)
+   Answers: <the question the main screen's user brings to it>
+   First: <seen at once> · One tap away: <…> · Not here: <…>
    Shows: rooms.title "Room" Refunds bug          # with a data model: table.column "label" example value
    Fills in: exports.format "Format" Markdown      # `ask.mjs fields` turns both lines into markup
 ## Data model         (when stores_data: yes) the things and how they link, in the screens' words; new tables and columns go in kit/src/model/<area>.md with `New in:` or `Changed in: <slug> (<check>)`
@@ -100,4 +103,5 @@ Example: `../../examples/relay/stories/hand-off.brief.md`.
 - **Building straight from the request.** Write the brief and stop at the gate, even when the request seems complete.
 - **Inventing decisions.** Requirements are checks. A `D-` number exists only for an answered question.
 - **Check inflation.** Sixteen checks for eight screens means some are tasks or duplicates. Merge them.
+- **A main screen that answers everything.** One question; the rest goes behind a tap or stays out.
 - **Hidden assumptions.** Each guess is listed under Open or Assumed, where the user sees it at the gate.
