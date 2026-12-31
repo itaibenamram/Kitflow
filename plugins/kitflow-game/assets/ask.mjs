@@ -18,8 +18,9 @@ import { verbs as decisions } from "./decisions.mjs";
 import { verbs as model } from "./model.mjs";
 import { verbs as look } from "./look.mjs";
 import { verbs as work } from "./work.mjs";
+import { verbs as play } from "./play.mjs";
 
-const VERBS = { ...work, ...search, ...decisions, ...parts, ...screens, ...look, ...model };
+const VERBS = { ...work, ...play, ...search, ...decisions, ...parts, ...screens, ...look, ...model };
 const LINES = 60;
 const kitDir = dirname(fileURLToPath(import.meta.url));
 // The kit may sit in any folder, so a command in an answer names it as the person asking would.
@@ -43,9 +44,10 @@ if (!name || name === "help" || name === "--help") { console.log(here(help())); 
 if (!Object.hasOwn(VERBS, name)) stop(`No verb "${name}".\n\n${help()}`);
 
 await loadAdapters(kitDir);
-const index = storyIndex(kitDir, readPages(kitDir));
+const pages = readPages(kitDir);
+const index = storyIndex(kitDir, pages);
 if (adapterErrors(kitDir).length) stop(adapterErrors(kitDir).join("\n"));
-const out = VERBS[name].run(args, { data: storybookData(index), index, kitDir, at, flags });
+const out = VERBS[name].run(args, { data: storybookData(index), index, pages, kitDir, at, flags });
 for (const k of ["answer", "after", "next"]) out[k] = here(out[k]);
 if (flags.json) console.log(JSON.stringify(Array.isArray(out.json) ? out.json : { answer: out.answer, ...(out.json ?? { error: out.answer }), ...(out.next ? { next: out.next } : {}) }, null, 2));
 else {

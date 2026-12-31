@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
 <meta name="kit:version" content="1.12">
-<title>Kitflow design kit · v1.12</title>
+<title>Kitflow design kit · v1.13</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -667,6 +667,61 @@ html .page .needs .chip { white-space: nowrap; }
 .dec .of { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--mute); }
 .dec .of a { color: var(--acc); }
 .frame.phone .dec .of { row-gap: 0; line-height: 32px; } .frame.phone .dec .of a { position: relative; display: inline-block; } .frame.phone .dec .of a::after { content: ""; position: absolute; inset: -6px 0; }
+
+/* Playing a story (flow 20): the path on top, the drawn screen, and beside it what the screen answers and the owner's choices.
+   The first part is play.mjs PLAY_CSS, copied (a test holds them together); the rest draws it inside a frame. */
+.pl-open{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 16px 0 13px;border:0;border-radius:17px;background:var(--acc);color:var(--acc-ink,#fff);font:inherit;font-weight:600;cursor:pointer}
+.pl{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font-size:var(--fs-sm)}
+.pl[hidden],.pl [hidden]{display:none}
+:where(.pl) button{font:inherit;color:inherit;cursor:pointer}
+.pl-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pl-ib{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--ink2)}.pl-ib:hover{background:var(--sunk)}.pl-ib:disabled{opacity:.35;cursor:default}
+.pl-path{flex:1;display:none;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pl-path button{flex:none;height:28px;padding:0 10px;border:0;border-radius:14px;background:none;background-clip:padding-box;color:var(--mute);white-space:nowrap}.pl-path button:hover{color:var(--ink)}
+.pl-path button[aria-current]{background-color:var(--sunk);color:var(--ink);font-weight:600}
+.pl-path button.seen:not([aria-current]){color:var(--ink2)}.pl-path i{flex:none;color:var(--faint);font-style:normal}
+.pl-seg{flex:none;display:flex;padding:2px;border-radius:var(--r);background:var(--sunk)}.pl-seg button{height:26px;padding:0 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--mute)}.pl-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.pl-in{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.pl-stage:focus{outline:none}.pl-stage{position:relative;min-width:0;overflow:auto;padding:22px;background:var(--sunk)}
+.pl-stage>.pl-hold{width:max-content;margin:0 auto;isolation:isolate}
+.pl-stage [data-play-to]{cursor:pointer}.pl-stage .pl-next{outline:2px solid var(--acc);outline-offset:3px;border-radius:var(--r-sm)}.pl-stage tr.pl-next{outline-offset:-2px}
+.pl-stage .pl-press{outline:3px solid var(--acc)!important;outline-offset:3px;border-radius:var(--r-sm);background-color:color-mix(in srgb,var(--acc) 22%,transparent)!important;transition:background-color .15s}
+.pl-tip{position:absolute;z-index:2;display:grid;gap:10px;box-sizing:border-box;width:264px;padding:13px 14px;border:1px solid var(--line2);border-radius:var(--r-lg);background:var(--panel);color:var(--ink2);line-height:1.5;box-shadow:var(--sh)}.pl-tip p{margin:0}.pl-tip .k{color:var(--mute)}
+.pl-walk{display:grid;margin:0;padding:0;list-style:none}.pl-walk li{position:relative;padding:0 0 12px 22px}.pl-walk li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;box-sizing:border-box;border:1.5px solid var(--line2);border-radius:50%;background:var(--panel);z-index:1}.pl-walk li:not(:last-child)::after{content:"";position:absolute;left:7px;top:10px;bottom:-6px;width:1px;background:var(--line2)}
+.pl-walk li.seen::before{border-color:var(--acc);background:var(--acc)}.pl-walk button{display:block;padding:0;border:0;background:none;text-align:left}.pl .pl-walk button{color:var(--mute)}.pl .pl-walk .seen button{color:var(--ink)}.pl .pl-walk [aria-current] button{font-weight:600}.pl-walk span{display:block;color:var(--mute)}
+.pl-walk .seen span::before{content:"Pressed "}.pl-walk li:not(.seen) span{display:none}
+.pl-talk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pl-talk li{padding:9px 11px;border-radius:var(--r);background:var(--bg);color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}.pl-talk .agent{background:var(--accb);color:var(--ink)}.pl-talk b{display:block;color:var(--ink);font-weight:600}
+.pl-now{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.pl-stage.show [data-play-to]{outline:2px solid var(--acc);outline-offset:2px}
+.pl-stage.point *{cursor:crosshair}.pl-stage:is(.point,:has(.pl-mark)) .pl-next{outline:0}.pl-stage .pl-mark{outline:2px dashed var(--warn)!important;outline-offset:2px}
+.pl-side{display:grid;align-content:start;gap:18px;min-width:0;overflow-y:auto;padding:20px 18px;border-left:1px solid var(--line);background:var(--panel)}
+.pl-s{display:grid;gap:8px}.pl-side p{margin:0;color:var(--ink2);line-height:1.5}.pl-side .k{color:var(--mute)}
+.pl-side .q{color:var(--ink);font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
+.pl-pull{display:none}
+.pl-ways{display:grid;gap:6px}
+.pl-way{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r);background:none;text-align:left}
+.pl-way::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid var(--line2);border-radius:50%;box-sizing:border-box}
+.pl-way[aria-pressed="true"]{border-color:var(--acc)}.pl-way[aria-pressed="true"]::before{border:4px solid var(--acc)}
+.pl-way .kept{margin-left:auto;color:var(--ok);font-weight:600}
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);font-weight:500}.pl-btn:hover{background:var(--sunk)}
+.pl .pl-btn.go{border-color:var(--acc);background:var(--acc);color:var(--acc-ink,#fff)}.pl-btn:disabled{opacity:.45;cursor:default}
+.pl-link{justify-self:start;padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.pl .pl-link{color:var(--mute)}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px}
+.pl-side textarea{width:100%;min-height:68px;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.pl-side details>summary{color:var(--mute);cursor:pointer}.pl-back{display:grid;gap:3px;margin-top:10px}.pl-back p{color:var(--mute)}
+.pl-notes{display:grid;gap:0;margin:0;padding:0;list-style:none}.pl-notes li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink2);overflow-wrap:anywhere}.pl-notes li span{flex:1;min-width:0}.pl-notes .pl-ib{width:24px;height:24px;margin:-2px -4px 0 0}
+.pl-say{position:absolute;left:calc((100% - 330px)/2);bottom:18px;z-index:2;translate:-50%;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:max-content;max-width:calc(100% - 358px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);box-shadow:var(--sh)}.pl-auto{flex:none;min-height:32px;min-width:96px}.pl-say button{flex:none;border:0;margin:-12px 0;padding:12px 0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.frame .pl{position:absolute;inset:0;z-index:auto}.shell-body:has(> .pl){position:relative;min-height:0;padding:0}
+.pl-app{border:1px solid var(--line2);border-radius:var(--r-lg);background:var(--bg);overflow:hidden;box-shadow:var(--sh)}.pl-app .nav{padding:6px 10px;border-radius:var(--r-sm);color:var(--ink2)}
+.frame :is(.pl-app,.pl-stage,.pl-rows) .list-row{margin-inline:-8px;padding-inline:8px}
+.frame.phone .phone-body:has(> .pl){position:relative;height:calc(100% - 34px);padding:0;gap:0}.frame.phone .phone-body:has(> .pl)>.row{padding:10px 16px;height:52px;box-sizing:border-box}
+.frame.phone .pl{top:52px}.frame .on2{outline:2px solid var(--acc);outline-offset:3px;border-radius:var(--r-sm)}.frame.phone .pl-ib{width:44px;height:44px}.frame.phone .pl-bar{padding:4px 6px;gap:2px}.frame.phone .pl-path button{height:44px;padding:0 9px;border:6px solid transparent;border-radius:22px}
+.frame.phone .pl-in{display:block;position:relative}.frame.phone .pl-stage{position:absolute;inset:0 0 58px;padding:0;overflow:hidden;background:var(--bg)}
+.frame.phone .pl-side{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:58%;gap:12px;padding:0 16px 20px;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:var(--sh)}
+.frame.phone .pl-side:not(.open){height:58px;overflow:hidden;padding-bottom:0}.frame.phone .pl-pull{display:flex;align-items:center;gap:10px;width:100%;height:58px;padding:0;border:0;background:none;text-align:left;font-weight:600}.frame.phone .pl-pull span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame.phone .pl-pull::after{content:"";flex:none;width:8px;height:8px;margin:4px 6px 0 0;border:solid var(--mute);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}.frame.phone .pl-side.open .pl-pull::after{margin-top:-5px;transform:rotate(225deg)}.frame.phone .pl-side.open .pl-pull{height:48px;margin-bottom:-10px;color:var(--mute);font-weight:400}.frame.phone .pl-side details>summary{padding:12px 0}.frame.phone .pl-back{margin-top:0}
+.frame.phone :is(.pl-btn,.pl-link){min-height:44px}.frame.phone .pl-notes .pl-ib{width:44px;height:44px;margin:-10px -12px 0 0}.frame.phone .pl-open{height:44px;border-radius:22px}
+.frame.phone .pl-path{display:flex}.frame.phone .pl-now{display:none}.frame.phone .pl .pl-auto{width:44px;min-width:0;padding:0;border:0}.frame.phone .pl-auto span{position:absolute;clip-path:inset(50%)}.frame.phone .pl-tip{width:min(264px,calc(100% - 24px))}.frame.phone .pl-walk{margin-top:-12px}.frame.phone .pl-walk li{padding-bottom:0}.frame.phone .pl-walk li::before{top:18px}.frame.phone .pl-walk li:not(:last-child)::after{top:22px;bottom:-18px}.frame.phone .pl-walk button{min-height:44px;width:100%}.frame.phone .pl-walk span{margin:-12px 0 8px}
 </style>
 <style>/* kitflow-phone */.kit-pan{display:contents}@media (max-width:640px){
 html .page{padding-inline:16px}
@@ -758,24 +813,24 @@ html .step>.frame.phone{order:-1}}
 </svg>
 
 <div class="kit-bar"><a class="kit-home" href="index.html#kit"><svg class="i sm"><use href="#i-arrow-left"/></svg>Storybook</a>
-  <b>Kitflow design kit</b><span class="chip line">v1.12 · responsive</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
+  <b>Kitflow design kit</b><span class="chip line">v1.13 · responsive</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#shell">Shell</a><a href="#sidebar">Sidebar</a><a href="#search">Search</a><a href="#home">Home</a><a href="#story-page">Story page</a><a href="#map">Map</a><a href="#data">Data model</a><a href="#registries">Checks and decisions</a><a href="#proof">Proof</a><a href="#overlays">Overlays</a><a href="#playing">Playing</a><a href="#states">Empty, error</a><a href="#frames">Frames</a><a href="#drift">Drift</a></nav>
   <span class="grow"></span>
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Kitflow design kit · v1.12</h1>
+  <h1>Kitflow design kit · v1.13</h1>
   <p class="lede">The parts the Kitflow storybook is built from. One quiet shell around the product's pages, never a product inside a product: one top bar, one theme control, one search. A 240px sidebar that folds to a 56px rail, one line per story with status as a thin strip, no badges. 13.5px body, 12px meta. Names everywhere; numbers only as small mono tags. On a phone the sidebar is a drawer and tables become stacked rows.</p>
   <p class="lede xs mute">The storybook is drawn in each product's own kit, so these parts use tokens only. Examples are Sunup's real storybook: 11 stories, 110 checks, 53 decisions.</p>
 
-  <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>16</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-vbar"><b>Proof bar</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.drawer"><b class="cls">drawer</b><i>in 5 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.up"><b class="cls">up</b><i>in 3 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.rest"><b class="cls">rest</b><i>in 3 stories, first in Follow decisions</i><em>Show where</em></a><a href="index.html#kit~.stack-row"><b class="cls">stack-row</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.top-line"><b class="cls">top-line</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><details><summary>9 more</summary><a href="index.html#kit~.crow-in"><b class="cls">crow-in</b><i>in 2 stories, first in Parts in code</i><em>Show where</em></a><a href="index.html#kit~.row-in"><b class="cls">row-in</b><i>in 2 stories, first in Named parts</i><em>Show where</em></a><a href="index.html#kit~.dm-4"><b class="cls">dm-4</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-2"><b class="cls">dm-2</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-key"><b class="cls">dm-key</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-tog"><b class="cls">dm-tog</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-bk"><b class="cls">dm-bk</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.as"><b class="cls">as</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-mode"><b class="cls">dm-mode</b><i>in 1 story, first in Data model</i><em>Show where</em></a></details></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-srow"><b>Story row</b><i>16 stories, 70 steps</i><em>Show where</em></a><a href="index.html#kit~part-seg"><b>Segmented control</b><i>16 stories, 69 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-top"><b>Top bar</b><i>16 stories, 66 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-side"><b>Sidebar</b><i>16 stories, 66 steps</i><em>Show where</em></a></div>
+  <div class="kit-att" id="kit-attention"><div class="kit-att-t">Needs attention <span>20</span></div><div class="kit-att-h">No story uses it</div><a href="index.html#kit-part-vbar"><b>Proof bar</b><i>never drawn in a story</i><em>Open</em></a><a href="index.html#kit-part-empty"><b>Empty state</b><i>never drawn in a story</i><em>Open</em></a><div class="kit-att-h">Stories draw it, the kit doesn't explain it</div><a href="index.html#kit~.drawer"><b class="cls">drawer</b><i>in 5 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.up"><b class="cls">up</b><i>in 3 stories, first in Kit in the storybook</i><em>Show where</em></a><a href="index.html#kit~.rest"><b class="cls">rest</b><i>in 3 stories, first in Follow decisions</i><em>Show where</em></a><a href="index.html#kit~.stack-row"><b class="cls">stack-row</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><a href="index.html#kit~.top-line"><b class="cls">top-line</b><i>in 3 stories, first in Connected stories</i><em>Show where</em></a><details><summary>13 more</summary><a href="index.html#kit~.crow-in"><b class="cls">crow-in</b><i>in 2 stories, first in Parts in code</i><em>Show where</em></a><a href="index.html#kit~.row-in"><b class="cls">row-in</b><i>in 2 stories, first in Named parts</i><em>Show where</em></a><a href="index.html#kit~.dm-4"><b class="cls">dm-4</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-2"><b class="cls">dm-2</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-key"><b class="cls">dm-key</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-tog"><b class="cls">dm-tog</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.pl-pull"><b class="cls">pl-pull</b><i>in 1 story, first in Play a story</i><em>Show where</em></a><a href="index.html#kit~.dm-bk"><b class="cls">dm-bk</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.pl-notes"><b class="cls">pl-notes</b><i>in 1 story, first in Play a story</i><em>Show where</em></a><a href="index.html#kit~.as"><b class="cls">as</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.dm-mode"><b class="cls">dm-mode</b><i>in 1 story, first in Data model</i><em>Show where</em></a><a href="index.html#kit~.pl-mark"><b class="cls">pl-mark</b><i>in 1 story, first in Play a story</i><em>Show where</em></a><a href="index.html#kit~.pl-rows"><b class="cls">pl-rows</b><i>in 1 story, first in Play a story</i><em>Show where</em></a></details></div><div class="kit-att" id="kit-reach"><div class="kit-att-t">A change here reaches the most</div><a href="index.html#kit~part-srow"><b>Story row</b><i>17 stories, 74 steps</i><em>Show where</em></a><a href="index.html#kit~part-seg"><b>Segmented control</b><i>17 stories, 73 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-top"><b>Top bar</b><i>17 stories, 70 steps</i><em>Show where</em></a><a href="index.html#kit~part-shell-side"><b>Sidebar</b><i>17 stories, 70 steps</i><em>Show where</em></a></div>
 <h2 data-kit-sec="foundations" id="foundations">Foundations</h2>
   <div class="spec">
     <figure id="part-chip" data-part="chip" class="surface pad">
       <h3>Mark and title</h3>
       <div class="row"><span class="ib" title="Storybook"><svg class="i"><use href="#i-list"/></svg></span><b style="font-size:15px">Sunup storybook</b><span class="chip line">kit v2.8</span></div>
       <figcaption>The storybook is <b>titled with the product's name</b> and takes the product's accent. Kitflow appears in the chrome only once: its 14px mark and the faint version tag at the end of the top bar. The same mark is the browser tab's icon.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-chip">Used in 12 stories, 36 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-chip">Used in 13 stories, 40 steps</a></p></figure>
     <figure id="part-swatches" data-part="swatches" class="surface pad">
       <h3>Color tokens</h3>
       <div class="swatches">
@@ -793,7 +848,7 @@ html .step>.frame.phone{order:-1}}
     <figure id="part-lk" data-part="lk" class="surface pad full">
       <h3>Kit and app, side by side</h3>
       <div class="lks"><div class="lk"><div class="w"><b>Card corners</b><span class="mono xs mute">--r</span></div><div class="s"><span class="k">Kit</span><i style="border-radius:12px"></i>12px</div><div class="s"><span class="k">App</span><i style="border-radius:7px"></i>7px</div></div></div>
-      <figcaption><span class="new">new</span> One value where the kit and the app differ. <b>Neither side is marked wrong</b>, because which one is right is the owner's choice.</figcaption>
+      <figcaption>One value where the kit and the app differ. <b>Neither side is marked wrong</b>, because which one is right is the owner's choice.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-lk">Used in 1 story, 1 step</a></p></figure>
     <figure id="part-mono" data-part="mono" class="surface pad">
       <h3>Type</h3>
@@ -817,7 +872,7 @@ html .step>.frame.phone{order:-1}}
       </div>
       <div class="row wrap" style="margin-top:10px"><span class="kbd">/</span><span class="kbd">⌘K</span><span class="kbd">[</span><span class="kbd">←</span><span class="kbd">→</span><span class="xs mute">every shortcut is printed where it acts</span></div>
       <figcaption>Icon buttons carry their name in a tooltip. <b>Every shortcut is shown on the control it triggers</b>, so nobody has to learn it from a help page.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-ib">Used in 16 stories, 73 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-ib">Used in 17 stories, 77 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="controls" id="controls">Controls</h2>
@@ -826,12 +881,12 @@ html .step>.frame.phone{order:-1}}
       <h3>Buttons</h3>
       <div class="row wrap"><span class="btn primary">Approve</span><span class="btn">Open alone</span><span class="btn ghost">Clear filters</span><span class="btn dis">Approve</span></div>
       <figcaption>The storybook is read-only, so <b>the only primary button is on a page that waits on you</b>. Everything else is plain or ghost.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-btn">Used in 13 stories, 34 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-btn">Used in 14 stories, 35 steps</a></p></figure>
     <figure id="part-seg" data-part="seg" class="surface pad">
       <h3>Segmented control</h3>
       <div class="row wrap"><span class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></span><span class="seg"><button>1280</button><button aria-pressed="true">Full</button></span></div>
       <figcaption>Theme and width are segmented controls <b>in the storybook's top bar only</b>. A page shown inside the storybook never draws its own.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-seg">Used in 16 stories, 69 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-seg">Used in 17 stories, 73 steps</a></p></figure>
     <figure id="part-input" data-part="input" class="surface pad">
       <h3>Search field</h3>
       <div class="field"><label>Search</label><div class="input focus"><svg class="i sm"><use href="#i-search"/></svg>money mov<span class="grow"></span><span class="kbd">esc</span></div><span class="hint">Stories, checks and decisions. Type a check ID like H2.4 to jump to its step.</span></div>
@@ -853,12 +908,12 @@ html .step>.frame.phone{order:-1}}
         </div>
       </div>
       <figcaption><b>One bar for the whole storybook</b>: where you are (epic › story name), the story's status as a strip and a word, the width toggle on story pages, the pager and the theme. The page below it <b>always fills the full height</b>. Last, in faint mono, <b>the Kitflow version the storybook was built with</b>: read only, no link, no update prompt. On a phone it moves to the foot of the drawer, so the bar keeps its room for the title.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell-top">Used in 16 stories, 66 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell-top">Used in 17 stories, 70 steps</a></p></figure>
     <figure id="part-facts" data-part="facts" class="surface pad full">
       <h3>Facts line</h3>
       <div class="facts"><span>3 of 8 proven</span><span>Epic <a>Investments module</a></span><span class="conn"><b>Builds on</b><a>Read the dashboard at a glance</a><a>Share the household with people and agents</a></span><span class="conn"><b>Built on by</b><a>Follow shares and funds we're watching</a><a>Let agents use Sunup through MCP</a><span class="cite">D-53</span><a class="more">8 more</a></span><span class="conn warn"><b>Conflicts with</b><a>Sort investments into buckets before acting</a></span></div>
       <figcaption>The <b>facts line</b> of a story ends with its connections: what it builds on, what was built on it, and any open conflict in the warning tone. <b>Every story by its name</b>, each a link; a cited check or decision follows in mono. After five names the rest fold into “8 more”, which opens them in place. On a phone the names wrap and each is tall enough to tap.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-facts">Used in 7 stories, 19 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-facts">Used in 8 stories, 20 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="sidebar" id="sidebar">Sidebar</h2>
@@ -877,7 +932,7 @@ html .step>.frame.phone{order:-1}}
         <div class="side-foot"><span><i class="strip ok"></i>approved</span><span><i class="strip warn"></i>waits on you</span><span><i class="strip acc"></i>building</span><span><i class="strip"></i>draft</span></div>
       </div>
       <figcaption><b>One line per story</b>, name only, cut with an ellipsis; the full name is in the tooltip. Status is the strip on the leading edge, <b>never a badge</b>, and the legend sits at the bottom. Epics fold, and keep their count.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell-side">Used in 16 stories, 66 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell-side">Used in 17 stories, 70 steps</a></p></figure>
     <figure id="part-rail-btn" data-part="rail-btn" class="surface pad">
       <h3>Folded sidebar</h3>
       <div class="row" style="gap:16px;align-items:flex-start">
@@ -902,7 +957,7 @@ html .step>.frame.phone{order:-1}}
         <a class="srow s-ok on"><span class="t">the page you're on</span></a>
       </div>
       <figcaption>Five strip states, <b>one per lifecycle group</b>. The page you're on adds the selection background; the strip keeps its own color.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-srow">Used in 16 stories, 70 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-srow">Used in 17 stories, 74 steps</a></p></figure>
     <figure id="part-mix" data-part="mix" class="surface pad">
       <h3>Sidebar section</h3>
       <div class="shell-side" style="height:250px;border:1px solid var(--line);border-radius:var(--r)">
@@ -913,18 +968,18 @@ html .step>.frame.phone{order:-1}}
         <div class="side-head"><svg class="i sm"><use href="#i-right"/></svg>Goal &amp; plan<span class="mix" title="3 approved or shipped, 2 being built"><i class="ok" style="flex:3"></i><i class="acc" style="flex:2"></i></span><span class="n">5</span></div>
       </div>
       <figcaption><span class="new">new</span>With <b>sections</b>, stories sit under the part of the product they belong to. A section's head has its count and a <b>thin bar</b>: approved or shipped, being built, waiting on you. Its stories show their <b>icon, short name and number</b>; the strip still says the status. Color never marks the section itself.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-mix">Used in 6 stories, 20 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-mix">Used in 7 stories, 21 steps</a></p></figure>
     <figure id="part-sub" data-part="sub" class="surface pad">
       <h3>Kit section row</h3>
       <div class="shell-side" style="border:0;border-radius:var(--r)">
         <a class="srow link on"><svg class="i sm"><use href="#i-list"/></svg><span class="t">Design kit</span><span class="n">v3.1</span></a><a class="srow sub"><span class="t">Controls</span><span class="n">3</span></a><a class="srow sub"><span class="t">Charts</span><span class="n">5</span></a>
       </div>
-      <figcaption><span class="new">new</span> The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
+      <figcaption>The kit's own sections sit under its row while the kit is open, each <b>with its number of parts</b>. The one in view is marked, and the mark follows the page.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-sub">Used in 3 stories, 8 steps</a></p></figure>
     <figure id="part-back" data-part="back" class="surface pad">
       <h3>Way back</h3>
       <div class="row"><a class="back"><svg class="i sm"><use href="#i-arrow-left"/></svg>Buy plans</a><b>Sunup design kit</b></div>
-      <figcaption><span class="new">new</span> <b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
+      <figcaption><b>The way back.</b> Any page of the storybook opened from a story starts its bar with that story's short name. It returns to the same line. A page opened as its own file has it too, and there it says Storybook.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-back">Used in 1 story, 4 steps</a></p></figure>
   </div>
 
@@ -973,7 +1028,7 @@ html .step>.frame.phone{order:-1}}
         <div class="kpi warn"><span class="k">Waiting on you</span><span class="v">1</span></div>
       </div>
       <figcaption>Four numbers on top of home. <b>Only "Waiting on you" turns amber</b>, and only when it isn't zero. Each number filters the list below when clicked.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-kpis">Used in 8 stories, 16 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-kpis">Used in 9 stories, 17 steps</a></p></figure>
     <figure id="part-filters" data-part="filters" class="surface pad full">
       <h3>Filters</h3>
       <div class="filters">
@@ -981,7 +1036,7 @@ html .step>.frame.phone{order:-1}}
         <span class="grow"></span><span class="xs mute">Sort</span><span class="seg"><button aria-pressed="true">Changed</button><button>Created</button><button>Number</button></span>
       </div>
       <figcaption>Filters are chips with their counts; <b>an active filter uses the selection color</b>. Sorting is by last change unless you pick otherwise.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-filters">Used in 6 stories, 16 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-filters">Used in 7 stories, 17 steps</a></p></figure>
     <figure id="part-fold" data-part="fold" class="surface pad full">
       <h3>Folding group</h3>
       <div class="fold">
@@ -994,7 +1049,7 @@ html .step>.frame.phone{order:-1}}
         <div class="sline"><span class="strip ok"></span><div class="nm">Share the household with people and agents</div><div class="dt">Nov 30</div></div>
       </div>
       <figcaption>An epic is <b>a group that folds</b>; folded, it still says how many stories it holds. Each story line leads with its name, then <b>created and last-changed dates on the right</b>, so a growing book stays scannable.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-fold">Used in 9 stories, 21 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-fold">Used in 10 stories, 22 steps</a></p></figure>
     <figure id="part-need" data-part="need" class="surface pad full">
       <h3>Needs you line</h3>
       <div class="fold">
@@ -1003,7 +1058,7 @@ html .step>.frame.phone{order:-1}}
       </div>
       <div class="fold" style="max-width:358px;margin-top:10px"><div class="need two"><span class="strip acc"></span><span class="nm">Follow shares and funds we're watching</span><span class="why">1 of 5 proven · PR #232 merged · 4 to build</span></div></div>
       <figcaption><b>Needs you comes first on home</b>, one line per story, each saying why in plain words. It is empty-stated, never hidden, when nothing waits. On a phone the reason sits under the name, and the whole row opens the story.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-need">Used in 9 stories, 14 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-need">Used in 10 stories, 15 steps</a></p></figure>
     <figure id="part-say" data-part="say" class="surface pad full">
       <h3>Section on home</h3>
       <div class="fold">
@@ -1011,7 +1066,7 @@ html .step>.frame.phone{order:-1}}
         <div class="sline"><span class="strip ok"></span><div><div class="nm">See what you spent at the same place before</div><div class="fx"><span>shipped</span><span>3 of 3 proven</span></div></div><div class="dt">changed Dec 27</div></div>
       </div>
       <figcaption><span class="new">new</span>A <b>section</b> on home: its icon, one line on what it's for, and the same bar larger, with the counts in words beside it.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-say">Used in 5 stories, 12 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-say">Used in 6 stories, 13 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="story-page" id="story-page">Story page</h2>
@@ -1020,7 +1075,7 @@ html .step>.frame.phone{order:-1}}
       <h3>Story header</h3>
       <div class="story-top"><h2>See every spending category and compare months</h2><div class="facts in"><span class="now"><span class="strip warn"></span><b>For approval</b>, version 2</span><span><span class="meter"><i style="width:0%"></i></span>0 of 8 proven · 8 not started</span><span>Epic <a>The everyday Sunup app</a></span><span>Past versions <a>v1</a></span></div><div class="facts in"><span class="conn"><b>Builds on</b><a>Review household finances across insight-first dashboards</a></span><span class="conn"><b>Built on by</b><a>Manage categories, icons, and display names in Settings</a><a>Read the dashboard at a glance</a><a>Follow every shekel in and out</a></span></div></div>
       <figcaption>The <b>top of a story</b>: its name, the status word with its strip, how many checks are proven, then where it belongs and its connections. The page says it once; the bar above keeps only the name and the status. On a phone everything after the proof waits behind one line.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-story-top">Used in 6 stories, 16 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-story-top">Used in 7 stories, 17 steps</a></p></figure>
     <figure id="part-shots" data-part="shots" class="surface pad full">
       <h3>Screen strip</h3>
       <div class="shots"><a class="shot on"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span><span class="chip line">6 months</span></div><div class="body"><div class="row"><b>Top spending categories</b><span class="grow"></span><span class="btn">All categories</span></div><div class="col" style="gap:5px"><div class="row"><span>Housing</span><span class="grow"></span><span class="tnum">₪2,800 · 26.1%</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Unidentified card payment</span><span class="grow"></span><span class="tnum">₪2,400 · 22.3%</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Groceries</span><span class="grow"></span><span class="tnum">₪1,860 · 17.3%</span></div><div class="progress"><i style="width:66%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Dining</span><span class="grow"></span><span class="tnum">₪920 · 8.6%</span></div><div class="progress"><i style="width:33%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Utilities</span><span class="grow"></span><span class="tnum">₪740 · 6.9%</span></div><div class="progress"><i style="width:26%"></i></div></div><div class="col" style="gap:5px"><div class="row"><span>Subscriptions</span><span class="grow"></span><span class="tnum">₪640 · 6.0%</span></div><div class="progress"><i style="width:23%"></i></div></div></div></div></div></div></div><div class="nm"><span class="n">1</span>Open every category from Spending</div><div class="ck">1 check</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>All categories</h3><span class="grow"></span><span class="tnum mute">Nov ₪10,740 out</span><span class="btn">Compare months</span></div><div class="body"><table class="tbl"><tr><th>Category</th><th class="num">Nov</th><th class="num">Window</th><th class="num">Share</th><th class="num">vs Oct</th><th class="num">vs average</th></tr><tr><td>Housing</td><td class="num">₪2,800</td><td class="num">₪16,800</td><td class="num">26.1%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Unidentified card payment</td><td class="num">₪2,400</td><td class="num">₪12,000</td><td class="num">22.3%</td><td class="num">₪0</td><td class="num">₪0</td></tr><tr><td>Groceries</td><td class="num">₪1,860</td><td class="num">₪7,330</td><td class="num">17.3%</td><td class="num">+₪440</td><td class="num">+₪394</td></tr><tr><td>Dining</td><td class="num">₪920</td><td class="num">₪5,880</td><td class="num">8.6%</td><td class="num">−₪180</td><td class="num">−₪60</td></tr><tr><td>Utilities</td><td class="num">₪740</td><td class="num">₪4,410</td><td class="num">6.9%</td><td class="num">₪0</td><td class="num">+₪5</td></tr><tr><td>Subscriptions</td><td class="num">₪640</td><td class="num">₪3,750</td><td class="num">6.0%</td><td class="num">+₪30</td><td class="num">+₪15</td></tr><tr><td>Health</td><td class="num">₪510</td><td class="num">₪2,160</td><td class="num">4.7%</td><td class="num">+₪270</td><td class="num">+₪150</td></tr><tr><td>Transport</td><td class="num">₪380</td><td class="num">₪2,700</td><td class="num">3.5%</td><td class="num">−₪140</td><td class="num">−₪70</td></tr><tr><td>Kids</td><td class="num">₪280</td><td class="num">₪1,320</td><td class="num">2.6%</td><td class="num">+₪90</td><td class="num">+₪60</td></tr><tr><td>Uncategorized</td><td class="num">₪210</td><td class="num">₪720</td><td class="num">2.0%</td><td class="num">+₪130</td><td class="num">+₪90</td></tr></table></div></div></div></div></div><div class="nm"><span class="n">2</span>Every category, with both comparisons</div><div class="ck">2 checks</div></a><a class="shot"><div class="pic"><div class="mini"><div class="app"><div class="side"><b class="pad">Sunup</b><span class="nav"><svg class="i sm"><use href="#i-home"/></svg>Home</span><span class="nav on"><svg class="i sm"><use href="#i-list"/></svg>Spending</span><span class="nav"><svg class="i sm"><use href="#i-calendar"/></svg>Investments</span><span class="nav"><svg class="i sm"><use href="#i-lock"/></svg>Insurance</span><span class="nav"><svg class="i sm"><use href="#i-settings"/></svg>Settings</span></div><div class="main"><div class="top"><h3>‹ Groceries</h3><span class="grow"></span><span class="xs mute">Nov 2026 · 6 months</span></div><div class="body"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><div class="surface pad metric"><div class="k">November</div><div class="v">₪1,860</div></div><div class="surface pad metric"><div class="k">Average of 5 months</div><div class="v">₪1,466</div></div><div class="surface pad metric"><div class="k">Lowest, August</div><div class="v">₪1,180</div></div><div class="surface pad metric"><div class="k">Highest, November</div><div class="v">₪1,860</div></div></div><div class="surface pad col"><b>June to November</b><div class="row" style="align-items:flex-end;gap:18px"><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:87px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jun</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Jul</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:69px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Aug</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:1px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Sep</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:84px;background:var(--line2);border-radius:3px"></div><span class="xs mute">Oct</span></div><div class="col" style="flex:1;gap:4px;justify-items:center"><div style="width:100%;height:110px;background:var(--acc);border-radius:3px"></div><span class="xs mute">Nov</span></div></div><span class="xs mute">September has no card statement, so it is left out of the average.</span></div><div class="surface pad"><b>Top merchants in November</b><div class="list-row"><span>Generic market</span><span class="grow"></span><span class="tnum">₪820</span></div><div class="list-row"><span>Generic grocer</span><span class="grow"></span><span class="tnum">₪540</span></div><div class="list-row"><span>Generic bakery</span><span class="grow"></span><span class="tnum">₪310</span></div><div class="list-row"><span>Corner produce</span><span class="grow"></span><span class="tnum">₪190</span></div></div></div></div></div></div></div><div class="nm"><span class="n">3</span>One category across the window</div><div class="ck">1 of 2 checks proven</div></a><a class="shot"><div class="pic"><div class="words">No screen: the call an agent makes, nothing on screen</div></div><div class="nm"><span class="n">4</span>The agent reads the list</div><div class="ck">1 check</div></a></div>
@@ -1030,7 +1085,7 @@ html .step>.frame.phone{order:-1}}
       <h3>Step bar</h3>
       <div class="stepbar"><a>Screens</a><a>1</a><a>2</a><a class="on">3</a><a>4</a><a>5</a></div>
       <figcaption>The <b>step bar</b> stays at the top while the steps are read, and marks the one in view. "Screens" goes back to the strip.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-stepbar">Used in 7 stories, 19 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-stepbar">Used in 8 stories, 20 steps</a></p></figure>
     <figure id="part-crows" data-part="crows" class="surface pad">
       <h3>Closed rows</h3>
       <div class="crows"><div class="crow"><b>Data model</b><span>4 things</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Edge cases</b><span>8 cases</span><svg class="i sm"><use href="#i-down"/></svg></div><div class="crow"><b>Code hygiene</b><span>4 files</span><svg class="i sm"><use href="#i-down"/></svg></div></div>
@@ -1106,7 +1161,7 @@ html .step>.frame.phone{order:-1}}
         <div class="dec"><span class="id">D-11</span><span class="hl">A curated 36-icon picker with a neutral fallback</span><span class="dt">Nov 22</span><span class="why">Searchable, scrollable grid inside Add and Edit: 6 columns on desktop, 5 on phone, about 3 rows visible.</span><span class="of"><span>About icons, categories</span><span>Replaces D-6</span><span>Followed by <a>Category settings</a>, <a>Spending categories</a></span></span></div>
         <div class="dec old"><span class="id">D-6</span><span class="hl">A curated icon picker of about 30 to 40 icons</span><span class="dt">Nov 22</span><span class="why">Keep system buckets (Uncategorized, Refunds) locked and non-removable.</span><span class="by">superseded by D-11</span></div>
       </div>
-      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it. <span class="new">new</span> The last line says <b>what it is about</b>, what it replaced and which stories follow it, each a link.</figcaption>
+      <figcaption>Decisions are <b>grouped by the story they were made in</b>. Each one leads with a bold headline (the choice), the reasoning below, the date quiet on the right. <b>A replaced decision is struck through</b> and names the one that replaced it. The last line says <b>what it is about</b>, what it replaced and which stories follow it, each a link.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-dec">Used in 3 stories, 6 steps</a></p></figure>
   </div>
 
@@ -1154,13 +1209,48 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
     <figure id="part-part-panel" data-part="part-panel" class="surface pad full">
       <h3>Part panel</h3>
       <div style="position:relative;height:430px;overflow:hidden;border-radius:var(--r);background:var(--sunk)"><div class="part-panel"><div class="hd">Toast<span class="mono xs faint">toast</span><span class="grow"></span><span class="ib" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd"><div class="part-live"><span class="toast"><svg class="i sm"><use href="#i-check"/></svg>Link copied</span></div><p class="sm">Confirms one change and leaves by itself.</p><div class="col" style="gap:4px"><b>In the code</b><span class="mono sm">Toast</span><span class="mono xs mute">src/ui/toast.tsx</span></div><div class="uses"><div class="h">Spending</div><div class="u"><span class="strip ok"></span><span class="t">Sort movements</span><a class="stepn">3</a></div><div class="u"><span class="strip warn"></span><span class="t">Missed purchases</span><a class="stepn">3</a><a class="stepn">4</a></div></div></div><div class="ft"><span class="btn">Open in the kit</span><span class="grow"></span><span class="xs mute"><span class="kbd">esc</span> back to the story</span></div></div></div>
-      <figcaption><span class="new">new</span> <b>A panel beside the page</b>, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
+      <figcaption><b>A panel beside the page</b>, never in its place: the thing itself, its rule, its component in the code, and where it is used. A story shows its short name and one square per step; pressing one goes there. Esc closes it and nothing under it has moved. On a phone it fills the screen.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-part-panel">Used in 3 stories, 5 steps</a></p></figure>
     <figure id="part-att-h" data-part="att-h" class="surface pad full">
       <h3>Attention list</h3>
       <div class="fold"><div class="fh"><b>Needs attention</b><span class="chip warn">2</span></div><div class="att-h">No story uses it</div><div class="need"><span class="nm">Monthly cash flow</span><span class="why">never drawn in a story</span><span class="grow"></span><span class="btn">Open</span></div><div class="att-h">Stories draw it, the kit doesn't explain it</div><div class="need"><span class="nm"><span class="cls">feed-day</span></span><span class="why">in 10 stories</span><span class="grow"></span><span class="btn">Show where</span></div></div>
-      <figcaption><span class="new">new</span> What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
+      <figcaption>What a page needs from you, <b>grouped by what is wrong</b>, each group headed by a sentence and each line with one thing to press. A name from the code is in mono.</figcaption>
     <p class="kit-used"><a href="index.html#kit~part-att-h">Used in 2 stories, 3 steps</a></p></figure>
+  </div>
+
+  <h2 data-kit-sec="playing" id="playing">Playing a story</h2>
+  <div class="spec">
+    <figure id="part-pl" data-part="pl" class="surface pad full">
+      <h3>Player</h3>
+      <div style="overflow-x:auto"><div class="frame desktop" style="height:600px;min-width:900px"><div class="pl"><div class="pl-bar"><button class="pl-ib" title="Back" disabled><svg class="i sm"><use href="#i-left"/></svg></button><button class="pl-btn pl-auto"><svg class="i sm"><use href="#i-play"/></svg><span>Watch</span></button><span class="pl-now">1 of 2 · Spending</span><nav class="pl-path"><button aria-current="step" class="seen">Spending</button><i>›</i><button class="">One category</button></nav><span class="pl-seg"><button aria-pressed="true">Desktop</button><button>Phone</button></span><button class="pl-ib" title="Close the player"><svg class="i sm"><use href="#i-close"/></svg></button></div><div class="pl-in"><div class="pl-stage"><div class="pl-app" style="width:100%;max-width:660px;margin:0 auto;min-height:300px;display:flex"><div class="col" style="flex:none;width:136px;padding:14px 8px;gap:0;align-content:start;border-right:1px solid var(--line);background:var(--side,var(--panel))"><b style="padding:0 10px 8px">Sunup</b><span class="nav">Home</span><span class="nav on" style="background:var(--accb);color:var(--acc)">Spending</span><span class="nav">Investments</span><span class="nav">Insurance</span><span class="nav">Settings</span></div><div class="pad col grow" style="gap:14px;align-content:start"><div class="row"><h3>Spending</h3><span class="grow"></span><span class="chip line">Nov 2026</span></div><div class="col" style="gap:4px"><span class="mute">More than usual this month</span><b style="font-size:28px;letter-spacing:-.02em">₪640</b></div><div class="list-row on2"><div><b>Groceries</b><div class="xs mute">₪1,720, usually ₪1,340</div></div><span class="grow"></span><b class="tnum">+₪380</b></div><div class="list-row"><div><b>Dining</b><div class="xs mute">₪710, usually ₪450</div></div><span class="grow"></span><b class="tnum">+₪260</b></div><div class="list-row"><span>9 categories as usual</span><span class="grow"></span><svg class="i sm mute"><use href="#i-right"/></svg></div></div></div></div><aside class="pl-side"><div class="pl-s"><p class="k">The walk</p><ol class="pl-walk"><li class="seen" aria-current="step"><button>Spending</button></li><li><button>One category</button></li></ol></div><div class="pl-s"><p class="k">This screen answers</p><p class="q">Where did more money go than usual?</p><button class="pl-link">That’s the wrong question</button></div><div class="pl-s"><p class="k">2 ways to answer it</p><div class="pl-ways"><button class="pl-way" aria-pressed="true">Only what went up</button><button class="pl-way" aria-pressed="false">Every category, the change beside it</button></div><div class="pl-row"><button class="pl-btn go">Keep this one</button></div><details><summary>1 sent back before you saw it</summary><div class="pl-back"><button class="pl-way" aria-pressed="false">A chart of six months</button><p>The eye lands on June. What went up in November isn’t on the picture.</p></div></details></div><details><summary>About this screen</summary><p style="margin-top:8px">The month opens on what went up.</p></details><div class="pl-s"><div class="pl-row"><button class="pl-btn">Something feels wrong</button></div></div></aside></div></div></div></div>
+      <figcaption><span class="new">new</span> <b>One slim bar, the drawn screen, and one narrow panel beside it.</b> The panel lists the walk so far and what was pressed, then what the screen answers and what there is to choose. Only the control that goes on is outlined. On a phone the screen is full, the path moves to the bar and the panel is a sheet.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl">Used in 1 story, 3 steps</a></p></figure>
+    <figure id="part-pl-open" data-part="pl-open" class="surface pad">
+      <h3>Play</h3>
+      <button class="pl-open"><svg class="i sm"><use href="#i-play"/></svg>Play</button>
+      <figcaption><span class="new">new</span> <b>The one filled round button of a story’s page,</b> beside its name.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl-open">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-pl-way" data-part="pl-way" class="surface pad">
+      <h3>Ways to answer</h3>
+      <div class="pl-ways"><button class="pl-way" aria-pressed="true">Only what went up<span class="kept">Kept</span></button><button class="pl-way" aria-pressed="false">Every category, the change beside it</button></div>
+      <figcaption><span class="new">new</span> Each way is <b>named by what it bets on</b>, never A and B. Pressing one shows it at once; keeping it is a second press.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl-way">Used in 1 story, 2 steps</a></p></figure>
+    <figure id="part-pl-tip" data-part="pl-tip" class="surface pad">
+      <h3>What to press</h3>
+      <div class="pl" style="position:static;display:block;background:none"><div class="pl-stage" style="padding:4px;overflow:visible;background:none"><div class="list-row pl-next" style="padding-inline:8px"><b>Groceries</b><span class="grow"></span><b class="tnum">+₪380</b></div><div class="pl-tip" style="position:static;margin-top:14px"><p>The month opens on what went up.</p><div class="pl-row"><button class="pl-btn go">Press Groceries</button></div></div><p class="xs mute" style="margin:18px 0 8px">As it is pressed</p><div class="list-row pl-press" style="padding-inline:8px"><b>Groceries</b><span class="grow"></span><b class="tnum">+₪380</b></div></div></div>
+      <figcaption><span class="new">new</span> <b>Beside the control the walk presses next:</b> why the screen is drawn this way, and the press itself. The control is outlined while it waits and fills as it is pressed, when the card is gone. No card where the owner has to choose, so nothing covers what they judge.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl-tip">Used in 1 story, 1 step</a></p></figure>
+    <figure id="part-pl-talk" data-part="pl-talk" class="surface pad">
+      <h3>You and your agent</h3>
+      <ol class="pl-talk"><li><b>You</b>Step 1, “9 categories as usual”: I don’t need this line at all</li><li class="agent"><b>Your agent</b>Gone. Only the two that went up are left on this screen.</li><li><b>You</b>Step 2, “as usual”: Say how much that is</li></ol>
+      <p class="sm mute" style="margin:8px 0 0">Your agent is on it. The answer comes here.</p>
+      <figcaption><span class="new">new</span> <b>What was sent, and the answer under it,</b> first in the player’s panel. Only the agent’s words are tinted. While it works, one line says the answer comes here.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl-talk">Used in 1 story, 2 steps</a></p></figure>
+    <figure id="part-pl-say" data-part="pl-say" class="surface pad">
+      <h3>Leads nowhere</h3>
+      <div style="position:relative;height:70px"><div class="pl-say"><span>“Dining” leads nowhere in this story</span><button>Note it</button></div></div>
+      <figcaption><span class="new">new</span> <b>Names what was pressed</b> and offers to note it. Never an error, and it leaves by itself.</figcaption>
+    <p class="kit-used"><a href="index.html#kit~part-pl-say">Used in 1 story, 1 step</a></p></figure>
   </div>
 
   <h2 data-kit-sec="states" id="states">Empty, error</h2>
@@ -1208,7 +1298,7 @@ H11.6  unproven  no evidence named; add a screenshot step or a test
         </div>
       </div>
       <figcaption>The desktop frame is the storybook shell at <b>1280×800</b>; the phone frame is <b>390×844</b> with the sidebar as a drawer. Stories draw one of each where both matter, and the width toggle shows exact sizes.</figcaption>
-    <p class="kit-used"><a href="index.html#kit~part-shell">Used in 16 stories, 66 steps</a></p></figure>
+    <p class="kit-used"><a href="index.html#kit~part-shell">Used in 17 stories, 70 steps</a></p></figure>
   </div>
 
   <h2 data-kit-sec="drift" id="drift">Drift</h2>

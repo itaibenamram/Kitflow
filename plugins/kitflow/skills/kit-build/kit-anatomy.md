@@ -132,7 +132,7 @@ Every build looks for the file and the name. A component that moved gives a warn
 
 ## Mark a part, so stories can place it
 
-A marked part is placed by name, and no story types its markup again. Mark a part when a story first needs it, not all of them at once. In its figure, put `<kit-part>` around one plain example and a `<kit-slot>` where a story's words go:
+A marked part is placed by name, and no story types its markup again. The first kit marks what every screen repeats (buttons, rows, toasts); mark any other part when a second screen or story needs it. In its figure, put `<kit-part>` around one plain example and a `<kit-slot>` where a story's words go:
 
 ```html
 <figure data-part="toast"><h3>Toast</h3>

@@ -26,7 +26,7 @@
   <h2 class="sec-hd">Screens</h2>
   <div class="steps">
 
-    <section class="step" data-from="planning room › the planner's handoff card">
+    <section class="step" data-answers="What exactly will billing receive?" data-go="Edit: 2; Send to billing: 3" data-from="planning room › the planner's handoff card">
       <kit-screen use="room@2" height-desktop="520">
         <kit-fill slot="messages">
               <kit-piece name="ask"><div class="msg"><span class="av me">Y</span><div><div class="who"><b>You</b><span class="t">15:02</span></div><div class="lead">OK, the CSV export plan is good. Send it to billing.</div></div></div></kit-piece>
@@ -48,7 +48,7 @@
       </div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-go="Send to billing: 3; Cancel: back; Not now: back; Close: back">
       <kit-screen use="room@2" height-desktop="540">
         <kit-fill slot="messages"><kit-piece use="ask"></kit-piece><kit-piece use="card"></kit-piece></kit-fill>
         <kit-fill slot="over"><div class="scrim" style="top:36px">
@@ -70,7 +70,7 @@
       </div></div>
     </section>
 
-    <section class="step">
+    <section class="step" data-then="4: billing delivers the work">
       <kit-screen use="room@2" height-desktop="440">
         <kit-fill slot="title">wallet-api <span class="faint">/</span> <b>billing</b></kit-fill>
         <kit-fill slot="nav"><div class="sr"># planning</div><div class="sr"># export</div><div class="sr on"># billing<span class="live">1 working</span></div></kit-fill>

@@ -62,3 +62,8 @@
 | D-62 | A walk presses the story's path in the running app, and what it must see can't already be there just before the last press | 2026-12-30 | flow-verified-checks |
 | D-63 | Generated pages stay in Git, marked as generated | 2026-12-30 | flow-verified-checks |
 | D-64 | How a project runs its tests comes first: its own kit/project.mjs, then the command in its brief, then the runners Kitflow knows. Kitflow reads the report, not the tool | 2026-12-30 | flow-verified-checks |
+| D-56 | Once a story has links, a screen nobody can reach fails the build; stories approved earlier are not affected | 2026-12-29 | flow-clickable-mockups |
+| D-58 | A link says only where a control leads, not what it changes | 2026-12-29 | flow-clickable-mockups |
+| D-59 | A story's main screen names the one question it answers and is drawn in two arrangements, unless the owner has already chosen one; one is left before approval | 2026-12-30 | flow-clickable-mockups |
+| D-65 | A note goes to a command that waits and ends; nothing runs between two notes, so any agent can listen and waiting costs nothing | 2026-12-30 | flow-clickable-mockups |
+| D-66 | Notes and answers stay on this machine, outside Git; what a note decided is written in the story | 2026-12-30 | flow-clickable-mockups |
