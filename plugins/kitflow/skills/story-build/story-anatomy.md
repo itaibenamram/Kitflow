@@ -154,7 +154,7 @@ A part the kit has marked is placed by one line, and the build draws the kit's o
 
 - **Every needed place gets your words.** An empty one fails the build, so the kit's samples never show up in a story. An optional one you leave out isn't drawn.
 - **Position belongs to what is around it.** A part takes no `style` or `class`: put it in a `.row` or `.col`, or a box of your own.
-- **By hand only with a reason.** A marked part copied by hand in a story for approval fails the build. When the copy is right (the old one next to the new one), say why on the step: `data-by-hand="toast: the old one, to compare"`. The caption prints it.
+- **By hand only with a reason.** A marked part copied by hand in a story for approval fails the build. When the copy is right (the old one next to the new one), say why on the step: `data-by-hand="toast: the old one, to compare"`. The caption prints it. The same attribute (on a base screen's `<template>` too) answers the build when it finds markup typed again (`copy: …`) or a fill that drops what its slot showed (`<slot>: …`): the owner reads the reason, so give one only when the copy or the loss is meant.
 - An approved story keeps each part as it was approved, in `kit/src/approved-parts.json`, until its next version. Commit that file, don't edit it.
 
 ## Modules (blueprint and delta)

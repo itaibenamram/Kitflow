@@ -24,7 +24,7 @@ const skip = !chromium && "playwright is not installed";
 function relay(prepare) {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-smoke-"));
   copyRelay(dir);
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "copies.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   prepare?.(dir);
   const r = spawnSync(process.execPath, [join(dir, "build.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -781,6 +781,7 @@ const olderStories = (dir) => {
     writeFileSync(at(`src/flow-older-${i}.html`), readFileSync(at("src/flow-local-api.html"), "utf8").replace(/<kit-part use="btn"[^>]*>([\s\S]*?)<\/kit-part>/g, '<span class="btn">$1</span>').replace(/use="settings@1"/g, 'use="old-settings@1"').replace(/L6\./g, `L9${i}.`));
     writeFileSync(at(`stories/older-${i}.brief.md`), readFileSync(at("stories/local-api.brief.md"), "utf8").replace("flow: local-api", `flow: older-${i}\nshort: Older ${i}`).replace(/^number: .*$/m, `number: 9${i}`).replace(/^status: .*$/m, "status: approved").replace(/L6\./g, `L9${i}.`));
   }
+  change("src/flow-local-api.html", '<section class="step" data-apart', '<section class="step" data-by-hand="copy: the older stories are copies of this one" data-apart');
   writeFileSync(at("src/screens/old-settings.v1.html"), readFileSync(at("src/screens/settings.v1.html"), "utf8").replace(/<kit-part use="btn"[^>]*>([\s\S]*?)<\/kit-part>/g, '<span class="btn">$1</span>'));
 };
 const panelOf = (device, viewport) => () =>

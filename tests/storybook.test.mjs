@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function relayCopy() {
   const dir = mkdtempSync(join(tmpdir(), "kitflow-sb-"));
   copyRelay(dir);
-  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
+  for (const f of ["build.mjs", "validate.mjs", "storybook.mjs", "erd.mjs", "screens.mjs", "map.mjs", "story-page.mjs", "pages.mjs", "parts.mjs", "search.mjs", "copies.mjs", "model.mjs", "model-page.mjs", "look.mjs", "kit-tokens.mjs", "read-sql.mjs", "read-drizzle.mjs", "work.mjs", "ask.mjs"]) cpSync(join(root, "plugins/kitflow/assets", f), join(dir, f));
   return dir;
 }
 
@@ -580,7 +580,8 @@ test("opening a brief-only story shows the brief rendered; once the flow page ex
   const flow = readFileSync(join(dir, "src/flow-hand-off.html"), "utf8")
     .replace(/<meta name="kit:epic" content="[^"]*">/, '<meta name="kit:epic" content="2">')
     .replace(/<meta name="kit:issues" content="[^"]*">/, '<meta name="kit:issues" content="31">')
-    .replace(/<h1>[^<]*<\/h1>/, "<h1>Flow · Keep a watchlist of rooms I might join</h1>");
+    .replace(/<h1>[^<]*<\/h1>/, "<h1>Flow · Keep a watchlist of rooms I might join</h1>")
+    .replaceAll('<section class="step"', '<section class="step" data-by-hand="copy: the same screens stand in for a new story"');
   writeFileSync(join(dir, "src/flow-watchlist.html"), flow);
   const b = join(dir, "stories/watchlist.brief.md");
   const hand = readFileSync(join(dir, "stories/hand-off.brief.md"), "utf8");

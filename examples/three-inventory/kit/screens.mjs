@@ -13,13 +13,13 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { lostIn, reasonFor, reasoned, reasonsIn } from "./copies.mjs";
 import { closest } from "./search.mjs";
 
 export const DEVICES = ["desktop", "phone"];
 const FRAME_HEIGHT = { desktop: 640, phone: 860 }; // kit.base.css
 const LAYOUT = { desktop: "side", phone: "tabbar" }; // kit-anatomy.md, Frames by platform
 const ADD = ["before", "after"];
-const REASON = 8; // letters; "n/a" and "none" are not reasons
 const IN_PART = "part of "; // in front of the scope a part was placed in, while its own markup is drawn
 const PAGE = ""; // the scope of what a story page writes itself; a base screen's is its id
 const REGION = /\sdata-region="([^"]*)"/gi; // names a part of a base screen; for the checks only, never in a built page
@@ -30,6 +30,7 @@ const partsFile = (kitDir) => join(kitDir, "src", "approved-parts.json");
 
 const KIT_TAG = /<!--[\s\S]*?-->|<(\/?)kit-(screen|fill|slot|piece|part)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 const attrsOf = (s = "") => Object.fromEntries([...s.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1].toLowerCase(), m[2] ?? m[3]]));
+const classIn = (html, c) => [...html.matchAll(/\bclass="([^"]*)"/gi)].some((m) => m[1].split(/\s+/).includes(c));
 const classesOf = (tag) => (tag.match(/\bclass="([^"]*)"/i)?.[1] ?? "").split(/\s+/).filter(Boolean);
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const digest = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
@@ -185,7 +186,7 @@ export function readScreens(kitDir, kit = readParts(kitDir)) {
   for (const file of readdirSync(screensDir(kitDir)).filter((n) => n.endsWith(".html")).sort()) {
     const [, name, version] = file.match(/^([a-z0-9][a-z0-9-]*)\.v([1-9]\d*)\.html$/) ?? [];
     const source = readFileSync(join(screensDir(kitDir), file), "utf8").replace(/\r\n/g, "\n");
-    const frames = Object.fromEntries([...source.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/gi)].map((m) => [attrsOf(m[1])["data-frame"] ?? "", { html: m[2].trim(), bare: attrsOf(m[1])["data-bare"], without: attrsOf(m[1])["data-without"] }]));
+    const frames = Object.fromEntries([...source.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/gi)].map((m) => [attrsOf(m[1])["data-frame"] ?? "", { html: m[2].trim(), bare: attrsOf(m[1])["data-bare"], without: attrsOf(m[1])["data-without"], byHand: attrsOf(m[1])["data-by-hand"] }]));
     const title = source.match(/<title>([\s\S]*?)<\/title>/i)?.[1].trim() || (name ?? file).replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
     const id = name ? `${name}@${version}` : file;
     out.set(id, { id, name, version: Number(version), file, title, source, frames, sha: digest(source), parts: keptAs(kit, kit.kept.screens[id]), names: kit.names });
@@ -206,9 +207,10 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
   const warnings = [];
   const uses = new Map();
   const placed = new Map();
+  const lost = new Map(); // what a step's fill leaves out of what its slot shows: the step, screen, slot and classes → devices
   const tags = /<kit-(?:screen|fill|slot|piece|part)\b/i.test(raw);
   const page = parseTags(raw, errors);
-  if (!tags && !/\bdata-by-hand=/.test(raw) && !lib.size) return { html: raw, errors, warnings, uses, parts: placed, copies: [] };
+  if (!tags && !/\bdata-by-hand=/.test(raw) && !lib.size) return { html: raw, errors, warnings, uses, parts: placed, copies: [], lost: [] };
   const isKit = /<meta\b[^>]*\bname="kit:type"[^>]*\bcontent="kit"/i.test(raw);
   let step = 0;
   const parsed = new Map();
@@ -353,7 +355,16 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
     if (own.length) uses.get(id).changed = true;
     return devices.map((d) => {
       const mine = bySlot(own.filter((f) => !f.device || f.device === d));
-      for (const s of slotsIn(base(screen, d), d, id)) if (mine.get(s.name)?.html !== undefined && same(mine.get(s.name).html, draw(s.node.kids, null, stack, id))) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
+      for (const s of slotsIn(base(screen, d), d, id)) {
+        const f = mine.get(s.name);
+        if (f?.html === undefined) continue;
+        const shows = draw(s.node.kids, null, stack, id);
+        if (same(f.html, shows)) warnings.push(`${id}, ${d}: the fill for "${s.name}" is what the screen already shows; leave it out`);
+        // What the screen's newest version no longer has either was dropped on purpose.
+        const newest = latest(screens, screen.name);
+        const gone = lostIn(shows, `${f.before ?? ""}${f.html}${f.after ?? ""}`).filter((c) => newest === screen || classIn(newest.source, c));
+        if (gone.length) { const key = JSON.stringify([step, id, s.name, gone]); lost.set(key, [...(lost.get(key) ?? []), d]); }
+      }
       const html = draw(base(screen, d).kids, mine, stack, id).replace(REGION, "");
       return html.replace(/<div\b[^>]*\bclass="[^"]*\bframe\b[^"]*"[^>]*>/i, (tag) => stamp(tag, id, d, n.attrs[`height-${d}`], screen.frames[d].bare, n.attrs));
     }).join("\n");
@@ -424,12 +435,15 @@ export function expandScreens(raw, screens, lib = new Map(), names = []) {
     const here = new Set(framesIn(body).flatMap((f) => [...f.html.matchAll(/ data-kit-copy="([^"]*)"/g)].flatMap((m) => m[1].split(" "))));
     return [...here].filter((name) => !reasoned(why.get(name))).map((name) => `step ${i + 1}: ${name} is drawn by hand; place it with <kit-part use="${name}">, or give the reason on the step: data-by-hand="${name}: …"`);
   });
+  // A list drawn again without a part of it reads as a decision to drop that part, which is the owner's to make.
+  const reasons = [...drawn.matchAll(STEP)].map(([, open]) => attrsOf(open)["data-by-hand"]);
+  const left = [...lost].map(([key, on]) => [...JSON.parse(key), on]).filter(([n, , slot]) => !reasonFor(reasons[n - 1], slot)).map(([n, id, slot, gone, on]) => ({ screen: id, slot, message: `${n ? `step ${n}: ` : ""}the fill for "${slot}" draws again what ${id} shows there${screens.get(id).frames[on[0] === "desktop" ? "phone" : "desktop"] && on.length < 2 ? ` on ${on[0]}` : ""}, without its ${gone.slice(0, 6).map((c) => `"${c}"`).join(", ")}${gone.length > 6 ? ` and ${gone.length - 6} more` : ""}; keep the screen's own markup and fill a smaller slot (or add="after"), or let the owner read why it goes: data-by-hand="${slot}: …"` }));
   const html = drawn.replace(/ data-kit-copy="[^"]*"/g, "");
-  return { html: tags || /\bdata-by-hand=/.test(raw) ? showReasons(html) : html, errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses, parts: placed, copies };
+  return { html: tags || /\bdata-by-hand=/.test(raw) ? showReasons(html) : html, errors: [...new Set(errors)], warnings: [...new Set(warnings)], uses, parts: placed, copies, lost: left };
 }
 
 // The reasons a step gives for drawing parts by hand: data-by-hand="toast: the old one, to compare; btn: …".
-const byHand = (open) => new Map((attrsOf(open)["data-by-hand"] ?? "").split(/;\s*(?=[\w-]+:)/).map((x) => x.match(/^\s*([\w-]+)\s*:\s*([\s\S]*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+const byHand = (open) => reasonsIn(attrsOf(open)["data-by-hand"]);
 const STEP_TAG = /<section\b[^>]*\bclass="[^"]*\bstep\b[^"]*"[^>]*>/gi;
 const STEP = /(<section\b[^>]*\bclass="[^"]*\bstep\b[^"]*"[^>]*>)([\s\S]*?)(<\/section>)/gi;
 
@@ -484,7 +498,6 @@ export function showReasons(html) {
 
 export const cssClasses = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\/|url\([^)]*\)|"[^"]*"/g, "").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1]));
 const unknownIn = (html, known) => [...new Set([...html.matchAll(/\bclass="([^"]*)"/gi)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c && !known.has(c)))];
-const reasoned = (why) => (why ?? "").replace(/[^\p{L}]/gu, "").length >= REASON;
 
 const PLATFORM = { "desktop-app": ["desktop"], "saas-console": ["desktop"], "mobile-first": ["phone"], responsive: DEVICES };
 
