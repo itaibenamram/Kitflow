@@ -20,8 +20,9 @@ epic: 35
 section: pages
 icon: external
 issues: [82]
-status: for approval
-prs: []
+status: approved
+prs: [83]
+screens_after: { storybook: 7, story: 6 }
 version: 1
 ---
 
@@ -91,7 +92,7 @@ Checks:
 
 ## Open
 
-- Approve this flow, or mark changes on it.
+- Approved.
 
 ## Design review
 

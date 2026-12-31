@@ -33,7 +33,7 @@
     As a product owner, I see the kit's real parts on every new screen, and before I change a part I know which stories it changes.
 19  Draw the kit in the app's own colors, font and corners (shared-look) · shipped · Story to product
     As a product owner, I approve screens in the colors, font and corners the app really has.
-20  Play a story, and keep the screen worth building (clickable-mockups) · for approval · Real screens, visual stories
+20  Play a story, and keep the screen worth building (clickable-mockups) · in development · Real screens, visual stories
     As a product owner, I play a story in its storybook before it is built.
 21  Write each story against the decisions already made (follow-decisions) · shipped · Story to product
     As a product owner, I answer a question once and every later story follows my answer, or tells me that it wants to change it.
