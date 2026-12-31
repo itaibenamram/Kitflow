@@ -14,12 +14,14 @@ import { lookProblems } from "./look.mjs";
 import { playProblems } from "./play.mjs";
 import { readWalks } from "./walk.mjs";
 import { namesSet, sayUnknown, standIns, unknownNames } from "./kit-tokens.mjs";
+import { copiesIn, menusOf } from "./copies.mjs";
 import { captionAt, approvedProblems, baseProblems, cssClasses, expandScreens, partsOfStory, readApproved, readParts, readScreens, screenDebts, screenLook, screenProblems, thinBases, thinSteps, unmarked } from "./screens.mjs";
 
 // A story's life: draft → for approval → approved, written in its brief. From there the build works out the rest
 // (storyState): in development → built, not proven → shipped. A change request on an approved or later story makes it
 // changed (small) or reopened (a new issue or a redesign), and both lead to the next version, for approval.
 // Older briefs say in development or shipped; both read as approved, with the code started.
+const WAITING = ["draft", "for approval"]; // the drawing can still change
 export const STATUSES = ["draft", "for approval", "approved", "in development", "shipped", "changed", "reopened"];
 export const BUILT = "built, not proven";
 export const SETTLED = ["approved", "in development", BUILT, "shipped"];
@@ -1170,10 +1172,20 @@ export function validate(kitDir) {
     for (const c of lintColors(s.source)) err(`src/screens/${s.file}`, `raw color (${c}); use a token`);
   }
   const drawnBefore = [];
+  // What a story that waits for approval types again, or a base screen no approved story holds.
+  const nav = Object.values({ desktop: "side", phone: "tabbar", ...(kitBrief.app_layout ?? {}) });
+  const { menus } = menusOf(screens, nav);
+  if (!game) {
+    const drawing = pages.filter((n) => /^flow-/.test(n)).map((n) => {
+      const source = pageSource(kitDir, n);
+      return { file: n, source, open: WAITING.includes(readBrief(kitDir, n.replace(/^flow-|\.html$/g, ""))?.status ?? meta(source, "status")) };
+    });
+    for (const p of copiesIn({ pages: drawing, screens, lock: readApproved(kitDir), skip: nav })) err(p.file, p.message);
+  }
 
   for (const name of pages) {
     const f = `src/${name}`;
-    const { html: raw, errors: screenErrors, warnings: screenWarnings, uses, copies } = drawPage(kitDir, name, { screens, kit });
+    const { html: raw, errors: screenErrors, warnings: screenWarnings, uses, copies, lost: dropped } = drawPage(kitDir, name, { screens, kit });
     for (const m of screenErrors) err(f, m);
     for (const m of screenWarnings) warn(f, m);
     const type = meta(raw, "type");
@@ -1279,7 +1291,7 @@ export function validate(kitDir) {
         const play = playProblems(raw, { settled });
         for (const m of play.errors) err(f, m);
         for (const m of play.warnings) warn(f, m);
-        if (["draft", "for approval"].includes(brief?.status ?? flow.status)) for (const m of copies) err(f, m);
+        if (WAITING.includes(brief?.status ?? flow.status)) for (const m of [...copies, ...dropped.filter((x) => !menus.get(x.screen)?.has(x.slot)).map((x) => x.message)]) err(f, m);
         // The base screens are brought up to date in the pull request that ships the code, so ask once every check is done.
         const shipping = ["in development", BUILT, "shipped"].includes(flow.status) && !story.toBuild.length;
         for (const m of screenDebts(uses, screens, { status: flow.status, settled, shipping, after: brief?.screens_after })) warn(shipping ? `stories/${slug}.brief.md` : f, m);
